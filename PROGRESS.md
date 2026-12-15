@@ -2,7 +2,7 @@
 
 ## Current
 - Milestone: M2 (M0, M1 done, see docs/CHANGELOG-MILESTONES.md)
-- Next task: M2-T4 blocked (terms) → after clearing: finish ADR-0002, then T6 (upload), T8 (settings); T3/T5/T7 wait on M2-T1/T4
+- Next task: M2-T3 (TMDB), then T4b relay, T5, T6, T7, T8
 - Branch: —
 
 ## Last session (max 5 bullets)
@@ -14,15 +14,13 @@
 - M2-T2: provider interfaces + `createProviderContext` (HTTPS allowlist, timeout, size cap, limiter) in core; `_template` plugin; docs/PROVIDERS.md.
 
 ## Blockers (needs human)
-- M2-T4: subtitle API terms unverifiable (OpenSubtitles terms 403, SubDL docs 403, Podnapisi unreachable). Answer the open questions in docs/adr/0002-subtitle-api-access.md, then accept/adjust the ADR and clear this line.
-
 
 ## Decisions taken (link ADR)
 - ADR-0001 stack
-- ADR-0002 subtitle API access (proposed, blocked on terms)
+- ADR-0002 subtitle API access: TMDB direct, OpenSubtitles via project relay (Cloudflare Worker, no keys/logs)
 
 ## Human to-do (skipped, later tasks continue)
-- M2-T1: create TMDB + OpenSubtitles developer keys, confirm their terms allow an open-source client, fill limits in docs/PROVIDERS.md. Blocks M2-T3 (TMDB).
+- Optional: rotate the TMDB token later (it was pasted in a chat).
 
 ## Notes for next session (max 5 bullets)
 - `pnpm deps` = dependency-cruiser (rules in `.dependency-cruiser.cjs`, fixture test in tests/).
