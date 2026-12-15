@@ -16,11 +16,12 @@
 ## Blockers (needs human)
 - —
 
-## Human to-do (skipped, later tasks continue)
-- M2-T1: create TMDB + OpenSubtitles developer keys, confirm their terms allow an open-source client, fill limits in docs/PROVIDERS.md. Blocks M2-T3 (TMDB).
 
 ## Decisions taken (link ADR)
 - ADR-0001 stack
+
+## Human to-do (skipped, later tasks continue)
+- M2-T1: create TMDB + OpenSubtitles developer keys, confirm their terms allow an open-source client, fill limits in docs/PROVIDERS.md. Blocks M2-T3 (TMDB).
 
 ## Notes for next session (max 5 bullets)
 - `pnpm deps` = dependency-cruiser (rules in `.dependency-cruiser.cjs`, fixture test in tests/).
