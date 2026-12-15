@@ -1,3 +1,3 @@
-import { pwa } from "../../pwa/src/index";
+import { packaged } from "../../../packages/subtitles/src/index";
 
-export const extension = () => pwa;
+export const extension = () => packaged;

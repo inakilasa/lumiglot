@@ -22,7 +22,7 @@ packages/
   ui/           shared presentational components (subtitle line, word chip)
 data/<iso>/     frequency lists, MWE lists (gz) + SOURCE.md license
 ```
-Dependency rules (enforced by dependency-cruiser in `pnpm verify`): `core` imports nothing internal; `apps/*` may import any package; packages never import apps; no cycles.
+Dependency rules (enforced by dependency-cruiser in `pnpm verify`, see `.dependency-cruiser.cjs`): `core` imports nothing internal; `apps/*` may import any package but not each other; packages never import apps; no cycles; every import resolves.
 
 ## Key interfaces (sketch — implement in M1/M2)
 ```ts
