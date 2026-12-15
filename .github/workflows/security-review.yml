@@ -1,0 +1,17 @@
+# AI security review on PRs from branches of THIS repo only (the action is not hardened against prompt injection).
+name: Security review
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  review:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.event.pull_request.head.sha }}", fetch-depth: 2 }
+      - uses: anthropics/claude-code-security-review@main # M0-T3: pin to SHA
+        with:
+          comment-pr: true
+          claude-api-key: ${{ secrets.ANTHROPIC_API_KEY }}

@@ -1,0 +1,11 @@
+name: New language pack
+description: Add support for a target language
+labels: [language, good first issue]
+body:
+  - type: input
+    id: lang
+    attributes: { label: Language (ISO code) }
+    validations: { required: true }
+  - type: textarea
+    id: data
+    attributes: { label: Open-licensed frequency / phrase lists you know (URL + license) }

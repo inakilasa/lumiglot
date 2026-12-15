@@ -1,0 +1,84 @@
+# Architecture
+
+## Principles
+1. **Local-first**: everything runs in the browser. Optional tiny proxy only where an API forbids browser calls (decided per provider, ADR required).
+2. **Pure core, thin UI**: domain logic in `packages/*` (no DOM), apps only wire UI and platform APIs.
+3. **Plugins at the edges**: providers, languages, LLM backends and streaming adapters are small isolated folders. This is where contributors land.
+4. **Untrusted input everywhere**: subtitle files, provider JSON, LLM output, page DOM. Validate with zod, render as text.
+
+## Monorepo
+```
+apps/
+  pwa/          React + Vite + vite-plugin-pwa (mobile-first second screen)
+  extension/    WXT (MV3, Chrome + Firefox)
+packages/
+  core/         domain types, storage API (Dexie), settings, clock, events
+  subtitles/    SRT/VTT parse+serialize, cue math, bilingual alignment
+  sync/         VAD envelope alignment + ASR verification → offset/drift
+  nlp/          tokenize, lemmatize, multi-word expressions, level estimation, LanguagePack
+  srs/          FSRS scheduling (ts-fsrs), Anki export
+  llm/          LlmAdapter (OpenAI-compatible, Anthropic, Ollama) + prompt templates + output schemas
+  providers/    catalog (TMDB) and subtitle providers (OpenSubtitles, Subdl, upload) + _template
+  ui/           shared presentational components (subtitle line, word chip)
+data/<iso>/     frequency lists, MWE lists (gz) + SOURCE.md license
+```
+Dependency rules (enforced by dependency-cruiser in `pnpm verify`): `core` imports nothing internal; `apps/*` may import any package; packages never import apps; no cycles.
+
+## Key interfaces (sketch — implement in M1/M2)
+```ts
+interface Cue { id: string; startMs: number; endMs: number; text: string }
+interface SubtitleTrack { lang: string; cues: Cue[]; source: ProviderRef }
+
+interface SubtitleProvider {
+  id: string;
+  search(q: { imdbId?: string; tmdbId?: number; season?: number; episode?: number; lang: string }, ctx: ProviderCtx): Promise<SubtitleCandidate[]>;
+  download(c: SubtitleCandidate, ctx: ProviderCtx): Promise<string>; // raw srt/vtt, size-limited
+}
+
+interface LanguagePack {
+  iso: string;
+  tokenize(text: string): Token[];
+  lemma(token: Token): string;
+  findMwes(tokens: Token[]): Mwe[];          // phrasal verbs, idioms
+  frequencyRank(lemma: string): number | undefined;
+  categories: PriorityCategory[];            // e.g. phrasal-verb, irregular-verb, idiom, slang, false-friend
+}
+
+interface LlmAdapter {
+  complete<T>(req: { system: string; user: string; schema: ZodType<T>; maxTokens: number }): Promise<T>;
+}
+
+interface SyncEngine {
+  locate(sample: AudioChunk, track: SubtitleTrack): Promise<SyncFix | null>; // initial position
+  verify(sample: AudioChunk, expectedMs: number): Promise<SyncFix | null>;  // periodic check
+}
+```
+
+## Data model (IndexedDB via Dexie)
+- `profiles` (target/native lang, CEFR, priorities, display prefs)
+- `lexemes` (lang, lemma, status: new|learning|known|ignored, evidence)
+- `saved` (lemma or phrase, sentence, titleRef, timestampMs, note)
+- `cards` (FSRS state per saved item)
+- `tracks` (cached subtitle tracks) · `analyses` (cached LLM stop markers per track hash)
+- Export/import everything as one JSON file (backup + portability).
+
+## Sync design (M5)
+1. Mic → 16 kHz mono → speech/silence envelope (WebRTC-style VAD).
+2. Correlate envelope with cue timing pattern (ffsubsync/alass idea) → candidate offsets. Cheap, battery-friendly.
+3. Confirm best candidate with on-device ASR (Whisper tiny/base via transformers.js, WebGPU → WASM fallback) and fuzzy text match.
+4. Re-check every 30–60 s or on mismatch; detect pause (no speech match) and freeze clock.
+5. Models downloaded once, cached, hash-verified.
+
+## LLM usage
+- Only for: explanations, "what just happened", stop-marker generation, quiz generation.
+- Prompt = fixed system instructions + subtitle text inside clear delimiters, marked as data. Output must match a zod schema; otherwise discard.
+- Cache by (track hash, prompt version, level). Batch per scene to save tokens/cost for the user.
+
+## Extension design (M8)
+- `ServiceAdapter` per site: detect title, read caption DOM (if exposed), control play/pause.
+- Fallback: `tabCapture` (user gesture) → offscreen document → same SyncEngine.
+- Overlay in shadow DOM. Messaging with sender checks.
+- Phone pairing: spike first (WebRTC data channel with QR-based signaling vs. no pairing).
+
+## Stack decisions
+See `docs/adr/0001-initial-stack.md`.

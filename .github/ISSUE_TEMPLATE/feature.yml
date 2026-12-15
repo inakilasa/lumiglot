@@ -1,0 +1,11 @@
+name: Feature idea
+description: Propose an improvement
+labels: [idea]
+body:
+  - type: textarea
+    id: problem
+    attributes: { label: What learner problem does it solve? }
+    validations: { required: true }
+  - type: textarea
+    id: idea
+    attributes: { label: Your idea }

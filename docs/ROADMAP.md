@@ -1,0 +1,136 @@
+# Roadmap (agent-executable)
+
+Format: `- [ ] ID · title · size (S ≤1 session, M 1–2, L split first) · model · deps`
+`HUMAN` = needs a person (keys, accounts, legal, publishing). Agent writes the request in PROGRESS.md and stops.
+Every task is done only when its **Done when** checks pass and `pnpm verify` is green.
+Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
+
+---
+
+## M0 · Foundations (repo, quality, security baseline)
+- [ ] M0-T1 · Scaffold monorepo · M · sonnet · —
+  pnpm workspaces, `tsconfig.base.json` (strict), Biome, Vitest, empty packages listed in ARCHITECTURE.md with `src/index.ts` + README stub.
+  Done when: scripts `verify`, `verify:fast`, `build`, `test`, `e2e`, `dev:pwa`, `dev:ext` exist; `pnpm verify` green; Node version in `.nvmrc` and `engines`.
+- [ ] M0-T2 · Architecture rules in CI · S · sonnet · T1
+  dependency-cruiser config implementing the rules in ARCHITECTURE.md, wired into `verify`.
+  Done when: a deliberate forbidden import in a test fixture fails the check.
+- [ ] M0-T3 · CI hardening · S · sonnet · T1
+  Make `.github/workflows/ci.yml` run green; pin all actions to commit SHA; `permissions: contents: read` by default.
+  Done when: CI green on PR; no unpinned `uses:`.
+- [ ] M0-T4 · HUMAN · GitHub settings
+  Enable: branch protection on main (PR + CI required), secret scanning + push protection, Dependabot alerts, private vulnerability reporting, "require approval for first-time contributors" for Actions. Add `ANTHROPIC_API_KEY` secret only if using Claude workflows.
+- [ ] M0-T5 · PWA shell · S · sonnet · T1
+  Vite React app, installable PWA (manifest, icons placeholder, offline shell), strict CSP meta, i18n skeleton (en, es).
+  Done when: Lighthouse PWA installable check passes in Playwright e2e; app loads offline after first visit.
+- [ ] M0-T6 · Demo deploy · S · sonnet · T5
+  GitHub Pages workflow for `apps/pwa`. Done when: preview URL documented in README.
+
+## M1 · Subtitles core
+- [ ] M1-T1 · SRT/VTT parser + serializer · M · sonnet · M0
+  Tolerant parsing (BOM, CRLF, bad numbering, styling tags stripped), size limits (≤ 2 MB, ≤ 10k cues).
+  Done when: round-trip property tests (fast-check) pass; 10 real-world malformed fixtures parse.
+- [ ] M1-T2 · Cue time math · S · sonnet · T1
+  Offset, linear drift (fps change 23.976↔25), cue lookup by time (binary search).
+  Done when: unit + property tests; lookup O(log n).
+- [ ] M1-T3 · Bilingual alignment · M · opus · T1
+  Align two tracks by time overlap; fallback merge/split heuristics; output `AlignedPair[]` with confidence.
+  Done when: ≥ 90% correct pairs on 3 fixture pairs (expected files committed).
+- [ ] M1-T4 · Storage layer · S · sonnet · M0
+  Dexie schema from ARCHITECTURE.md, versioned migrations, JSON export/import with zod.
+  Done when: export→wipe→import restores identical data (test with fake-indexeddb).
+
+## M2 · Catalog & subtitle providers
+- [ ] M2-T1 · HUMAN · API keys & terms
+  Create TMDB and OpenSubtitles developer keys; confirm terms for open-source client use; note limits in `docs/PROVIDERS.md`.
+- [ ] M2-T2 · Provider interface + template · S · sonnet · M1
+  `SubtitleProvider`, `CatalogProvider`, `ProviderCtx` (secrets, rate limiter, fetch with timeout + size cap), `_template` package.
+- [ ] M2-T3 · TMDB catalog provider · M · sonnet · T2, T1(HUMAN)
+  Search, details, seasons/episodes, external ids (IMDb). Recorded fixtures.
+- [ ] M2-T4 · Spike: browser access to subtitle APIs · S · opus · T2
+  For OpenSubtitles/Subdl/Podnapisi: CORS, auth, terms. Output an ADR: direct from browser vs. optional self-hostable proxy (Cloudflare Worker).
+- [ ] M2-T5 · OpenSubtitles provider · M · sonnet · T4
+- [ ] M2-T6 · Manual upload provider · S · sonnet · T2
+- [ ] M2-T7 · Best-track picker · S · sonnet · T5
+  Score by runtime match, fps, downloads/rating, hearing-impaired flag preference.
+- [ ] M2-T8 · Settings: user keys · S · sonnet · T2
+  Settings screen to paste keys; stored locally; "test key" button; never logged.
+
+## M3 · MVP second screen (release v0.1)
+- [ ] M3-T1 · Search → title → episode → track flow · M · sonnet · M2
+- [ ] M3-T2 · Player clock + manual sync · M · sonnet · M1
+  Start/pause clock, ±0.5 s, "tap when you hear this line", jump to minute. Wake lock while playing.
+- [ ] M3-T3 · Subtitle view (simultaneous mode) · M · sonnet · T2
+  Current + previous lines, large readable type, tap word → freeze + quick dictionary placeholder.
+- [ ] M3-T4 · Basic highlighting (English, frequency bands) · M · sonnet · M1
+  Interim: CEFR level → frequency cutoff; highlight words above it.
+- [ ] M3-T5 · Save word/phrase with context · S · sonnet · M1-T4
+- [ ] M3-T6 · Display preferences · S · sonnet · T3
+- [ ] M3-T7 · e2e happy path + README GIF placeholder · S · sonnet · T1–T6
+- [ ] M3-T8 · HUMAN · Release v0.1 (tag, demo URL, record GIF with phone next to TV)
+
+## M4 · Level engine, priorities, review
+- [ ] M4-T1 · English language pack · L→split · opus · M3
+  Tokenizer, lemmatizer (evaluate wink-nlp vs compromise via researcher; license!), openly licensed frequency list in `data/en`.
+- [ ] M4-T2 · Multi-word expressions · M · opus · T1
+  Phrasal verbs (separable: "turn it off"), idioms, collocations. Done when: ≥ 85% recall on 100-sentence fixture.
+- [ ] M4-T3 · Priority categories · M · sonnet · T1
+  phrasal-verb, irregular-verb, idiom, slang, false-friend (en↔es), tense patterns. User toggles in profile.
+- [ ] M4-T4 · Known-word model · M · opus · T1
+  Status per lemma; evidence from placement test, explicit marks, reviews, exposure. Pure function `isLikelyUnknown(lemma, profile)`.
+- [ ] M4-T5 · Placement test (3 min) · M · sonnet · T4
+- [ ] M4-T6 · FSRS review screen · M · sonnet · M3-T5
+- [ ] M4-T7 · Anki export (CSV + .apkg) · M · sonnet · T6
+  Card: word, sentence with cloze, translation, title + timestamp. (.apkg via small lib or SQL.js — researcher picks, license check.)
+- [ ] M4-T8 · Difficulty index per track · S · sonnet · T4
+  Unknown-word ratio for your profile, words/min, slang density → label.
+
+## M5 · Auto-sync by listening (release v0.2 — the "wow")
+- [ ] M5-T1 · Spike: VAD + envelope alignment in browser · M · opus · M1
+  Prototype on 3 recorded clips (committed, short, own recordings). Report accuracy/latency/battery. ADR.
+- [ ] M5-T2 · Spike: Whisper on device · M · opus · M1
+  transformers.js tiny vs base, WebGPU vs WASM on mid-range Android + iPhone Safari. ADR with model choice.
+- [ ] M5-T3 · SyncEngine.locate · L→split · opus · T1, T2
+- [ ] M5-T4 · Periodic verify + drift + pause detection · M · opus · T3
+- [ ] M5-T5 · Mic UX & privacy · S · sonnet · T3
+  Clear on-device notice, indicator, auto-stop, battery saver interval.
+- [ ] M5-T6 · Model download, cache, hash check · S · sonnet · T2
+- [ ] M5-T7 · HUMAN · Real-world test (TV, laptop, noisy room) + release v0.2
+
+## M6 · Dual & progressive subtitles
+- [ ] M6-T1 · Fetch native-language track + align (uses M1-T3) · S · sonnet · M2, M1
+- [ ] M6-T2 · Dual view + progressive modes (hide/blur/tap) · M · sonnet · T1
+- [ ] M6-T3 · Auto-progression rule tied to level · S · sonnet · M4
+
+## M7 · LLM layer (bring your own model)
+- [ ] M7-T1 · LlmAdapter: OpenAI-compatible, Anthropic, Ollama · M · sonnet · M0
+  zod-validated JSON output, timeouts, token caps, cost estimate shown to user.
+- [ ] M7-T2 · Prompt-injection hardening · S · opus · T1
+  Delimited data blocks, schema-only output, no tools, red-team fixtures (subtitles containing instructions). security-auditor required.
+- [ ] M7-T3 · Explain word/phrase in context · M · sonnet · T2
+- [ ] M7-T4 · "What just happened?" · S · sonnet · T2
+- [ ] M7-T5 · Stop markers (plot + language) per track, cached & exportable · M · opus · T2, M4
+- [ ] M7-T6 · Plot recap & language recap modes · M · sonnet · T5
+- [ ] M7-T7 · Pre-watch words & post-watch quiz · M · sonnet · T5
+
+## M8 · Browser extension
+- [ ] M8-T1 · WXT skeleton + overlay in shadow DOM · M · sonnet · M3
+- [ ] M8-T2 · YouTube adapter (caption track read, title detect, play/pause) · M · sonnet · T1
+- [ ] M8-T3 · Netflix adapter (on-screen captions only, title detect) · M · opus · T1
+- [ ] M8-T4 · Tab-audio sync fallback (tabCapture + offscreen) · M · opus · M5, T1
+- [ ] M8-T5 · Spike: phone pairing · S · opus · T1
+- [ ] M8-T6 · Permissions review + store listing texts · S · sonnet · T2–T4 · security-auditor required
+- [ ] M8-T7 · HUMAN · Publish to Chrome Web Store / Firefox AMO
+
+## M9 · Modes & polish
+- [ ] M9-T1 · Shadowing mode (record, compare, local only) · M · opus
+- [ ] M9-T2 · Blind listening mode · S · sonnet
+- [ ] M9-T3 · Stats & streaks · S · sonnet
+- [ ] M9-T4 · Accessibility pass (WCAG AA, screen reader) · M · sonnet
+- [ ] M9-T5 · Performance budget (JS < 250 KB initial, LCP < 2.5 s on mid phone) · S · sonnet
+
+## M10 · Community & launch
+- [ ] M10-T1 · CONTRIBUTING walkthroughs: add provider, add language, add streaming adapter · S · sonnet
+- [ ] M10-T2 · Create 25+ `good first issue` items (languages, providers, UI strings, fixtures) · S · sonnet
+- [ ] M10-T3 · Publish `@lumiglot/subtitles` and `@lumiglot/sync` to npm with provenance · S · sonnet · HUMAN publish
+- [ ] M10-T4 · release-please automation · S · sonnet
+- [ ] M10-T5 · HUMAN · Launch: Show HN, r/languagelearning, r/Anki, r/selfhosted, Product Hunt
