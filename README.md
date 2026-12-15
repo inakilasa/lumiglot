@@ -3,7 +3,7 @@
 **Learn a language with any film or series, on any screen.**
 Put your phone next to the TV. Lumiglot listens, syncs the subtitles by itself and shows only the words *you* need to follow the story.
 
-> 🚧 Early development. Demo, GIF and install links arrive with v0.1.
+> 🚧 Early development. **Live demo (PWA shell):** https://inakilasa.github.io/lumiglot/ — GIF and install links arrive with v0.1.
 
 ## Why
 - **Any screen**: TV, cinema, laptop, tablet. No streaming integration needed.

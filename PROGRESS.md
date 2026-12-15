@@ -1,8 +1,8 @@
 # PROGRESS (agent handoff — keep under 40 lines, overwrite, don't append forever)
 
 ## Current
-- Milestone: M0
-- Next task: M0-T6 (GitHub Pages demo deploy) — last of M0
+- Milestone: M1 (M0 done, see docs/CHANGELOG-MILESTONES.md)
+- Next task: M1-T1 (SRT/VTT parser)
 - Branch: —
 
 ## Last session (max 5 bullets)

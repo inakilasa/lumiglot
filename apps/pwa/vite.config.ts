@@ -1,10 +1,11 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { resolveBase } from "./base.ts";
 import { cspMetaTag } from "./csp.ts";
 
 export default defineConfig({
-  base: process.env.PWA_BASE ?? "/",
+  base: resolveBase(process.env.PWA_BASE),
   plugins: [
     react(),
     cspMetaTag(),

@@ -22,7 +22,7 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
 - [x] M0-T5 · PWA shell · S · sonnet · T1
   Vite React app, installable PWA (manifest, icons placeholder, offline shell), strict CSP meta, i18n skeleton (en, es).
   Done when: Lighthouse PWA installable check passes in Playwright e2e; app loads offline after first visit.
-- [ ] M0-T6 · Demo deploy · S · sonnet · T5
+- [x] M0-T6 · Demo deploy · S · sonnet · T5
   GitHub Pages workflow for `apps/pwa`. Done when: preview URL documented in README.
 
 ## M1 · Subtitles core
