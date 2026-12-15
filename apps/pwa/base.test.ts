@@ -12,10 +12,15 @@ describe("resolveBase", () => {
     expect(resolveBase(input)).toBe(expected);
   });
 
-  it.each(["lumiglot/", "/lumiglot", "https://evil.example/", "//evil.example/", "/../", "/a b/"])(
-    "rejects %j",
-    (input) => {
-      expect(() => resolveBase(input)).toThrow(/Invalid PWA_BASE/);
-    },
-  );
+  it.each([
+    "lumiglot/",
+    "/lumiglot",
+    "https://evil.example/",
+    "//evil.example/",
+    "/../",
+    "/./",
+    "/a b/",
+  ])("rejects %j", (input) => {
+    expect(() => resolveBase(input)).toThrow(/Invalid PWA_BASE/);
+  });
 });

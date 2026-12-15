@@ -5,7 +5,7 @@
  */
 export function resolveBase(value: string | undefined): string {
   if (value === undefined || value === "") return "/";
-  if (!/^\/(?:[\w.-]+\/)*$/.test(value) || value.includes("..")) {
+  if (!/^\/(?:[\w-][\w.-]*\/)*$/.test(value) || value.includes("..")) {
     throw new Error(`Invalid PWA_BASE "${value}": expected a path like "/" or "/lumiglot/"`);
   }
   return value;
