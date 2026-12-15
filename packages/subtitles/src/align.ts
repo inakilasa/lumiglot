@@ -37,6 +37,12 @@ const SKIP_COST = 0.4;
 /** Extra cost per cue beyond 1-1, so equal-quality 1-1 matches are preferred over groups. */
 const GROUP_PENALTY = 0.05;
 const DEFAULT_WINDOW_MS = 10_000;
+/**
+ * Max states per row. Time alone does not bound the band (hostile files can give thousands of
+ * cues the same timestamp), so rows are also clamped around the diagonal: total work stays
+ * O((n + 1) × MAX_BAND + m) whatever the timings.
+ */
+const MAX_BAND = 300;
 
 interface Span {
   startMs: number;
@@ -46,7 +52,9 @@ interface Span {
 function spanOf(cues: readonly Cue[], from: number, count: number, shiftMs: number): Span {
   let startMs = Number.POSITIVE_INFINITY;
   let endMs = Number.NEGATIVE_INFINITY;
-  for (const cue of cues.slice(from, from + count)) {
+  for (let index = from; index < from + count; index++) {
+    const cue = cues[index];
+    if (!cue) continue;
     startMs = Math.min(startMs, cue.startMs + shiftMs);
     endMs = Math.max(endMs, cue.endMs + shiftMs);
   }
@@ -79,8 +87,10 @@ function buildGrid(a: readonly Cue[], b: readonly Cue[], shiftMs: number, window
     const t = a[i]?.startMs ?? 0;
     while (low < m && (b[low]?.startMs ?? 0) + shiftMs < t - windowMs) low++;
     while (high < m && (b[high]?.startMs ?? 0) + shiftMs <= t + windowMs) high++;
-    lo[i] = i === 0 ? 0 : low;
-    hi[i] = Math.max(high, lo[i] ?? 0);
+    // Clamp around the diagonal; max/min of monotone sequences keep lo and hi non-decreasing.
+    const diagonal = Math.min(Math.max(Math.round((i * m) / n), low), Math.max(high, low));
+    lo[i] = i === 0 ? 0 : Math.max(low, diagonal - MAX_BAND / 2);
+    hi[i] = Math.max(Math.min(high, diagonal + MAX_BAND / 2), lo[i] ?? 0);
   }
   lo[n] = n > 0 ? (lo[n - 1] ?? 0) : 0; // after the last primary cue, trailing ones can be skipped
   hi[n] = m;
@@ -173,7 +183,7 @@ function chronological(pairs: AlignedPair[], shiftMs: number): AlignedPair[] {
  * Pair the cues of two tracks of the same video (e.g. English + Spanish) by time overlap.
  * Handles a global offset between releases, cues split or merged differently (up to 1:3 / 3:1)
  * and cues present in only one track. Both inputs must be sorted by start (as parsed).
- * Linear in track length: only cues within `windowMs` of each other are compared.
+ * Linear in track length: only cues within `windowMs` (and a bounded band) are compared.
  */
 export function alignTracks(
   primary: readonly Cue[],

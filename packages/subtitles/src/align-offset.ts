@@ -1,5 +1,8 @@
 import type { Cue } from "@lumiglot/core";
 
+/** Upper bound on compared start pairs (sampled cues × neighbours), whatever the track density. */
+const MAX_DIFFS = 100_000;
+
 export interface OffsetOptions {
   /** Largest offset considered between the two tracks. */
   maxOffsetMs: number;
@@ -35,7 +38,7 @@ function startDifferences(primary: readonly Cue[], secondary: readonly Cue[], o:
   for (const a of sample(primary, o.sampleSize)) {
     for (let j = lowerBound(secondary, a.startMs - o.maxOffsetMs); j < secondary.length; j++) {
       const b = secondary[j];
-      if (!b || b.startMs > a.startMs + o.maxOffsetMs) break;
+      if (!b || b.startMs > a.startMs + o.maxOffsetMs || diffs.length >= MAX_DIFFS) break;
       diffs.push(a.startMs - b.startMs);
     }
   }
@@ -73,5 +76,5 @@ export function estimateOffset(
     if (better) best = bin;
   }
   const near = diffs.filter((d) => Math.abs(d / o.binMs - best) <= 1);
-  return Math.round(median(near)) + 0;
+  return Math.round(median(near)) + 0; // `+ 0` turns -0 into 0
 }

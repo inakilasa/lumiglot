@@ -97,6 +97,25 @@ describe("alignTracks", () => {
   });
 });
 
+describe("hostile timings", () => {
+  it("stays bounded when 10 000 cues share one timestamp", () => {
+    const same = Array.from({ length: 10_000 }, (_, i) => cue(String(i), 0, 1000));
+    const started = performance.now();
+    const { pairs } = alignTracks(same, same);
+    expect(performance.now() - started).toBeLessThan(5000);
+    expect(pairs.flatMap((p) => p.primary)).toHaveLength(10_000);
+    expect(pairs.flatMap((p) => p.secondary)).toHaveLength(10_000);
+  });
+
+  it("tolerates inverted cues and offsets larger than the track", () => {
+    const a = [cue("a1", 5000, 1000), cue("a2", 6000, 7000)];
+    const b = [cue("b1", 0, 1000)];
+    const { pairs } = alignTracks(a, b, { offsetMs: 1_000_000 });
+    expect(pairs.flatMap((p) => p.primary)).toHaveLength(2);
+    expect(pairs.flatMap((p) => p.secondary)).toHaveLength(1);
+  });
+});
+
 describe("estimateOffset", () => {
   it("finds a constant shift between releases", () => {
     const a = [0, 3100, 7000, 8200, 12_500, 15_000].map((t, i) => cue(String(i), t, t + 900));
