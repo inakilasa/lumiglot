@@ -1,0 +1,21 @@
+{
+  "results": [
+    {
+      "file_id": 101,
+      "language": "en",
+      "release": "Demo.Film.2024.1080p.WEB",
+      "format": "srt",
+      "fps": 23.976,
+      "download_count": 1200,
+      "hearing_impaired": false,
+      "uploader": "ignored-field"
+    },
+    {
+      "file_id": 102,
+      "language": "en",
+      "release": "Demo.Film.2024.SDH",
+      "format": "vtt",
+      "hearing_impaired": true
+    }
+  ]
+}

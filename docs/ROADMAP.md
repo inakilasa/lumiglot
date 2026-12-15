@@ -42,7 +42,7 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
 ## M2 · Catalog & subtitle providers
 - [ ] M2-T1 · HUMAN · API keys & terms
   Create TMDB and OpenSubtitles developer keys; confirm terms for open-source client use; note limits in `docs/PROVIDERS.md`.
-- [ ] M2-T2 · Provider interface + template · S · sonnet · M1
+- [x] M2-T2 · Provider interface + template · S · sonnet · M1
   `SubtitleProvider`, `CatalogProvider`, `ProviderCtx` (secrets, rate limiter, fetch with timeout + size cap), `_template` package.
 - [ ] M2-T3 · TMDB catalog provider · M · sonnet · T2, T1(HUMAN)
   Search, details, seasons/episodes, external ids (IMDb). Recorded fixtures.

@@ -24,6 +24,10 @@ const expectedViolations: [rule: string, from: string][] = [
   ["packages-not-to-apps", "packages/subtitles/src/index.ts → apps/pwa/src/index.ts"],
   ["apps-not-to-other-apps", "apps/pwa/src/index.ts → apps/extension/src/index.ts"],
   ["no-circular", "packages/subtitles/src/a.ts →"],
+  [
+    "provider-plugins-isolated",
+    "packages/providers/src/a/index.ts → packages/providers/src/b/index.ts",
+  ],
 ];
 
 describe("architecture rules (dependency-cruiser)", () => {
