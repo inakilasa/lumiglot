@@ -20,3 +20,9 @@ User vocabulary & history (personal), user API keys, microphone audio, the user'
 
 ## Reporting
 See SECURITY.md (GitHub private vulnerability reporting).
+
+## PWA Content-Security-Policy (M0-T5)
+- Defined in `apps/pwa/csp.ts`, injected as a `<meta>` tag in production builds only (Vite dev needs inline code).
+- Meta CSP cannot set `frame-ancestors` or other header-only directives; static hosting (GitHub Pages) cannot add headers. Add them as HTTP headers if the app moves to a host that allows it.
+- `style-src 'self'`: no inline `style=` attributes or injected `<style>`; use CSS classes. Never add `unsafe-inline`/`unsafe-eval`.
+- `connect-src 'self'`: each external provider/LLM host is added explicitly, with an ADR.

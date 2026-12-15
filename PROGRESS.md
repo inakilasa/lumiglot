@@ -24,4 +24,5 @@
 - `.nvmrc` = 26 (dev/CI), `engines` floor >=22.
 - Actions pinned to SHAs (Dependabot groups updates); `tests/workflows.test.ts` fails on unpinned `uses:`.
 - e2e locally: host lacks Chromium libs (no sudo) → run in `mcr.microsoft.com/playwright:v1.66.0-noble` with `--network host`.
+- M0-T5 "Lighthouse PWA check" = Chrome CDP `Page.getInstallabilityErrors` (Lighthouse dropped PWA category). Locale not persisted yet → settings store later.
 - M0-T4 done by agent via `gh api`; ANTHROPIC_API_KEY secret is optional (human).

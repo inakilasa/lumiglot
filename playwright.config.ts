@@ -12,7 +12,7 @@ export default defineConfig({
   webServer: {
     command: "pnpm --filter @lumiglot/pwa build && pnpm --filter @lumiglot/pwa preview",
     url: `http://localhost:${PORT}`,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false, // always test the current build
     timeout: 120_000,
   },
 });
