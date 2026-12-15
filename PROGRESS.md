@@ -1,8 +1,8 @@
 # PROGRESS (agent handoff — keep under 40 lines, overwrite, don't append forever)
 
 ## Current
-- Milestone: M1 (M0 done, see docs/CHANGELOG-MILESTONES.md)
-- Next task: M1-T4 (Dexie storage layer) — last of M1
+- Milestone: M2 (M0, M1 done, see docs/CHANGELOG-MILESTONES.md)
+- Next task: first open task of M2 (catalog & subtitle providers)
 - Branch: —
 
 ## Last session (max 5 bullets)
@@ -10,6 +10,7 @@
 - M1-T1: `parseSubtitles`/`serializeSrt`/`serializeVtt` in packages/subtitles; `Cue` type in core.
 - M1-T2: `TimeMap` (offset/fps/two-point drift) + O(log n) cue lookup in packages/subtitles/src/timing.ts.
 - M1-T3: `alignTracks` (offset estimate + banded DP); 100% on 3 synthetic fixture pairs — validate on real tracks later.
+- M1-T4: Dexie storage in core (`openDb`, `exportBackup`, `importBackup`, zod schemas).
 
 ## Blockers (needs human)
 - —

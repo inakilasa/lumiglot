@@ -26,3 +26,7 @@ See SECURITY.md (GitHub private vulnerability reporting).
 - Meta CSP cannot set `frame-ancestors` or other header-only directives; static hosting (GitHub Pages) cannot add headers. Add them as HTTP headers if the app moves to a host that allows it.
 - `style-src 'self'`: no inline `style=` attributes or injected `<style>`; use CSS classes. Never add `unsafe-inline`/`unsafe-eval`.
 - `connect-src 'self'`: each external provider/LLM host is added explicitly, with an ADR.
+
+## Backups (M1-T4)
+- Backup files are untrusted: apps refuse files over `MAX_BACKUP_BYTES` (50 MB) before `JSON.parse`; `importBackup` validates with zod (row caps, total cue budget, unique ids, references, bounded JSON without `__proto__`/`constructor`/`prototype` keys) and writes in one transaction.
+- `BackupError` carries paths and messages only, never the invalid values.

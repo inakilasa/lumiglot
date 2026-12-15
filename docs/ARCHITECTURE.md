@@ -61,6 +61,7 @@ interface SyncEngine {
 - `cards` (FSRS state per saved item)
 - `tracks` (cached subtitle tracks) · `analyses` (cached LLM stop markers per track hash)
 - Export/import everything as one JSON file (backup + portability).
+- Implemented in `packages/core/src/storage` (M1-T4, tested with fake-indexeddb): zod schema per table, `SCHEMA_VERSIONS` for migrations, IndexedDB injected (`openDb({ indexedDB, IDBKeyRange })`) so core stays DOM-free.
 
 ## Sync design (M5)
 1. Mic → 16 kHz mono → speech/silence envelope (WebRTC-style VAD).

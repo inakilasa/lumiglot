@@ -35,7 +35,7 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
 - [x] M1-T3 · Bilingual alignment · M · opus · T1
   Align two tracks by time overlap; fallback merge/split heuristics; output `AlignedPair[]` with confidence.
   Done when: ≥ 90% correct pairs on 3 fixture pairs (expected files committed).
-- [ ] M1-T4 · Storage layer · S · sonnet · M0
+- [x] M1-T4 · Storage layer · S · sonnet · M0
   Dexie schema from ARCHITECTURE.md, versioned migrations, JSON export/import with zod.
   Done when: export→wipe→import restores identical data (test with fake-indexeddb).
 

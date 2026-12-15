@@ -6,3 +6,10 @@
 - CI hardened: every action pinned to a commit SHA, read-only default permissions, tests guard both; CodeQL, Scorecard, Dependabot.
 - Installable offline PWA shell with strict CSP and en/es i18n; e2e checks installability, offline and CSP.
 - Demo deployed to GitHub Pages: https://inakilasa.github.io/lumiglot/ · repo settings (protection, secret scanning, PVR) applied via API.
+
+## M1 · Subtitles core — 2026-12-15
+- Tolerant SRT/VTT parser + serializer with hard limits (2 MB, 10k cues), linear-time regexes; 10 malformed fixtures + fast-check round-trips.
+- Cue time math: offset, fps drift (23.976↔25), two-point drift fit, O(log n) lookup.
+- Bilingual alignment: offset estimation + banded Gale–Church DP (1:1…1:3), 100% on 3 synthetic fixture pairs, bounded on hostile timings.
+- Storage: Dexie schema (6 tables) with zod validation, versioned migrations, export/import tested with fake-indexeddb.
+- `Cue` and storage types now live in `@lumiglot/core`.
