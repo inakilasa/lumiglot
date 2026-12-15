@@ -1,0 +1,9 @@
+{
+  "name": "@lumiglot/pwa",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node -e \"console.error('PWA not scaffolded yet (M0-T5)');process.exit(1)\""
+  }
+}

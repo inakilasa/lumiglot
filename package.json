@@ -1,0 +1,30 @@
+{
+  "name": "lumiglot",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev:pwa": "pnpm --filter @lumiglot/pwa dev",
+    "dev:ext": "pnpm --filter @lumiglot/extension dev",
+    "build": "pnpm -r --if-present build",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "vitest run",
+    "e2e": "playwright test --pass-with-no-tests",
+    "verify": "pnpm typecheck && pnpm lint && pnpm test",
+    "verify:fast": "pnpm typecheck && pnpm lint && vitest run --changed main"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@playwright/test": "1.66.0",
+    "@types/node": "26.6.12",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

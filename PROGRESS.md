@@ -2,11 +2,13 @@
 
 ## Current
 - Milestone: M0
-- Next task: M0-T1
+- Next task: M0-T2 (dependency-cruiser) — then T3, T5, T6 (T4 HUMAN, mostly done by agent)
 - Branch: —
 
 ## Last session (max 5 bullets)
-- —
+- M0-T1: pnpm monorepo, TS 7.0.2 strict, Biome 2.6 (`preset`), Vitest 5.1, Playwright 1.66 config.
+- Project renamed CineLingo → Lumiglot; repo inakilasa/lumiglot; protection/security set via `gh api`.
+- Security-review workflow skips (green) when ANTHROPIC_API_KEY is absent.
 
 ## Blockers (needs human)
 - —
@@ -15,4 +17,8 @@
 - ADR-0001 stack
 
 ## Notes for next session (max 5 bullets)
-- —
+- `verify` still lacks dependency rules → add `deps` script in M0-T2.
+- Biome ignores `*.md` and `.claude/**` (docs/agent infra not reformatted).
+- `.nvmrc` = 26 (dev/CI), `engines` floor >=22.
+- M0-T3 todo: pin SHAs, claude.yml least-privilege + persist-credentials:false, `onlyBuiltDependencies`, `pnpm audit`.
+- `e2e` uses `--pass-with-no-tests`; `e2e/` dir created in M0-T5.

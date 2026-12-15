@@ -8,7 +8,7 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
 ---
 
 ## M0 · Foundations (repo, quality, security baseline)
-- [ ] M0-T1 · Scaffold monorepo · M · sonnet · —
+- [x] M0-T1 · Scaffold monorepo · M · sonnet · —
   pnpm workspaces, `tsconfig.base.json` (strict), Biome, Vitest, empty packages listed in ARCHITECTURE.md with `src/index.ts` + README stub.
   Done when: scripts `verify`, `verify:fast`, `build`, `test`, `e2e`, `dev:pwa`, `dev:ext` exist; `pnpm verify` green; Node version in `.nvmrc` and `engines`.
 - [ ] M0-T2 · Architecture rules in CI · S · sonnet · T1

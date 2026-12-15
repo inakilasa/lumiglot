@@ -1,4 +1,5 @@
 # AI security review on PRs from branches of THIS repo only (the action is not hardened against prompt injection).
+# Skips cleanly (green) when the ANTHROPIC_API_KEY secret is not configured.
 name: Security review
 on: pull_request
 permissions:
@@ -9,9 +10,20 @@ jobs:
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with: { ref: "${{ github.event.pull_request.head.sha }}", fetch-depth: 2 }
-      - uses: anthropics/claude-code-security-review@main # M0-T3: pin to SHA
+      - id: key
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -n "$ANTHROPIC_API_KEY" ]; then echo "present=true" >> "$GITHUB_OUTPUT"
+          else echo "present=false" >> "$GITHUB_OUTPUT"; echo "::notice::ANTHROPIC_API_KEY not set; AI security review skipped."; fi
+      - if: steps.key.outputs.present == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - if: steps.key.outputs.present == 'true'
+        uses: anthropics/claude-code-security-review@main # M0-T3: pin to SHA
         with:
           comment-pr: true
           claude-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
