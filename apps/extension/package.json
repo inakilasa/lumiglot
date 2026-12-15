@@ -1,0 +1,9 @@
+{
+  "name": "@lumiglot/extension",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node -e \"console.error('Extension not scaffolded yet (M8)');process.exit(1)\""
+  }
+}
