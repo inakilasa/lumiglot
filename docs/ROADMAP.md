@@ -40,15 +40,17 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
   Done when: export→wipe→import restores identical data (test with fake-indexeddb).
 
 ## M2 · Catalog & subtitle providers
-- [ ] M2-T1 · HUMAN · API keys & terms
+- [x] M2-T1 · HUMAN · API keys & terms
   Create TMDB and OpenSubtitles developer keys; confirm terms for open-source client use; note limits in `docs/PROVIDERS.md`.
 - [x] M2-T2 · Provider interface + template · S · sonnet · M1
   `SubtitleProvider`, `CatalogProvider`, `ProviderCtx` (secrets, rate limiter, fetch with timeout + size cap), `_template` package.
 - [ ] M2-T3 · TMDB catalog provider · M · sonnet · T2, T1(HUMAN)
   Search, details, seasons/episodes, external ids (IMDb). Recorded fixtures.
-- [ ] M2-T4 · Spike: browser access to subtitle APIs · S · opus · T2
+- [x] M2-T4 · Spike: browser access to subtitle APIs · S · opus · T2
   For OpenSubtitles/Subdl/Podnapisi: CORS, auth, terms. Output an ADR: direct from browser vs. optional self-hostable proxy (Cloudflare Worker).
-- [ ] M2-T5 · OpenSubtitles provider · M · sonnet · T4
+- [ ] M2-T4b · Lumiglot relay (Cloudflare Worker) · S · sonnet · T4
+  Stateless OpenSubtitles relay per ADR-0002: host/path allowlist, CORS allowlist, no keys, no logs, size cap. Deploy = maintainer.
+- [ ] M2-T5 · OpenSubtitles provider · M · sonnet · T4b
 - [ ] M2-T6 · Manual upload provider · S · sonnet · T2
 - [ ] M2-T7 · Best-track picker · S · sonnet · T5
   Score by runtime match, fps, downloads/rating, hearing-impaired flag preference.
