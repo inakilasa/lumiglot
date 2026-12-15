@@ -32,6 +32,18 @@ const cues = fc
       })),
   );
 
+// Random input biased towards the tokens the parser reacts to.
+const subtitleLikeNoise = fc
+  .array(
+    fc.oneof(
+      fc.constantFrom("-->", "00:00:01,000", "01:02.5", "1", "\n", "\r\n", "\n\n", " ", "<", ">"),
+      fc.constantFrom("{\\", "}", "&amp;", "WEBVTT", "NOTE", "\uFEFF", "99:99:99,999", ":"),
+      fc.string({ unit: "binary", maxLength: 8 }),
+    ),
+    { maxLength: 200 },
+  )
+  .map((parts) => parts.join(""));
+
 describe("round-trip (property-based)", () => {
   it("parse(serializeSrt(cues)) equals cues", () => {
     fc.assert(
@@ -53,14 +65,30 @@ describe("round-trip (property-based)", () => {
     );
   });
 
-  it("VTT escapes markup characters so they survive as text", () => {
-    const input: Cue[] = [{ id: "1", startMs: 0, endMs: 1000, text: "Tom & Jerry <3 > 2" }];
-    expect(parseSubtitles(serializeVtt(input)).cues).toEqual(input);
+  it.each([serializeSrt, serializeVtt])("%o escapes markup characters", (serialize) => {
+    const input: Cue[] = [
+      { id: "1", startMs: 0, endMs: 1000, text: "x < y and y > z &amp; Tom & Jerry" },
+    ];
+    expect(parseSubtitles(serialize(input)).cues).toEqual(input);
   });
+
+  it.each([serializeSrt, serializeVtt])(
+    "%o keeps text with blank lines or arrows in one cue",
+    (serialize) => {
+      const input: Cue[] = [
+        { id: "1", startMs: 0, endMs: 1000, text: "first\n\n00:00:05,000 --> 00:00:06,000\nlast" },
+        { id: "2", startMs: 2000, endMs: 3000, text: "next" },
+      ];
+      expect(parseSubtitles(serialize(input)).cues.map((cue) => cue.text)).toEqual([
+        "first\n00:00:05,000 -> 00:00:06,000\nlast",
+        "next",
+      ]);
+    },
+  );
 
   it("never throws anything but SubtitleParseError on arbitrary input", () => {
     fc.assert(
-      fc.property(fc.string({ unit: "binary", maxLength: 500 }), (input) => {
+      fc.property(subtitleLikeNoise, (input) => {
         try {
           parseSubtitles(input);
         } catch (error) {

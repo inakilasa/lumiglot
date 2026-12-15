@@ -28,7 +28,15 @@ export function cleanCueText(lines: readonly string[]): string {
     )
     .filter((line) => line !== "")
     .join("\n");
-  return text.slice(0, SUBTITLE_LIMITS.maxCueTextChars);
+  return truncate(text, SUBTITLE_LIMITS.maxCueTextChars);
+}
+
+/** Cut to `max` UTF-16 units without leaving half of a surrogate pair at the end. */
+function truncate(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const last = cut.charCodeAt(cut.length - 1);
+  return last >= 0xd800 && last <= 0xdbff ? cut.slice(0, -1) : cut;
 }
 
 /** Strip BOM and normalise CRLF / lone CR line endings to LF. */

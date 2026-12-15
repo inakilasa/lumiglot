@@ -28,6 +28,12 @@ describe("limits on untrusted input", () => {
     expect(cue?.text).toHaveLength(SUBTITLE_LIMITS.maxCueTextChars);
   });
 
+  it("does not split a surrogate pair when truncating", () => {
+    const text = `${"a".repeat(SUBTITLE_LIMITS.maxCueTextChars - 1)}😀`;
+    const [cue] = parseSubtitles(`1\n00:00:01,000 --> 00:00:02,000\n${text}\n`).cues;
+    expect(cue?.text).toBe("a".repeat(SUBTITLE_LIMITS.maxCueTextChars - 1));
+  });
+
   it("reports files without cues", () => {
     expect(() => parseSubtitles("just some text\n")).toThrow(
       expect.objectContaining({ code: "no-cues" }),

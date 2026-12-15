@@ -24,7 +24,7 @@ data/<iso>/     frequency lists, MWE lists (gz) + SOURCE.md license
 ```
 Dependency rules (enforced by dependency-cruiser in `pnpm verify`, see `.dependency-cruiser.cjs`): `core` imports nothing internal; `apps/*` may import any package but not each other; packages never import apps; no cycles; every import resolves.
 
-## Key interfaces (sketch — implement in M1/M2)
+## Key interfaces (sketch — implement in M1/M2; `Cue` lives in `@lumiglot/core` since M1-T1)
 ```ts
 interface Cue { id: string; startMs: number; endMs: number; text: string }
 interface SubtitleTrack { lang: string; cues: Cue[]; source: ProviderRef }

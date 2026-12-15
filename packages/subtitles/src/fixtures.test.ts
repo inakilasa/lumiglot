@@ -37,6 +37,12 @@ describe("real-world malformed fixtures", () => {
     ]);
   });
 
+  it("03b a numeric last line before an unseparated cue is read as an index (known ambiguity)", () => {
+    const input =
+      "1\n00:00:01,000 --> 00:00:02,000\nThe year was\n1984\n00:00:03,000 --> 00:00:04,000\nNext\n";
+    expect(parseSubtitles(input).cues.map((cue) => cue.text)).toEqual(["The year was", "Next"]);
+  });
+
   it("04 extra blank lines and whitespace", () => {
     expect(texts("04-extra-blank-lines.srt")).toEqual(["Too much space.", "Indented text here."]);
   });

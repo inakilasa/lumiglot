@@ -56,6 +56,7 @@ function scanCues(lines: readonly string[]): Omit<Cue, "id">[] {
     const timing = parseTimingLine(line);
     if (timing) {
       // Missing blank line before the next cue: its index number ended up in our text.
+      // Ambiguous by nature: a cue whose last line is only a number ("1984") loses it here.
       if (current && INDEX_LINE.test(current.lines.at(-1) ?? "")) current.lines.pop();
       flush();
       current = { ...timing, lines: [] };
@@ -80,7 +81,10 @@ export function detectFormat(input: string): SubtitleFormat {
  */
 export function parseSubtitles(input: string): ParsedSubtitles {
   if (input.length > SUBTITLE_LIMITS.maxChars) {
-    throw new SubtitleParseError("too-large", "Subtitle file is larger than 2 MB");
+    throw new SubtitleParseError(
+      "too-large",
+      `Subtitle file is longer than ${SUBTITLE_LIMITS.maxChars} characters`,
+    );
   }
   const format = detectFormat(input);
   const cues = scanCues(normaliseNewlines(input).split("\n"))
