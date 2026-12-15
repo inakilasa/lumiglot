@@ -40,8 +40,14 @@ describe("time maps", () => {
     expect(mapTime(3_452_544, fpsTimeMap(25, 23.976))).toBe(hourMs);
   });
 
-  it("rejects non-positive frame rates", () => {
+  it("rejects invalid frame rates and offsets", () => {
     expect(() => fpsTimeMap(0, 25)).toThrow(RangeError);
+    expect(() => fpsTimeMap(Number.POSITIVE_INFINITY, 25)).toThrow(RangeError);
+    expect(() => offsetTimeMap(Number.NaN)).toThrow(RangeError);
+  });
+
+  it("never produces -0", () => {
+    expect(Object.is(mapTime(0, offsetTimeMap(-0.4)), 0)).toBe(true);
   });
 
   it("fits offset + drift from two sync points", () => {

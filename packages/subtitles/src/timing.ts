@@ -9,6 +9,7 @@ export interface TimeMap {
 export const IDENTITY_TIME_MAP: TimeMap = { scale: 1, offsetMs: 0 };
 
 export function offsetTimeMap(offsetMs: number): TimeMap {
+  if (!Number.isFinite(offsetMs)) throw new RangeError("Offset must be a finite number");
   return { scale: 1, offsetMs };
 }
 
@@ -17,7 +18,8 @@ export function offsetTimeMap(offsetMs: number): TimeMap {
  * PAL speed-up): the same frame comes earlier in the faster video, so times scale by from/to.
  */
 export function fpsTimeMap(fromFps: number, toFps: number): TimeMap {
-  if (!(fromFps > 0 && toFps > 0)) throw new RangeError("Frame rates must be positive");
+  const valid = (fps: number) => Number.isFinite(fps) && fps > 0;
+  if (!(valid(fromFps) && valid(toFps))) throw new RangeError("Frame rates must be positive");
   return { scale: fromFps / toFps, offsetMs: 0 };
 }
 
@@ -28,12 +30,14 @@ export function timeMapFromPoints(
 ): TimeMap {
   if (a.sourceMs === b.sourceMs) throw new RangeError("Sync points need different source times");
   const scale = (b.targetMs - a.targetMs) / (b.sourceMs - a.sourceMs);
-  if (!(scale > 0)) throw new RangeError("Sync points must keep time moving forward");
+  if (!(Number.isFinite(scale) && scale > 0)) {
+    throw new RangeError("Sync points must keep time moving forward");
+  }
   return { scale, offsetMs: a.targetMs - a.sourceMs * scale };
 }
 
 export function mapTime(ms: number, map: TimeMap): number {
-  return Math.round(ms * map.scale + map.offsetMs);
+  return Math.round(ms * map.scale + map.offsetMs) + 0; // + 0 turns -0 into 0
 }
 
 /** New cues with corrected times. Cues that end before 0 are dropped; starts clamp to 0. */
@@ -54,6 +58,7 @@ export function lastStartedCueIndex(cues: readonly Cue[], timeMs: number): numbe
   let found = -1;
   while (low <= high) {
     const mid = (low + high) >>> 1;
+    // `mid` is always in range; the fallback only satisfies noUncheckedIndexedAccess.
     if ((cues[mid]?.startMs ?? Number.POSITIVE_INFINITY) <= timeMs) {
       found = mid;
       low = mid + 1;
@@ -66,7 +71,7 @@ export function lastStartedCueIndex(cues: readonly Cue[], timeMs: number): numbe
 
 /**
  * Index of the cue on screen at `timeMs`: the latest-started cue that has not ended, or -1.
- * O(log n). With overlapping cues, an earlier long cue hidden behind a later one is not returned.
+ * `endMs` is inclusive. O(log n). With overlapping cues, an earlier long cue hidden behind a later one is not returned.
  */
 export function activeCueIndex(cues: readonly Cue[], timeMs: number): number {
   const index = lastStartedCueIndex(cues, timeMs);
