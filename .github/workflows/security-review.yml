@@ -18,7 +18,10 @@ jobs:
           else echo "present=false" >> "$GITHUB_OUTPUT"; echo "::notice::ANTHROPIC_API_KEY not set; AI security review skipped."; fi
       - if: steps.key.outputs.present == 'true'
         uses: actions/checkout@v4
-        with: { ref: "${{ github.event.pull_request.head.sha }}", fetch-depth: 2, persist-credentials: false }
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 2
+          persist-credentials: false
       - if: steps.key.outputs.present == 'true'
         uses: anthropics/claude-code-security-review@main # M0-T3: pin to SHA
         with:
