@@ -35,6 +35,13 @@ interface SubtitleProvider {
   download(c: SubtitleCandidate, ctx: ProviderCtx): Promise<string>; // raw srt/vtt, size-limited
 }
 
+interface CatalogProvider {
+  id: string;
+  search(query: string, ctx: ProviderCtx): Promise<CatalogItem[]>;
+  details(item: { id: string; kind: "movie" | "series" }, ctx: ProviderCtx): Promise<CatalogDetails>; // imdbId, runtime, seasons
+  episodes(seriesId: string, season: number, ctx: ProviderCtx): Promise<CatalogEpisode[]>;
+}
+
 interface LanguagePack {
   iso: string;
   tokenize(text: string): Token[];

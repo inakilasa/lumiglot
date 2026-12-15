@@ -44,8 +44,8 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
   Create TMDB and OpenSubtitles developer keys; confirm terms for open-source client use; note limits in `docs/PROVIDERS.md`.
 - [x] M2-T2 · Provider interface + template · S · sonnet · M1
   `SubtitleProvider`, `CatalogProvider`, `ProviderCtx` (secrets, rate limiter, fetch with timeout + size cap), `_template` package.
-- [ ] M2-T3 · TMDB catalog provider · M · sonnet · T2, T1(HUMAN)
-  Search, details, seasons/episodes, external ids (IMDb). Recorded fixtures.
+- [x] M2-T3 · TMDB catalog provider · M · sonnet · T2, T1(HUMAN)
+  Search, details, seasons/episodes, external ids (IMDb). Recorded fixtures (hand-written from the OpenAPI spec for now; re-record with a real token later).
 - [x] M2-T4 · Spike: browser access to subtitle APIs · S · opus · T2
   For OpenSubtitles/Subdl/Podnapisi: CORS, auth, terms. Output an ADR: direct from browser vs. optional self-hostable proxy (Cloudflare Worker).
 - [ ] M2-T4b · Lumiglot relay (Cloudflare Worker) · S · sonnet · T4
@@ -55,7 +55,7 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
 - [ ] M2-T7 · Best-track picker · S · sonnet · T5
   Score by runtime match, fps, downloads/rating, hearing-impaired flag preference.
 - [ ] M2-T8 · Settings: user keys · S · sonnet · T2
-  Settings screen to paste keys; stored locally; "test key" button; never logged.
+  Settings screen to paste keys; stored locally; "test key" button; never logged. Show the TMDB attribution notice (docs/PROVIDERS.md).
 
 ## M3 · MVP second screen (release v0.1)
 - [ ] M3-T1 · Search → title → episode → track flow · M · sonnet · M2

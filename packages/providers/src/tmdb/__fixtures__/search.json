@@ -1,0 +1,40 @@
+{
+  "page": 1,
+  "results": [
+    {
+      "adult": false,
+      "id": 603,
+      "media_type": "movie",
+      "title": "The Matrix",
+      "original_title": "The Matrix",
+      "release_date": "1999-03-31",
+      "popularity": 90.1,
+      "overview": "Set in the 22nd century..."
+    },
+    {
+      "adult": false,
+      "id": 1396,
+      "media_type": "tv",
+      "name": "Breaking Bad",
+      "original_name": "Breaking Bad",
+      "first_air_date": "2008-01-20",
+      "origin_country": ["US"]
+    },
+    {
+      "adult": false,
+      "id": 6384,
+      "media_type": "person",
+      "name": "Keanu Reeves",
+      "known_for_department": "Acting"
+    },
+    {
+      "adult": false,
+      "id": 999999,
+      "media_type": "movie",
+      "title": "Untitled Project",
+      "release_date": ""
+    }
+  ],
+  "total_pages": 1,
+  "total_results": 4
+}

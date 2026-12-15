@@ -2,7 +2,7 @@
 
 ## Current
 - Milestone: M2 (M0, M1 done, see docs/CHANGELOG-MILESTONES.md)
-- Next task: M2-T3 (TMDB), then T4b relay, T5, T6, T7, T8
+- Next task: M2-T4b relay, then T5, T6, T7, T8
 - Branch: —
 
 ## Last session (max 5 bullets)
@@ -11,6 +11,7 @@
 - M1-T2: `TimeMap` (offset/fps/two-point drift) + O(log n) cue lookup in packages/subtitles/src/timing.ts.
 - M1-T3: `alignTracks` (offset estimate + banded DP); 100% on 3 synthetic fixture pairs — validate on real tracks later.
 - M1-T4: Dexie storage in core (`openDb`, `exportBackup`, `importBackup`, zod schemas).
+- M2-T3: TMDB catalog provider (search/details/episodes), `CatalogProvider.episodes`, error code `invalid-request`.
 - M2-T2: provider interfaces + `createProviderContext` (HTTPS allowlist, timeout, size cap, limiter) in core; `_template` plugin; docs/PROVIDERS.md.
 
 ## Blockers (needs human)

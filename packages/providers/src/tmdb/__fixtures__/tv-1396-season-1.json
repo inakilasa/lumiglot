@@ -1,0 +1,25 @@
+{
+  "_id": "52542282760ee313280017f9",
+  "air_date": "2008-01-20",
+  "name": "Season 1",
+  "season_number": 1,
+  "episodes": [
+    {
+      "air_date": "2008-01-20",
+      "episode_number": 1,
+      "id": 62085,
+      "name": "Pilot",
+      "runtime": 59,
+      "season_number": 1,
+      "still_path": "/x.jpg"
+    },
+    {
+      "air_date": "2008-01-27",
+      "episode_number": 2,
+      "id": 62086,
+      "name": "Cat's in the Bag...",
+      "runtime": null,
+      "season_number": 1
+    }
+  ]
+}
