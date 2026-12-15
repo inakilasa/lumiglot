@@ -3,3 +3,14 @@ export { SUBTITLE_LIMITS, type SubtitleErrorCode, SubtitleParseError } from "./l
 export { detectFormat, type ParsedSubtitles, parseSubtitles, type SubtitleFormat } from "./parse";
 export { serializeSrt, serializeVtt } from "./serialize";
 export { formatTimestamp, parseTimestamp } from "./timestamp";
+export {
+  activeCueIndex,
+  applyTimeMap,
+  fpsTimeMap,
+  IDENTITY_TIME_MAP,
+  lastStartedCueIndex,
+  mapTime,
+  offsetTimeMap,
+  type TimeMap,
+  timeMapFromPoints,
+} from "./timing";
