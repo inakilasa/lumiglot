@@ -2,9 +2,12 @@ export {
   BACKUP_FORMAT,
   BACKUP_VERSION,
   type Backup,
+  BackupError,
   backupSchema,
   exportBackup,
   importBackup,
+  MAX_BACKUP_BYTES,
+  parseBackup,
   wipe,
 } from "./backup";
 export {
@@ -16,4 +19,20 @@ export {
   TABLE_NAMES,
   type TableName,
 } from "./db";
-export * from "./schema";
+export { JSON_LIMITS } from "./json-value";
+export {
+  type Analysis,
+  analysisSchema,
+  type Card,
+  CEFR_LEVELS,
+  cardSchema,
+  type Lexeme,
+  lexemeSchema,
+  type Profile,
+  profileSchema,
+  type SavedItem,
+  type StoredTrack,
+  savedItemSchema,
+  type TitleRef,
+  trackSchema,
+} from "./schema";

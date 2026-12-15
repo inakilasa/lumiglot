@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { boundedJson } from "./json-value";
 
 // Every record stored in IndexedDB or read from a backup file is validated with these schemas.
 // Limits keep a hostile backup from exhausting memory.
@@ -78,7 +79,7 @@ export const analysisSchema = z.object({
   trackId: id,
   promptVersion: z.number().int().positive(),
   level: z.enum(CEFR_LEVELS),
-  data: z.json(),
+  data: boundedJson,
   createdAt: timestamp,
 });
 

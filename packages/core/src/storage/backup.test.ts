@@ -1,8 +1,9 @@
 import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
 import fc from "fast-check";
 import { afterEach, describe, expect, it } from "vitest";
-import { exportBackup, importBackup, wipe } from "./backup";
+import { type Backup, BackupError, exportBackup, importBackup, parseBackup, wipe } from "./backup";
 import { type LumiglotDb, openDb, SCHEMA_VERSIONS } from "./db";
+import { JSON_LIMITS } from "./json-value";
 
 const open = (): LumiglotDb => openDb({ indexedDB: new IDBFactory(), IDBKeyRange }, "test");
 const now = () => 1_700_000_000_000;
@@ -114,6 +115,79 @@ describe("storage backup", () => {
       }),
       { numRuns: 50 },
     );
+  });
+});
+
+describe("hostile backups", () => {
+  async function seededBackup() {
+    const db = open();
+    opened.push(db);
+    await seed(db);
+    return { db, backup: structuredClone(await exportBackup(db, now)) };
+  }
+
+  it.each([
+    [
+      "deep analysis data",
+      (b: Backup) => {
+        let deep: unknown = 1;
+        for (let i = 0; i < 10_000; i++) deep = [deep];
+        (b.tables.analyses[0] as { data: unknown }).data = deep;
+      },
+    ],
+    [
+      "huge analysis data",
+      (b: Backup) => {
+        (b.tables.analyses[0] as { data: unknown }).data = "x".repeat(JSON_LIMITS.maxChars + 1);
+      },
+    ],
+    [
+      "__proto__ key",
+      (b: Backup) => {
+        (b.tables.analyses[0] as { data: unknown }).data = JSON.parse(
+          '{"__proto__": {"polluted": true}}',
+        );
+      },
+    ],
+    [
+      "duplicate ids",
+      (b: Backup) => {
+        b.tables.lexemes.push({ ...(b.tables.lexemes[0] as Backup["tables"]["lexemes"][number]) });
+      },
+    ],
+    [
+      "card without saved item",
+      (b: Backup) => {
+        b.tables.saved = [];
+      },
+    ],
+    [
+      "analysis without track",
+      (b: Backup) => {
+        b.tables.tracks = [];
+      },
+    ],
+  ])("rejects %s and keeps existing data", async (_name, corrupt) => {
+    const { db, backup } = await seededBackup();
+    const before = await exportBackup(db, now);
+    corrupt(backup);
+    await expect(importBackup(db, backup)).rejects.toThrow(BackupError);
+    expect(await exportBackup(db, now)).toEqual(before);
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+  });
+
+  it("error messages do not echo user content", () => {
+    try {
+      parseBackup({
+        format: "lumiglot-backup",
+        version: 1,
+        exportedAt: 0,
+        tables: { profiles: [{ id: "secret-text" }] },
+      });
+      expect.unreachable();
+    } catch (error) {
+      expect(String(error)).not.toContain("secret-text");
+    }
   });
 });
 
