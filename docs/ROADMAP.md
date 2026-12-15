@@ -14,7 +14,7 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
 - [x] M0-T2 · Architecture rules in CI · S · sonnet · T1
   dependency-cruiser config implementing the rules in ARCHITECTURE.md, wired into `verify`.
   Done when: a deliberate forbidden import in a test fixture fails the check.
-- [ ] M0-T3 · CI hardening · S · sonnet · T1
+- [x] M0-T3 · CI hardening · S · sonnet · T1
   Make `.github/workflows/ci.yml` run green; pin all actions to commit SHA; `permissions: contents: read` by default.
   Done when: CI green on PR; no unpinned `uses:`.
 - [ ] M0-T4 · HUMAN · GitHub settings
