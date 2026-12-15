@@ -1,7 +1,6 @@
 export { createProviderContext, type ProviderContextOptions } from "./context";
 export { ProviderError, type ProviderErrorCode } from "./errors";
 export { createRateLimiter, type RateLimiter, type RateLimiterOptions } from "./rate-limiter";
-export { type FakeCall, type FakeRoute, fakeFetch } from "./testing";
 export type {
   CatalogDetails,
   CatalogItem,

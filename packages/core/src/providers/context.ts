@@ -4,9 +4,9 @@ import { createRateLimiter, type RateLimiter } from "./rate-limiter";
 import type { FetchLike, ProviderCtx, ProviderInfo, ProviderRequest } from "./types";
 
 export interface ProviderContextOptions {
-  provider: Pick<ProviderInfo, "id" | "hosts">;
+  provider: Pick<ProviderInfo, "id" | "hosts" | "secrets">;
   fetch: FetchLike;
-  /** Looks up a user-supplied secret for this provider (local storage in the app). */
+  /** Looks up a user-supplied secret (local storage in the app). Only declared names are asked. */
   readSecret: (name: string) => string | undefined;
   timeoutMs?: number;
   maxBytes?: number;
@@ -28,7 +28,8 @@ function checkUrl(raw: string, providerId: string, hosts: readonly string[]): UR
   } catch {
     throw new ProviderError("host-not-allowed", providerId, "Invalid URL");
   }
-  if (url.protocol !== "https:" || !hosts.includes(url.hostname) || url.username || url.password) {
+  const plain = url.port === "" && !url.username && !url.password;
+  if (url.protocol !== "https:" || !hosts.includes(url.hostname) || !plain) {
     throw new ProviderError(
       "host-not-allowed",
       providerId,
@@ -36,6 +37,13 @@ function checkUrl(raw: string, providerId: string, hosts: readonly string[]): UR
     );
   }
   return url;
+}
+
+/** A positive finite byte limit, or Infinity (no extra limit) when absent or invalid. */
+function validLimit(value: number | undefined): number {
+  return value !== undefined && Number.isFinite(value) && value > 0
+    ? value
+    : Number.POSITIVE_INFINITY;
 }
 
 function statusError(status: number, providerId: string, url: URL): ProviderError {
@@ -84,14 +92,13 @@ async function readCapped(
 export function createProviderContext(options: ProviderContextOptions): ProviderCtx {
   const { id, hosts } = options.provider;
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const configuredMax = validLimit(options.maxBytes);
+  const contextMaxBytes = Number.isFinite(configuredMax) ? configuredMax : DEFAULT_MAX_BYTES;
   const limiter = options.limiter ?? createRateLimiter({ minIntervalMs: 0 });
 
   async function send(request: ProviderRequest): Promise<string> {
     const url = checkUrl(request.url, id, hosts);
-    const maxBytes = Math.min(
-      request.maxBytes ?? Number.POSITIVE_INFINITY,
-      options.maxBytes ?? DEFAULT_MAX_BYTES,
-    );
+    const maxBytes = Math.min(validLimit(request.maxBytes), contextMaxBytes);
     const tooLarge = (): never => {
       throw new ProviderError(
         "too-large",
@@ -112,9 +119,13 @@ export function createProviderContext(options: ProviderContextOptions): Provider
         url.href,
         request.body === undefined ? init : { ...init, body: request.body },
       );
-      if (response.status < 200 || response.status > 299)
-        throw statusError(response.status, id, url);
-      if (Number(response.headers.get("content-length") ?? 0) > maxBytes) tooLarge();
+      const ok = response.status >= 200 && response.status <= 299;
+      const declaredBytes = Number(response.headers.get("content-length") ?? 0);
+      if (!ok || declaredBytes > maxBytes) {
+        await response.body?.cancel(); // release the connection
+        if (!ok) throw statusError(response.status, id, url);
+        tooLarge();
+      }
       return await readCapped(response.body, maxBytes, tooLarge);
     } catch (error) {
       if (error instanceof ProviderError) throw error;
@@ -132,6 +143,10 @@ export function createProviderContext(options: ProviderContextOptions): Provider
 
   return {
     getSecret(name) {
+      // A plugin only ever sees the keys it declared, so it cannot send another provider's key.
+      if (!options.provider.secrets.includes(name)) {
+        throw new ProviderError("missing-key", id, `Undeclared key "${name}"`);
+      }
       const value = options.readSecret(name);
       if (!value) throw new ProviderError("missing-key", id, `Missing user key "${name}"`);
       return value;

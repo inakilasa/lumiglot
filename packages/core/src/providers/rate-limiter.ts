@@ -1,5 +1,8 @@
 export interface RateLimiter {
-  /** Runs `task` once its turn comes: calls start at least `minIntervalMs` apart. */
+  /**
+   * Runs `task` once its turn comes: calls start at least `minIntervalMs` apart. Tasks run one
+   * after another, so each must settle (ProviderCtx requests always do: they time out).
+   */
   schedule<T>(task: () => Promise<T>): Promise<T>;
 }
 

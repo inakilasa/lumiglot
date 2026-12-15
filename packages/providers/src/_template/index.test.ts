@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { createProviderContext, fakeFetch, ProviderError } from "@lumiglot/core";
+import { createProviderContext, ProviderError } from "@lumiglot/core";
+import { fakeFetch } from "@lumiglot/core/testing";
 import { describe, expect, it } from "vitest";
 import { exampleProvider } from "./index";
 

@@ -1,4 +1,4 @@
-import type { FetchLike } from "./types";
+import type { FetchLike } from "./providers/types";
 
 export interface FakeCall {
   url: string;

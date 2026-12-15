@@ -60,6 +60,7 @@ export const exampleProvider: SubtitleProvider = {
   secrets: ["apiKey"],
   termsUrl: "https://example.org/terms",
 
+  // Read secrets while building the request: a missing key fails before any network call.
   async search(query: SubtitleQuery, ctx: ProviderCtx) {
     const response = await ctx.requestJson(
       {

@@ -1,19 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
+import { type FakeRoute, fakeFetch } from "../testing";
 import { createProviderContext } from "./context";
 import { ProviderError } from "./errors";
 import { createRateLimiter } from "./rate-limiter";
-import { type FakeRoute, fakeFetch } from "./testing";
 
 const API = "https://api.example.org";
-const provider = { id: "example", hosts: ["api.example.org"] };
+const provider = { id: "example", hosts: ["api.example.org"], secrets: ["apiKey"] };
 
 function ctxFor(
   routes: Record<string, FakeRoute>,
   extra: { timeoutMs?: number; maxBytes?: number } = {},
 ) {
   const fake = fakeFetch(routes);
-  const secrets: Record<string, string> = { apiKey: "s3cr3t" };
+  const secrets: Record<string, string> = { apiKey: "s3cr3t", otherProviderKey: "not-yours" };
   const ctx = createProviderContext({
     provider,
     fetch: fake.fetch,
@@ -47,6 +47,11 @@ describe("provider context", () => {
     "https://evil.example.com/a",
     "https://api.example.org.evil.com/a",
     "https://user:pw@api.example.org/a",
+    "https://api.example.org:8443/a",
+    "https://api.example.org./a",
+    "https://evil.com\\@api.example.org/a",
+    "https://evil.com#@api.example.org/a",
+    "ftp://api.example.org/a",
     "not a url",
   ])("blocks %s", async (url) => {
     const { ctx, calls } = ctxFor({});
@@ -57,7 +62,9 @@ describe("provider context", () => {
   it("gives secrets and reports missing ones without leaking", () => {
     const { ctx } = ctxFor({});
     expect(ctx.getSecret("apiKey")).toBe("s3cr3t");
-    expect(() => ctx.getSecret("other")).toThrow(expect.objectContaining({ code: "missing-key" }));
+    expect(() => ctx.getSecret("otherProviderKey")).toThrow(
+      expect.objectContaining({ code: "missing-key" }),
+    );
   });
 
   it.each([
@@ -88,6 +95,21 @@ describe("provider context", () => {
       (await errorOf(ctx.requestText({ url: `${API}/streamed`, maxBytes: 10_000 }))).code,
     ).toBe("too-large");
   });
+
+  it("accepts the canonical host in any case", async () => {
+    const { ctx } = ctxFor({ [`${API}/a`]: { body: "ok" } });
+    expect(await ctx.requestText({ url: "https://API.Example.ORG/a" })).toBe("ok");
+  });
+
+  it.each([Number.NaN, 0, -1])(
+    "ignores an invalid maxBytes (%s) instead of lifting the cap",
+    async (maxBytes) => {
+      const { ctx } = ctxFor({ [`${API}/big`]: { body: "x".repeat(5000) } }, { maxBytes: 4096 });
+      expect((await errorOf(ctx.requestText({ url: `${API}/big`, maxBytes }))).code).toBe(
+        "too-large",
+      );
+    },
+  );
 
   it("times out", async () => {
     const { ctx } = ctxFor({ [`${API}/slow`]: { hang: true } }, { timeoutMs: 20 });

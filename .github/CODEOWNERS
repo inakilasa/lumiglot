@@ -1,3 +1,5 @@
 * @inakilasa
 /.github/ @inakilasa
 /apps/extension/ @inakilasa
+/packages/providers/ @inakilasa
+/packages/core/src/providers/ @inakilasa
