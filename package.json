@@ -17,13 +17,15 @@
     "format": "biome check --write .",
     "test": "vitest run",
     "e2e": "playwright test --pass-with-no-tests",
-    "verify": "pnpm typecheck && pnpm lint && pnpm test",
-    "verify:fast": "pnpm typecheck && pnpm lint && vitest run --changed main"
+    "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm deps",
+    "verify:fast": "pnpm typecheck && pnpm lint && vitest run --changed main && pnpm deps",
+    "deps": "depcruise --config .dependency-cruiser.cjs --output-type err packages apps"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
     "@playwright/test": "1.66.0",
     "@types/node": "26.6.12",
+    "dependency-cruiser": "18.9.1",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
   }

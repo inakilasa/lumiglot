@@ -1,0 +1,51 @@
+// Architecture rules from docs/ARCHITECTURE.md, enforced by `pnpm deps` (part of `pnpm verify`).
+/** @type {import('dependency-cruiser').IConfiguration} */
+module.exports = {
+  forbidden: [
+    {
+      name: "core-imports-nothing-internal",
+      comment: "packages/core is pure domain logic: it must not import other packages or apps.",
+      severity: "error",
+      from: { path: "^packages/core/" },
+      to: { path: "^(packages|apps)/", pathNot: "^packages/core/" },
+    },
+    {
+      name: "packages-not-to-apps",
+      comment: "Packages never import apps (dependency direction is apps -> packages).",
+      severity: "error",
+      from: { path: "^packages/" },
+      to: { path: "^apps/" },
+    },
+    {
+      name: "apps-not-to-other-apps",
+      comment: "Apps share code through packages, never by importing each other.",
+      severity: "error",
+      from: { path: "^apps/([^/]+)/" },
+      to: { path: "^apps/", pathNot: "^apps/$1/" },
+    },
+    {
+      name: "no-circular",
+      comment: "Circular dependencies make modules impossible to reason about in isolation.",
+      severity: "error",
+      from: {},
+      to: { circular: true },
+    },
+    {
+      name: "not-to-unresolvable",
+      comment: "Every import must resolve (missing workspace dependency or typo).",
+      severity: "error",
+      from: {},
+      to: { couldNotResolve: true },
+    },
+  ],
+  options: {
+    doNotFollow: { path: "node_modules" },
+    exclude: { path: "(^|/)(node_modules|dist|\\.output|\\.wxt)/" },
+    tsPreCompilationDeps: true,
+    enhancedResolveOptions: {
+      exportsFields: ["exports"],
+      conditionNames: ["import", "require", "node", "default", "types"],
+      extensions: [".ts", ".tsx", ".js", ".mjs", ".cjs", ".d.ts"],
+    },
+  },
+};

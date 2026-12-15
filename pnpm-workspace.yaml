@@ -1,3 +1,10 @@
 packages:
   - apps/*
   - packages/*
+
+# dependency-cruiser 18.9 parses TS via the TypeScript JS API, which TS 7.0 (Go port) does not ship.
+# Give it its own TypeScript 6 until it supports TS >=7.1; the project itself compiles with TS 7.
+packageExtensions:
+  dependency-cruiser:
+    dependencies:
+      typescript: 6.0.3
