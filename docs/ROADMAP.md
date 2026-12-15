@@ -29,7 +29,7 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
 - [x] M1-T1 · SRT/VTT parser + serializer · M · sonnet · M0
   Tolerant parsing (BOM, CRLF, bad numbering, styling tags stripped), size limits (≤ 2 MB, ≤ 10k cues).
   Done when: round-trip property tests (fast-check) pass; 10 real-world malformed fixtures parse.
-- [ ] M1-T2 · Cue time math · S · sonnet · T1
+- [x] M1-T2 · Cue time math · S · sonnet · T1
   Offset, linear drift (fps change 23.976↔25), cue lookup by time (binary search).
   Done when: unit + property tests; lookup O(log n).
 - [ ] M1-T3 · Bilingual alignment · M · opus · T1
