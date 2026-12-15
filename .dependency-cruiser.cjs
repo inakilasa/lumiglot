@@ -32,10 +32,11 @@ module.exports = {
     },
     {
       name: "not-to-unresolvable",
-      comment: "Every import must resolve (missing workspace dependency or typo).",
+      comment:
+        "Every import must resolve (missing workspace dependency or typo). Vite virtual modules are exempt.",
       severity: "error",
       from: {},
-      to: { couldNotResolve: true },
+      to: { couldNotResolve: true, pathNot: "^virtual:" },
     },
   ],
   options: {
