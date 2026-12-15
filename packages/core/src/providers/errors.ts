@@ -7,7 +7,8 @@ export type ProviderErrorCode =
   | "rate-limited"
   | "http"
   | "network"
-  | "invalid-response";
+  | "invalid-response"
+  | "invalid-request";
 
 /**
  * The only error a provider should throw. Messages never contain secrets, query strings or

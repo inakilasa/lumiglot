@@ -3,6 +3,7 @@ export { ProviderError, type ProviderErrorCode } from "./errors";
 export { createRateLimiter, type RateLimiter, type RateLimiterOptions } from "./rate-limiter";
 export type {
   CatalogDetails,
+  CatalogEpisode,
   CatalogItem,
   CatalogProvider,
   FetchLike,

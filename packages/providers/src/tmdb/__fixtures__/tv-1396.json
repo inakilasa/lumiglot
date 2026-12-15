@@ -1,0 +1,31 @@
+{
+  "id": 1396,
+  "name": "Breaking Bad",
+  "first_air_date": "2008-01-20",
+  "episode_run_time": [45, 47],
+  "number_of_seasons": 5,
+  "seasons": [
+    {
+      "air_date": "2009-02-17",
+      "episode_count": 11,
+      "id": 3577,
+      "name": "Specials",
+      "season_number": 0
+    },
+    {
+      "air_date": "2008-01-20",
+      "episode_count": 7,
+      "id": 3572,
+      "name": "Season 1",
+      "season_number": 1
+    },
+    {
+      "air_date": "2009-03-08",
+      "episode_count": 13,
+      "id": 3573,
+      "name": "Season 2",
+      "season_number": 2
+    }
+  ],
+  "external_ids": { "imdb_id": "tt0903747", "tvdb_id": 81189, "wikidata_id": "Q1079" }
+}

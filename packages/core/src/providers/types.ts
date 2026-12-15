@@ -86,7 +86,15 @@ export interface CatalogDetails extends CatalogItem {
   seasons?: { number: number; episodeCount: number }[];
 }
 
+export interface CatalogEpisode {
+  season: number;
+  number: number;
+  title: string;
+  runtimeMin?: number;
+}
+
 export interface CatalogProvider extends ProviderInfo {
   search(query: string, ctx: ProviderCtx): Promise<CatalogItem[]>;
   details(item: Pick<CatalogItem, "id" | "kind">, ctx: ProviderCtx): Promise<CatalogDetails>;
+  episodes(seriesId: string, season: number, ctx: ProviderCtx): Promise<CatalogEpisode[]>;
 }
