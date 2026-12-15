@@ -2,7 +2,7 @@
 
 ## Current
 - Milestone: M0
-- Next task: M0-T3 (CI hardening) — then T5, T6 (T4 HUMAN, mostly done by agent)
+- Next task: M0-T5 (PWA shell) — then T6 (T4 HUMAN: done by agent via `gh api`, only ANTHROPIC_API_KEY left — optional)
 - Branch: —
 
 ## Last session (max 5 bullets)
@@ -19,7 +19,8 @@
 ## Notes for next session (max 5 bullets)
 - `pnpm deps` = dependency-cruiser (rules in `.dependency-cruiser.cjs`, fixture test in tests/).
 - depcruise gets its own TypeScript 6.0.3 (pnpm `packageExtensions`): it can't parse with TS 7.0; drop when it supports TS 7.1+.
+- Install scripts: pnpm 12 blocks dependency build scripts by default; `pnpm audit` clean on 2026-12-15.
 - Biome ignores `*.md` and `.claude/**` (docs/agent infra not reformatted).
 - `.nvmrc` = 26 (dev/CI), `engines` floor >=22.
-- M0-T3 todo: pin SHAs, claude.yml least-privilege + persist-credentials:false, `onlyBuiltDependencies`, `pnpm audit`.
+- Actions pinned to SHAs (Dependabot groups updates); `tests/workflows.test.ts` fails on unpinned `uses:`.
 - `e2e` uses `--pass-with-no-tests`; `e2e/` dir created in M0-T5.
