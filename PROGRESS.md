@@ -2,13 +2,12 @@
 
 ## Current
 - Milestone: M1 (M0 done, see docs/CHANGELOG-MILESTONES.md)
-- Next task: M1-T1 (SRT/VTT parser)
+- Next task: M1-T2 (cue time math) — then T3 (opus), T4
 - Branch: —
 
 ## Last session (max 5 bullets)
-- M0-T1: pnpm monorepo, TS 7.0.2 strict, Biome 2.6 (`preset`), Vitest 5.1, Playwright 1.66 config.
-- Project renamed CineLingo → Lumiglot; repo inakilasa/lumiglot; protection/security set via `gh api`.
-- Security-review workflow skips (green) when ANTHROPIC_API_KEY is absent.
+- M0 done (PRs #1,#5–#8); demo live at https://inakilasa.github.io/lumiglot/.
+- M1-T1: `parseSubtitles`/`serializeSrt`/`serializeVtt` in packages/subtitles; `Cue` type in core.
 
 ## Blockers (needs human)
 - —

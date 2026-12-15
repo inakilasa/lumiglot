@@ -26,7 +26,7 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
   GitHub Pages workflow for `apps/pwa`. Done when: preview URL documented in README.
 
 ## M1 · Subtitles core
-- [ ] M1-T1 · SRT/VTT parser + serializer · M · sonnet · M0
+- [x] M1-T1 · SRT/VTT parser + serializer · M · sonnet · M0
   Tolerant parsing (BOM, CRLF, bad numbering, styling tags stripped), size limits (≤ 2 MB, ≤ 10k cues).
   Done when: round-trip property tests (fast-check) pass; 10 real-world malformed fixtures parse.
 - [ ] M1-T2 · Cue time math · S · sonnet · T1

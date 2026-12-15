@@ -1,0 +1,16 @@
+WEBVTT - Demo track
+Kind: captions
+Language: en
+
+NOTE This is a comment
+spanning two lines
+
+STYLE
+::cue { color: lime }
+
+intro
+00:01.000 --> 00:02.000 align:start position:10%
+Short timestamps.
+
+00:00:02.500 --> 00:00:04.000 line:0
+With settings.
