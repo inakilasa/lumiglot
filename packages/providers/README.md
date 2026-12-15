@@ -1,5 +1,4 @@
 # @lumiglot/providers
 
-Catalog (TMDB) and subtitle providers as small plugins.
-
-Status: empty scaffold (M0-T1). See [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md) and [docs/ROADMAP.md](../../docs/ROADMAP.md).
+Catalog (TMDB) and subtitle providers as small, isolated plugins in `src/<name>/`, registered in `src/index.ts`.
+Start from `src/_template/` and read [docs/PROVIDERS.md](../../docs/PROVIDERS.md).

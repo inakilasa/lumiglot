@@ -2,7 +2,7 @@
 
 ## Current
 - Milestone: M2 (M0, M1 done, see docs/CHANGELOG-MILESTONES.md)
-- Next task: first open task of M2 (catalog & subtitle providers)
+- Next task: M2-T4 (spike: browser access to subtitle APIs, opus) — then T6, T8; T3/T5/T7 wait on M2-T1
 - Branch: —
 
 ## Last session (max 5 bullets)
@@ -11,9 +11,13 @@
 - M1-T2: `TimeMap` (offset/fps/two-point drift) + O(log n) cue lookup in packages/subtitles/src/timing.ts.
 - M1-T3: `alignTracks` (offset estimate + banded DP); 100% on 3 synthetic fixture pairs — validate on real tracks later.
 - M1-T4: Dexie storage in core (`openDb`, `exportBackup`, `importBackup`, zod schemas).
+- M2-T2: provider interfaces + `createProviderContext` (HTTPS allowlist, timeout, size cap, limiter) in core; `_template` plugin; docs/PROVIDERS.md.
 
 ## Blockers (needs human)
 - —
+
+## Human to-do (skipped, later tasks continue)
+- M2-T1: create TMDB + OpenSubtitles developer keys, confirm their terms allow an open-source client, fill limits in docs/PROVIDERS.md. Blocks M2-T3 (TMDB).
 
 ## Decisions taken (link ADR)
 - ADR-0001 stack

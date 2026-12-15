@@ -24,6 +24,13 @@ module.exports = {
       to: { path: "^apps/", pathNot: "^apps/$1/" },
     },
     {
+      name: "provider-plugins-isolated",
+      comment: "Each provider plugin folder is self-contained: share code through @lumiglot/core.",
+      severity: "error",
+      from: { path: "^packages/providers/src/([^/]+)/" },
+      to: { path: "^packages/providers/src/", pathNot: "^packages/providers/src/$1/" },
+    },
+    {
       name: "no-circular",
       comment: "Circular dependencies make modules impossible to reason about in isolation.",
       severity: "error",
