@@ -1,4 +1,7 @@
 // Public API of @lumiglot/subtitles. Export only from this file.
+
+export { type AlignedPair, type Alignment, type AlignOptions, alignTracks } from "./align";
+export { estimateOffset, type OffsetOptions } from "./align-offset";
 export { SUBTITLE_LIMITS, type SubtitleErrorCode, SubtitleParseError } from "./limits";
 export { detectFormat, type ParsedSubtitles, parseSubtitles, type SubtitleFormat } from "./parse";
 export { serializeSrt, serializeVtt } from "./serialize";

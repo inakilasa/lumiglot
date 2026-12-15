@@ -32,7 +32,7 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
 - [x] M1-T2 · Cue time math · S · sonnet · T1
   Offset, linear drift (fps change 23.976↔25), cue lookup by time (binary search).
   Done when: unit + property tests; lookup O(log n).
-- [ ] M1-T3 · Bilingual alignment · M · opus · T1
+- [x] M1-T3 · Bilingual alignment · M · opus · T1
   Align two tracks by time overlap; fallback merge/split heuristics; output `AlignedPair[]` with confidence.
   Done when: ≥ 90% correct pairs on 3 fixture pairs (expected files committed).
 - [ ] M1-T4 · Storage layer · S · sonnet · M0
