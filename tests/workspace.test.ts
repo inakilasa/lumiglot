@@ -22,10 +22,12 @@ describe("workspace layout", () => {
     expect([...workspaceDirs].sort()).toEqual([...expectedDirs].sort());
   });
 
-  it.each(workspaceDirs)("%s has package.json, README and src/index.ts", (dir) => {
-    for (const file of ["package.json", "README.md", "src/index.ts"]) {
+  it.each(workspaceDirs)("%s has package.json, README and an entry point", (dir) => {
+    for (const file of ["package.json", "README.md"]) {
       expect(existsSync(join(root, dir, file)), `${dir}/${file}`).toBe(true);
     }
+    const entries = dir.startsWith("apps") ? ["src/index.ts", "src/main.tsx"] : ["src/index.ts"];
+    expect(entries.some((entry) => existsSync(join(root, dir, entry)))).toBe(true);
   });
 
   it.each(workspaceDirs)("%s is a private @lumiglot package", (dir) => {

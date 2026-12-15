@@ -12,11 +12,11 @@
     "dev:pwa": "pnpm --filter @lumiglot/pwa dev",
     "dev:ext": "pnpm --filter @lumiglot/extension dev",
     "build": "pnpm -r --if-present build",
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p apps/pwa/tsconfig.json",
     "lint": "biome check .",
     "format": "biome check --write .",
     "test": "vitest run",
-    "e2e": "playwright test --pass-with-no-tests",
+    "e2e": "playwright test",
     "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm deps",
     "verify:fast": "pnpm typecheck && pnpm lint && vitest run --changed main && pnpm deps",
     "deps": "depcruise --config .dependency-cruiser.cjs --output-type err packages apps"

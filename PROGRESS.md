@@ -2,7 +2,7 @@
 
 ## Current
 - Milestone: M0
-- Next task: M0-T5 (PWA shell) — then T6 (T4 HUMAN: done by agent via `gh api`, only ANTHROPIC_API_KEY left — optional)
+- Next task: M0-T6 (GitHub Pages demo deploy) — last of M0
 - Branch: —
 
 ## Last session (max 5 bullets)
@@ -23,4 +23,5 @@
 - Biome ignores `*.md` and `.claude/**` (docs/agent infra not reformatted).
 - `.nvmrc` = 26 (dev/CI), `engines` floor >=22.
 - Actions pinned to SHAs (Dependabot groups updates); `tests/workflows.test.ts` fails on unpinned `uses:`.
-- `e2e` uses `--pass-with-no-tests`; `e2e/` dir created in M0-T5.
+- e2e locally: host lacks Chromium libs (no sudo) → run in `mcr.microsoft.com/playwright:v1.66.0-noble` with `--network host`.
+- M0-T4 done by agent via `gh api`; ANTHROPIC_API_KEY secret is optional (human).

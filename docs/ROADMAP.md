@@ -17,9 +17,9 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
 - [x] M0-T3 · CI hardening · S · sonnet · T1
   Make `.github/workflows/ci.yml` run green; pin all actions to commit SHA; `permissions: contents: read` by default.
   Done when: CI green on PR; no unpinned `uses:`.
-- [ ] M0-T4 · HUMAN · GitHub settings
+- [x] M0-T4 · HUMAN · GitHub settings
   Enable: branch protection on main (PR + CI required), secret scanning + push protection, Dependabot alerts, private vulnerability reporting, "require approval for first-time contributors" for Actions. Add `ANTHROPIC_API_KEY` secret only if using Claude workflows.
-- [ ] M0-T5 · PWA shell · S · sonnet · T1
+- [x] M0-T5 · PWA shell · S · sonnet · T1
   Vite React app, installable PWA (manifest, icons placeholder, offline shell), strict CSP meta, i18n skeleton (en, es).
   Done when: Lighthouse PWA installable check passes in Playwright e2e; app loads offline after first visit.
 - [ ] M0-T6 · Demo deploy · S · sonnet · T5
