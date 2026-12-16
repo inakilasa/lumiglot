@@ -20,3 +20,10 @@
 - Core: `ProviderCtx` secrets/optional secrets, best-track picker (downloads, rating, SDH, fps, runtime fit).
 - Settings screen: user keys in a separate local database (never in backups), test/remove, OpenSubtitles login token; CSP limited to TMDB + relay.
 - All fixtures hand-written from API specs; real-key checks pending with the maintainer.
+
+## M3 · MVP second screen — 2026-12-16 (release v0.1 pending, M3-T8 human)
+- Watch flow: TMDB search → film or episode → ranked OpenSubtitles tracks or own upload; relay verified with real keys.
+- Player: phone-side clock with tap-to-sync, ±0.5 s, jump to h/min/s, wake lock; previous + current line, large type.
+- Tap a word to freeze the line; tap a second word for a phrase; save with line, title and time; "Saved" screen.
+- Level highlighting (English): bundled top-25k film-subtitle frequency list (CC BY-SA 4.0, `data/en`), CEFR → rank cutoff; display preferences (size, highlight, previous line).
+- e2e happy path (film → sync → save → review), README "Try it" + demo placeholder.
