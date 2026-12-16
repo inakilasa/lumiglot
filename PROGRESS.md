@@ -2,15 +2,13 @@
 
 ## Current
 - Milestone: M4 (M0–M3 done except M3-T8 HUMAN; see docs/CHANGELOG-MILESTONES.md)
-- Next task: M4-T8 (difficulty index per track)
-- Branch: m4/t7b-anki-apkg (PR open)
+- Next task: M4-T9 (see docs/ROADMAP.md)
+- Branch: m4/t8-difficulty-index (PR open)
 
 ## Last session (max 5 bullets)
-- M4-T7b: `savedItemsToApkg(items, nowMs)` in packages/srs: hand-written minimal SQLite writer (leaf/interior/overflow pages) + store-only zip + tiny SHA-1; no dependency, no CSP change.
-- Verified with node:sqlite `PRAGMA integrity_check` and python zipfile/sqlite3; tests sweep interior-page boundaries (review found the 201-leaf bug, fixed).
-- Saved screen: "Export to Anki package (.apkg)" button next to the text export; en/es strings.
-- Fields reuse `ankiNote` (HTML/brace escaped); control chars stripped (U+001F would split fields). Stable guids → re-import updates.
-- Reviewed (code-reviewer + security-auditor roles); findings fixed. Local e2e 11/11.
+- M4-T8: `trackDifficulty(cues, pack, isUnknown)` in packages/nlp/src/difficulty.ts → unknown ratio, words/min, slang density, label easy/medium/hard/veryHard (ratio bands 5/10/18%, +1 step for >=170 wpm or >=3% slang; undefined under 30 words).
+- Player shows `DifficultyBadge` (en/es strings) using the same `isHard` test as highlighting, so it follows the CEFR level picker. Not shown at track choice: tracks are only downloaded after picking.
+- Thresholds are first guesses; tune with real films. Reviewed; local e2e 11/11.
 
 ## Blockers (needs human)
 

@@ -31,7 +31,7 @@ const HAS_LETTER = /\p{L}/u;
 function labelFor(ratio: number, wpm: number, slang: number): DifficultyLabel {
   let step = UNKNOWN_RATIO_BANDS.filter((band) => ratio >= band).length;
   if (wpm >= FAST_WORDS_PER_MINUTE || slang >= HEAVY_SLANG_DENSITY) step += 1;
-  return DIFFICULTY_LABELS[Math.min(step, DIFFICULTY_LABELS.length - 1)] ?? "veryHard";
+  return DIFFICULTY_LABELS[Math.min(step, DIFFICULTY_LABELS.length - 1)] ?? "veryHard"; // fallback only for noUncheckedIndexedAccess
 }
 
 /**
@@ -55,6 +55,7 @@ export function trackDifficulty(
     const tokens = pack.tokenize(cue.text).filter((t) => HAS_LETTER.test(t.normal));
     words += tokens.length;
     for (const token of tokens) if (isUnknown(token.text)) unknown += 1;
+    // The native language only selects false friends; slang spans do not depend on it.
     for (const span of pack.findPriorities(tokens, "es")) {
       if (span.category === "slang") slangWords += span.end - span.start;
     }

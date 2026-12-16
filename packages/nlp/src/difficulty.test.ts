@@ -52,4 +52,17 @@ describe("trackDifficulty", () => {
     expect(trackDifficulty([], pack, isUnknown)).toBeUndefined();
     expect(trackDifficulty(cues("the cat sat on the mat", 10, 0), pack, isUnknown)).toBeUndefined();
   });
+
+  it("caps the label at veryHard when fast speech meets a high ratio", () => {
+    const result = trackDifficulty(cues("eradicate eradicate the cat", 10, 1000), pack, isUnknown);
+    expect(result?.wordsPerMinute).toBeGreaterThan(170);
+    expect(result?.label).toBe("veryHard");
+  });
+
+  it("puts a ratio exactly on a band edge in the higher band", () => {
+    // 1 unknown word in 20 = 0.05
+    const text =
+      "the cat sat on the mat the cat sat on the mat the cat sat on the mat the cat eradicate";
+    expect(trackDifficulty(cues(text, 10, 12000), pack, isUnknown)?.label).toBe("medium");
+  });
 });
