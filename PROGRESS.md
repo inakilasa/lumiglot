@@ -2,15 +2,15 @@
 
 ## Current
 - Milestone: M2 (M0, M1 done, see docs/CHANGELOG-MILESTONES.md)
-- Next task: M2-T7 (best-track picker), then T8 (settings)
+- Next task: M2-T8 (settings: user keys), last of M2
 - Branch: —
 
 ## Last session (max 5 bullets)
+- M2-T7: `rankCandidates` / `rerankWithRuntime` / `runtimeFit` in core (track-picker.ts).
 - M2-T6: `readSubtitleUpload` (type/size check, BOM/UTF-8/Windows-1252, language from filename).
 - M2-T5: OpenSubtitles provider via relay (search/download/login); `ctx.getOptionalSecret`. Not yet tried with a real key.
 - M2-T4b: `apps/relay` Worker (OpenSubtitles relay, no keys/logs); build `pnpm --filter @lumiglot/relay build`, deploy `cf deploy` in apps/relay.
 - M2-T3: TMDB catalog provider (search/details/episodes); `CatalogProvider.episodes`, error code `invalid-request`.
-- M2-T1/T4: ADR-0002 accepted (TMDB direct, OpenSubtitles via relay).
 
 ## Blockers (needs human)
 
