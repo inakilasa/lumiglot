@@ -1,10 +1,11 @@
 import { type Cue, formatClock, type Profile, type StoredTrack } from "@lumiglot/core";
-import { englishPack, isAboveLevelByLemma, type Selection } from "@lumiglot/nlp";
+import { englishPack, isAboveLevelByLemma, type Selection, trackDifficulty } from "@lumiglot/nlp";
 import { useCallback, useMemo } from "react";
 import { studyDb } from "../data/db";
 import type { ProfilePatch } from "../data/profile";
 import type { Translate } from "../i18n/i18n";
 import { saveItem } from "../saved/store";
+import { DifficultyBadge } from "./DifficultyBadge";
 import { DisplayPrefs, displayWithDefaults } from "./DisplayPrefs";
 import { LevelPicker } from "./LevelPicker";
 import { SubtitleView } from "./SubtitleView";
@@ -37,6 +38,10 @@ export function PlayerScreen({
     (word: string) => pack !== null && isAboveLevelByLemma(word, pack, level),
     [pack, level],
   );
+  const difficulty = useMemo(
+    () => (pack === null ? undefined : trackDifficulty(track.cues, pack, isHard)),
+    [track.cues, pack, isHard],
+  );
   const save = async (picked: Selection, cue: Cue) => {
     await saveItem(studyDb(), {
       lang: track.lang,
@@ -56,6 +61,7 @@ export function PlayerScreen({
         <span className="visually-hidden">{t("player.time")}: </span>
         <time dateTime={`PT${seconds}S`}>{formatClock(clock.timeMs)}</time>
       </p>
+      {difficulty && <DifficultyBadge difficulty={difficulty} t={t} />}
       <SubtitleView
         key={track.id}
         cues={track.cues}

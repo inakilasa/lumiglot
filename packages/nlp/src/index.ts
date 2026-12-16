@@ -1,5 +1,11 @@
 // Public API of @lumiglot/nlp. Export only from this file.
 
+export {
+  DIFFICULTY_LABELS,
+  type DifficultyLabel,
+  type TrackDifficulty,
+  trackDifficulty,
+} from "./difficulty";
 export { type IsKnownWord, lemmatizeEn } from "./en/lemma";
 export { normalizeEn } from "./en/normalize";
 export { englishPack } from "./en/pack";
