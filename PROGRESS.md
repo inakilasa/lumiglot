@@ -2,15 +2,15 @@
 
 ## Current
 - Milestone: M3 (M0–M2 done, see docs/CHANGELOG-MILESTONES.md)
-- Next task: M3-T5 (save word/phrase with context)
+- Next task: M3-T6 (display preferences)
 - Branch: —
 
 ## Last session (max 5 bullets)
+- M3-T5: save word/phrase with line, title, time (core saved-item.ts: newSavedItem + fingerprint → id `lang:sha256`); tap 2nd word = phrase (nlp selectionText); WordPanel; "Saved" screen (apps/pwa/src/saved) with remove.
 - M3-T4: `data/en/frequency-25k.txt` (FrequencyWords/OpenSubtitles 2018, CC BY-SA 4.0, maintainer OK 2026-12-16; build script scripts/build-en-frequency.mjs); nlp `isAboveLevel` + CEFR rank cutoffs (capitalised = names, skipped); level picker in player saved in profile `me` (apps/pwa/src/data/profile.ts); lazy chunk; attribution in Settings. Level picker only shows for English tracks (only list bundled); a Settings/profile screen can come with T6.
 - M3-T3: subtitle view (player/SubtitleView + CueLine): previous line dimmed + large current line, words via `segmentLine` (nlp, Intl.Segmenter) as buttons; tap freezes lines + dictionary placeholder, clock keeps running.
 - M3-T2: pure clock in core (player-clock.ts, jumpTimeFromParts (h/min/s fields)); PWA player (apps/pwa/src/player): Date.now clock held in App, ±0.5 s, tap-to-sync line picker, jump to time, wake lock.
 - Process: `verify` + `e2e` are required checks on main (2026-12-16); relay fixed (Accept header) and redeployed; real download confirmed by maintainer.
-- M3-T1: Watch screen (apps/pwa/src/watch): TMDB search → details → season/episode → ranked OpenSubtitles tracks or upload → saved in `tracks` (optional `title`). e2e with mocked APIs.
 
 ## Blockers (needs human)
 

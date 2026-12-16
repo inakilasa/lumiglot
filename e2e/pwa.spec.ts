@@ -46,7 +46,7 @@ test.describe("PWA shell", () => {
     await page.getByRole("button", { name: "Settings" }).click();
     const field = page.getByLabel("TMDB API read access token");
     await field.fill("e2e-token-123");
-    await page.getByRole("button", { name: "Save" }).first().click();
+    await page.getByRole("button", { name: "Save", exact: true }).first().click();
     await expect(page.getByText("Saved on this device.").first()).toBeVisible();
     await expect(field).toHaveValue("");
 

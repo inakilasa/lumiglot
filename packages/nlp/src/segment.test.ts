@@ -1,6 +1,6 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { segmentLine } from "./segment";
+import { segmentLine, selectionText } from "./segment";
 
 const words = (text: string, lang = "en") =>
   segmentLine(text, lang)
@@ -56,5 +56,31 @@ describe("segmentLine", () => {
         );
       }),
     );
+  });
+});
+
+describe("selectionText", () => {
+  const line = "Follow the white\nrabbit, Neo.";
+  const at = (word: string) => line.indexOf(word);
+
+  it("returns one word", () => {
+    expect(selectionText(line, "en", at("white"), at("white"))).toEqual({
+      text: "white",
+      kind: "word",
+    });
+  });
+
+  it("returns a phrase in either order, joining line breaks with a space", () => {
+    const phrase = { text: "the white\nrabbit".replace("\n", " "), kind: "phrase" };
+    expect(selectionText(line, "en", at("the"), at("rabbit"))).toEqual(phrase);
+    expect(selectionText(line, "en", at("rabbit"), at("the"))).toEqual(phrase);
+  });
+
+  it("keeps inner punctuation but not what follows the last word", () => {
+    expect(selectionText(line, "en", at("rabbit"), at("Neo")).text).toBe("rabbit, Neo");
+  });
+
+  it("is empty when no word is in range", () => {
+    expect(selectionText(line, "en", 1000, 2000).text).toBe("");
   });
 });

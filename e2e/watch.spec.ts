@@ -40,7 +40,7 @@ async function mockApis(page: Page) {
 
 async function saveKey(page: Page, label: string, value: string, index: number) {
   await page.getByLabel(label).fill(value);
-  await page.getByRole("button", { name: "Save" }).nth(index).click();
+  await page.getByRole("button", { name: "Save", exact: true }).nth(index).click();
   await expect(page.getByText("Saved on this device.").nth(index)).toBeVisible();
 }
 
@@ -160,7 +160,13 @@ test("player: sync to a line, follow time, nudge and pause", async ({ page }) =>
   await page.getByRole("button", { name: "rabbit", exact: true }).click();
   await page.clock.runFor(3000);
   await expect(line).toHaveText("Follow the white rabbit.");
-  await expect(page.getByRole("status", { name: "Selected word" })).toContainText("rabbit");
+  await expect(page.getByRole("region", { name: "Selected word" })).toContainText("rabbit");
+  await expect(page.getByRole("button", { name: "Save word" })).toBeFocused();
+  // A second word extends the selection to a phrase, which is saved with its line.
+  await page.getByRole("button", { name: "white", exact: true }).click();
+  await expect(page.locator(".word-title")).toHaveText("white rabbit");
+  await page.getByRole("button", { name: "Save phrase" }).click();
+  await expect(page.getByRole("button", { name: "Saved ✓" })).toBeDisabled();
   await expect(page.getByRole("button", { name: "Back to live subtitles" })).toBeFocused();
   await page.getByRole("button", { name: "Back to live subtitles" }).click();
   await expect(line).toBeEmpty();
@@ -176,4 +182,13 @@ test("player: sync to a line, follow time, nudge and pause", async ({ page }) =>
   await expect(page.getByText("English word frequencies, adapted from")).toBeVisible();
   await page.getByRole("button", { name: "Player" }).click();
   await expect(page.getByLabel("Your level")).toHaveValue("A2");
+
+  await page.getByRole("button", { name: "Saved", exact: true }).click();
+  const saved = page.getByRole("listitem");
+  await expect(saved).toHaveCount(1);
+  await expect(saved).toContainText("white rabbit");
+  await expect(saved).toContainText("Follow the white rabbit.");
+  await expect(saved).toContainText("The Matrix (1999) · 1:03");
+  await page.getByRole("button", { name: "Remove: white rabbit" }).click();
+  await expect(page.getByText("Nothing saved yet.", { exact: false })).toBeVisible();
 });

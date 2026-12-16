@@ -39,3 +39,26 @@ export function segmentLine(text: string, lang: string): Segment[] {
     index: part.index,
   }));
 }
+
+/** A word or run of words picked in one line. */
+export interface Selection {
+  text: string;
+  kind: "word" | "phrase";
+}
+
+/**
+ * Text from the word at offset `from` to the end of the word at `to` (either order), with the
+ * spacing in between collapsed; empty text when no word starts in that range.
+ */
+export function selectionText(line: string, lang: string, from: number, to: number): Selection {
+  const start = Math.min(from, to);
+  const last = Math.max(from, to);
+  const words = segmentLine(line, lang).filter(
+    (s) => s.isWord && s.index >= start && s.index <= last,
+  );
+  const first = words[0];
+  const end = words.at(-1);
+  if (!first || !end) return { text: "", kind: "word" };
+  const text = line.slice(first.index, end.index + end.text.length).replace(/\s+/g, " ");
+  return { text, kind: words.length > 1 ? "phrase" : "word" };
+}

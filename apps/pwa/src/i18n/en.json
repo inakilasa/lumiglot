@@ -92,5 +92,15 @@
   "player.level": "Your level",
   "player.highlightSample": "Highlighted",
   "player.highlightHint": "words are rarer than your level (interim estimate from film word frequency).",
-  "settings.frequencyAttribution": "English word frequencies, adapted from"
+  "settings.frequencyAttribution": "English word frequencies, adapted from",
+  "nav.saved": "Saved",
+  "player.phraseHint": "Tap another word in the line to select a phrase.",
+  "player.save.word": "Save word",
+  "player.save.phrase": "Save phrase",
+  "player.saved": "Saved ✓",
+  "player.saveFailed": "Could not save on this device.",
+  "saved.title": "Saved words",
+  "saved.empty": "Nothing saved yet. In the player, tap a word and choose “Save word”.",
+  "saved.storageError": "Could not read saved words on this device.",
+  "saved.removeShort": "Remove"
 }

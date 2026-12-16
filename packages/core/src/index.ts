@@ -14,6 +14,7 @@ export {
   syncToLine,
 } from "./player-clock";
 export * from "./providers";
+export { newSavedItem, type SaveRequest, savedItemFingerprint } from "./saved-item";
 export * from "./storage";
 export {
   type PickPreferences,

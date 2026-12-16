@@ -8,4 +8,4 @@ export {
   parseFrequencyList,
   wordRank,
 } from "./frequency";
-export { type Segment, segmentLine } from "./segment";
+export { type Segment, type Selection, segmentLine, selectionText } from "./segment";

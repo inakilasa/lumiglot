@@ -1,7 +1,9 @@
-import { formatClock, type StoredTrack } from "@lumiglot/core";
-import { type CefrLevel, isAboveLevel } from "@lumiglot/nlp";
+import { type Cue, formatClock, type StoredTrack } from "@lumiglot/core";
+import { type CefrLevel, isAboveLevel, type Selection } from "@lumiglot/nlp";
 import { useCallback } from "react";
+import { studyDb } from "../data/db";
 import type { Translate } from "../i18n/i18n";
+import { saveItem } from "../saved/store";
 import { LevelPicker } from "./LevelPicker";
 import { SubtitleView } from "./SubtitleView";
 import { SyncControls } from "./SyncControls";
@@ -30,6 +32,16 @@ export function PlayerScreen({
     (word: string) => frequency !== null && isAboveLevel(word, frequency, level),
     [frequency, level],
   );
+  const save = async (picked: Selection, cue: Cue) => {
+    await saveItem(studyDb(), {
+      lang: track.lang,
+      kind: picked.kind,
+      text: picked.text,
+      sentence: cue.text,
+      title: track.title,
+      timestampMs: cue.startMs,
+    });
+  };
   const seconds = Math.floor(clock.timeMs / 1000);
 
   return (
@@ -46,6 +58,7 @@ export function PlayerScreen({
         timeMs={clock.timeMs}
         t={t}
         isHard={frequency ? isHard : undefined}
+        onSave={save}
       />
       {frequency && <LevelPicker level={level} onChange={onLevel} t={t} />}
       <div className="actions">
