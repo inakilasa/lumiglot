@@ -40,9 +40,10 @@ few seconds apart share the same cues, and the envelope already resolves those).
    language being learned; `tiny.en` is only slightly better on English. `whisper-base`
    (fp32 enc + q8 dec, 139 MB) is the candidate upgrade if phones run it fast enough (below).
    **Never quantise the encoder**: q8 encoder doubles WER on clean speech and breaks in noise.
-3. **Backend:** WebGPU when `navigator.gpu.requestAdapter()` returns an adapter (dtype
-   `{ encoder_model: "fp32", decoder_model_merged: "q4" }`, as transformers.js recommends),
-   else WASM. Single-threaded WASM unless the page is cross-origin isolated (see CSP below).
+3. **Backend:** WebGPU when `navigator.gpu.requestAdapter()` returns an adapter, else WASM.
+   Same files for both if the device run allows (decoder q4, as transformers.js examples use on
+   WebGPU, makes the download 122 MB instead of 66 MB; see WebGPU below). Single-threaded WASM
+   unless the page is cross-origin isolated (see CSP below).
 4. **Use (input to M5-T3/T4):** transcribe **8 s** windows (12 s when the envelope is still
    ambiguous after 30 s; 5 s saves little, see cost), generation capped at `max_new_tokens: 96`,
    `language` = the film's language, `task: "transcribe"`. Feed the envelope's top peaks to
@@ -98,9 +99,13 @@ drops with noise: in a loud room the app needs 2–3 windows to confirm.
 
 ### WebGPU
 No GPU in the agent environment. Headless Chromium with SwiftShader (CPU-emulated WebGPU) gets an
-adapter and loads the WebGPU path, but runs far too slowly to measure (it did not finish two
-windows in 15 min), so this proves nothing about speed. See `scripts/asr-spike/README.md` for the
-WebGPU smoke result if it completes.
+adapter and runs the WebGPU path end to end: `tiny-webgpu` (encoder fp32 + decoder q4) loads
+(cold 12.4 s, warm 1.1 s) and transcribes correctly (one utterance per condition: WER 0.12 /
+0.06 / 0.24), at ~11–12 s per audio second, which only reflects CPU emulation. **Speed on real
+GPUs is the main open question for the device run.** Note the size: the q4 `decoder_model_merged`
+is 86.7 MB (larger than q8's 30.7 MB), so `tiny-webgpu` downloads **122 MB** vs 66 MB. The
+device run should also try decoder q8 or fp16 on WebGPU; if speed is similar, use the same
+66 MB files for both backends (one download, one cache).
 
 ### CSP and hosting (to apply in M5-T6, not changed by this spike)
 - `script-src 'self' 'wasm-unsafe-eval'`: needed to compile WebAssembly under CSP.
@@ -122,7 +127,7 @@ WebGPU smoke result if it completes.
 
 ### Device run must confirm (human, `scripts/asr-spike/README.md`)
 On a mid-range Android (Chrome) and an iPhone (Safari), configs `tiny-fp32enc-wasm`,
-`base-fp32enc-wasm`, `tiny-webgpu`, `base-webgpu`:
+`base-fp32enc-wasm`, `tiny-fp32enc-webgpu` (same 66 MB files), `tiny-webgpu`, `base-webgpu`:
 1. warm load ≤ 3 s and no tab crash (memory, especially base fp32 on iOS);
 2. 8 s window ≤ 5 s on WASM (else confirmations lag the 30–60 s verify cycle) and ≤ 2 s on
    WebGPU; if base on WebGPU is ≤ 2 s, make base the default on WebGPU devices;

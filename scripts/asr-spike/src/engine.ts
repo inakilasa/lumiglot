@@ -56,6 +56,13 @@ export const CONFIGS: ModelConfig[] = [
     multilingual: true,
   },
   {
+    id: "tiny-fp32enc-webgpu",
+    repo: "Xenova/whisper-tiny",
+    device: "webgpu",
+    dtype: { encoder_model: "fp32", decoder_model_merged: "q8" },
+    multilingual: true,
+  },
+  {
     id: "tiny-webgpu",
     repo: "Xenova/whisper-tiny",
     device: "webgpu",

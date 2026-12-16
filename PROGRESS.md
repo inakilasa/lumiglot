@@ -9,7 +9,7 @@
 - M5-T2 spike → ADR-0004 (provisional): transformers.js 4.3.2 + `Xenova/whisper-tiny` multilingual, encoder fp32 + decoder q8 (66 MB), WebGPU else WASM, 8 s windows. Never quantise the encoder (q8 enc: WER 0.23 clean / 1.36 noisy).
 - `@lumiglot/sync`: `matchTranscript` / `transcriptWords` / `wordOverlap` (folded words, length-weighted LCS, typo only in ≥ 5-letter words, abstains < 3 words or score < 0.5). 0 wrong confirmations in ~320 judged windows.
 - Harness `scripts/asr-spike` (own lockfile, NOT in the workspace; overrides drop onnxruntime-node + sharp/LGPL libvips). Test film from LibriSpeech dummy (CC BY 4.0) built at run time, never committed.
-- Desktop Chromium WASM: tiny 8 s window ~1.3 s (4 threads) / ~2.4 s (1 thread), warm load 0.7 s; base fp32 enc 139 MB, ~2.2 s, better in noise (confirm 90 % vs 70 %). WebGPU only via SwiftShader here: too slow to measure.
+- Desktop Chromium WASM: tiny 8 s window ~1.3 s (4 threads) / ~2.4 s (1 thread), warm load 0.7 s; base fp32 enc 139 MB, ~2.2 s, better in noise (confirm 90 % vs 70 %). WebGPU works via SwiftShader (correct output) but speed unmeasurable here; q4 decoder = 122 MB.
 
 ## Blockers (needs human)
 
@@ -26,7 +26,7 @@
 - M3-T8 release v0.1: try the demo with a real film (sync drift, highlighting, saving), record the GIF (phone next to TV) as docs/screenshots/demo.gif, then tag v0.1.0.
 - Import an exported `.apkg` into real Anki (desktop or AnkiDroid) and report if it fails (M4-T7b, only tested with SQLite/unzip).
 - M5-T1: record 3 real clips with a phone next to a TV (quiet room, noisy room, music scene; 30–60 s each, own film copy, NOT committed if copyrighted) + note the true start time and subtitle file; rerun the bench on them, calibrate the ~+90 ms bias; measure battery over 30 min of listening (mid-range Android + iPhone).
-- M5-T2: run the Whisper benchmark page on a mid-range Android (Chrome, `adb reverse`) and an iPhone (Safari, HTTPS) for `tiny-fp32enc-wasm`, `base-fp32enc-wasm`, `tiny-webgpu`, `base-webgpu`; paste the JSON results into ADR-0004 (how: scripts/asr-spike/README.md; what to confirm: ADR-0004 "Device run must confirm").
+- M5-T2: run the Whisper benchmark page on a mid-range Android (Chrome, `adb reverse`) and an iPhone (Safari, HTTPS) for `tiny-fp32enc-wasm`, `base-fp32enc-wasm`, `tiny-fp32enc-webgpu`, `tiny-webgpu`, `base-webgpu`; paste the JSON results into ADR-0004 (how: scripts/asr-spike/README.md; what to confirm: ADR-0004 "Device run must confirm").
 - At the end of development: rotate the TMDB token and OpenSubtitles API key (pasted in chat).
 
 ## Notes for next session (max 5 bullets)

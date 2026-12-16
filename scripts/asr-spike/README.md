@@ -36,8 +36,9 @@ pnpm --dir scripts/asr-spike preview --host # serves dist with COOP/COEP on :417
 
 On the page: pick a config, press **Run**, read the sentence aloud (12 s), wait, press
 **Copy result** and paste the JSON into the PR / PROGRESS.md. Run on Wi-Fi: each config
-downloads 40–80 MB once. Suggested order per phone: `tiny-q8-wasm`, `base-q8-wasm`,
-`tiny-webgpu` (Android Chrome; iOS 26+ Safari), `base-webgpu`. Close other tabs; plug the
+downloads 66–140 MB once. Suggested order per phone: `tiny-fp32enc-wasm`, `base-fp32enc-wasm`,
+then on WebGPU (Android Chrome; iOS 26+ Safari) `tiny-fp32enc-webgpu`, `tiny-webgpu`,
+`base-webgpu` (ADR-0004 "Device run must confirm"). Close other tabs; plug the
 phone in or note the battery level.
 
 What the result means: `coldLoadMs` (download + compile), `warmLoadMs` (from cache, what users
