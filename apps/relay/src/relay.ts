@@ -53,7 +53,8 @@ async function upstreamInit(request: Request, target: Target, config: RelayConfi
   const signal = AbortSignal.timeout(config.timeoutMs);
   const headers: Record<string, string> = {
     "User-Agent": config.userAgent,
-    Accept: "application/json, text/plain, */*",
+    // OpenSubtitles answers POST /download with 503 to a mixed Accept list (verified 2026-12-16).
+    Accept: target.kind === "api" ? "application/json" : "*/*",
     ...credentialHeaders(request, target),
   };
   const body = await validatedBody(request, target, config);

@@ -89,6 +89,7 @@ describe("relay: forwarding", () => {
     expect(headers.get("Authorization")).toBe("Bearer user-jwt");
     expect(calls[0]?.init.redirect).toBe("manual");
     expect(calls[0]?.init.cache).toBe("no-store");
+    expect(headers.get("Accept")).toBe("application/json");
   });
 
   it("forwards a download request body as JSON", async () => {
@@ -102,6 +103,7 @@ describe("relay: forwarding", () => {
     expect(calls[0]?.init.method).toBe("POST");
     expect(calls[0]?.init.body).toBe(body);
     expect(sentHeaders(calls[0]).get("Content-Type")).toBe("application/json");
+    expect(sentHeaders(calls[0]).get("Accept")).toBe("application/json");
   });
 
   it("fetches subtitle files only from OpenSubtitles https hosts", async () => {
@@ -192,6 +194,7 @@ describe("relay: review hardening", () => {
     });
     const headers = sentHeaders(calls[0]);
     expect(headers.get("Api-Key")).toBeNull();
+    expect(headers.get("Accept")).toBe("*/*");
     expect(headers.get("Authorization")).toBeNull();
     expect(response.headers.get("Content-Type")).toBe("text/plain; charset=utf-8");
     expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
