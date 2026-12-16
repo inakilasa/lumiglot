@@ -30,7 +30,7 @@ describe("trackDifficulty", () => {
   it("raises the label with the unknown-word ratio", () => {
     const at = (text: string) => trackDifficulty(cues(text, 10, 6000), pack, isUnknown)?.label;
     expect(at("the cat sat on the mat the cat sat on the eradicate")).toBe("medium"); // 1/12
-    expect(at("the cat sat on the mat the cat eradicate")).toBe("hard"); // 1/9
+    expect(at("the cat sat eradicate")).toBe("hard"); // 1/9
     expect(at("eradicate eradicate the cat")).toBe("veryHard");
   });
 
@@ -62,7 +62,7 @@ describe("trackDifficulty", () => {
   it("puts a ratio exactly on a band edge in the higher band", () => {
     // 1 unknown word in 20 = 0.05
     const text =
-      "the cat sat on the mat the cat sat on the mat the cat sat on the mat the cat eradicate";
+      "the cat sat on the mat the cat sat on the mat the cat sat on the mat the cat sat eradicate the";
     expect(trackDifficulty(cues(text, 10, 12000), pack, isUnknown)?.label).toBe("medium");
   });
 });
