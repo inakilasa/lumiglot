@@ -63,5 +63,6 @@
   "watch.error.tooLarge": "El archivo es demasiado grande.",
   "watch.error.fileType": "Solo se admiten archivos .srt y .vtt.",
   "watch.error.badFile": "El archivo no tiene subtítulos legibles.",
-  "watch.noEpisodes": "Esta serie no tiene lista de episodios. Busca subtítulos de la serie completa."
+  "watch.noEpisodes": "Esta serie no tiene lista de episodios. Busca subtítulos de la serie completa.",
+  "watch.error.quota": "Has llegado al límite diario de descargas de OpenSubtitles. Inicia sesión (Ajustes) o prueba mañana."
 }

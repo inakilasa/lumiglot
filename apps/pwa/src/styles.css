@@ -201,3 +201,9 @@ select {
   margin-top: 1rem;
   color: var(--muted);
 }
+
+.detail {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+}

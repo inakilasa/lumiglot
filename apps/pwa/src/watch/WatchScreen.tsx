@@ -19,7 +19,7 @@ export function WatchScreen({ locale, t, onTrackReady }: Props) {
   const [details, setDetails] = useState<Selection["details"] | null>(null);
   const [selection, setSelection] = useState<Selection | null>(null);
   const [track, setTrack] = useState<StoredTrack | null>(null);
-  const { busy, error, run } = useTask();
+  const { busy, error, detail, run } = useTask();
   const heading = useRef<HTMLHeadingElement>(null);
   const step = track ? "ready" : selection ? "track" : details ? "episode" : "search";
   // Keyboard/screen-reader users land on the heading when the step changes (the clicked button is gone).
@@ -57,7 +57,7 @@ export function WatchScreen({ locale, t, onTrackReady }: Props) {
         </p>
       )}
       {!details && <TitleSearch t={t} disabled={busy} onPick={pickTitle} />}
-      <TaskStatus busy={busy} error={error} t={t} />
+      <TaskStatus busy={busy} error={error} detail={detail} t={t} />
       {details && !selection && (
         <EpisodePicker
           details={details}

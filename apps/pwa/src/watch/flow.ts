@@ -98,6 +98,16 @@ export async function uploadTrack(file: UploadLike, fallbackLang: string, title:
   );
 }
 
+/**
+ * Technical detail safe to show and to paste in a bug report: ProviderError messages never
+ * contain keys, query strings or bodies (see core/providers/errors.ts).
+ */
+export function flowErrorDetail(error: unknown): string | null {
+  if (error instanceof ProviderError) return error.message;
+  if (error instanceof UploadError || error instanceof SubtitleParseError) return error.code;
+  return error instanceof Error ? error.name : null;
+}
+
 export function flowError(error: unknown): MessageKey {
   if (error instanceof UploadError) {
     return error.code === "too-large" ? "watch.error.tooLarge" : "watch.error.fileType";
@@ -108,5 +118,11 @@ export function flowError(error: unknown): MessageKey {
   // A track that fails our own schema came from a malformed file.
   if (error instanceof Error && error.name === "ZodError") return "watch.error.badFile";
   if (error instanceof ProviderError && error.code === "missing-key") return "watch.error.needKeys";
+  if (
+    error instanceof ProviderError &&
+    error.providerId === "opensubtitles" &&
+    error.status === 406
+  )
+    return "watch.error.quota";
   return errorMessage(error);
 }
