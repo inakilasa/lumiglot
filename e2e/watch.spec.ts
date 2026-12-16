@@ -65,9 +65,9 @@ test("asks for keys before searching", async ({ page }) => {
   await page.getByRole("button", { name: "Watch" }).click();
   await page.getByLabel("Film or series title").fill("matrix");
   await page.getByRole("button", { name: "Search" }).click();
-  await expect(page.getByRole("alert")).toHaveText(
-    "Add your TMDB and OpenSubtitles keys in Settings first.",
-  );
+  const alert = page.getByRole("alert");
+  await expect(alert).toContainText("Add your TMDB and OpenSubtitles keys in Settings first.");
+  await expect(alert).toContainText('Missing user key "readAccessToken"');
 });
 
 test("series → season → episode → own uploaded file", async ({ page }) => {
