@@ -51,7 +51,7 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
 - [x] M2-T4b · Lumiglot relay (Cloudflare Worker) · S · sonnet · T4
   Stateless OpenSubtitles relay per ADR-0002: host/path allowlist, CORS allowlist, no keys, no logs, size cap. Deploy = maintainer.
 - [x] M2-T5 · OpenSubtitles provider · M · sonnet · T4b
-- [ ] M2-T6 · Manual upload provider · S · sonnet · T2
+- [x] M2-T6 · Manual upload provider · S · sonnet · T2
 - [ ] M2-T7 · Best-track picker · S · sonnet · T5
   Score by runtime match, fps, downloads/rating, hearing-impaired flag preference.
 - [ ] M2-T8 · Settings: user keys · S · sonnet · T2

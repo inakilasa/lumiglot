@@ -279,6 +279,9 @@ importers:
       '@lumiglot/core':
         specifier: workspace:*
         version: link:../core
+      '@lumiglot/subtitles':
+        specifier: workspace:*
+        version: link:../subtitles
       zod:
         specifier: 4.6.7
         version: 4.6.7

@@ -10,6 +10,7 @@ What every provider gets from `ProviderCtx` (enforced, not optional):
 
 | Provider | Kind | Auth | Limits | Terms checked | Status |
 |---|---|---|---|---|---|
+| Manual upload (`readSubtitleUpload`) | local .srt/.vtt file | none, no network | 2 MiB, parser limits (10k cues) | n/a | done (M2-T6) |
 | `_template` (api.example.org) | subtitles | `apiKey` | — | n/a (fictional) | example only, not registered |
 | TMDB | catalog | user read access token (Bearer header), direct from browser | fair use; attribution required | 2026-12-15, non-commercial OK (maintainer) | done (M2-T3) |
 | OpenSubtitles | subtitles | user API key (`Api-Key` header) via the Lumiglot relay ([ADR-0002](adr/0002-subtitle-api-access.md)) | downloads 5/24 h anonymous, more when logged in | 2026-12-15, per-user keys in open-source client OK (maintainer) | done (M2-T5) |
@@ -17,3 +18,5 @@ What every provider gets from `ProviderCtx` (enforced, not optional):
 Attribution: the UI must show "This product uses the TMDB API but is not endorsed or certified by TMDB" wherever TMDB data appears (About/Settings).
 
 OpenSubtitles: users paste their API key and may log in (Settings) so downloads use their own quota instead of the relay's shared per-IP anonymous quota.
+
+Manual upload is not a `SubtitleProvider` (there is nothing to search or download): it exports `readSubtitleUpload(file)`, which checks type and size before reading, decodes BOM/UTF-8/Windows-1252 and parses with the subtitle limits.

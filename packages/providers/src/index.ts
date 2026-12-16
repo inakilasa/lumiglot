@@ -5,6 +5,15 @@ import { createOpenSubtitlesProvider } from "./opensubtitles";
 import { tmdbProvider } from "./tmdb";
 
 export {
+  guessLanguage,
+  MAX_UPLOAD_BYTES,
+  type ManualTrack,
+  readSubtitleUpload,
+  UploadError,
+  type UploadErrorCode,
+  type UploadLike,
+} from "./manual";
+export {
   createOpenSubtitlesProvider,
   DEFAULT_RELAY_URL,
   type OpenSubtitlesProvider,

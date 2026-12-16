@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "@lumiglot/core": "workspace:*",
+    "@lumiglot/subtitles": "workspace:*",
     "zod": "4.6.7"
   }
 }
