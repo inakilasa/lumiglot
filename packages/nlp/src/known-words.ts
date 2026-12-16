@@ -1,5 +1,11 @@
 // Known-word model (M4-T4): a status per lemma built from evidence, and the question the player
 // asks of it: "is this lemma likely unknown to this learner?".
+//
+// Status meaning:
+//   new      no real evidence yet (maybe a few exposures); the frequency guess decides
+//   learning the learner does not know it yet (placement said so, a review, or a hand mark)
+//   known    enough evidence, or a hand mark
+//   ignored  hand mark: never highlight (names, noise)
 import type { Lexeme } from "@lumiglot/core";
 import { CEFR_RANK_CUTOFF, type CefrLevel } from "./frequency";
 
@@ -21,12 +27,14 @@ export const KNOWN_THRESHOLD = 10;
 export const EXPOSURE_CAP = KNOWN_THRESHOLD - 1;
 /** Stored evidence stops growing here, so a long-known word can still be failed back. */
 export const MAX_EVIDENCE = 100;
+/** Same limit as the storage schema (`lexemeSchema.lemma`). */
+export const MAX_LEMMA_LENGTH = 200;
 
 const REVIEW_POINTS: Readonly<Record<ReviewGrade, number>> = { 1: 0, 2: 1, 3: 3, 4: 5 };
 
-/** The lemma key used for lexeme ids and lookups: trimmed and lower case. */
+/** The lemma key used for lexeme ids and lookups: NFC, trimmed, lower case. */
 export function lemmaKey(lemma: string): string {
-  return lemma.trim().toLowerCase();
+  return lemma.normalize("NFC").trim().toLowerCase();
 }
 
 export function lexemeId(lang: string, lemma: string): string {
@@ -35,6 +43,9 @@ export function lexemeId(lang: string, lemma: string): string {
 
 function blank(lang: string, lemma: string, now: number): Lexeme {
   const key = lemmaKey(lemma);
+  if (key === "" || key.length > MAX_LEMMA_LENGTH) {
+    throw new RangeError(`Lemma must be 1-${MAX_LEMMA_LENGTH} characters`);
+  }
   return { id: lexemeId(lang, key), lang, lemma: key, status: "new", evidence: 0, updatedAt: now };
 }
 
@@ -42,16 +53,15 @@ function clamp(evidence: number): number {
   return Math.max(0, Math.min(MAX_EVIDENCE, Math.round(evidence)));
 }
 
-/** Status implied by evidence alone, for lexemes the learner has not marked by hand. */
-function statusFromScore(evidence: number, reviewed: boolean): LexemeStatus {
-  if (evidence >= KNOWN_THRESHOLD) return "known";
-  return reviewed ? "learning" : "new";
+function markedEvidence(current: number, status: LexemeStatus): number {
+  // Keep evidence consistent with the mark, so the next review does not flip it straight back.
+  if (status === "known") return Math.max(current, KNOWN_THRESHOLD);
+  if (status === "ignored") return current;
+  return Math.min(current, KNOWN_THRESHOLD - 1);
 }
 
 function applyMark(current: Lexeme, status: LexemeStatus): Lexeme {
-  const evidence =
-    status === "known" ? Math.max(current.evidence, KNOWN_THRESHOLD) : current.evidence;
-  return { ...current, status, evidence: clamp(evidence), explicit: true };
+  return { ...current, status, evidence: markedEvidence(current.evidence, status), explicit: true };
 }
 
 function applyReview(current: Lexeme, grade: ReviewGrade): Lexeme {
@@ -65,12 +75,17 @@ function applyReview(current: Lexeme, grade: ReviewGrade): Lexeme {
     };
   }
   const evidence = clamp(current.evidence + REVIEW_POINTS[grade]);
-  return { ...current, evidence, status: statusFromScore(evidence, true), explicit: false };
+  // Only a failure demotes a known word; a pass promotes once the score is high enough.
+  const known = current.status === "known" || evidence >= KNOWN_THRESHOLD;
+  return { ...current, evidence, status: known ? "known" : "learning", explicit: false };
 }
 
 function applyPlacement(current: Lexeme, known: boolean): Lexeme {
-  const evidence = known ? Math.max(current.evidence, KNOWN_THRESHOLD) : 0;
-  return { ...current, evidence, status: known ? "known" : "new" };
+  // Placement is a quick guess: it only decides words we had no real evidence about yet.
+  if (current.status !== "new") return current;
+  return known
+    ? { ...current, status: "known", evidence: Math.max(current.evidence, KNOWN_THRESHOLD) }
+    : { ...current, status: "learning", evidence: 0 };
 }
 
 function applyExposure(current: Lexeme): Lexeme {
@@ -78,11 +93,24 @@ function applyExposure(current: Lexeme): Lexeme {
   return { ...current, evidence: current.evidence + 1 };
 }
 
+function apply(base: Lexeme, evidence: WordEvidence): Lexeme {
+  if (evidence.kind === "mark") return applyMark(base, evidence.status);
+  if (base.status === "ignored") return base;
+  if (evidence.kind === "review") return applyReview(base, evidence.grade);
+  if (base.explicit === true) return base;
+  if (evidence.kind === "placement") return applyPlacement(base, evidence.known);
+  return applyExposure(base);
+}
+
 /**
- * New lexeme state after one piece of evidence. Pure: `current` is not changed.
- * - A hand mark always wins and stays until the next mark or a review.
- * - "ignored" lexemes only change by hand.
- * - Placement and exposure never override a hand mark.
+ * New lexeme state after one piece of evidence. Pure: `current` is not changed, and an
+ * unchanged result is `current` itself. Precedence, strongest first:
+ * 1. a hand mark always applies;
+ * 2. an "ignored" lexeme only changes by hand;
+ * 3. a review always applies and clears the hand mark (the learner is studying the word again);
+ * 4. while a hand mark stands, placement and exposure are ignored;
+ * 5. placement only decides "new" lexemes; exposure adds weak evidence up to `EXPOSURE_CAP`.
+ * Throws a RangeError when a new lexeme would get an empty or overlong lemma.
  */
 export function applyEvidence(
   current: Lexeme | undefined,
@@ -90,30 +118,30 @@ export function applyEvidence(
   ctx: { lang: string; lemma: string; now: number },
 ): Lexeme {
   const base = current ?? blank(ctx.lang, ctx.lemma, ctx.now);
-  if (evidence.kind === "mark") return { ...applyMark(base, evidence.status), updatedAt: ctx.now };
-  if (base.status === "ignored" && base.explicit === true) return base;
-  if (evidence.kind === "review")
-    return { ...applyReview(base, evidence.grade), updatedAt: ctx.now };
-  if (base.explicit === true) return base;
-  const next =
-    evidence.kind === "placement" ? applyPlacement(base, evidence.known) : applyExposure(base);
-  return next === base ? base : { ...next, updatedAt: ctx.now };
+  const next = apply(base, evidence);
+  return next === base && current !== undefined ? current : { ...next, updatedAt: ctx.now };
 }
 
 /** What `isLikelyUnknown` needs to know about a learner. */
 export interface KnownWordProfile {
   level: CefrLevel;
   /** Stored lexemes of the target language, keyed by `lemmaKey`. */
-  lexemes: ReadonlyMap<string, Pick<Lexeme, "status" | "evidence" | "explicit">>;
+  lexemes: ReadonlyMap<string, Pick<Lexeme, "status" | "explicit">>;
   /** Frequency rank of a lemma (1 = most common), from the language pack. */
   frequencyRank(lemma: string): number | undefined;
 }
 
-/** Builds the lookup map for `KnownWordProfile.lexemes`; rows of other languages are skipped. */
+/**
+ * Builds the lookup map for `KnownWordProfile.lexemes`. Rows of other languages are skipped;
+ * when two rows share a lemma key, the most recently updated one wins.
+ */
 export function lexemeMap(lang: string, lexemes: readonly Lexeme[]): Map<string, Lexeme> {
   const map = new Map<string, Lexeme>();
   for (const lexeme of lexemes) {
-    if (lexeme.lang === lang) map.set(lemmaKey(lexeme.lemma), lexeme);
+    if (lexeme.lang !== lang) continue;
+    const key = lemmaKey(lexeme.lemma);
+    const seen = map.get(key);
+    if (seen === undefined || lexeme.updatedAt > seen.updatedAt) map.set(key, lexeme);
   }
   return map;
 }
@@ -124,10 +152,10 @@ function guessFromFrequency(key: string, profile: KnownWordProfile): boolean {
 }
 
 /**
- * Whether the learner probably does not know `lemma`. What we stored about the lemma wins:
- * known/ignored → no, learning → yes, new → yes when the learner or the placement test said so.
- * A "new" row that only holds exposures (evidence > 0) proves nothing either way, so it falls back,
- * like a lemma with no row, to its frequency rank against the CEFR level (unlisted = unknown).
+ * Whether the learner probably does not know `lemma`. What we stored wins: known/ignored → no,
+ * learning → yes, new marked by hand → yes. A "new" row without a hand mark (only exposures)
+ * proves nothing, so, like a lemma with no row, it is guessed from its frequency rank against
+ * the CEFR level (unlisted = unknown).
  */
 export function isLikelyUnknown(lemma: string, profile: KnownWordProfile): boolean {
   const key = lemmaKey(lemma);
@@ -135,7 +163,6 @@ export function isLikelyUnknown(lemma: string, profile: KnownWordProfile): boole
   const lexeme = profile.lexemes.get(key);
   if (lexeme === undefined) return guessFromFrequency(key, profile);
   if (lexeme.status === "known" || lexeme.status === "ignored") return false;
-  if (lexeme.status === "learning") return true;
-  if (lexeme.explicit === true || lexeme.evidence === 0) return true;
+  if (lexeme.status === "learning" || lexeme.explicit === true) return true;
   return guessFromFrequency(key, profile);
 }

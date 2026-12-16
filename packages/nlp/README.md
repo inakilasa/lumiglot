@@ -22,3 +22,11 @@ See [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md) and [docs/ROADMAP.md](../
   off"), idioms and collocations by lemma, longest first on overlap (M4-T2). The expressions are
   hand-written in `src/en/mwe-list.ts` (own work, MIT); the 100-sentence recall fixture is
   `src/en/mwe.fixture.ts`.
+- Known-word model (M4-T4, `src/known-words.ts`): `applyEvidence(lexeme, evidence, { lang, lemma, now })`
+  folds one `WordEvidence` (`placement`, hand `mark`, FSRS `review` grade 1-4, `exposure`) into a
+  stored `Lexeme` (status + `evidence` score 0..`MAX_EVIDENCE`, `explicit` = marked by hand).
+  Precedence: mark > ignored stays > review > hand mark blocks placement/exposure > placement
+  (only on "new" rows) > exposure (weak, capped at `EXPOSURE_CAP`, never "known" alone);
+  `KNOWN_THRESHOLD` points make a word known. `isLikelyUnknown(lemma, profile)` answers from the
+  stored status, else from the frequency rank vs the CEFR level; build `profile.lexemes` with
+  `lexemeMap(lang, rows)` (newest row wins). `lemmaKey`/`lexemeId` give the NFC, lower-case key.

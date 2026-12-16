@@ -23,6 +23,7 @@ export {
   lexemeId,
   lexemeMap,
   MAX_EVIDENCE,
+  MAX_LEMMA_LENGTH,
   type ReviewGrade,
   type WordEvidence,
 } from "./known-words";
