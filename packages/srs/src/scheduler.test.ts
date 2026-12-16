@@ -38,6 +38,13 @@ describe("scheduler", () => {
     expect(failed.state).toBe("relearning");
   });
 
+  it("keeps the learning step between reviews", () => {
+    const first = reviewCard(newCard("a", NOW), 3, NOW);
+    expect(first.state).toBe("learning");
+    expect(first.learningSteps).toBeGreaterThanOrEqual(1);
+    expect(reviewCard(first, 3, first.due).state).toBe("review");
+  });
+
   it("does not modify the input and accepts rows saved without learningSteps", () => {
     const card = newCard("a", NOW);
     const copy = { ...card };

@@ -65,7 +65,7 @@ export const cardSchema = z.object({
   state: z.enum(["new", "learning", "review", "relearning"]),
   lastReview: timestamp.optional(),
   /** FSRS position inside the (re)learning steps (M4-T6); optional so older rows stay valid; absent = 0. */
-  learningSteps: z.number().int().nonnegative().max(100).optional(),
+  learningSteps: z.number().int().nonnegative().optional(),
 });
 
 export const cueSchema = z.object({

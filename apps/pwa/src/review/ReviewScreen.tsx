@@ -18,6 +18,7 @@ export function ReviewScreen({ t }: { t: Translate }) {
   const [position, setPosition] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [failed, setFailed] = useState(false);
+  const answering = useRef(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -27,7 +28,8 @@ export function ReviewScreen({ t }: { t: Translate }) {
 
   const current = queue?.[position];
   const answer = async (grade: Grade) => {
-    if (current === undefined) return;
+    if (current === undefined || answering.current) return;
+    answering.current = true;
     try {
       await answerCard(studyDb(), current, grade);
       setFailed(false);
@@ -35,6 +37,8 @@ export function ReviewScreen({ t }: { t: Translate }) {
       setPosition((p) => p + 1);
     } catch {
       setFailed(true);
+    } finally {
+      answering.current = false;
     }
   };
 

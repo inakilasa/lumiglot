@@ -43,7 +43,7 @@ export function reviewCard(card: Card, grade: Grade, now: number): Card {
     difficulty: next.difficulty,
     reps: next.reps,
     lapses: next.lapses,
-    state: STATES[next.state] ?? "review",
+    state: STATES[next.state] as Card["state"],
     lastReview: now,
     learningSteps: next.learning_steps,
   };

@@ -2,14 +2,13 @@
 
 ## Current
 - Milestone: M4 (M0–M3 done except M3-T8 HUMAN; see docs/CHANGELOG-MILESTONES.md)
-- Next task: M4-T6 (FSRS review), unblocked
-- Branch: m4/t5-placement-test (PR open)
+- Next task: M4-T7 (Anki export), unblocked
+- Branch: m4/t6-fsrs-review (PR open)
 
 ## Last session (max 5 bullets)
-- M4-T5: `packages/nlp/src/placement.ts`: `buildPlacementItems` (32 real words on log-spaced rank bands + 6 hand-written made-up words, seeded) and `scorePlacement` (level, knownRank, falseClaimRate).
-- PWA "Level test" screen (`apps/pwa/src/placement/`): yes/no per word, result, button to apply the CEFR level; answers saved as `{kind:"placement"}` evidence in lexemes (unreadable rows left untouched).
-- i18n en/es, e2e `e2e/placement.spec.ts`.
-- Player still uses `isAboveLevelByLemma`; nothing reads the stored lexemes yet.
+- M4-T6: `packages/srs` wraps ts-fsrs 6.0.1 (MIT): `newCard`, `reviewCard`, `isDue`. `cardSchema.learningSteps` added (optional, backward compatible).
+- PWA "Review" screen (`apps/pwa/src/review/`): up to 20 due saved items, line with the word hidden, reveal, grade Again/Hard/Good/Easy; cards saved in `cards`, words feed `{kind:"review"}` evidence to lexemes.
+- i18n en/es; happy-path e2e extended with a review step.
 
 ## Blockers (needs human)
 
@@ -25,7 +24,7 @@
 - At the end of development: rotate the TMDB token and OpenSubtitles API key (pasted in chat).
 
 ## Notes for next session (max 5 bullets)
-- M4-T5 should feed `{kind:"placement"}` evidence; M4-T6 `{kind:"review", grade}`; player should switch to `isLikelyUnknown` with `lexemeMap` + `pack.frequencyRank`.
+- Review uses the surface form as lemma (not lemmatised); a failed card is not re-shown in the same sitting. Player should switch to `isLikelyUnknown` with `lexemeMap` + `pack.frequencyRank`.
 - Known gaps: false friends match surface forms only; tense patterns miss "I'd finished", "would've", questions.
 - Lemmatizer bug: "changed" → "chang"; fix with failing test first.
 - CEFR_RANK_CUTOFF was tuned on word forms; lemma ranks are lower → may need re-tune.

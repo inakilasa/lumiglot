@@ -40,7 +40,7 @@ describe("review queue", () => {
     expect(next.due).toBeGreaterThan(NOW);
     expect(await listDue(db, NOW)).toEqual([]);
     expect((await listDue(db, next.due)).length).toBe(1);
-    expect((await db.lexemes.get("en:wake"))?.status).toBeDefined();
+    expect((await db.lexemes.get("en:wake"))?.status).toBe("learning");
   });
 
   it("a failed answer puts the word back in learning", async () => {
