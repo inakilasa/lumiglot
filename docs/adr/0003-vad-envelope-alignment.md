@@ -31,13 +31,17 @@ All three add a short room reverb. The committed clips are Opus 24 kbit/s mono 1
 Pipeline in `@lumiglot/sync` (pure TypeScript, no DOM, no dependency):
 1. **VAD** (`SpeechDetector`, streaming): 250–3500 Hz band-pass (2 biquads) → 20 ms frame
    energy in dB → distance to the minimum of the last 1.5 s ("minimum statistics" noise floor,
-   which follows volume changes) → probability ramp 4…12 dB above the floor.
-2. **Smoothing** (`smoothActivity`): symmetric max + mean filter (±100 ms) so pauses between
+   which follows volume changes) → probability ramp 4…12 dB above the floor. Digital-silence
+   frames (muted mic, codec DTX) are kept out of the floor. Like any minimum-statistics VAD it
+   needs a pause within 1.5 s to see speech, so the first frames of a stream read as silence.
+2. **Smoothing** (`smoothActivity`, `DEFAULT_SMOOTH_RADIUS`): symmetric max + mean filter (±100 ms) so pauses between
    syllables look like one cue. Non-causal, fine because we align buffered windows.
 3. **Alignment** (`alignEnvelope`): Pearson correlation of the speech activity with the cue
    envelope (`cueActivity`) at every candidate offset; coarse pass at 100 ms over the whole
    search range, refine at 20 ms around the best peak. Returns `score` and `margin`
-   (best minus the best rival ≥ 2 s away). Refuses windows with < 10 % speech (silent scenes).
+   (best minus the best rival ≥ 2 s away, both from the 100 ms coarse pass: the thresholds
+   below are calibrated on that). Refuses windows with < 10 % speech (silent scenes) and inputs
+   outside `ALIGN_LIMITS` (search range ≤ 6 h, recording ≤ 120 s, frame ≥ 5 ms).
 4. **Acceptance rule for M5-T3** (from the numbers below): listen 20 s, accept the lock if
    `margin ≥ 0.05`; otherwise keep listening up to 30–45 s and retry; if still ambiguous, ask
    ASR (M5-T2) to choose between the top peaks. Periodic re-checks (M5-T4) must not trust a
@@ -92,6 +96,8 @@ cost will be keeping the mic and an `AudioContext` alive with the screen on. Hum
 - Bad: synthetic speech is kinder than reality. Expected trouble on real films: unsubtitled
   speech (crowds, background TV), songs with lyrics, phone noise suppression / AGC.
   Envelope alone cannot fix those; ASR confirmation (M5-T2/T3) is still required.
+- `packages/sync/src` may not use `fetch`/`WebSocket`/`navigator` etc. (Biome rule), and apps
+  may not import `@lumiglot/sync/testing` (dependency-cruiser rule).
 - Human checks (PROGRESS.md): record 3 real clips (phone next to a TV: quiet room, noisy room,
   music scene) with their film + subtitle file, rerun the benchmark on them, calibrate the bias,
   and measure battery drain over 30 min of listening on a mid-range Android and an iPhone.

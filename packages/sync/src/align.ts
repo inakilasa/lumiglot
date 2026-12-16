@@ -21,7 +21,11 @@ export interface EnvelopeAlignment {
   mediaStartMs: number;
   /** Pearson correlation at the chosen offset (-1..1). */
   score: number;
-  /** `score` minus the best rival offset's score: low margin = ambiguous, ask ASR to confirm. */
+  /**
+   * Coarse-pass best score minus the best rival offset's coarse score (rivals ≥
+   * `rivalExclusionMs` away). Low margin = ambiguous, ask ASR to confirm. Thresholds in
+   * ADR-0003 are calibrated on this coarse value.
+   */
   margin: number;
 }
 
@@ -32,6 +36,20 @@ const DEFAULTS: Omit<EnvelopeAlignOptions, "searchFromMs" | "searchToMs"> = {
   minSpeechShare: 0.1,
 };
 
+/** Largest search range and recording accepted (bounds CPU and memory on a phone). */
+export const ALIGN_LIMITS = { maxSearchMs: 6 * 3_600_000, maxActivityMs: 120_000, minFrameMs: 5 };
+
+function validInput(activity: Float32Array, o: EnvelopeAlignOptions): boolean {
+  const range = o.searchToMs - o.searchFromMs;
+  return (
+    Number.isFinite(range) &&
+    range >= 0 &&
+    range <= ALIGN_LIMITS.maxSearchMs &&
+    o.frameMs >= ALIGN_LIMITS.minFrameMs &&
+    activity.length * o.frameMs <= ALIGN_LIMITS.maxActivityMs
+  );
+}
+
 function speechShare(activity: Float32Array): number {
   let speech = 0;
   for (const v of activity) if (v >= 0.5) speech++;
@@ -41,8 +59,10 @@ function speechShare(activity: Float32Array): number {
 /**
  * Finds where a recording (as per-frame speech activity) sits in a subtitle track by
  * correlating it with the cue envelope (the ffsubsync / alass idea). Coarse-to-fine:
- * all offsets at `frameMs × coarseFactor`, then ±2 coarse steps at `frameMs`.
- * Returns undefined when the recording (mostly silence) or the cue range has no timing structure.
+ * all offsets at `frameMs × coarseFactor`, then ±2 coarse steps at `frameMs` (the coarse
+ * peak can be one step off, plus one step of slack for blurred envelopes).
+ * Returns undefined when the input is out of `ALIGN_LIMITS` or the range is inverted, when the
+ * recording is mostly silence, or when the cue range has no timing structure.
  */
 export function alignEnvelope(
   activity: Float32Array,
@@ -51,6 +71,7 @@ export function alignEnvelope(
     Partial<EnvelopeAlignOptions>,
 ): EnvelopeAlignment | undefined {
   const o: EnvelopeAlignOptions = { ...DEFAULTS, ...options };
+  if (!validInput(activity, o)) return undefined;
   const durationMs = activity.length * o.frameMs;
   const track = cueActivity(cues, o.searchFromMs, o.searchToMs + durationMs, o.frameMs);
   if (track.length < activity.length || speechShare(activity) < o.minSpeechShare) return undefined;

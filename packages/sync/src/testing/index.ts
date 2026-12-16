@@ -6,7 +6,6 @@ export {
   type LocateResult,
   locate,
   runBench,
-  SMOOTH_RADIUS_FRAMES,
   WRONG_LOCK_MS,
 } from "./bench";
 export {

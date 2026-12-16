@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alignEnvelope } from "./align";
+import { ALIGN_LIMITS, alignEnvelope } from "./align";
 import { cueActivity } from "./cue-activity";
 
 /** Irregular dialogue: cue lengths and gaps from a fixed list, 2 minutes long. */
@@ -33,6 +33,25 @@ describe("alignEnvelope", () => {
     );
     const found = alignEnvelope(heard, cues, { searchFromMs: 0, searchToMs: 90_000 });
     expect(Math.abs((found?.mediaStartMs ?? 0) - 20_000)).toBeLessThanOrEqual(40);
+  });
+
+  it("refines to a start between coarse (100 ms) steps", () => {
+    const heard = cueActivity(cues, 47_340, 77_340, 20);
+    const found = alignEnvelope(heard, cues, { searchFromMs: 0, searchToMs: 90_000 });
+    expect(found?.mediaStartMs).toBe(47_340);
+  });
+
+  it("refuses inverted, non-finite or oversized searches and recordings", () => {
+    const heard = cueActivity(cues, 47_300, 67_300, 20);
+    const align = (from: number, to: number, recording = heard) =>
+      alignEnvelope(recording, cues, { searchFromMs: from, searchToMs: to });
+    expect(align(60_000, 10_000)).toBeUndefined();
+    expect(align(0, Number.POSITIVE_INFINITY)).toBeUndefined();
+    expect(align(0, ALIGN_LIMITS.maxSearchMs + 1)).toBeUndefined();
+    expect(align(0, 60_000, new Float32Array(ALIGN_LIMITS.maxActivityMs / 20 + 1))).toBeUndefined();
+    expect(
+      alignEnvelope(heard, cues, { searchFromMs: 0, searchToMs: 60_000, frameMs: 0 }),
+    ).toBeUndefined();
   });
 
   it("searches only the given range", () => {

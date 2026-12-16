@@ -1,7 +1,8 @@
 /**
  * Pearson correlation between `pattern` and every window of `track` starting at lags
  * `0..track.length - pattern.length`. Windows with no variance (all speech or all silence)
- * score 0: they carry no timing information. O(lags × pattern) — fine for a coarse pass.
+ * score 0: they carry no timing information, and so do lags outside the track (`lagFrom` may
+ * be negative). O(lags × pattern) — fine for a coarse pass.
  */
 export function correlateAtLags(
   pattern: Float32Array,

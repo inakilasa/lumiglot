@@ -13,6 +13,9 @@ export interface VadOptions {
   speechDb: number;
 }
 
+/** Smoothing radius (frames of 20 ms) used before `alignEnvelope`: bridges pauses < ~200 ms. */
+export const DEFAULT_SMOOTH_RADIUS = 5;
+
 export const DEFAULT_VAD_OPTIONS: VadOptions = {
   frameMs: 20,
   lowHz: 250,
@@ -28,7 +31,8 @@ const MIN_ENERGY_DB = -100;
 /**
  * Streaming energy VAD: band-pass → frame energy (dB) → distance to a trailing minimum
  * (adapts to room noise and TV volume changes) → speech probability 0..1 per frame.
- * Causal and allocation-light, so it can run on every mic chunk.
+ * Causal and allocation-light, so it can run on every mic chunk. Needs a quieter frame
+ * (a pause) within `floorWindowMs` to see speech: the first frames of a stream read as 0.
  */
 export class SpeechDetector {
   private readonly options: VadOptions;
@@ -42,6 +46,9 @@ export class SpeechDetector {
 
   constructor(sampleRate: number, options: Partial<VadOptions> = {}) {
     this.options = { ...DEFAULT_VAD_OPTIONS, ...options };
+    const { frameMs, floorWindowMs } = this.options;
+    if (!(frameMs >= 5 && frameMs <= 100 && floorWindowMs > 0 && floorWindowMs <= 10_000))
+      throw new RangeError("VAD: frameMs must be 5..100 and floorWindowMs 1..10000");
     this.frameSamples = Math.max(1, Math.round((sampleRate * this.options.frameMs) / 1000));
     this.highPass = Biquad.highPass(sampleRate, this.options.lowHz);
     this.lowPass = Biquad.lowPass(sampleRate, this.options.highHz);
@@ -66,8 +73,10 @@ export class SpeechDetector {
   }
 
   private frameProbability(meanSquare: number): number {
-    const db =
-      meanSquare > 0 ? Math.max(MIN_ENERGY_DB, 10 * Math.log10(meanSquare)) : MIN_ENERGY_DB;
+    const db = meanSquare > 0 ? 10 * Math.log10(meanSquare) : MIN_ENERGY_DB;
+    // Digital silence (muted mic, codec DTX) is not room noise: keep it out of the floor,
+    // otherwise any faint noise after it would read as speech.
+    if (db <= MIN_ENERGY_DB) return 0;
     this.history[this.historyCount % this.history.length] = db;
     this.historyCount++;
     const aboveFloor = db - this.floor();
@@ -96,7 +105,8 @@ export function detectSpeech(
  * Bridges short pauses between syllables and words so speech looks like a subtitle cue:
  * a symmetric (non-causal) max filter of `radius` frames followed by a mean filter.
  */
-export function smoothActivity(values: Float32Array, radius: number): Float32Array {
+export function smoothActivity(values: Float32Array, radius = DEFAULT_SMOOTH_RADIUS): Float32Array {
+  if (!(radius >= 0 && radius <= 50)) throw new RangeError("smoothActivity: radius must be 0..50");
   return meanFilter(maxFilter(values, radius), radius);
 }
 

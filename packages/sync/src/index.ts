@@ -1,9 +1,15 @@
 // Public API of @lumiglot/sync. Export only from this file.
 
-export { alignEnvelope, type EnvelopeAlignment, type EnvelopeAlignOptions } from "./align";
+export {
+  ALIGN_LIMITS,
+  alignEnvelope,
+  type EnvelopeAlignment,
+  type EnvelopeAlignOptions,
+} from "./align";
 export { correlateAtLags } from "./correlate";
 export { cueActivity, downsample } from "./cue-activity";
 export {
+  DEFAULT_SMOOTH_RADIUS,
   DEFAULT_VAD_OPTIONS,
   detectSpeech,
   SpeechDetector,

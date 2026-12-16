@@ -80,6 +80,21 @@ describe("detectSpeech", () => {
     expect(chunked).toEqual([...whole]);
   });
 
+  it("does not read faint noise as speech after digital silence (muted mic, codec DTX)", () => {
+    const muted = new Float32Array(RATE);
+    const faint = signal([[2, false]], 0, 0.002);
+    const both = new Float32Array(muted.length + faint.length);
+    both.set(faint, muted.length);
+    const probs = detectSpeech(both, RATE);
+    expect(mean(probs, 50, 150)).toBeLessThan(0.1);
+  });
+
+  it("rejects options that would blow up memory or CPU", () => {
+    expect(() => new SpeechDetector(RATE, { frameMs: 0 })).toThrow(RangeError);
+    expect(() => new SpeechDetector(RATE, { floorWindowMs: 1e9 })).toThrow(RangeError);
+    expect(() => smoothActivity(new Float32Array(10), 1e6)).toThrow(RangeError);
+  });
+
   it("treats digital silence as silence", () => {
     expect([...detectSpeech(new Float32Array(RATE), RATE)].every((p) => p === 0)).toBe(true);
   });

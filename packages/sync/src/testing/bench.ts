@@ -6,8 +6,6 @@ import type { FilmPlan } from "./film";
 
 /** Error (ms) above which a result counts as a wrong lock, not as imprecision. */
 export const WRONG_LOCK_MS = 500;
-/** Speech pauses shorter than ~2 × this many frames are bridged before aligning. */
-export const SMOOTH_RADIUS_FRAMES = 5;
 
 export interface LocateResult {
   /** Signed error (ms): estimate − truth. Undefined when the aligner gave up. */
@@ -26,7 +24,7 @@ export function locate(
   search: { searchFromMs: number; searchToMs: number },
 ): LocateResult {
   const started = performance.now();
-  const activity = smoothActivity(detectSpeech(audio, CLIP_RATE), SMOOTH_RADIUS_FRAMES);
+  const activity = smoothActivity(detectSpeech(audio, CLIP_RATE));
   const found = alignEnvelope(activity, cues, search);
   return {
     errorMs: found ? found.mediaStartMs - truthMs : undefined,

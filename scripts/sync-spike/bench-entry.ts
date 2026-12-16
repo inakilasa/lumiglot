@@ -7,11 +7,7 @@ import {
   SpeechDetector,
   smoothActivity,
 } from "../../packages/sync/src/index";
-import {
-  runBench,
-  SMOOTH_RADIUS_FRAMES,
-  syntheticFilm,
-} from "../../packages/sync/src/testing/index";
+import { runBench, syntheticFilm } from "../../packages/sync/src/testing/index";
 
 const RATE = 16_000;
 /** AudioWorklet render quantum: how the mic delivers samples in the real app. */
@@ -36,7 +32,7 @@ function streamingCost(samples: Float32Array): number {
 function locateTimed(samples: Float32Array, srt: string, filmMs: number) {
   const { cues } = parseSubtitles(srt);
   const vadStarted = performance.now();
-  const activity = smoothActivity(detectSpeech(samples, RATE), SMOOTH_RADIUS_FRAMES);
+  const activity = smoothActivity(detectSpeech(samples, RATE));
   const alignStarted = performance.now();
   const found = alignEnvelope(activity, cues, {
     searchFromMs: 0,
