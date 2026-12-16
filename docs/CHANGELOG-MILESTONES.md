@@ -13,3 +13,10 @@
 - Bilingual alignment: offset estimation + banded Gale–Church DP (1:1…1:3), 100% on 3 synthetic fixture pairs, bounded on hostile timings.
 - Storage: Dexie schema (6 tables) with zod validation, versioned migrations, export/import tested with fake-indexeddb.
 - `Cue` and storage types now live in `@lumiglot/core`.
+
+## M2 · Catalog & subtitle providers — 2026-12-16
+- ADR-0002 accepted: TMDB called from the browser; OpenSubtitles through a project-run, stateless Cloudflare Worker relay (`apps/relay`, no keys or logs, self-hostable).
+- Providers: TMDB catalog (search/details/episodes), OpenSubtitles (search/download/login), manual .srt/.vtt upload with encoding detection.
+- Core: `ProviderCtx` secrets/optional secrets, best-track picker (downloads, rating, SDH, fps, runtime fit).
+- Settings screen: user keys in a separate local database (never in backups), test/remove, OpenSubtitles login token; CSP limited to TMDB + relay.
+- All fixtures hand-written from API specs; real-key checks pending with the maintainer.

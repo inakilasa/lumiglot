@@ -8,7 +8,7 @@ User vocabulary & history (personal), user API keys, microphone audio, the user'
 |---|---|---|
 | XSS via subtitle/provider/LLM text | Render as text only; strict CSP (no inline script, no eval); lint rule bans innerHTML/dangerouslySetInnerHTML | Biome rule, code-reviewer, security-auditor |
 | Prompt injection inside subtitles | Data in delimited blocks, fixed system prompt, schema-only JSON output (zod), LLM has no tools, output only displayed | packages/llm + red-team fixtures (M7-T2) |
-| API key leak | Keys only in local storage, never in URLs/logs/errors, each key sent only to its own host, "clear keys" button | ProviderCtx.getSecret, tests |
+| API key leak | Keys in a separate IndexedDB (`lumiglot-keys`), never in backups/URLs/logs/errors, masked inputs never echo stored values, each key sent only to its own host, "delete all keys" button; OpenSubtitles password used once for a token, never stored | core `openKeyStore`, ProviderCtx.getSecret, tests + e2e |
 | Relay abuse / key exposure (ADR-0002) | Relay holds no keys; user credentials forwarded only to the API host; allowlisted routes with zod-validated bodies; download hosts re-checked on each redirect (max 2); `no-store` subrequests; CORS origin allowlist (not auth: abuse bounded by free-plan quota); no cookies, size caps, timeout; Workers logs/traces/logpush off | apps/relay tests + security-auditor |
 | Malicious subtitle file (DoS) | Size and cue limits, linear-time parsing, fuzz/property tests | packages/subtitles |
 | Audio privacy | ASR on device; no network calls from sync package (dep rule); visible mic indicator; auto-stop | dependency-cruiser + UI |

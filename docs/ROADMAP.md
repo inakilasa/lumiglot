@@ -54,7 +54,7 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
 - [x] M2-T6 · Manual upload provider · S · sonnet · T2
 - [x] M2-T7 · Best-track picker · S · sonnet · T5
   Score by runtime match, fps, downloads/rating, hearing-impaired flag preference.
-- [ ] M2-T8 · Settings: user keys · S · sonnet · T2
+- [x] M2-T8 · Settings: user keys · S · sonnet · T2
   Settings screen to paste keys; stored locally; "test key" button; never logged. Show the TMDB attribution notice (docs/PROVIDERS.md).
 
 ## M3 · MVP second screen (release v0.1)

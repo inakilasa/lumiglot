@@ -22,7 +22,7 @@ M2-T4 spike: can the PWA call subtitle APIs directly from the browser, or does i
    - sets the required `User-Agent: Lumiglot v<version>`, strips cookies, caps body size, no redirects followed;
    - allows CORS only from configured origins (GitHub Pages demo + localhost dev);
    - keeps no logs or analytics beyond Cloudflare's platform defaults (no `console.log` of requests, Workers Logs disabled).
-4. The relay URL is a user setting with the project relay as default, so anyone can point to their own deployment.
+4. The relay URL is a build-time setting (`DEFAULT_RELAY_URL` + CSP `connect-src`), so self-hosters fork, deploy their relay and rebuild; it is not editable at runtime, which keeps the CSP strict.
 5. Keys always in headers, never in URLs. SubDL/Podnapisi are revisited only with documented, stable terms.
 
 ## Consequences
