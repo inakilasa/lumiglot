@@ -99,6 +99,7 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
   Prototype on 3 recorded clips (committed, short, own recordings). Report accuracy/latency/battery. ADR.
 - [x] M5-T2 · Spike: Whisper on device · M · opus · M1
   transformers.js tiny vs base, WebGPU vs WASM on mid-range Android + iPhone Safari. ADR with model choice.
+  Done as far as possible without phones: ADR-0004 is provisional; the phone run is a Human to-do in PROGRESS.md.
 - [ ] M5-T3 · SyncEngine.locate · L→split · opus · T1, T2
 - [ ] M5-T4 · Periodic verify + drift + pause detection · M · opus · T3
 - [ ] M5-T5 · Mic UX & privacy · S · sonnet · T3

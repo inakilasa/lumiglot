@@ -1,5 +1,5 @@
 // M5-T2 spike: load a Whisper model with transformers.js and time it. Benchmark only.
-import { env, pipeline } from "@huggingface/transformers";
+import { type DataType, env, pipeline } from "@huggingface/transformers";
 
 export type Device = "wasm" | "webgpu";
 
@@ -8,9 +8,16 @@ export interface ModelConfig {
   /** Hugging Face repo with ONNX weights (Xenova/* conversions are Apache-2.0, ADR-0004). */
   repo: string;
   device: Device;
-  dtype: string | Record<string, string>;
+  dtype: DataType | Record<string, DataType>;
   multilingual: boolean;
 }
+
+/** Commits checked 2026-12-16 (ADR-0004): every device loads the same files. */
+const REVISIONS: Record<string, string> = {
+  "Xenova/whisper-tiny": "5332fcc35e32a33b86612b9a57a89be7906102b1",
+  "Xenova/whisper-tiny.en": "79fb389fc764e7c395bd330e9531d9d32ada7049",
+  "Xenova/whisper-base": "64da57285918e20ea79ea5c88eed7197933abaa8",
+};
 
 export const CONFIGS: ModelConfig[] = [
   {
@@ -90,6 +97,8 @@ export interface LoadedModel {
 /** Runtime served from our own origin, never from a CDN (same as production must do). */
 export function configureRuntime(ortBase: string, threads: number): void {
   env.allowLocalModels = false;
+  // Load onnxruntime's JS factory from its URL, not re-wrapped as a blob: script (CSP, ADR-0004).
+  env.useWasmCache = false;
   const wasm = env.backends.onnx.wasm;
   if (!wasm) throw new Error("onnxruntime-web WASM backend missing");
   wasm.wasmPaths = {
@@ -122,7 +131,8 @@ export async function loadModel(config: ModelConfig, language = "english"): Prom
   const started = performance.now();
   const asr = await pipeline("automatic-speech-recognition", config.repo, {
     device: config.device,
-    dtype: config.dtype as "q8",
+    dtype: config.dtype,
+    revision: REVISIONS[config.repo] ?? "main",
     progress_callback: (info: unknown) => {
       if (isProgressInfo(info) && info.file && info.total) sizes.set(info.file, info.total);
     },

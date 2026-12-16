@@ -43,6 +43,30 @@ async function fetchFilm(base: string, condition: string, srt: string, utterance
   return parseFilm(condition, await decode16k(bytes), srt, utterances);
 }
 
+interface Manifest {
+  conditions: string[];
+  utterances: Utterance[];
+}
+
+/** Test data is ours (make-testdata.py) but still a file boundary: check its shape. */
+function isManifest(value: unknown): value is Manifest {
+  if (typeof value !== "object" || value === null) return false;
+  const { conditions, utterances } = value as Partial<Record<keyof Manifest, unknown>>;
+  return (
+    Array.isArray(conditions) &&
+    conditions.every((c) => typeof c === "string" && /^[a-z]+$/.test(c)) &&
+    Array.isArray(utterances) &&
+    utterances.every(
+      (u: unknown) =>
+        typeof u === "object" &&
+        u !== null &&
+        typeof (u as Utterance).startMs === "number" &&
+        typeof (u as Utterance).endMs === "number" &&
+        typeof (u as Utterance).text === "string",
+    )
+  );
+}
+
 async function runHeadless(input: {
   configId: string;
   threads: number;
@@ -54,10 +78,8 @@ async function runHeadless(input: {
   if (config.device === "webgpu" && !(await webgpuAdapter()))
     return { config: config.id, skipped: "no WebGPU adapter" };
   const { model, ...load } = await loadTwice(config);
-  const manifest = (await (await fetch(`${input.base}manifest.json`)).json()) as {
-    conditions: string[];
-    utterances: Utterance[];
-  };
+  const manifest: unknown = await (await fetch(`${input.base}manifest.json`)).json();
+  if (!isManifest(manifest)) throw new Error("testdata/manifest.json: unexpected shape");
   const srt = await (await fetch(`${input.base}film.srt`)).text();
   const films = [];
   for (const condition of manifest.conditions) {

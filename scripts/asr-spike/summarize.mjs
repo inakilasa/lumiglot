@@ -35,9 +35,10 @@ for (const r of results.filter((x) => !x.skipped)) {
 
 // Verify use (M5-T3/T4): accept a lock when its score ≥ τ. Good = true position passes,
 // bad = some wrong position passes (would confirm a wrong lock). Only windows where at least
-// MIN_WORDS words were heard count: below that matchTranscript abstains anyway.
+// MIN_WORDS different words were heard count: below that matchTranscript abstains anyway.
 const MIN_WORDS = 3;
-const words = (text) => text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+const words = (text) =>
+  new Set(text.toLowerCase().match(/[\p{L}\p{N}]+(?:'[\p{L}\p{N}]+)*/gu) ?? []).size;
 console.log("\n| Config | Window | τ | Judged | True passes | Wrong passes |");
 console.log("|---|---|---|---|---|---|");
 for (const r of results.filter((x) => !x.skipped)) {

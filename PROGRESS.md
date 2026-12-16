@@ -7,7 +7,7 @@
 
 ## Last session (max 5 bullets)
 - M5-T2 spike → ADR-0004 (provisional): transformers.js 4.3.2 + `Xenova/whisper-tiny` multilingual, encoder fp32 + decoder q8 (66 MB), WebGPU else WASM, 8 s windows. Never quantise the encoder (q8 enc: WER 0.23 clean / 1.36 noisy).
-- `@lumiglot/sync`: `matchTranscript` / `transcriptWords` / `wordOverlap` (folded words, length-weighted LCS, typo only in ≥ 5-letter words, abstains < 3 words or score < 0.5). 0 wrong confirmations in ~320 judged windows.
+- `@lumiglot/sync`: `matchTranscript` / `transcriptWords` / `wordOverlap` (folded words, length-weighted LCS, typo only in ≥ 5-letter words, abstains < 3 distinct words, score < 0.5 or margin < 0.2). 0 wrong confirmations in ~320 judged windows.
 - Harness `scripts/asr-spike` (own lockfile, NOT in the workspace; overrides drop onnxruntime-node + sharp/LGPL libvips). Test film from LibriSpeech dummy (CC BY 4.0) built at run time, never committed.
 - Desktop Chromium WASM: tiny 8 s window ~1.3 s (4 threads) / ~2.4 s (1 thread), warm load 0.7 s; base fp32 enc 139 MB, ~2.2 s, better in noise (confirm 90 % vs 70 %). WebGPU works via SwiftShader (correct output) but speed unmeasurable here; q4 decoder = 122 MB.
 
@@ -30,7 +30,7 @@
 - At the end of development: rotate the TMDB token and OpenSubtitles API key (pasted in chat).
 
 ## Notes for next session (max 5 bullets)
-- M5-T3: ASR only chooses between envelope peaks ≥ 2 s apart (`matchTranscript` with the top peaks); near offsets come from the envelope. Abstain ≠ mismatch: keep listening.
+- M5-T3: ASR chooses between distant envelope peaks (tested > 30 s apart; ties of nearby starts abstain via `minMargin`); near offsets come from the envelope. Abstain ≠ mismatch: keep listening.
 - M5-T6 CSP: `'wasm-unsafe-eval'`, `env.useWasmCache = false` (avoid blob: scripts), self-host pinned model files + ort WASM (no huggingface.co in connect-src), lazy `import()`, keep out of Workbox precache. GitHub Pages has no COOP/COEP → 1 thread (~2× slower).
 - M5-T3 must not trust a 10 s envelope re-check alone (±30 s local: 1–2 wrong locks per 20 pass the gate) → consistency with current lock or ASR.
 - Lemmatizer bug: "changed" → "chang"; fix with failing test first. Review uses the surface form as lemma (switch to `isLikelyUnknown` + `lexemeMap`). Gaps: false friends surface-only; tense patterns miss "I'd finished", "would've".

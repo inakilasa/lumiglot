@@ -10,10 +10,18 @@ export interface TranscriptMatchOptions {
   windowMs: number;
   /** Extra media time on both sides (subtitle timing is loose, ±0.5 s, plus envelope error). */
   slackMs: number;
-  /** Fewer heard words than this: not enough evidence, abstain. */
+  /**
+   * Fewer DIFFERENT heard words than this: not enough evidence, abstain. Distinct words so
+   * Whisper's loops on noise ("you you you", "the best of the best…") cannot pass.
+   */
   minWords: number;
   /** Best candidate below this score: none of them matches, abstain. */
   minScore: number;
+  /**
+   * Best minus second best below this: two candidates explain the words equally (e.g. starts
+   * a few seconds apart share the same cues), abstain and let the envelope decide.
+   */
+  minMargin: number;
 }
 
 export interface CandidateScore {
@@ -23,12 +31,13 @@ export interface CandidateScore {
 }
 
 export interface TranscriptMatch {
-  /** Chosen media time of the window start, or null to abstain. */
+  /** Chosen media time of the window start, or null to abstain. Accept it as is. */
   mediaStartMs: number | null;
   /** Best candidate score. */
   score: number;
   /** Best minus second best score (the best score when there is a single candidate). */
   margin: number;
+  /** One entry per candidate, in the order given. */
   scores: CandidateScore[];
 }
 
@@ -36,6 +45,7 @@ const DEFAULTS: Omit<TranscriptMatchOptions, "windowMs"> = {
   slackMs: 2000,
   minWords: 3,
   minScore: 0.5,
+  minMargin: 0.2,
 };
 
 const BRACKET_TAG = /\[[^\]]*\]|\([^)]*\)/g;
@@ -97,8 +107,8 @@ function cueWordsBetween(cues: readonly Cue[], fromMs: number, toMs: number): st
 
 /**
  * Scores each candidate window start against the transcript of that window and picks the
- * best. Abstains when too few words were heard or nothing matches well enough; callers
- * decide on `margin` whether the pick is unambiguous (thresholds in ADR-0004).
+ * best. Abstains when too few different words were heard, nothing matches well enough, or
+ * the best is not clearly ahead of the next one (thresholds measured in ADR-0004).
  */
 export function matchTranscript(
   transcript: string,
@@ -107,7 +117,6 @@ export function matchTranscript(
   options: Partial<TranscriptMatchOptions> & Pick<TranscriptMatchOptions, "windowMs">,
 ): TranscriptMatch {
   const opts = { ...DEFAULTS, ...options };
-  if (candidates.length === 0) throw new RangeError("matchTranscript: no candidates");
   if (!(opts.windowMs > 0)) throw new RangeError("matchTranscript: windowMs must be > 0");
   const heard = transcriptWords(transcript);
   const scores = candidates.map((mediaStartMs) => {
@@ -118,10 +127,11 @@ export function matchTranscript(
     );
     return { mediaStartMs, score: wordOverlap(heard, expected) };
   });
-  const ranked = [...scores].sort((a, b) => b.score - a.score);
-  const best = ranked[0] ?? { mediaStartMs: 0, score: 0 };
-  const margin = best.score - (ranked[1]?.score ?? 0);
-  const confident = heard.length >= opts.minWords && best.score >= opts.minScore;
+  const [best, second] = [...scores].sort((a, b) => b.score - a.score);
+  if (!best) throw new RangeError("matchTranscript: no candidates");
+  const margin = best.score - (second?.score ?? 0);
+  const confident =
+    new Set(heard).size >= opts.minWords && best.score >= opts.minScore && margin >= opts.minMargin;
   return {
     mediaStartMs: confident ? best.mediaStartMs : null,
     score: best.score,

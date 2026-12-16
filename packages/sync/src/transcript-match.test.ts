@@ -50,6 +50,20 @@ describe("wordOverlap", () => {
     expect(wordOverlap(["work"], ["word"])).toBe(0);
   });
 
+  it.each([
+    ["substitution in the middle", "gospel", "gosbel", 1],
+    ["first letter dropped", "gospel", "ospel", 1],
+    ["last letter added", "gospel", "gospels", 1],
+    ["two letters swapped", "gospel", "gopsel", 0],
+    ["two edits", "gospel", "gasbel", 0],
+  ])("one-edit rule: %s", (_case, heard, expected, score) => {
+    expect(wordOverlap([heard], [expected])).toBe(score);
+  });
+
+  it("counts words in order only", () => {
+    expect(wordOverlap(["middle", "classes"], ["classes", "middle"])).toBeLessThan(1);
+  });
+
   it("weights long words more than function words", () => {
     const onlyFunctionWords = wordOverlap(["the", "of", "gospel"], ["the", "of"]);
     const onlyContentWord = wordOverlap(["the", "of", "gospel"], ["gospel"]);
@@ -74,6 +88,27 @@ describe("matchTranscript", () => {
     expect(result.mediaStartMs).toBeNull();
   });
 
+  it("abstains on Whisper loops: repeated words are one word", () => {
+    const cues = [cue("1", 0, 8000, "you you you know you said you would")];
+    const result = matchTranscript("You. You. You. You.", cues, [0, 60_000], options);
+    expect(result.mediaStartMs).toBeNull();
+  });
+
+  it("accepts a best score exactly at minScore", () => {
+    const cues = [cue("1", 0, 4000, "alpha bravo")];
+    // heard weights: alpha 5, bravo 5, charlie 6, kilo 4 → matched 10 of 20.
+    const result = matchTranscript("alpha bravo charlie kilo", cues, [0, 60_000], options);
+    expect(result.score).toBe(0.5);
+    expect(result.mediaStartMs).toBe(0);
+  });
+
+  it("abstains on a tie: starts 2 s apart share the same cues", () => {
+    const heard = "glad to welcome his gospel";
+    const result = matchTranscript(heard, CUES, [1000, 3000], options);
+    expect(result.margin).toBe(0);
+    expect(result.mediaStartMs).toBeNull();
+  });
+
   it("abstains when no candidate scores above minScore", () => {
     const heard = "completely different words spoken somewhere else";
     const result = matchTranscript(heard, CUES, [0, 20_000], options);
@@ -94,6 +129,7 @@ describe("matchTranscript", () => {
 
   it("rejects empty candidate lists and bad windows", () => {
     expect(() => matchTranscript("a b c", CUES, [], options)).toThrow(RangeError);
+    expect(() => matchTranscript("a b c", CUES, [0], { windowMs: Number.NaN })).toThrow(RangeError);
     expect(() => matchTranscript("a b c", CUES, [0], { windowMs: 0 })).toThrow(RangeError);
   });
 });

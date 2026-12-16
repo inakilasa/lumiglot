@@ -8,6 +8,10 @@ import { fileURLToPath } from "node:url";
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, "..", "..");
 const outDir = process.env.ASR_SPIKE_OUT ?? join(here, "dist");
+// emptyOutDir wipes it: only accept a dist here or a folder under /tmp.
+if (!(outDir === join(here, "dist") || /^\/tmp\/[\w.-]+$/.test(outDir))) {
+  throw new Error(`ASR_SPIKE_OUT must be a folder directly under /tmp, got ${outDir}`);
+}
 // onnxruntime-web is a dependency of transformers.js, resolve it from there (pnpm layout).
 const require = createRequire(join(here, "node_modules/@huggingface/transformers/package.json"));
 const ortEntry = require.resolve("onnxruntime-web"); // .../onnxruntime-web/dist/<entry>

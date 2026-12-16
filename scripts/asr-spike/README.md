@@ -7,7 +7,7 @@ app and CI do not install transformers.js. Nothing here ships in the PWA.
 - `src/engine.ts` loads a Whisper model with transformers.js (WASM or WebGPU) and times it.
 - `src/film.ts` runs the M5-T3 use case: transcribe a short window (5/8/12 s), then
   `matchTranscript` (in `@lumiglot/sync`) picks the true position among 5 candidates
-  (true, 2 rivals 3–10 s away, 2 far ones). Also measures WER on whole utterances.
+  (the true start + 4 wrong starts > 30 s away). Also measures WER on whole utterances.
 - `src/main.ts` the page: a phone UI (mic) and `globalThis.asrBench` for the headless run.
 - `make-testdata.py` builds a 10-minute "film" (speech + SRT, 3 room conditions) from the
   LibriSpeech dummy set. **Downloaded at run time, never committed** (LibriSpeech is CC BY 4.0,
@@ -25,7 +25,7 @@ Multi-threaded WASM also needs cross-origin isolation (COOP/COEP headers).
 ```sh
 pnpm --dir scripts/asr-spike install        # ~200 MB, browser runtime only (see pnpm-workspace.yaml)
 pnpm --dir scripts/asr-spike build          # → scripts/asr-spike/dist (static, ~28 MB)
-pnpm --dir scripts/asr-spike preview --host # serves dist with COOP/COEP on :4173
+pnpm --dir scripts/asr-spike preview         # serves dist with COOP/COEP on localhost:4173
 ```
 
 - **Android (Chrome)**: USB debugging on, then `adb reverse tcp:4173 tcp:4173` and open
@@ -33,6 +33,7 @@ pnpm --dir scripts/asr-spike preview --host # serves dist with COOP/COEP on :417
 - **iPhone (Safari)**: needs HTTPS. Any HTTPS reverse proxy to the preview port works
   (e.g. `tailscale serve 4173` on the dev machine, open the `https://<machine>.<tailnet>.ts.net/`
   URL on the iPhone with Tailscale on). Static hosts without COOP/COEP also work, single-thread.
+  (`preview --host` would expose the page to the whole LAN; not needed with either option.)
 
 On the page: pick a config, press **Run**, read the sentence aloud (12 s), wait, press
 **Copy result** and paste the JSON into the PR / PROGRESS.md. Run on Wi-Fi: each config

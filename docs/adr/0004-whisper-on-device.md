@@ -24,8 +24,9 @@ x86-64, 4 cores, cross-origin isolated): model download size, cold load (downloa
 warm load (from Cache Storage), WER on 12 whole utterances per condition, and the M5-T3 use case:
 10 windows × 3 conditions per window length (5, 8, 12 s) at seeded positions; each window is
 transcribed and `matchTranscript` (new in `@lumiglot/sync`) chooses between the true start and
-4 wrong starts > 30 s away (the envelope's rivals are ≥ 2 s apart and usually far; positions a
-few seconds apart share the same cues, and the envelope already resolves those).
+4 wrong starts > 30 s away. **Only rivals > 30 s away were tested.** Starts a few seconds apart
+share the same cues, so text cannot separate them: the matcher abstains on such ties
+(`minMargin`, unit-tested) and the envelope, which resolves them to ~0.1 s, decides.
 
 ## Decision
 1. **Runtime: transformers.js** (`@huggingface/transformers` 4.3.2, Apache-2.0) on
@@ -33,7 +34,8 @@ few seconds apart share the same cues, and the envelope already resolves those).
    binary is LGPL-3.0) are removed with pnpm `overrides: { onnxruntime-node: "-", sharp: "-" }`,
    as in the spike's `pnpm-workspace.yaml`. All 30 remaining packages are MIT/Apache-2.0/BSD-3/ISC.
 2. **Model (provisional): `Xenova/whisper-tiny` (multilingual), encoder fp32 + decoder q8**,
-   66 MB, revision pinned (`5332fcc35e32a33b86612b9a57a89be7906102b1` checked 2026-12-16).
+   66 MB, revision pinned (`5332fcc35e32a33b86612b9a57a89be7906102b1` checked 2026-12-16; the
+   spike passes these `revision`s, see `REVISIONS` in `scripts/asr-spike/src/engine.ts`).
    Weights: OpenAI Whisper, MIT ("Whisper's code and model weights are released under the MIT
    License"); the Xenova ONNX conversions declare Apache-2.0. Use `Xenova/*`, not
    `onnx-community/whisper-tiny` (no licence declared). Multilingual because films are in the
@@ -49,12 +51,16 @@ few seconds apart share the same cues, and the envelope already resolves those).
    `language` = the film's language, `task: "transcribe"`. Feed the envelope's top peaks to
    `matchTranscript(transcript, cues, candidates, { windowMs })`: words are accent/case folded,
    compared in order (LCS), weighted by length (function words count less), one typo allowed in
-   words ≥ 5 letters. **Accept** when it returns a position (≥ 3 words heard, best score ≥ 0.5).
-   Otherwise keep listening; never treat an abstention as a mismatch (noise, music, silence and
-   Whisper's "you"/"the" hallucinations all abstain).
+   words ≥ 5 letters. **Accept** when it returns a position: ≥ 3 *different* words heard, best
+   score ≥ 0.5 and ≥ 0.2 ahead of the next candidate (`minWords`, `minScore`, `minMargin`).
+   Otherwise keep listening; never treat an abstention as a mismatch. Noise, music and silence
+   abstain because Whisper then outputs 1–2 words ("you", "the") or loops ("you you you" is one
+   word); both cases are unit-tested.
 5. **Model files and WASM are served from our own origin** (M5-T6): pinned files mirrored next to
-   the PWA, SHA-256 checked before use, cached in Cache Storage. Lazy: the transformers.js chunk
-   is loaded with a dynamic `import()` only when the user turns on listening.
+   the PWA, cached in Cache Storage. transformers.js does not verify hashes, so M5-T6 adds a
+   verifying fetch/cache that checks each file's SHA-256 against a manifest in `packages/sync`
+   (docs/SECURITY-MODEL.md "Tampered model files") before handing it to the runtime. Lazy: the
+   transformers.js chunk is loaded with a dynamic `import()` only when listening is turned on.
 
 ### Measured: size and speed (WASM, 4 threads unless noted)
 | Model (encoder / decoder) | Download | Cold load | Warm load | 5 s window | 8 s window | 12 s window |
@@ -67,8 +73,11 @@ few seconds apart share the same cues, and the envelope already resolves those).
 | base fp32 / q8 | 139 MB | 15.0 s | 0.82 s | 2.0 s | 2.2 s | 2.5 s |
 | tiny fp32 / q8, **1 thread** | 66.4 MB | 8.1 s | 0.74 s | 2.2 s | 2.4 s | 2.7 s |
 | base q8 / q8, **1 thread** | 79.7 MB | 8.2 s | 0.72 s | 3.5 s | 3.7 s | 4.3 s |
+| base fp32 / q8, **1 thread** | 139 MB | 16.1 s | 0.87 s | 4.6 s | 4.8 s | 5.3 s |
 
-Window times are medians on the clean condition (noisy/music within ±10 %; p90 up to 3 s when
+Rows from three runs on a shared host; the final run (final matcher, pinned revisions,
+`useWasmCache = false`) repeated the fp32-encoder rows within ±5 % on window times (cold loads
+~1 s slower, one warm load 2.1 s under host load) and added the base fp32 1-thread row. Window times are medians on the clean condition (noisy/music within ±10 %; p90 up to 3 s when
 Whisper loops, which the token cap bounds). Whisper always encodes a 30 s frame, so a 5 s window
 costs ~75 % of a 12 s one. Plus the WASM runtime: 26.9 MB (6.7 MB gzip) once, cached.
 
@@ -84,14 +93,18 @@ costs ~75 % of a 12 s one. Plus the WASM runtime: 26.9 MB (6.7 MB gzip) once, ca
 
 Candidate choice (30 windows per length over the 3 conditions; "right / wrong / abstain"):
 
+"Judged" windows are those where Whisper heard ≥ 3 different words (below that the matcher
+abstains whatever the candidates).
+
 | Model | 5 s | 8 s | 12 s | True start scores ≥ 0.5 (judged windows) |
 |---|---|---|---|---|
-| tiny fp32 / q8 | 20 / 0 / 10 | 21 / 0 / 9 | 22 / 0 / 8 | 69 % / 70 % / 73 % |
+| tiny fp32 / q8 | 20 / 0 / 10 | 21 / 0 / 9 | 21 / 0 / 9 | 69 % / 70 % / 73 % |
 | tiny.en fp32 / q8 | 18 / 0 / 12 | 18 / 0 / 12 | 24 / 0 / 6 | 75 % / 67 % / 89 % |
 | base fp32 / q8 | 21 / 0 / 9 | 26 / 0 / 4 | 24 / 0 / 6 | 78 % / 90 % / 92 % |
 
-**No wrong candidate reached 0.5 in any judged window** (~320 windows × 4 wrong candidates, all
-configs above plus the 1-thread runs). An earlier matcher that forgave typos in 4-letter words
+**No wrong candidate (> 30 s away) reached 0.5 in any judged window** (315 windows × 4 wrong
+candidates: the three fp32-encoder configs above plus their 1-thread runs, final matcher; 0 wrong
+picks). An earlier matcher that forgave typos in 4-letter words
 picked one wrong start ("work" ≈ "word"); hence the ≥ 5-letter rule. Most abstentions are noisy or
 music windows where Whisper heard < 3 words or hallucinated; clean speech almost never abstains
 at 8–12 s. So ASR is a **safe** confirmer (no false confirmations seen) whose **availability**
@@ -111,14 +124,16 @@ device run should also try decoder q8 or fp16 on WebGPU; if speed is similar, us
 - `script-src 'self' 'wasm-unsafe-eval'`: needed to compile WebAssembly under CSP.
 - transformers.js by default (`env.useWasmCache`) loads onnxruntime's JS factory as a `blob:`
   URL, which would need `script-src blob:` (and `worker-src blob:` for threads). Prefer
-  `env.useWasmCache = false` and `wasm.wasmPaths` pointing at our origin (as the spike does);
-  verify in M5-T6.
+  `env.useWasmCache = false` and `wasm.wasmPaths` pointing at our origin (as the spike does,
+  without a CSP); M5-T6 must verify under the real meta CSP that no `blob:` script or worker
+  is created.
 - Model download from huggingface.co would need `connect-src https://huggingface.co
   https://*.hf.co` (files redirect to region CDNs such as `us.aws.cdn.hf.co`), a wildcard we do
   not control, and it tells Hugging Face the user's IP (no audio). **Prefer same-origin hosting**
-  of the pinned files (GitHub Pages allows 100 MB per file; the largest is 32.9 MB): no
-  `connect-src` change at all. Never let transformers.js pick a CDN: set `wasmPaths` and
-  `allowLocalModels`/`localModelPath` explicitly.
+  of the pinned files (GitHub Pages allows 100 MB per file; the largest tiny file is 32.9 MB,
+  base's fp32 encoder 82.5 MB): no `connect-src` change at all. Never let transformers.js pick
+  a CDN or fall back to the Hub: set `wasmPaths`, `localModelPath` and
+  `env.allowRemoteModels = false` explicitly (fail closed in code, not only by CSP).
 - Multi-threaded WASM needs `crossOriginIsolated` (COOP + COEP). GitHub Pages cannot set
   headers; options are a COOP/COEP service-worker shim or another host. Single thread costs ~2×
   (table). Decide in M5-T6 with the phone numbers.
