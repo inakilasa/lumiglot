@@ -32,6 +32,20 @@ describe("transcriptWords", () => {
   it("keeps apostrophes inside words and drops Whisper bracket tags", () => {
     expect(transcriptWords("[Music] Linnell's (laughs) it's")).toEqual(["linnell's", "it's"]);
   });
+
+  it("keeps text after an unclosed bracket", () => {
+    expect(transcriptWords("[Music] hello (world")).toEqual(["hello", "world"]);
+    expect(transcriptWords("a ] b ) c [d] e")).toEqual(["a", "b", "c", "e"]);
+  });
+
+  it("stays linear on hostile input (CodeQL js/polynomial-redos)", () => {
+    const hostile = `${"[(".repeat(100_000)} tail`;
+    const started = performance.now();
+    expect(transcriptWords(hostile)).toEqual(["tail"]);
+    expect(transcriptWords(`${"[".repeat(100_000)}x`)).toEqual(["x"]);
+    expect(transcriptWords(`${"(".repeat(100_000)}y`)).toEqual(["y"]);
+    expect(performance.now() - started).toBeLessThan(500);
+  });
 });
 
 describe("wordOverlap", () => {

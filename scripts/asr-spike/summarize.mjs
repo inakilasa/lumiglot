@@ -41,7 +41,9 @@ const words = (text) =>
   // Same folding as transcriptWords in @lumiglot/sync: drop [Music]/(laughs), strip accents.
   new Set(
     text
-      .replace(/\[[^\]]*\]|\([^)]*\)/g, " ")
+      .split(/[[\]()]/)
+      .filter((_, i) => i % 2 === 0) // rough "[tag]"/"(tag)" removal, linear (counting only)
+      .join(" ")
       .normalize("NFKD")
       .replace(/\p{M}/gu, "")
       .toLowerCase()

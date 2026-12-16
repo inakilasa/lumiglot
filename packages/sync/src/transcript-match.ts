@@ -48,13 +48,36 @@ const DEFAULTS: Omit<TranscriptMatchOptions, "windowMs"> = {
   minMargin: 0.2,
 };
 
-const BRACKET_TAG = /\[[^\]]*\]|\([^)]*\)/g;
+const CLOSING: Readonly<Record<string, string>> = { "[": "]", "(": ")" };
 const WORD = /[\p{L}\p{N}]+(?:'[\p{L}\p{N}]+)*/gu;
+
+/**
+ * Replaces "[...]" and "(...)" with a space; an unclosed bracket stays as is. One linear scan
+ * (a regex like /\[[^\]]*\]/g is quadratic on many unclosed brackets: subtitles are untrusted).
+ */
+function dropBracketTags(text: string): string {
+  const parts: string[] = [];
+  const noCloserFrom: Record<string, number> = { "]": Infinity, ")": Infinity };
+  let from = 0;
+  for (let i = 0; i < text.length; i++) {
+    const closer = CLOSING[text[i] ?? ""];
+    if (!closer || i > (noCloserFrom[closer] ?? Infinity)) continue;
+    const end = text.indexOf(closer, i + 1);
+    if (end < 0) {
+      noCloserFrom[closer] = i; // none further on: never search for this closer again
+      continue;
+    }
+    parts.push(text.slice(from, i), " ");
+    from = end + 1;
+    i = end;
+  }
+  parts.push(text.slice(from));
+  return parts.join("");
+}
 
 /** Lowercase words without accents or punctuation; drops Whisper tags like "[Music]". */
 export function transcriptWords(text: string): string[] {
-  const folded = text
-    .replace(BRACKET_TAG, " ")
+  const folded = dropBracketTags(text)
     .normalize("NFKD")
     .replace(/\p{M}/gu, "")
     .replace(/[’`]/g, "'")
