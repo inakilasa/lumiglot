@@ -78,3 +78,23 @@ export function activeCueIndex(cues: readonly Cue[], timeMs: number): number {
   const cue = cues[index];
   return cue !== undefined && timeMs <= cue.endMs ? index : -1;
 }
+
+/** Indices of the lines a reader sees at `timeMs`; -1 means none. */
+export interface VisibleLines {
+  previous: number;
+  current: number;
+}
+
+/**
+ * Current line plus the one before it. Between lines, `current` is -1 and the line that just
+ * ended stays as `previous`, so the reader keeps context during silences.
+ */
+export function visibleLines(cues: readonly Cue[], timeMs: number): VisibleLines {
+  return linesAround(cues, activeCueIndex(cues, timeMs), timeMs);
+}
+
+/** Same as {@link visibleLines} but pinned to cue `current` (e.g. while the view is frozen). */
+export function linesAround(cues: readonly Cue[], current: number, timeMs: number): VisibleLines {
+  if (current >= 0) return { previous: current - 1, current };
+  return { previous: lastStartedCueIndex(cues, timeMs), current: -1 };
+}

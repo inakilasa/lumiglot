@@ -12,8 +12,11 @@ export {
   fpsTimeMap,
   IDENTITY_TIME_MAP,
   lastStartedCueIndex,
+  linesAround,
   mapTime,
   offsetTimeMap,
   type TimeMap,
   timeMapFromPoints,
+  type VisibleLines,
+  visibleLines,
 } from "./timing";

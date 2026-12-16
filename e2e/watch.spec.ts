@@ -151,4 +151,18 @@ test("player: sync to a line, follow time, nudge and pause", async ({ page }) =>
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("button", { name: "Player" }).click();
   await expect(clock).not.toHaveText("0:00");
+
+  // Previous line is shown dimmed; tapping a word freezes the lines while time runs on.
+  // Timeline: synced at 60.0 s → 63.5 s (line 2 on, 63–65 s) → frozen → 66.5 s (silence).
+  await page.clock.runFor(3500);
+  await expect(line).toHaveText("Follow the white rabbit.");
+  await expect(page.locator(".previous-line")).toHaveText("Wake up, Neo.");
+  await page.getByRole("button", { name: "rabbit", exact: true }).click();
+  await page.clock.runFor(3000);
+  await expect(line).toHaveText("Follow the white rabbit.");
+  await expect(page.getByRole("status", { name: "Selected word" })).toContainText("rabbit");
+  await expect(page.getByRole("button", { name: "Back to live subtitles" })).toBeFocused();
+  await page.getByRole("button", { name: "Back to live subtitles" }).click();
+  await expect(line).toBeEmpty();
+  await expect(page.locator(".previous-line")).toHaveText("Follow the white rabbit.");
 });

@@ -9,6 +9,7 @@ import {
   mapTime,
   offsetTimeMap,
   timeMapFromPoints,
+  visibleLines,
 } from "./timing";
 
 const cue = (startMs: number, endMs: number, id = "x"): Cue => ({ id, startMs, endMs, text: id });
@@ -140,5 +141,30 @@ describe("cue lookup", () => {
       activeCueIndex(counted, t);
       expect(reads).toBeLessThanOrEqual(Math.ceil(Math.log2(n)) + 2);
     }
+  });
+});
+
+describe("visibleLines", () => {
+  const cues = [cue(1000, 2000, "a"), cue(3000, 4000, "b"), cue(5000, 6000, "c")];
+
+  it("shows nothing before the first line", () => {
+    expect(visibleLines(cues, 500)).toEqual({ previous: -1, current: -1 });
+  });
+
+  it("shows the first line alone", () => {
+    expect(visibleLines(cues, 1500)).toEqual({ previous: -1, current: 0 });
+  });
+
+  it("shows the current line with the one before it", () => {
+    expect(visibleLines(cues, 5000)).toEqual({ previous: 1, current: 2 });
+  });
+
+  it("keeps the line that just ended during a silence", () => {
+    expect(visibleLines(cues, 2500)).toEqual({ previous: 0, current: -1 });
+    expect(visibleLines(cues, 9000)).toEqual({ previous: 2, current: -1 });
+  });
+
+  it("handles no cues", () => {
+    expect(visibleLines([], 1000)).toEqual({ previous: -1, current: -1 });
   });
 });

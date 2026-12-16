@@ -85,5 +85,8 @@
   "player.subsEarlier": "Subtítulos 0,5 s antes",
   "player.hours": "h",
   "player.minutes": "min",
-  "player.seconds": "s"
+  "player.seconds": "s",
+  "player.wordPanel": "Palabra seleccionada",
+  "player.dictionarySoon": "El diccionario y guardar palabras llegarán pronto.",
+  "player.backToLive": "Volver a los subtítulos en directo"
 }
