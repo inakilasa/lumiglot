@@ -9,6 +9,14 @@ export {
 export { correlateAtLags } from "./correlate";
 export { cueActivity, downsample } from "./cue-activity";
 export {
+  type CandidateScore,
+  matchTranscript,
+  type TranscriptMatch,
+  type TranscriptMatchOptions,
+  transcriptWords,
+  wordOverlap,
+} from "./transcript-match";
+export {
   DEFAULT_SMOOTH_RADIUS,
   DEFAULT_VAD_OPTIONS,
   detectSpeech,

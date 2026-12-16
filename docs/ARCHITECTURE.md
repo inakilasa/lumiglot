@@ -74,7 +74,7 @@ interface SyncEngine {
 ## Sync design (M5)
 1. Mic → 16 kHz mono → speech/silence envelope (WebRTC-style VAD).
 2. Correlate envelope with cue timing pattern (ffsubsync/alass idea) → candidate offsets. Cheap, battery-friendly.
-3. Confirm best candidate with on-device ASR (Whisper tiny/base via transformers.js, WebGPU → WASM fallback) and fuzzy text match.
+3. Confirm best candidate with on-device ASR (Whisper tiny/base via transformers.js, WebGPU → WASM fallback) and fuzzy text match (`matchTranscript`, ADR-0004: tiny multilingual, fp32 encoder + q8 decoder, 8 s windows).
 4. Re-check every 30–60 s or on mismatch; detect pause (no speech match) and freeze clock.
 5. Models downloaded once, cached, hash-verified.
 
