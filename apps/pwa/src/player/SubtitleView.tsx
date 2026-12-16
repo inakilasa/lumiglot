@@ -1,8 +1,10 @@
 import type { Cue } from "@lumiglot/core";
+import type { Selection } from "@lumiglot/nlp";
 import { linesAround, visibleLines } from "@lumiglot/subtitles";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { Translate } from "../i18n/i18n";
 import { CueLine } from "./CueLine";
+import { type FrozenSelection, WordPanel } from "./WordPanel";
 
 interface Props {
   cues: readonly Cue[];
@@ -10,29 +12,31 @@ interface Props {
   timeMs: number;
   t: Translate;
   isHard?: ((word: string) => boolean) | undefined;
+  onSave: (picked: Selection, cue: Cue) => Promise<void>;
 }
 
-interface Frozen {
-  cueIndex: number;
-  offset: number;
-  word: string;
+/** First tap selects a word; a second tap extends it to a phrase (up to that word); a third starts over. */
+function nextSelection(
+  frozen: FrozenSelection | null,
+  cueIndex: number,
+  offset: number,
+): FrozenSelection {
+  if (!frozen || frozen.cueIndex !== cueIndex || frozen.anchor !== frozen.focus) {
+    return { cueIndex, anchor: offset, focus: offset };
+  }
+  return { ...frozen, focus: offset };
 }
 
 /**
  * Simultaneous mode: previous line (dimmed) + current line (large). Tapping a word freezes
- * the lines on screen so it can be looked up; the clock keeps following the film meanwhile.
+ * the lines on screen so it can be looked up or saved; the clock keeps following the film.
  */
-export function SubtitleView({ cues, lang, timeMs, t, isHard }: Props) {
-  const [frozen, setFrozen] = useState<Frozen | null>(null);
-  const panelButton = useRef<HTMLButtonElement>(null);
+export function SubtitleView({ cues, lang, timeMs, t, isHard, onSave }: Props) {
+  const [frozen, setFrozen] = useState<FrozenSelection | null>(null);
   const lines = useRef<HTMLDivElement>(null);
   const shown = frozen ? linesAround(cues, frozen.cueIndex, timeMs) : visibleLines(cues, timeMs);
   const current = cues[shown.current];
   const previous = cues[shown.previous];
-
-  useEffect(() => {
-    if (frozen) panelButton.current?.focus();
-  }, [frozen]);
 
   const resume = () => {
     setFrozen(null);
@@ -50,21 +54,21 @@ export function SubtitleView({ cues, lang, timeMs, t, isHard }: Props) {
           className="current-line"
           text={current?.text ?? ""}
           lang={lang}
-          selected={frozen?.offset ?? null}
+          selected={frozen ? { from: frozen.anchor, to: frozen.focus } : null}
           isHard={isHard}
-          onWord={(offset, word) => setFrozen({ cueIndex: shown.current, offset, word })}
+          onWord={(offset) => setFrozen((now) => nextSelection(now, shown.current, offset))}
         />
       </div>
-      {frozen && (
-        <section className="word-panel" role="status" aria-label={t("player.wordPanel")}>
-          <p className="word-title" lang={lang}>
-            {frozen.word}
-          </p>
-          <p className="hint">{t("player.dictionarySoon")}</p>
-          <button type="button" className="primary" ref={panelButton} onClick={resume}>
-            {t("player.backToLive")}
-          </button>
-        </section>
+      {frozen && current && (
+        <WordPanel
+          line={current.text}
+          lang={lang}
+          key={`${frozen.anchor}:${frozen.focus}`}
+          selection={frozen}
+          onSave={(picked) => onSave(picked, current)}
+          onResume={resume}
+          t={t}
+        />
       )}
     </div>
   );

@@ -92,5 +92,15 @@
   "player.level": "Tu nivel",
   "player.highlightSample": "Resaltadas:",
   "player.highlightHint": "palabras menos frecuentes que tu nivel (estimación provisional por frecuencia en películas).",
-  "settings.frequencyAttribution": "Frecuencias de palabras en inglés, adaptadas de"
+  "settings.frequencyAttribution": "Frecuencias de palabras en inglés, adaptadas de",
+  "nav.saved": "Guardadas",
+  "player.phraseHint": "Toca otra palabra de la línea para seleccionar una frase.",
+  "player.save.word": "Guardar palabra",
+  "player.save.phrase": "Guardar frase",
+  "player.saved": "Guardada ✓",
+  "player.saveFailed": "No se pudo guardar en este dispositivo.",
+  "saved.title": "Palabras guardadas",
+  "saved.empty": "Aún no has guardado nada. En el reproductor, toca una palabra y elige «Guardar palabra».",
+  "saved.storageError": "No se pudieron leer las palabras guardadas en este dispositivo.",
+  "saved.removeShort": "Quitar"
 }
