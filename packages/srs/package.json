@@ -5,5 +5,9 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@lumiglot/core": "workspace:*",
+    "ts-fsrs": "6.0.1"
   }
 }

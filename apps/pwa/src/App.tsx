@@ -6,11 +6,12 @@ import { LanguageSwitcher } from "./LanguageSwitcher";
 import { PlacementScreen } from "./placement/PlacementScreen";
 import { PlayerScreen } from "./player/PlayerScreen";
 import { useClock } from "./player/useClock";
+import { ReviewScreen } from "./review/ReviewScreen";
 import { SavedScreen } from "./saved/SavedScreen";
 import { SettingsScreen } from "./settings/SettingsScreen";
 import { WatchScreen } from "./watch/WatchScreen";
 
-type Screen = "home" | "watch" | "player" | "saved" | "placement" | "settings";
+type Screen = "home" | "watch" | "player" | "saved" | "review" | "placement" | "settings";
 
 export function App() {
   const { locale, setLocale, t } = useI18n();
@@ -19,8 +20,8 @@ export function App() {
   const clock = useClock(track?.id ?? null);
   const { profile, update } = useProfile(locale);
   const screens: Screen[] = track
-    ? ["home", "watch", "player", "saved", "placement", "settings"]
-    : ["home", "watch", "saved", "placement", "settings"];
+    ? ["home", "watch", "player", "saved", "review", "placement", "settings"]
+    : ["home", "watch", "saved", "review", "placement", "settings"];
   const openPlayer = (chosen: StoredTrack) => {
     setTrack(chosen);
     setScreen("player");
@@ -51,6 +52,8 @@ export function App() {
         <PlayerScreen track={track} clock={clock} profile={profile} onProfile={update} t={t} />
       ) : screen === "saved" ? (
         <SavedScreen t={t} />
+      ) : screen === "review" ? (
+        <ReviewScreen t={t} />
       ) : screen === "placement" ? (
         <PlacementScreen profile={profile} onProfile={update} t={t} />
       ) : (

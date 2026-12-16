@@ -12,6 +12,7 @@
     "@lumiglot/core": "workspace:*",
     "@lumiglot/nlp": "workspace:*",
     "@lumiglot/providers": "workspace:*",
+    "@lumiglot/srs": "workspace:*",
     "@lumiglot/subtitles": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1"

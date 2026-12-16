@@ -119,5 +119,16 @@
   "placement.current": "Tu nivel actual:",
   "placement.useLevel": "Usar nivel",
   "placement.again": "Repetir el test",
-  "placement.privacy": "Las palabras que marques aquí sirven para decidir cuáles se resaltan para ti."
+  "placement.privacy": "Las palabras que marques aquí sirven para decidir cuáles se resaltan para ti.",
+  "nav.review": "Repasar",
+  "review.title": "Repaso",
+  "review.empty": "No hay nada que repasar ahora. Guarda palabras en el reproductor y vuelve.",
+  "review.done": "Por ahora has terminado. Vuelve más tarde para las siguientes tarjetas.",
+  "review.storageError": "No se han podido leer o guardar tus tarjetas en este dispositivo.",
+  "review.show": "Mostrar respuesta",
+  "review.again": "Otra vez",
+  "review.hard": "Difícil",
+  "review.good": "Bien",
+  "review.easy": "Fácil",
+  "review.progress": "Tarjeta"
 }

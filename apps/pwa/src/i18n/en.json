@@ -119,5 +119,16 @@
   "placement.current": "Your current level:",
   "placement.useLevel": "Use level",
   "placement.again": "Take the test again",
-  "placement.privacy": "Words you mark here seed which words are highlighted for you."
+  "placement.privacy": "Words you mark here seed which words are highlighted for you.",
+  "nav.review": "Review",
+  "review.title": "Review",
+  "review.empty": "Nothing to review right now. Save words in the player and come back.",
+  "review.done": "Done for now. Come back later for the next cards.",
+  "review.storageError": "Could not read or save your cards on this device.",
+  "review.show": "Show answer",
+  "review.again": "Again",
+  "review.hard": "Hard",
+  "review.good": "Good",
+  "review.easy": "Easy",
+  "review.progress": "Card"
 }
