@@ -27,12 +27,68 @@ export interface Mwe {
   category: MweCategory;
 }
 
+/** Something in a line that matches a priority category. */
+export interface PrioritySpan {
+  /** Index of the first token. */
+  start: number;
+  /** Index after the last token (exclusive). */
+  end: number;
+  category: PriorityCategory;
+  /** Short explanation: dictionary form, tense name or Spanish meaning of a false friend. */
+  note?: string;
+}
+
+const CATEGORY_SET: ReadonlySet<string> = new Set(PRIORITY_CATEGORIES);
+
+/** Stored in `priorities` when the learner switched every category off on purpose. */
+export const NO_PRIORITIES = "none";
+
+/**
+ * Categories a profile has switched on. `priorities` is stored as free strings, so unknown
+ * entries (from a newer app version or a hand-edited backup) are ignored. A profile that never
+ * chose anything (empty list, the default) has every category on.
+ */
+export function enabledCategories(priorities: readonly string[]): PriorityCategory[] {
+  const chosen = PRIORITY_CATEGORIES.filter((c) => priorities.includes(c));
+  if (chosen.length > 0) return chosen;
+  return priorities.includes(NO_PRIORITIES) ? [] : [...PRIORITY_CATEGORIES];
+}
+
+/**
+ * Note: the first toggle writes every category explicitly, so a category added in a later
+ * version stays off for that learner until they switch it on.
+ * Returns the profile's priorities with one category switched on or off; other entries stay. */
+export function togglePriority(
+  priorities: readonly string[],
+  category: PriorityCategory,
+  on: boolean,
+): string[] {
+  // Start from the effective set so toggling in a default profile doesn't switch the others off.
+  const current = new Set<string>(enabledCategories(priorities));
+  if (on) current.add(category);
+  else current.delete(category);
+  const unknown = priorities.filter((p) => !CATEGORY_SET.has(p) && p !== NO_PRIORITIES);
+  const known = PRIORITY_CATEGORIES.filter((c) => current.has(c));
+  return [...unknown, ...(known.length > 0 ? known : [NO_PRIORITIES])];
+}
+
+/** Spans whose category is in `enabled`. */
+export function keepEnabled(
+  spans: readonly PrioritySpan[],
+  enabled: readonly string[],
+): PrioritySpan[] {
+  const on = new Set(enabled.filter((c) => CATEGORY_SET.has(c)));
+  return spans.filter((s) => on.has(s.category));
+}
+
 export interface LanguagePack {
   /** ISO 639-1 code ("en"). */
   iso: string;
   tokenize(text: string): Token[];
   lemma(token: Token): string;
   findMwes(tokens: readonly Token[]): Mwe[];
+  /** Priority-category items in a line; `nativeLang` selects the false-friend list. */
+  findPriorities(tokens: readonly Token[], nativeLang: string): PrioritySpan[];
   /** Best frequency rank among the lemma's forms (1 = most frequent); undefined if unlisted. */
   frequencyRank(lemma: string): number | undefined;
   /** Categories this pack offers for prioritising, in display order. */

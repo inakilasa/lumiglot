@@ -14,11 +14,16 @@ export {
 } from "./frequency";
 export { isAboveLevelByLemma } from "./level";
 export {
+  enabledCategories,
+  keepEnabled,
   type LanguagePack,
   type Mwe,
   type MweCategory,
+  NO_PRIORITIES,
   PRIORITY_CATEGORIES,
   type PriorityCategory,
+  type PrioritySpan,
+  togglePriority,
 } from "./pack";
 export { type Segment, type Selection, segmentLine, selectionText } from "./segment";
 export type { Token } from "./token";

@@ -81,7 +81,7 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
     Player highlighting uses the pack (lemma rank) instead of the raw word form; lazy-load stays; e2e unchanged.
 - [x] M4-T2 · Multi-word expressions · M · opus · T1b
   Phrasal verbs (separable: "turn it off"), idioms, collocations. Done when: ≥ 85% recall on 100-sentence fixture.
-- [ ] M4-T3 · Priority categories · M · sonnet · T1
+- [x] M4-T3 · Priority categories · M · sonnet · T1
   phrasal-verb, irregular-verb, idiom, slang, false-friend (en↔es), tense patterns. User toggles in profile.
 - [ ] M4-T4 · Known-word model · M · opus · T1
   Status per lemma; evidence from placement test, explicit marks, reviews, exposure. Pure function `isLikelyUnknown(lemma, profile)`.

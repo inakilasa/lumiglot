@@ -5,6 +5,7 @@ import { PRIORITY_CATEGORIES } from "../pack";
 import type { Token } from "../token";
 import { type IsKnownWord, lemmatizeEn } from "./lemma";
 import { buildMweIndex, findMwesEn, type MweIndex } from "./mwe";
+import { findPrioritiesEn } from "./priority";
 import { tokenizeEn } from "./tokenize";
 
 /**
@@ -28,17 +29,21 @@ export function englishPack(list: FrequencyList): LanguagePack {
   const lemmaOf = (word: string) => lemmatizeEn(word, isKnown);
   let lemmaRanks: Map<string, number> | undefined;
   let mweIndex: MweIndex | undefined;
+  const findMwes = (tokens: readonly Token[]) => {
+    mweIndex ??= buildMweIndex(lemmaOf);
+    return findMwesEn(
+      mweIndex,
+      tokens,
+      tokens.map((t) => lemmaOf(t.normal)),
+    );
+  };
   return {
     iso: "en",
     tokenize: tokenizeEn,
     lemma: (token: Token) => lemmaOf(token.normal),
-    findMwes(tokens: readonly Token[]) {
-      mweIndex ??= buildMweIndex(lemmaOf);
-      return findMwesEn(
-        mweIndex,
-        tokens,
-        tokens.map((t) => lemmaOf(t.normal)),
-      );
+    findMwes,
+    findPriorities(tokens: readonly Token[], nativeLang: string) {
+      return findPrioritiesEn(tokens, findMwes(tokens), nativeLang);
     },
     frequencyRank(lemma: string) {
       lemmaRanks ??= rankByLemma(list, isKnown);

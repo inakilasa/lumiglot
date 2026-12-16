@@ -163,6 +163,9 @@ function parse(lines: string): Map<string, string> {
   return forms;
 }
 
+/** Irregular verb form → verb lemma (verbs only; no plurals or comparatives). */
+export const IRREGULAR_VERB_FORMS: ReadonlyMap<string, string> = parse(VERBS);
+
 /** Irregular form → lemma. Lemmas themselves are not keys. */
 export const IRREGULAR: ReadonlyMap<string, string> = new Map([...parse(VERBS), ...parse(OTHERS)]);
 
