@@ -19,7 +19,7 @@ export function keyStore(): KeyStore {
   return store;
 }
 
-async function contextFor(provider: ProviderInfo) {
+export async function contextFor(provider: ProviderInfo) {
   const secrets = await keyStore().load(provider.id);
   return createProviderContext({
     provider,

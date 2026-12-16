@@ -58,7 +58,7 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
   Settings screen to paste keys; stored locally; "test key" button; never logged. Show the TMDB attribution notice (docs/PROVIDERS.md).
 
 ## M3 · MVP second screen (release v0.1)
-- [ ] M3-T1 · Search → title → episode → track flow · M · sonnet · M2
+- [x] M3-T1 · Search → title → episode → track flow · M · sonnet · M2
 - [ ] M3-T2 · Player clock + manual sync · M · sonnet · M1
   Start/pause clock, ±0.5 s, "tap when you hear this line", jump to minute. Wake lock while playing.
 - [ ] M3-T3 · Subtitle view (simultaneous mode) · M · sonnet · T2

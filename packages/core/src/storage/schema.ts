@@ -69,6 +69,8 @@ export const trackSchema = z.object({
   id, // content hash
   lang,
   source: z.object({ provider: text(64), ref: text(512) }),
+  /** Display name, e.g. "Breaking Bad · S01E02"; optional for tracks saved before M3. */
+  title: text(500).optional(),
   cues: z.array(cueSchema).max(10_000),
   createdAt: timestamp,
 });
