@@ -32,6 +32,7 @@ test("happy path: film → subtitles → sync → save a word → review it", as
   await page.getByRole("button", { name: "Save word" }).click();
   await expect(page.getByRole("button", { name: "Saved ✓" })).toBeVisible();
   await page.getByRole("button", { name: "Back to live subtitles" }).click();
+  // The fixture's only line (1–3 s) has ended during the 5 s freeze.
   await expect(page.locator(".current-line")).toBeEmpty();
 
   await page.getByRole("button", { name: "Saved", exact: true }).click();
