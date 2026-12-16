@@ -1,9 +1,11 @@
-import { type Cue, formatClock, type StoredTrack } from "@lumiglot/core";
-import { type CefrLevel, isAboveLevel, type Selection } from "@lumiglot/nlp";
+import { type Cue, formatClock, type Profile, type StoredTrack } from "@lumiglot/core";
+import { isAboveLevel, type Selection } from "@lumiglot/nlp";
 import { useCallback } from "react";
 import { studyDb } from "../data/db";
+import type { ProfilePatch } from "../data/profile";
 import type { Translate } from "../i18n/i18n";
 import { saveItem } from "../saved/store";
+import { DisplayPrefs, displayWithDefaults } from "./DisplayPrefs";
 import { LevelPicker } from "./LevelPicker";
 import { SubtitleView } from "./SubtitleView";
 import { SyncControls } from "./SyncControls";
@@ -16,17 +18,19 @@ const NUDGE_MS = 500;
 export function PlayerScreen({
   track,
   clock,
-  level,
-  onLevel,
+  profile,
+  onProfile,
   t,
 }: {
   track: StoredTrack;
   clock: PlayerClock;
-  level: CefrLevel;
-  onLevel: (level: CefrLevel) => void;
+  profile: Profile;
+  onProfile: (patch: ProfilePatch) => void;
   t: Translate;
 }) {
   useWakeLock(clock.running);
+  const level = profile.cefr;
+  const display = displayWithDefaults(profile.display);
   const frequency = useFrequencyList(track.lang);
   const isHard = useCallback(
     (word: string) => frequency !== null && isAboveLevel(word, frequency, level),
@@ -57,10 +61,20 @@ export function PlayerScreen({
         lang={track.lang}
         timeMs={clock.timeMs}
         t={t}
-        isHard={frequency ? isHard : undefined}
+        isHard={frequency && display.highlight ? isHard : undefined}
+        showPrevious={display.previousLine}
+        fontScale={display.fontScale}
         onSave={save}
       />
-      {frequency && <LevelPicker level={level} onChange={onLevel} t={t} />}
+      {frequency && display.highlight && (
+        <LevelPicker level={level} onChange={(cefr) => onProfile({ cefr })} t={t} />
+      )}
+      <DisplayPrefs
+        display={profile.display}
+        canHighlight={frequency !== null}
+        onChange={(changed) => onProfile({ display: changed })}
+        t={t}
+      />
       <div className="actions">
         <button
           type="button"

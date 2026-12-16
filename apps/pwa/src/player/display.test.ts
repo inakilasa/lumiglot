@@ -1,0 +1,28 @@
+import { profileSchema } from "@lumiglot/core";
+import { describe, expect, it } from "vitest";
+import { defaultProfile } from "../data/profile";
+import { displayWithDefaults } from "./DisplayPrefs";
+
+describe("display settings", () => {
+  it("turns highlighting and the previous line on when a profile predates them", () => {
+    const old = { ...defaultProfile("es"), display: { bilingual: false, fontScale: 1.5 } };
+    const parsed = profileSchema.parse(old);
+    expect(displayWithDefaults(parsed.display)).toEqual({
+      bilingual: false,
+      fontScale: 1.5,
+      highlight: true,
+      previousLine: true,
+    });
+  });
+
+  it("keeps the size within the slider's range", () => {
+    const display = { bilingual: false, fontScale: 3 };
+    expect(displayWithDefaults(display).fontScale).toBe(2);
+    expect(displayWithDefaults({ ...display, fontScale: 0.5 }).fontScale).toBe(0.75);
+  });
+
+  it("keeps choices the learner made", () => {
+    const display = { bilingual: false, fontScale: 1, highlight: false, previousLine: false };
+    expect(displayWithDefaults(display)).toEqual(display);
+  });
+});

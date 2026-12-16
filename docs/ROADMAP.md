@@ -66,7 +66,7 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
 - [x] M3-T4 · Basic highlighting (English, frequency bands) · M · sonnet · M1
   Interim: CEFR level → frequency cutoff; highlight words above it.
 - [x] M3-T5 · Save word/phrase with context · S · sonnet · M1-T4
-- [ ] M3-T6 · Display preferences · S · sonnet · T3
+- [x] M3-T6 · Display preferences · S · sonnet · T3
 - [ ] M3-T7 · e2e happy path + README GIF placeholder · S · sonnet · T1–T6
 - [ ] M3-T8 · HUMAN · Release v0.1 (tag, demo URL, record GIF with phone next to TV)
 

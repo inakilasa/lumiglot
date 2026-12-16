@@ -1,7 +1,7 @@
 import type { Cue } from "@lumiglot/core";
 import type { Selection } from "@lumiglot/nlp";
 import { linesAround, visibleLines } from "@lumiglot/subtitles";
-import { useRef, useState } from "react";
+import { type CSSProperties, useRef, useState } from "react";
 import type { Translate } from "../i18n/i18n";
 import { CueLine } from "./CueLine";
 import { type FrozenSelection, WordPanel } from "./WordPanel";
@@ -12,6 +12,9 @@ interface Props {
   timeMs: number;
   t: Translate;
   isHard?: ((word: string) => boolean) | undefined;
+  showPrevious?: boolean;
+  /** Multiplies the subtitle text size (1 = default). */
+  fontScale?: number;
   onSave: (picked: Selection, cue: Cue) => Promise<void>;
 }
 
@@ -31,7 +34,16 @@ function nextSelection(
  * Simultaneous mode: previous line (dimmed) + current line (large). Tapping a word freezes
  * the lines on screen so it can be looked up or saved; the clock keeps following the film.
  */
-export function SubtitleView({ cues, lang, timeMs, t, isHard, onSave }: Props) {
+export function SubtitleView({
+  cues,
+  lang,
+  timeMs,
+  t,
+  isHard,
+  showPrevious = true,
+  fontScale = 1,
+  onSave,
+}: Props) {
   const [frozen, setFrozen] = useState<FrozenSelection | null>(null);
   const lines = useRef<HTMLDivElement>(null);
   const shown = frozen ? linesAround(cues, frozen.cueIndex, timeMs) : visibleLines(cues, timeMs);
@@ -44,10 +56,13 @@ export function SubtitleView({ cues, lang, timeMs, t, isHard, onSave }: Props) {
   };
 
   return (
-    <div className={frozen ? "subtitles frozen" : "subtitles"}>
+    <div
+      className={frozen ? "subtitles frozen" : "subtitles"}
+      style={{ "--subtitle-scale": fontScale } as CSSProperties}
+    >
       {/* Not announced live: the film's own audio is the source; lines are for reading. */}
       <div className="lines" ref={lines} tabIndex={-1} aria-live="off">
-        {previous && (
+        {showPrevious && previous && (
           <CueLine className="previous-line" text={previous.text} lang={lang} isHard={isHard} />
         )}
         <CueLine

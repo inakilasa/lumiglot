@@ -47,13 +47,7 @@ export function App() {
       ) : screen === "watch" ? (
         <WatchScreen locale={locale} t={t} onOpenPlayer={openPlayer} />
       ) : screen === "player" && track ? (
-        <PlayerScreen
-          track={track}
-          clock={clock}
-          level={profile.cefr}
-          onLevel={(cefr) => update({ cefr })}
-          t={t}
-        />
+        <PlayerScreen track={track} clock={clock} profile={profile} onProfile={update} t={t} />
       ) : screen === "saved" ? (
         <SavedScreen t={t} />
       ) : (
