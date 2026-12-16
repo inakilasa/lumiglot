@@ -13,6 +13,7 @@
 - M2-T8: Settings screen (keys in separate IndexedDB `lumiglot-keys`, test/remove, OpenSubtitles login → token), CSP allows TMDB + relay.
 
 ## Blockers (needs human)
+- M3-T4 dataset licence (2026-12-16): best fit is hermitdave/FrequencyWords en (OpenSubtitles 2018). README says data CC BY-SA 4.0, LICENSE file says MIT; list is derived from copyrighted subtitles (counts only). Alternatives: SUBTLEX-US (no licence stated), Norvig/Google (no data licence). Need maintainer OK to ship top-25k under CC BY-SA 4.0 in `data/en/` with its own notice. M3-T5/T6 can proceed meanwhile.
 
 ## Decisions taken (link ADR)
 - ADR-0001 stack
