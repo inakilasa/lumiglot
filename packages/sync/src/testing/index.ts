@@ -16,6 +16,16 @@ export {
   renderClip,
   syntheticFilm,
 } from "./clips";
+export {
+  type Answer,
+  type FakeAudioSource,
+  FakeClock,
+  type FakeTranscriber,
+  fakeAudioSource,
+  fakeTranscriber,
+  perfectAnswer,
+  spokenText,
+} from "./fakes";
 export type { FilmPlan } from "./film";
 export {
   type LockBenchOptions,

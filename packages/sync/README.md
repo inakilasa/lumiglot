@@ -4,7 +4,7 @@ Audio to subtitle offset: VAD envelope alignment plus ASR verification.
 
 Status: envelope part from the M5-T1 spike (see [ADR-0003](../../docs/adr/0003-vad-envelope-alignment.md)),
 transcript matching from the M5-T2 spike (ADR-0004);
-lock policy from M5-T3a; `SyncEngine.locate` comes in M5-T3b. Pure TypeScript, no DOM, no network: audio stays on the device.
+lock policy from M5-T3a, `SyncEngine.locate` from M5-T3b. Pure TypeScript, no DOM, no network: audio stays on the device.
 
 - `SpeechDetector` / `detectSpeech`: streaming energy VAD (band-pass, adaptive noise floor), speech probability per 20 ms frame.
 - `smoothActivity`: bridges pauses between syllables so speech looks like subtitle cues.
@@ -13,4 +13,5 @@ lock policy from M5-T3a; `SyncEngine.locate` comes in M5-T3b. Pure TypeScript, n
 - `envelopeCandidates`: the best few distinct envelope peaks (local maxima more than `distanceMs` apart on the coarse pass, then refined), for ASR to choose between.
 - `decideLock` / `nextCheckpointMs` / `alignWindowMs`: pure lock policy (ADR-0003 rule 4): listen 30 → 45 s, then a sliding 45 s window; lock on `margin ≥ 0.05`, else ask ASR.
 - `matchTranscript`: which candidate position explains what on-device ASR heard (folded words, length-weighted in-order match); abstains when unsure ([ADR-0004](../../docs/adr/0004-whisper-on-device.md)). Helpers `transcriptWords`, `wordOverlap`.
-- `@lumiglot/sync/testing`: deterministic synthetic film/clip generator the spike benchmark and the lock-policy benchmark (tests only).
+- `SyncEngine.locate(cues, { language, budgetMs, signal })`: listens through an injected `AudioSource` (16 kHz mono chunks), runs the VAD and lock policy, asks an injected `Transcriber` to choose between ambiguous peaks (8 s, then 12 s windows; the transcript must beat the candidates *and* 24 far-away decoy positions). Returns the film time now, `via: "envelope" | "asr"` and a confidence; abstentions keep it listening; `signal` aborts (mic released), `budgetMs` gives up.
+- `@lumiglot/sync/testing`: deterministic synthetic film/clip generator the spike benchmark and the lock-policy benchmark, plus fake mic/transcriber/clock for engine tests (tests only).

@@ -110,6 +110,47 @@ music windows where Whisper heard < 3 words or hallucinated; clean speech almost
 at 8–12 s. So ASR is a **safe** confirmer (no false confirmations seen) whose **availability**
 drops with noise: in a loud room the app needs 2–3 windows to confirm.
 
+### Engine safeguards (M5-T3b, `SyncEngine.locate`)
+The matcher's thresholds above hold on real read speech (LibriSpeech). The engine was also
+tested with fake transcribers on the synthetic 2 h film of ADR-0003, whose dialogue is random
+lines over a ~45-word vocabulary: much easier to match by chance than real language. There,
+`matchTranscript` alone confirmed **wrong** peaks: a transcriber returning the words of another
+scene (30 min later) gave 3–4 wrong locks per 40 positions, from short generic transcripts
+("The should look." scored 0.69). So the engine adds three rules on top of rule 4 above:
+1. **Decoys**: the transcript is also scored at 24 film positions spread over the search
+   range (≥ 30 s from every candidate); the margin is taken over candidates and decoys, and a
+   decoy winning is an abstention. Words that fit random scenes prove nothing. (8 decoys still
+   let 1 wrong lock per 40 through.)
+2. **Persistence**: ASR may only confirm a peak that was already an envelope candidate at the
+   previous checkpoint (moved forward by the audio heard, ±1 s). The truth persists across
+   checkpoints (ADR-0003: rank 1 or 2); a chance peak of one window rarely does. This caught a
+   case where the wrong-scene words came from exactly where a fresh rank-4 peak sat.
+3. **Corroboration**: a pick scoring ≥ 0.8 locks at once; a weaker one (0.5–0.8) locks only
+   if the next ASR window picks the same film position (±1 s). "At maybe maybe bring she
+   said." matched a persistent wrong peak at 0.67 by chance, once in 120 trials.
+
+Other engine behaviour: 8 s window first, 12 s after that; ASR runs concurrently with listening
+(the result is moved forward by the audio heard meanwhile); one transcription at a time; an
+envelope lock during a transcription aborts it; abstentions and transcriber errors keep it
+listening (after 3 errors in a row ASR is no longer called); transcripts are capped at 2000
+characters before matching.
+
+Forced ASR (envelope gate off: every lock must come from ASR), 40 positions × 3 noise profiles,
+80 s of audio, whole film searched (`LUMIGLOT_BENCH=1 pnpm test -- packages/sync/src/sync-engine.test.ts`):
+
+| Fake transcriber | ASR locks (of 120) | Wrong | Median \|err\| | Locked after | ASR calls (median) |
+|---|---|---|---|---|---|
+| perfect (words spoken in the window) | 120 | 0 | 56–92 ms | 45 s | 1 |
+| degraded (every 3rd word wrong, every 5th dropped) | 117 | 0 | 63–87 ms | 55 s | 2 |
+| another scene: +30 min, +10 min, −45 min | 0 | 0 | – | – | – |
+| another scene, hold-out after tuning: +5 min, +75 min | 0 | 0 | – | – | – |
+
+Unit tests (default `pnpm test`) also cover silent, looping ("you you you"), wrong-language and
+throwing transcribers (no lock, keeps listening to the end), no transcriber, cancel during a
+transcription (rejects with `AbortError`, aborts the transcriber, releases the mic) and the
+wall-clock budget. Real Whisper output will be noisier than these fakes; the device run
+(below) should also log how often rules 1–3 reject a pick that was right.
+
 ### WebGPU
 No GPU in the agent environment. Headless Chromium with SwiftShader (CPU-emulated WebGPU) gets an
 adapter and runs the WebGPU path end to end: `tiny-webgpu` (encoder fp32 + decoder q4) loads

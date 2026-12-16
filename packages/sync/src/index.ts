@@ -12,6 +12,16 @@ export {
 export { correlateAtLags } from "./correlate";
 export { cueActivity, downsample } from "./cue-activity";
 export {
+  type AudioSource,
+  DEFAULT_LOCATE_OPTIONS,
+  ENGINE_SAMPLE_RATE,
+  type LocateOptions,
+  type LocateResult,
+  type LocateStats,
+  type SyncPorts,
+  type Transcriber,
+} from "./engine-types";
+export {
   alignWindowMs,
   DEFAULT_LOCK_POLICY,
   decideLock,
@@ -19,6 +29,7 @@ export {
   type LockPolicyOptions,
   nextCheckpointMs,
 } from "./lock-policy";
+export { SyncEngine } from "./sync-engine";
 export {
   type CandidateScore,
   matchTranscript,
