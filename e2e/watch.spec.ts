@@ -92,3 +92,61 @@ test("series → season → episode → own uploaded file", async ({ page }) => 
   });
   await expect(page.getByText("Subtitles ready: 2 lines.")).toBeVisible();
 });
+
+test("player: sync to a line, follow time, nudge and pause", async ({ page }) => {
+  await page.clock.install();
+  await mockApis(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Settings" }).click();
+  await saveKey(page, "TMDB API read access token", "tmdb-e2e", 0);
+  await page.getByRole("button", { name: "Watch" }).click();
+  await page.getByLabel("Film or series title").fill("matrix");
+  await page.getByRole("button", { name: "Search" }).click();
+  await page.getByRole("button", { name: /The Matrix \(1999\)/ }).click();
+  await page.getByLabel("Or upload a .srt / .vtt file from this device").setInputFiles({
+    name: "matrix.en.srt",
+    mimeType: "text/plain",
+    buffer: Buffer.from(
+      "1\n00:01:00,000 --> 00:01:02,000\nWake up, Neo.\n\n2\n00:01:03,000 --> 00:01:05,000\nFollow the white rabbit.\n",
+    ),
+  });
+  await page.getByRole("button", { name: "Start watching" }).click();
+
+  const clock = page.locator(".clock time");
+  const line = page.locator(".current-line");
+  await expect(clock).toHaveText("0:00");
+  await expect(page.locator(".sync blockquote")).toHaveText("Wake up, Neo.");
+  await page.getByRole("button", { name: "I hear this line now" }).click();
+  await expect(line).toHaveText("Wake up, Neo.");
+  await expect(clock).toHaveText("1:00");
+
+  await page.clock.runFor(3200);
+  await expect(line).toHaveText("Follow the white rabbit.");
+  await page.getByRole("button", { name: "Pause" }).click();
+  await page.getByRole("button", { name: "Subtitles 0.5 s later" }).click();
+  await page.clock.runFor(10_000);
+  await expect(clock).toHaveText("1:02");
+  // 62.7 s: between the two lines (the first ends at 62.0 s), so nothing is on screen.
+  await expect(line).toBeEmpty();
+
+  await page.getByLabel("Jump to time").fill("1:03");
+  await page.getByRole("button", { name: "Go" }).click();
+  await expect(clock).toHaveText("1:03");
+  await expect(line).toHaveText("Follow the white rabbit.");
+  await page.getByLabel("Jump to time").fill("1,5");
+  await page.getByRole("button", { name: "Go" }).click();
+  await expect(page.getByRole("alert")).toContainText("m:ss (1:05)");
+
+  // A line picked with ‹ stays picked while the clock runs; tapping syncs to it.
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await page.getByRole("button", { name: "Previous line" }).click();
+  await page.clock.runFor(5000);
+  await expect(page.locator(".sync blockquote")).toHaveText("Wake up, Neo.");
+  await page.getByRole("button", { name: "I hear this line now" }).click();
+  await expect(clock).toHaveText("1:00");
+
+  // Switching tabs keeps the sync.
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("button", { name: "Player" }).click();
+  await expect(clock).not.toHaveText("0:00");
+});

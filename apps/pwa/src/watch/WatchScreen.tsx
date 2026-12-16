@@ -11,11 +11,11 @@ import { useTask } from "./useTask";
 interface Props {
   locale: string;
   t: Translate;
-  onTrackReady?: (track: StoredTrack) => void;
+  onOpenPlayer: (track: StoredTrack) => void;
 }
 
 /** Search → title → (season/episode) → subtitle track. Each step can go back one level. */
-export function WatchScreen({ locale, t, onTrackReady }: Props) {
+export function WatchScreen({ locale, t, onOpenPlayer }: Props) {
   const [details, setDetails] = useState<Selection["details"] | null>(null);
   const [selection, setSelection] = useState<Selection | null>(null);
   const [track, setTrack] = useState<StoredTrack | null>(null);
@@ -35,7 +35,6 @@ export function WatchScreen({ locale, t, onTrackReady }: Props) {
   };
   const ready = (saved: StoredTrack) => {
     setTrack(saved);
-    onTrackReady?.(saved);
   };
   const restart = () => {
     setDetails(null);
@@ -69,9 +68,14 @@ export function WatchScreen({ locale, t, onTrackReady }: Props) {
         <TrackPicker selection={selection} locale={locale} t={t} onReady={ready} />
       )}
       {track && (
-        <p role="status" className="feedback ok">
-          {t("watch.ready")} {track.cues.length} {t("watch.lines")}
-        </p>
+        <div className="step">
+          <p role="status" className="feedback ok">
+            {t("watch.ready")} {track.cues.length} {t("watch.lines")}
+          </p>
+          <button type="button" className="primary" onClick={() => onOpenPlayer(track)}>
+            {t("watch.openPlayer")}
+          </button>
+        </div>
       )}
     </section>
   );

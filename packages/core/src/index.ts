@@ -1,5 +1,18 @@
 // Public API of @lumiglot/core. Export only from this file.
 export type { Cue } from "./cue";
+export {
+  type ClockState,
+  formatClock,
+  MAX_MEDIA_MS,
+  mediaTime,
+  nudgeClock,
+  parseJumpTime,
+  pauseClock,
+  STOPPED_CLOCK,
+  seekClock,
+  startClock,
+  syncToLine,
+} from "./player-clock";
 export * from "./providers";
 export * from "./storage";
 export {
