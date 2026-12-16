@@ -1,9 +1,19 @@
 # Lumiglot 🎬📱
 
 **Learn a language with any film or series, on any screen.**
-Put your phone next to the TV. Lumiglot listens, syncs the subtitles by itself and shows only the words *you* need to follow the story.
+Put your phone next to the TV and follow the film's subtitles at your level. Today you sync with one tap; automatic listening-based sync and smarter word picks are on the [roadmap](docs/ROADMAP.md).
 
-> 🚧 Early development. **Live demo (PWA shell):** https://inakilasa.github.io/lumiglot/ — GIF and install links arrive with v0.1.
+> 🚧 Early development. **Live demo (PWA shell):** https://inakilasa.github.io/lumiglot/ — demo GIF arrives with the v0.1 release.
+
+<!-- M3-T8 (human): replace with docs/screenshots/demo.gif, recorded with the phone next to the TV. -->
+![Lumiglot on a phone next to the TV (demo GIF coming with v0.1)](docs/screenshots/demo-placeholder.svg)
+
+## Try it (v0.1 preview)
+1. Open the [demo](https://inakilasa.github.io/lumiglot/) on your phone and add it to the home screen.
+2. In **Settings**, paste your own free [TMDB](https://www.themoviedb.org/settings/api) key (to find titles) and, to search subtitles online, an [OpenSubtitles](https://www.opensubtitles.com/consumers) key. Keys stay on your device.
+3. **Watch**: search the film or episode, pick the subtitles (or upload your own .srt / .vtt).
+4. Start the film on the TV and tap **I hear this line now** when the first line is spoken.
+5. Tap a word to freeze the line, then **Save word** (tap a second word first to save a phrase). Saved words are listed in **Saved**. Words above your level (English) are highlighted.
 
 ## Why
 - **Any screen**: TV, cinema, laptop, tablet. No streaming integration needed.
