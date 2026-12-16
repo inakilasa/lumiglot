@@ -102,6 +102,8 @@
   "saved.title": "Palabras guardadas",
   "saved.empty": "Aún no has guardado nada. En el reproductor, toca una palabra y elige «Guardar palabra».",
   "saved.storageError": "No se pudieron leer las palabras guardadas en este dispositivo.",
+  "saved.exportAnki": "Exportar a Anki",
+  "saved.exportAnkiHelp": "En Anki: Archivo → Importar y elige el archivo; usa el tipo de nota Cloze. La palabra, tu nota y el origen van en «Texto adicional».",
   "saved.removeShort": "Quitar",
   "display.title": "Visualización",
   "display.size": "Tamaño de los subtítulos",

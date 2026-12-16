@@ -87,8 +87,10 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
   Status per lemma; evidence from placement test, explicit marks, reviews, exposure. Pure function `isLikelyUnknown(lemma, profile)`.
 - [x] M4-T5 · Placement test (3 min) · M · sonnet · T4
 - [x] M4-T6 · FSRS review screen · M · sonnet · M3-T5
-- [ ] M4-T7 · Anki export (CSV + .apkg) · M · sonnet · T6
+- [x] M4-T7 · Anki export (CSV; .apkg split to T7b) · M · sonnet · T6
   Card: word, sentence with cloze, translation, title + timestamp. (.apkg via small lib or SQL.js — researcher picks, license check.)
+- [ ] M4-T7b · Anki .apkg export · M · sonnet · T7
+  Needs a SQLite file inside a zip. sql.js needs WASM ('wasm-unsafe-eval' in CSP): prefer a hand-written minimal SQLite writer + store-only zip in packages/srs, or get security-auditor sign-off on the CSP change. Licence check on any lib.
 - [ ] M4-T8 · Difficulty index per track · S · sonnet · T4
   Unknown-word ratio for your profile, words/min, slang density → label.
 

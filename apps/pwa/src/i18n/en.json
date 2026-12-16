@@ -102,6 +102,8 @@
   "saved.title": "Saved words",
   "saved.empty": "Nothing saved yet. In the player, tap a word and choose “Save word”.",
   "saved.storageError": "Could not read saved words on this device.",
+  "saved.exportAnki": "Export to Anki",
+  "saved.exportAnkiHelp": "In Anki: File → Import and pick the file; it uses the Cloze note type. The word, your note and the source go in “Back Extra”.",
   "saved.removeShort": "Remove",
   "display.title": "Display",
   "display.size": "Subtitle size",
