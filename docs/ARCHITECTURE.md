@@ -64,7 +64,7 @@ interface SyncEngine {
 
 ## Data model (IndexedDB via Dexie)
 - `profiles` (target/native lang, CEFR, priorities, display prefs)
-- `lexemes` (lang, lemma, status: new|learning|known|ignored, evidence)
+- `lexemes` (lang, lemma, status: new|learning|known|ignored, evidence, explicit?) — known-word model in `packages/nlp/src/known-words.ts` (M4-T4): `applyEvidence` folds placement/mark/review/exposure into status + score, `isLikelyUnknown(lemma, profile)` answers from stored status or falls back to frequency rank vs CEFR
 - `saved` (lemma or phrase, sentence, titleRef, timestampMs, note)
 - `cards` (FSRS state per saved item)
 - `tracks` (cached subtitle tracks) · `analyses` (cached LLM stop markers per track hash)

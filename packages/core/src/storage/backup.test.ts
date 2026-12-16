@@ -30,7 +30,16 @@ async function seed(db: LumiglotDb): Promise<void> {
       evidence: 3,
       updatedAt: 10,
     },
-    { id: "en:the", lang: "en", lemma: "the", status: "known", evidence: 99, updatedAt: 11 },
+    // "explicit" is optional (M4-T4): rows without it, from older versions, stay valid.
+    {
+      id: "en:the",
+      lang: "en",
+      lemma: "the",
+      status: "known",
+      evidence: 99,
+      explicit: true,
+      updatedAt: 11,
+    },
   ]);
   await db.saved.put({
     id: "s1",
