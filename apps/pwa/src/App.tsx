@@ -1,5 +1,6 @@
 import type { StoredTrack } from "@lumiglot/core";
 import { useState } from "react";
+import { useProfile } from "./data/profile";
 import { useI18n } from "./i18n/useI18n";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { PlayerScreen } from "./player/PlayerScreen";
@@ -14,6 +15,7 @@ export function App() {
   const [screen, setScreen] = useState<Screen>("home");
   const [track, setTrack] = useState<StoredTrack | null>(null);
   const clock = useClock(track?.id ?? null);
+  const { profile, update } = useProfile(locale);
   const screens: Screen[] = track
     ? ["home", "watch", "player", "settings"]
     : ["home", "watch", "settings"];
@@ -44,7 +46,13 @@ export function App() {
       ) : screen === "watch" ? (
         <WatchScreen locale={locale} t={t} onOpenPlayer={openPlayer} />
       ) : screen === "player" && track ? (
-        <PlayerScreen track={track} clock={clock} t={t} />
+        <PlayerScreen
+          track={track}
+          clock={clock}
+          level={profile.cefr}
+          onLevel={(cefr) => update({ cefr })}
+          t={t}
+        />
       ) : (
         <SettingsScreen t={t} />
       )}

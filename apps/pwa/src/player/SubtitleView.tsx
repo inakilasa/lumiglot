@@ -9,6 +9,7 @@ interface Props {
   lang: string;
   timeMs: number;
   t: Translate;
+  isHard?: ((word: string) => boolean) | undefined;
 }
 
 interface Frozen {
@@ -21,7 +22,7 @@ interface Frozen {
  * Simultaneous mode: previous line (dimmed) + current line (large). Tapping a word freezes
  * the lines on screen so it can be looked up; the clock keeps following the film meanwhile.
  */
-export function SubtitleView({ cues, lang, timeMs, t }: Props) {
+export function SubtitleView({ cues, lang, timeMs, t, isHard }: Props) {
   const [frozen, setFrozen] = useState<Frozen | null>(null);
   const panelButton = useRef<HTMLButtonElement>(null);
   const lines = useRef<HTMLDivElement>(null);
@@ -42,12 +43,15 @@ export function SubtitleView({ cues, lang, timeMs, t }: Props) {
     <div className={frozen ? "subtitles frozen" : "subtitles"}>
       {/* Not announced live: the film's own audio is the source; lines are for reading. */}
       <div className="lines" ref={lines} tabIndex={-1} aria-live="off">
-        {previous && <CueLine className="previous-line" text={previous.text} lang={lang} />}
+        {previous && (
+          <CueLine className="previous-line" text={previous.text} lang={lang} isHard={isHard} />
+        )}
         <CueLine
           className="current-line"
           text={current?.text ?? ""}
           lang={lang}
           selected={frozen?.offset ?? null}
+          isHard={isHard}
           onWord={(offset, word) => setFrozen({ cueIndex: shown.current, offset, word })}
         />
       </div>

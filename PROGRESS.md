@@ -2,22 +2,22 @@
 
 ## Current
 - Milestone: M3 (M0–M2 done, see docs/CHANGELOG-MILESTONES.md)
-- Next task: M3-T4 (basic highlighting, English frequency bands)
+- Next task: M3-T5 (save word/phrase with context)
 - Branch: —
 
 ## Last session (max 5 bullets)
+- M3-T4: `data/en/frequency-25k.txt` (FrequencyWords/OpenSubtitles 2018, CC BY-SA 4.0, maintainer OK 2026-12-16; build script scripts/build-en-frequency.mjs); nlp `isAboveLevel` + CEFR rank cutoffs (capitalised = names, skipped); level picker in player saved in profile `me` (apps/pwa/src/data/profile.ts); lazy chunk; attribution in Settings. Level picker only shows for English tracks (only list bundled); a Settings/profile screen can come with T6.
 - M3-T3: subtitle view (player/SubtitleView + CueLine): previous line dimmed + large current line, words via `segmentLine` (nlp, Intl.Segmenter) as buttons; tap freezes lines + dictionary placeholder, clock keeps running.
 - M3-T2: pure clock in core (player-clock.ts, jumpTimeFromParts (h/min/s fields)); PWA player (apps/pwa/src/player): Date.now clock held in App, ±0.5 s, tap-to-sync line picker, jump to time, wake lock.
 - Process: `verify` + `e2e` are required checks on main (2026-12-16); relay fixed (Accept header) and redeployed; real download confirmed by maintainer.
 - M3-T1: Watch screen (apps/pwa/src/watch): TMDB search → details → season/episode → ranked OpenSubtitles tracks or upload → saved in `tracks` (optional `title`). e2e with mocked APIs.
-- M2-T8: Settings screen (keys in separate IndexedDB `lumiglot-keys`, test/remove, OpenSubtitles login → token), CSP allows TMDB + relay.
 
 ## Blockers (needs human)
-- M3-T4 dataset licence (2026-12-16): best fit is hermitdave/FrequencyWords en (OpenSubtitles 2018). README says data CC BY-SA 4.0, LICENSE file says MIT; list is derived from copyrighted subtitles (counts only). Alternatives: SUBTLEX-US (no licence stated), Norvig/Google (no data licence). Need maintainer OK to ship top-25k under CC BY-SA 4.0 in `data/en/` with its own notice. M3-T5/T6 can proceed meanwhile.
 
 ## Decisions taken (link ADR)
 - ADR-0001 stack
 - ADR-0002 subtitle API access: TMDB direct, OpenSubtitles via project relay (Cloudflare Worker, no keys/logs)
+- data/en frequency list: FrequencyWords (CC BY-SA 4.0, kept separate from MIT code), approved by maintainer 2026-12-16
 
 ## Human to-do (skipped, later tasks continue)
 - Optional: rotate the TMDB token later (it was pasted in a chat).

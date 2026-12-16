@@ -1,8 +1,12 @@
 import { formatClock, type StoredTrack } from "@lumiglot/core";
+import { type CefrLevel, isAboveLevel } from "@lumiglot/nlp";
+import { useCallback } from "react";
 import type { Translate } from "../i18n/i18n";
+import { LevelPicker } from "./LevelPicker";
 import { SubtitleView } from "./SubtitleView";
 import { SyncControls } from "./SyncControls";
 import type { PlayerClock } from "./useClock";
+import { useFrequencyList } from "./useFrequencyList";
 import { useWakeLock } from "./useWakeLock";
 
 const NUDGE_MS = 500;
@@ -10,13 +14,22 @@ const NUDGE_MS = 500;
 export function PlayerScreen({
   track,
   clock,
+  level,
+  onLevel,
   t,
 }: {
   track: StoredTrack;
   clock: PlayerClock;
+  level: CefrLevel;
+  onLevel: (level: CefrLevel) => void;
   t: Translate;
 }) {
   useWakeLock(clock.running);
+  const frequency = useFrequencyList(track.lang);
+  const isHard = useCallback(
+    (word: string) => frequency !== null && isAboveLevel(word, frequency, level),
+    [frequency, level],
+  );
   const seconds = Math.floor(clock.timeMs / 1000);
 
   return (
@@ -32,7 +45,9 @@ export function PlayerScreen({
         lang={track.lang}
         timeMs={clock.timeMs}
         t={t}
+        isHard={frequency ? isHard : undefined}
       />
+      {frequency && <LevelPicker level={level} onChange={onLevel} t={t} />}
       <div className="actions">
         <button
           type="button"

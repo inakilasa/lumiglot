@@ -63,7 +63,7 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
   Start/pause clock, ±0.5 s, "tap when you hear this line", jump to minute. Wake lock while playing.
 - [x] M3-T3 · Subtitle view (simultaneous mode) · M · sonnet · T2
   Current + previous lines, large readable type, tap word → freeze + quick dictionary placeholder.
-- [ ] M3-T4 · Basic highlighting (English, frequency bands) · M · sonnet · M1
+- [x] M3-T4 · Basic highlighting (English, frequency bands) · M · sonnet · M1
   Interim: CEFR level → frequency cutoff; highlight words above it.
 - [ ] M3-T5 · Save word/phrase with context · S · sonnet · M1-T4
 - [ ] M3-T6 · Display preferences · S · sonnet · T3

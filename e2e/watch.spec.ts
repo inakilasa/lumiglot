@@ -165,4 +165,15 @@ test("player: sync to a line, follow time, nudge and pause", async ({ page }) =>
   await page.getByRole("button", { name: "Back to live subtitles" }).click();
   await expect(line).toBeEmpty();
   await expect(page.locator(".previous-line")).toHaveText("Follow the white rabbit.");
+
+  // Highlighting: "rabbit" (rank ~3k) is above A2 but not B1 (default); the level is remembered.
+  const hard = page.locator(".previous-line .hard");
+  await expect(page.getByLabel("Your level")).toHaveValue("B1");
+  await expect(hard).toHaveCount(0);
+  await page.getByLabel("Your level").selectOption("A2");
+  await expect(hard).toHaveText(["rabbit"]);
+  await page.getByRole("button", { name: "Settings" }).click();
+  await expect(page.getByText("English word frequencies, adapted from")).toBeVisible();
+  await page.getByRole("button", { name: "Player" }).click();
+  await expect(page.getByLabel("Your level")).toHaveValue("A2");
 });
