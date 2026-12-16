@@ -7,7 +7,7 @@ export type CefrLevel = Profile["cefr"];
 export type FrequencyList = ReadonlyMap<string, number>;
 
 /**
- * "Known up to rank" per level, on a list of word forms from film subtitles. Heuristic: learner
+ * "Known up to rank" per level, on a list of word forms (applied to lemma ranks since M4-T1c, so it highlights slightly fewer words) from film subtitles. Heuristic: learner
  * vocabulary sizes (Milton & Alexiou 2020) scaled up for word forms; see data/en/SOURCE.md.
  */
 export const CEFR_RANK_CUTOFF: Readonly<Record<CefrLevel, number>> = {

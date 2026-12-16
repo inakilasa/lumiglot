@@ -77,7 +77,7 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
     `tokenizeEn` (Token: text, normal, index) on top of `segmentLine`; `lemmatizeEn` = clitics + hand-written irregular verbs/plurals + suffix rules checked against a known-word set. Done when: ≥ 95% on a ≥ 150-pair hand-written fixture using `data/en` as dictionary.
   - [x] M4-T1b · LanguagePack interface + English pack · M · opus · T1a
     `LanguagePack` type in nlp (per ARCHITECTURE), `englishPack(list)`: tokenize, lemma, `frequencyRank(lemma)` = best rank among the lemma's forms, `findMwes` stub (→ T2), categories list.
-  - [ ] M4-T1c · Level hint by lemma in the PWA · S · sonnet · T1b
+  - [x] M4-T1c · Level hint by lemma in the PWA · S · sonnet · T1b
     Player highlighting uses the pack (lemma rank) instead of the raw word form; lazy-load stays; e2e unchanged.
 - [ ] M4-T2 · Multi-word expressions · M · opus · T1b
   Phrasal verbs (separable: "turn it off"), idioms, collocations. Done when: ≥ 85% recall on 100-sentence fixture.
