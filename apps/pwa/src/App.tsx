@@ -2,8 +2,9 @@ import { useState } from "react";
 import { useI18n } from "./i18n/useI18n";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { SettingsScreen } from "./settings/SettingsScreen";
+import { WatchScreen } from "./watch/WatchScreen";
 
-type Screen = "home" | "settings";
+type Screen = "home" | "watch" | "settings";
 
 export function App() {
   const { locale, setLocale, t } = useI18n();
@@ -11,7 +12,7 @@ export function App() {
   return (
     <main className="shell">
       <nav className="top-nav" aria-label={t("nav.label")}>
-        {(["home", "settings"] as const).map((option) => (
+        {(["home", "watch", "settings"] as const).map((option) => (
           <button
             key={option}
             type="button"
@@ -28,6 +29,8 @@ export function App() {
           <p className="tagline">{t("app.tagline")}</p>
           <p className="status">{t("app.status")}</p>
         </>
+      ) : screen === "watch" ? (
+        <WatchScreen locale={locale} t={t} />
       ) : (
         <SettingsScreen t={t} />
       )}
