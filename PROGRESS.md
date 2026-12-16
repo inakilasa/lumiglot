@@ -2,14 +2,13 @@
 
 ## Current
 - Milestone: M4 (M0–M3 done except M3-T8 HUMAN; see docs/CHANGELOG-MILESTONES.md)
-- Next task: M4-T3 (priority categories) or M4-T4 (known-word model), both unblocked
-- Branch: m4/t2-multi-word-expressions (PR open)
+- Next task: M4-T4 (known-word model) or M4-T6 (FSRS review), unblocked
+- Branch: m4/t3-priority-categories (PR open)
 
 ## Last session (max 5 bullets)
-- M4-T2: `englishPack.findMwes` finds phrasal verbs (separable, gap ≤ 3 words), idioms (possessive/reflexive slots) and collocations (optional determiner) by lemma; longest wins on overlap.
-- Lists hand-written in packages/nlp/src/en/mwe-list.ts (own work, MIT, no external data). Matcher in en/mwe.ts.
-- 100-sentence hand-written fixture: recall 103/104 (target ≥ 85%); negatives + punctuation/contraction cases tested.
-- `Mwe.category` is now `MweCategory` (phrasal-verb | idiom | collocation); `Token.afterPunctuation` added so expressions don't span "Wait. Look up" (idioms may).
+- M4-T3: `pack.findPriorities(tokens, nativeLang)` returns spans for phrasal-verb, idiom (from MWEs), irregular-verb, slang, false-friend (en→es only), tense-pattern (present/past perfect, conditional/modal perfect, used to).
+- Lists hand-written in en/priority-list.ts; no external data. Profile toggles reuse existing `priorities: string[]` (no schema change): `enabledCategories` (empty = all on, "none" sentinel = all off), `togglePriority`, `keepEnabled`.
+- Not shown in the PWA yet (no UI toggle/highlight task done).
 
 ## Blockers (needs human)
 
@@ -25,8 +24,8 @@
 - At the end of development: rotate the TMDB token and OpenSubtitles API key (pasted in chat).
 
 ## Notes for next session (max 5 bullets)
-- Lemmatizer bug: "changed" → "chang" (a name in the frequency list beats "change"); the only fixture miss. Fix by preferring the "-e" base when both are known, with a failing test first.
-- MWEs are not shown in the PWA yet; T3 maps phrasal-verb/idiom to priority categories (collocation has none).
-- CEFR_RANK_CUTOFF was tuned on word forms; lemma ranks are lower → may need a re-tune.
-- depcruise uses its own TypeScript 6.0.3 (pnpm `packageExtensions`) until it supports TS 7.1+.
-- Project agents only load when the session starts in the repo; otherwise run their .claude/agents/*.md prompt via general-purpose.
+- Known gaps: false friends match surface forms only (no "realized"); tense patterns miss "I'd finished", "would've" and questions ("Have you seen").
+- Lemmatizer bug: "changed" → "chang"; fix with failing test first.
+- CEFR_RANK_CUTOFF was tuned on word forms; lemma ranks are lower → may need re-tune.
+- depcruise uses its own TypeScript 6.0.3 until it supports TS 7.1+.
+- Project agents only load when the session starts in the repo; otherwise run their prompt via general-purpose.
