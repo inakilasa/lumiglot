@@ -1,6 +1,6 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": { "types": ["node"] },
-  "include": ["packages/*/src", "apps/*/src", "tests", "*.config.ts"],
+  "include": ["packages/*/src", "apps/*/src", "tests", "*.config.ts", "apps/relay/*.config.ts"],
   "exclude": ["tests/fixtures", "apps/pwa"]
 }

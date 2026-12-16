@@ -10,7 +10,7 @@ Product context: `docs/PRODUCT.md` · Architecture: `docs/ARCHITECTURE.md` · Re
 - `pnpm test -- <path>` single test file · `pnpm e2e` Playwright
 
 ## Layout
-- `apps/pwa` UI only (React). `apps/extension` WXT extension. UI code stays thin.
+- `apps/pwa` UI only (React). `apps/extension` WXT extension. `apps/relay` Cloudflare Worker (ADR-0002). UI code stays thin.
 - `packages/core` pure domain logic, no DOM, no network. `packages/subtitles` parse/align.
 - `packages/sync` audio→subtitle offset. `packages/nlp` tokens/lemmas/MWEs/level. `packages/srs` FSRS + Anki export.
 - `packages/providers/*` catalog & subtitle providers (plugins). `packages/llm` adapters.

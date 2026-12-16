@@ -11,6 +11,7 @@ const workspaceDirs = ["packages", "apps"].flatMap((group) =>
 
 const expectedDirs = [
   "apps/extension",
+  "apps/relay",
   "apps/pwa",
   ...["core", "llm", "nlp", "providers", "srs", "subtitles", "sync", "ui"].map(
     (p) => `packages/${p}`,
