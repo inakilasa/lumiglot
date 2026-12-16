@@ -1,14 +1,13 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { parseFrequencyList } from "../frequency";
+import { parseFrequencyList, wordRank } from "../frequency";
 import { PRIORITY_CATEGORIES } from "../pack";
 import { englishPack } from "./pack";
 
-const bundled = englishPack(
-  parseFrequencyList(
-    readFileSync(new URL("../../../../data/en/frequency-25k.txt", import.meta.url), "utf8"),
-  ),
+const list = parseFrequencyList(
+  readFileSync(new URL("../../../../data/en/frequency-25k.txt", import.meta.url), "utf8"),
 );
+const bundled = englishPack(list);
 
 describe("englishPack", () => {
   it("tokenizes and lemmatizes a subtitle line", () => {
@@ -31,9 +30,9 @@ describe("englishPack", () => {
     expect(pack.frequencyRank("walk")).toBe(1);
   });
 
-  it("ranks common lemmas of the bundled list near the top", () => {
-    expect(bundled.frequencyRank("go")).toBeLessThanOrEqual(42);
-    expect(bundled.frequencyRank("be")).toBeLessThan(20);
+  it("ranks a bundled lemma by a form that beats it", () => {
+    expect(wordRank("is", list)).toBeLessThan(wordRank("be", list) ?? Infinity);
+    expect(bundled.frequencyRank("be")).toBe(wordRank("is", list));
   });
 
   it("has no expressions yet and offers every priority category", () => {

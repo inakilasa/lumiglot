@@ -32,6 +32,6 @@ export interface LanguagePack {
   findMwes(tokens: readonly Token[]): Mwe[];
   /** Best frequency rank among the lemma's forms (1 = most frequent); undefined if unlisted. */
   frequencyRank(lemma: string): number | undefined;
-  /** Categories this pack can detect, in display order. */
+  /** Categories this pack offers for prioritising, in display order. */
   categories: readonly PriorityCategory[];
 }

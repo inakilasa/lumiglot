@@ -2,14 +2,14 @@
 
 ## Current
 - Milestone: M4 (M0–M3 done except M3-T8 HUMAN; see docs/CHANGELOG-MILESTONES.md)
-- Next task: M4-T1b (LanguagePack interface + English pack)
-- Branch: m4/t1a-en-tokenizer-lemmatizer (PR open)
+- Next task: M4-T1c (PWA level hint by lemma) or M4-T2 (MWEs), both unblocked by T1b
+- Branch: m4/t1b-language-pack (PR open)
 
 ## Last session (max 5 bullets)
-- M4-T1 split in ROADMAP into T1a (tokenizer + lemmatizer), T1b (LanguagePack + English pack), T1c (PWA level hint by lemma). M4-T2 now depends on T1b.
-- Lemmatizer choice (researcher): own rule-based, no dependency. wink-eng-lite-web-model has WordNet-derived data (licence not on our list) and ~1 MB gz; compromise ~150 KB gz and needs POS tagging.
-- M4-T1a: nlp `tokenizeEn` (Token: text/normal/index), `lemmatizeEn(word, isKnown)` in packages/nlp/src/en (irregular.ts hand-written lists + KEEP + COMPARABLE adjectives; suffix rules accepted only if the guess is a known word ≥ 3 letters). Fixture 240 pairs, 1 miss ("changing"→"chang", a name in the list).
-- Security fix from audit: one clitic layer only + words > 64 chars not lemmatised (crafted `x’s’s…` overflowed the stack).
+- M4-T1b: nlp `LanguagePack`, `Mwe` (token range start/end-exclusive + canonical + category), `PriorityCategory` / `PRIORITY_CATEGORIES` in packages/nlp/src/pack.ts.
+- `englishPack(list)` in packages/nlp/src/en/pack.ts: `lemma(token)` lemmatizes `token.normal` with `list.has` as dictionary; `frequencyRank(lemma)` = best rank among forms (lemma→rank map built lazily on first call, list walked most frequent first; "is" ranks "be").
+- `findMwes` returns `[]` (M4-T2); `categories` = all six priority categories.
+- ARCHITECTURE + nlp README updated.
 
 ## Blockers (needs human)
 
@@ -24,8 +24,8 @@
 - At the end of development: rotate the TMDB token and OpenSubtitles API key (pasted in chat).
 
 ## Notes for next session (max 5 bullets)
-- T1b: `frequencyRank(lemma)` should be the best rank among the lemma's forms (build a lemma→rank map once from the list with `lemmatizeEn`); pass `list.has` as `isKnown`.
-- Lemmatizer: no POS, slang (gonna/wanna) kept as is for T3; possessive host taken as written ("James's" → "james").
+- T1c: highlight by `pack.frequencyRank(pack.lemma(token))` vs `CEFR_RANK_CUTOFF`; keep capitalised-word skip from `isAboveLevel`; cutoffs were tuned on word forms (lemma ranks are lower → may need a re-tune).
+- T2: consider narrowing `Mwe.category` to phrasal-verb | idiom | slang (reviewer nit).
+- Lemmatizer: no POS, slang kept as is for T3; 2-letter guesses rejected ("going" stays "going").
 - depcruise uses its own TypeScript 6.0.3 (pnpm `packageExtensions`) until it supports TS 7.1+.
-- e2e locally: run in `mcr.microsoft.com/playwright:v1.66.0-noble` with `--network host`; afterwards chown back and `pnpm install` on the host.
-- Project agents (researcher, code-reviewer, security-auditor) only load when the session starts in the repo; otherwise run their .claude/agents/*.md prompt via general-purpose.
+- Project agents only load when the session starts in the repo; otherwise run their .claude/agents/*.md prompt via general-purpose.
