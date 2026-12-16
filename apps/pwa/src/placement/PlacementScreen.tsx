@@ -1,0 +1,112 @@
+import type { Profile } from "@lumiglot/core";
+import {
+  buildPlacementItems,
+  englishPack,
+  type PlacementItem,
+  type PlacementResult,
+  scorePlacement,
+} from "@lumiglot/nlp";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { studyDb } from "../data/db";
+import type { ProfilePatch } from "../data/profile";
+import type { Translate } from "../i18n/i18n";
+import { useFrequencyList } from "../player/useFrequencyList";
+import { savePlacementEvidence } from "./store";
+
+interface Props {
+  profile: Profile;
+  onProfile: (patch: ProfilePatch) => void;
+  t: Translate;
+}
+
+type Phase = "intro" | "asking" | "done";
+
+/** ~3 minute yes/no vocabulary test; the result sets the CEFR level and seeds the known-word model. */
+export function PlacementScreen({ profile, onProfile, t }: Props) {
+  const list = useFrequencyList("en");
+  const pack = useMemo(() => (list === null ? null : englishPack(list)), [list]);
+  const [phase, setPhase] = useState<Phase>("intro");
+  const [items, setItems] = useState<PlacementItem[]>([]);
+  const [answers, setAnswers] = useState<boolean[]>([]);
+  const [result, setResult] = useState<PlacementResult | null>(null);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => headingRef.current?.focus(), []);
+
+  const start = () => {
+    if (list === null || pack === null) return;
+    setItems(buildPlacementItems(pack, [...list.keys()], Date.now()));
+    setAnswers([]);
+    setResult(null);
+    setSaveFailed(false);
+    setPhase("asking");
+  };
+
+  const answer = (known: boolean) => {
+    if (phase !== "asking" || answers.length >= items.length) return;
+    const next = [...answers, known];
+    setAnswers(next);
+    if (next.length < items.length) return;
+    setResult(scorePlacement(items, next));
+    setPhase("done");
+    savePlacementEvidence(studyDb(), "en", items, next).catch(() => setSaveFailed(true));
+  };
+
+  const current = items[answers.length];
+  return (
+    <section className="placement" aria-labelledby="placement-title">
+      <h2 id="placement-title" ref={headingRef} tabIndex={-1}>
+        {t("placement.title")}
+      </h2>
+      {phase === "intro" && (
+        <>
+          <p>{t("placement.intro")}</p>
+          <button type="button" disabled={pack === null} onClick={start}>
+            {t("placement.start")}
+          </button>
+        </>
+      )}
+      {phase === "asking" && current !== undefined && (
+        <>
+          <p className="status" aria-live="polite">
+            {answers.length + 1} / {items.length}
+          </p>
+          <p className="placement-word" lang="en">
+            {current.word}
+          </p>
+          <div className="placement-answers">
+            <button type="button" onClick={() => answer(true)}>
+              {t("placement.know")}
+            </button>
+            <button type="button" onClick={() => answer(false)}>
+              {t("placement.dontKnow")}
+            </button>
+          </div>
+        </>
+      )}
+      {phase === "done" && result !== null && (
+        <>
+          <p role="status">
+            {t("placement.result")} {result.level}
+          </p>
+          {result.falseClaimRate >= 0.5 && <p className="hint">{t("placement.falseClaims")}</p>}
+          {saveFailed && <p role="alert">{t("placement.saveFailed")}</p>}
+          <p>
+            {t("placement.current")} {profile.cefr}
+          </p>
+          <div className="placement-answers">
+            {profile.cefr !== result.level && (
+              <button type="button" onClick={() => onProfile({ cefr: result.level })}>
+                {t("placement.useLevel")} {result.level}
+              </button>
+            )}
+            <button type="button" onClick={start}>
+              {t("placement.again")}
+            </button>
+          </div>
+        </>
+      )}
+      <p className="hint">{t("placement.privacy")}</p>
+    </section>
+  );
+}
