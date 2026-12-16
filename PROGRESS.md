@@ -11,6 +11,7 @@
 - Thresholds are first guesses; tune with real films. Reviewed; local e2e 11/11.
 
 ## Blockers (needs human)
+- MILESTONE_DONE: M4 (maintainer review before M5)
 
 ## Decisions taken (link ADR)
 - ADR-0001 stack
@@ -21,6 +22,7 @@
 
 ## Human to-do (skipped, later tasks continue)
 - M3-T8 release v0.1: try the demo with a real film (sync drift, highlighting, saving), record the GIF (phone next to TV) as docs/screenshots/demo.gif, then tag v0.1.0.
+- Import an exported `.apkg` into real Anki (desktop or AnkiDroid) and report if it fails (M4-T7b, only tested with SQLite/unzip).
 - At the end of development: rotate the TMDB token and OpenSubtitles API key (pasted in chat).
 
 ## Notes for next session (max 5 bullets)
