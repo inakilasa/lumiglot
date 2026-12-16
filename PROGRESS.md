@@ -2,7 +2,7 @@
 
 ## Current
 - Milestone: M4 (M0–M3 done except M3-T8 HUMAN; see docs/CHANGELOG-MILESTONES.md)
-- Next task: M4-T9 (see docs/ROADMAP.md)
+- Next task: M5-T1 (spike: VAD + envelope alignment in browser)
 - Branch: m4/t8-difficulty-index (PR open)
 
 ## Last session (max 5 bullets)
@@ -11,7 +11,6 @@
 - Thresholds are first guesses; tune with real films. Reviewed; local e2e 11/11.
 
 ## Blockers (needs human)
-- MILESTONE_DONE: M4 (maintainer review before M5)
 
 ## Decisions taken (link ADR)
 - ADR-0001 stack
