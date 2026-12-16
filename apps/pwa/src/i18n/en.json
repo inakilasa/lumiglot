@@ -85,5 +85,8 @@
   "player.subsEarlier": "Subtitles 0.5 s earlier",
   "player.hours": "h",
   "player.minutes": "min",
-  "player.seconds": "s"
+  "player.seconds": "s",
+  "player.wordPanel": "Selected word",
+  "player.dictionarySoon": "Dictionary and saving words are coming soon.",
+  "player.backToLive": "Back to live subtitles"
 }

@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@lumiglot/core": "workspace:*",
+    "@lumiglot/nlp": "workspace:*",
     "@lumiglot/providers": "workspace:*",
     "@lumiglot/subtitles": "workspace:*",
     "react": "19.3.1",

@@ -1,6 +1,6 @@
 import { formatClock, type StoredTrack } from "@lumiglot/core";
-import { activeCueIndex } from "@lumiglot/subtitles";
 import type { Translate } from "../i18n/i18n";
+import { SubtitleView } from "./SubtitleView";
 import { SyncControls } from "./SyncControls";
 import type { PlayerClock } from "./useClock";
 import { useWakeLock } from "./useWakeLock";
@@ -17,7 +17,6 @@ export function PlayerScreen({
   t: Translate;
 }) {
   useWakeLock(clock.running);
-  const current = track.cues[activeCueIndex(track.cues, clock.timeMs)];
   const seconds = Math.floor(clock.timeMs / 1000);
 
   return (
@@ -27,7 +26,13 @@ export function PlayerScreen({
         <span className="visually-hidden">{t("player.time")}: </span>
         <time dateTime={`PT${seconds}S`}>{formatClock(clock.timeMs)}</time>
       </p>
-      <p className="current-line">{current?.text ?? ""}</p>
+      <SubtitleView
+        key={track.id}
+        cues={track.cues}
+        lang={track.lang}
+        timeMs={clock.timeMs}
+        t={t}
+      />
       <div className="actions">
         <button
           type="button"

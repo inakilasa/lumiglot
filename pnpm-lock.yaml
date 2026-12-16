@@ -219,6 +219,9 @@ importers:
       '@lumiglot/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@lumiglot/nlp':
+        specifier: workspace:*
+        version: link:../../packages/nlp
       '@lumiglot/providers':
         specifier: workspace:*
         version: link:../../packages/providers
