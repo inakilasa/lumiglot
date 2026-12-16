@@ -250,6 +250,20 @@ select {
   font: inherit;
 }
 
+.hard {
+  text-decoration: underline 0.12em var(--accent);
+  text-underline-offset: 0.2em;
+  color: var(--accent);
+}
+
+.level-picker {
+  margin-top: 1rem;
+}
+
+.level-picker .hint {
+  margin: 0.25rem 0 0;
+}
+
 .word:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;

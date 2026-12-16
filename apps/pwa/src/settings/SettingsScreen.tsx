@@ -100,6 +100,16 @@ export function SettingsScreen({ t }: { t: Translate }) {
         {t("settings.clearAll")}
       </button>
       <p className="attribution">{t("settings.tmdbAttribution")}</p>
+      <p className="attribution">
+        {t("settings.frequencyAttribution")}{" "}
+        <a href="https://github.com/hermitdave/FrequencyWords" rel="noreferrer" target="_blank">
+          FrequencyWords
+        </a>{" "}
+        (Hermit Dave, OpenSubtitles 2018) ·{" "}
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noreferrer" target="_blank">
+          CC BY-SA 4.0
+        </a>
+      </p>
     </section>
   );
 }

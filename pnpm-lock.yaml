@@ -284,7 +284,11 @@ importers:
 
   packages/llm: {}
 
-  packages/nlp: {}
+  packages/nlp:
+    dependencies:
+      '@lumiglot/core':
+        specifier: workspace:*
+        version: link:../core
 
   packages/providers:
     dependencies:

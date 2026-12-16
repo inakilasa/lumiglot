@@ -29,4 +29,4 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md) and issues labelled `good first is
 Please report vulnerabilities privately — see [SECURITY.md](SECURITY.md).
 
 ## License
-MIT
+Code: MIT. Bundled data keeps its own licence: `data/en/` is CC BY-SA 4.0 (derived from FrequencyWords by Hermit Dave, OpenSubtitles 2018), see `data/en/SOURCE.md`.
