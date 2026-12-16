@@ -71,7 +71,7 @@ describe("selectionText", () => {
   });
 
   it("returns a phrase in either order, joining line breaks with a space", () => {
-    const phrase = { text: "the white\nrabbit".replace("\n", " "), kind: "phrase" };
+    const phrase = { text: "the white rabbit", kind: "phrase" };
     expect(selectionText(line, "en", at("the"), at("rabbit"))).toEqual(phrase);
     expect(selectionText(line, "en", at("rabbit"), at("the"))).toEqual(phrase);
   });
