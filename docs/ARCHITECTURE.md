@@ -11,6 +11,7 @@
 apps/
   pwa/          React + Vite + vite-plugin-pwa (mobile-first second screen)
   extension/    WXT (MV3, Chrome + Firefox)
+  relay/        Cloudflare Worker: stateless OpenSubtitles relay, no keys/logs (ADR-0002)
 packages/
   core/         domain types, storage API (Dexie), settings, clock, events
   subtitles/    SRT/VTT parse+serialize, cue math, bilingual alignment

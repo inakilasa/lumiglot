@@ -8,3 +8,7 @@ packageExtensions:
   dependency-cruiser:
     dependencies:
       typescript: 6.0.3
+
+# workerd only matters for local `cf dev`; deploys bundle with Vite and need no install script.
+allowBuilds:
+  workerd: false

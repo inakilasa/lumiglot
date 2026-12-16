@@ -16,8 +16,9 @@ M2-T4 spike: can the PWA call subtitle APIs directly from the browser, or does i
 1. **Manual upload** stays the always-available provider (M2-T6).
 2. **TMDB**: called directly from the browser with the user's token (header only).
 3. **OpenSubtitles**: called through **the Lumiglot relay**, a stateless Cloudflare Worker run by the project (maintainer's choice), and self-hostable with the same code. The relay:
-   - forwards only to `api.opensubtitles.com` (API paths) and to OpenSubtitles download hosts for links the API returned;
-   - holds **no keys**: each user's own key travels in the `Api-Key` header and is never logged or stored;
+   - forwards only `GET subtitles`, `POST download`, `POST login`, `GET infos/user` to `api.opensubtitles.com` (POST bodies validated), and `GET` of download links on OpenSubtitles https hosts (≤ 2 redirects, each re-checked);
+   - holds **no keys**: each user's own key (`Api-Key`) and optional login token (`Authorization: Bearer`) are forwarded to the API host only, never to download hosts, never logged or stored; subrequests use `cache: "no-store"`;
+   - login passes through the relay so each user gets their own download quota (anonymous downloads are counted per IP, and all relay users share the Worker's IPs);
    - sets the required `User-Agent: Lumiglot v<version>`, strips cookies, caps body size, no redirects followed;
    - allows CORS only from configured origins (GitHub Pages demo + localhost dev);
    - keeps no logs or analytics beyond Cloudflare's platform defaults (no `console.log` of requests, Workers Logs disabled).
@@ -26,5 +27,7 @@ M2-T4 spike: can the PWA call subtitle APIs directly from the browser, or does i
 
 ## Consequences
 - New app `apps/relay` (Cloudflare Worker) with its own tests; deploying it is a maintainer action.
-- Users still need their own OpenSubtitles key; quotas are per user, not shared.
+- Users still need their own OpenSubtitles key; to avoid the shared per-IP anonymous quota they should log in (M2-T8 settings).
+- The Origin check is not authentication: anyone can call the relay with a forged Origin. Impact is bounded (no keys held, allowlisted routes only; on the free plan the Worker simply stops at 100k requests/day). Add Workers rate limiting per client IP if abuse shows up.
+- `localhost` dev origins are allowed in production on purpose (local development against the real relay).
 - Subtitles are cached locally only (IndexedDB) for the user's own study; never redistributed by the project.

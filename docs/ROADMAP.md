@@ -48,7 +48,7 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
   Search, details, seasons/episodes, external ids (IMDb). Recorded fixtures (hand-written from the OpenAPI spec for now; re-record with a real token later).
 - [x] M2-T4 · Spike: browser access to subtitle APIs · S · opus · T2
   For OpenSubtitles/Subdl/Podnapisi: CORS, auth, terms. Output an ADR: direct from browser vs. optional self-hostable proxy (Cloudflare Worker).
-- [ ] M2-T4b · Lumiglot relay (Cloudflare Worker) · S · sonnet · T4
+- [x] M2-T4b · Lumiglot relay (Cloudflare Worker) · S · sonnet · T4
   Stateless OpenSubtitles relay per ADR-0002: host/path allowlist, CORS allowlist, no keys, no logs, size cap. Deploy = maintainer.
 - [ ] M2-T5 · OpenSubtitles provider · M · sonnet · T4b
 - [ ] M2-T6 · Manual upload provider · S · sonnet · T2
