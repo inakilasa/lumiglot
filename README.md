@@ -5,6 +5,16 @@ Put your phone next to the TV. Lumiglot listens, syncs the subtitles by itself a
 
 > 🚧 Early development. **Live demo (PWA shell):** https://inakilasa.github.io/lumiglot/ — GIF and install links arrive with v0.1.
 
+<!-- M3-T8 (human): replace with docs/screenshots/demo.gif, recorded with the phone next to the TV. -->
+![Lumiglot on a phone next to the TV (demo GIF coming with v0.1)](docs/screenshots/demo-placeholder.svg)
+
+## Try it (v0.1 preview)
+1. Open the [demo](https://inakilasa.github.io/lumiglot/) on your phone and add it to the home screen.
+2. In **Settings**, paste your own free [TMDB](https://www.themoviedb.org/settings/api) and [OpenSubtitles](https://www.opensubtitles.com/consumers) API keys (stored only on your device).
+3. **Watch**: search the film or episode, pick the subtitles (or upload your own .srt / .vtt).
+4. Start the film on the TV and tap **I hear this line now** when the first line is spoken.
+5. Tap any word to freeze the line and save it; review saved words in **Saved**.
+
 ## Why
 - **Any screen**: TV, cinema, laptop, tablet. No streaming integration needed.
 - **Your level**: highlights what you probably don't know, plus what matters for the plot.

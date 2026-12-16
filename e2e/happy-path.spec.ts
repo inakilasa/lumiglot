@@ -1,0 +1,43 @@
+import { expect, test } from "@playwright/test";
+import { mockApis, saveKey } from "./helpers";
+
+// The v0.1 promise in one go: find a film, get its subtitles, sync with the TV, keep a word.
+// Providers are mocked (e2e/helpers.ts); the clock is faked so line timing is deterministic.
+test("happy path: film → subtitles → sync → save a word → review it", async ({ page }) => {
+  await page.clock.install();
+  await mockApis(page);
+  await page.goto("/");
+
+  await page.getByRole("button", { name: "Settings" }).click();
+  await saveKey(page, "TMDB API read access token", "tmdb-e2e", 0);
+  await saveKey(page, "OpenSubtitles API key", "os-e2e", 1);
+
+  await page.getByRole("button", { name: "Watch" }).click();
+  await page.getByLabel("Film or series title").fill("matrix");
+  await page.getByRole("button", { name: "Search" }).click();
+  await page.getByRole("button", { name: /The Matrix \(1999\)/ }).click();
+  await page.getByRole("button", { name: "Find subtitles" }).click();
+  await page.getByRole("button", { name: /Best match/ }).click();
+  await page.getByRole("button", { name: "Start watching" }).click();
+
+  // Sync: the learner taps when the first line is heard on the TV.
+  await expect(page.locator(".sync blockquote")).toHaveText("Wake up, Neo...");
+  await page.getByRole("button", { name: "I hear this line now" }).click();
+  await expect(page.locator(".current-line")).toHaveText("Wake up, Neo...");
+
+  // Tap a word: the line freezes while the film goes on, and the word is saved with its line.
+  await page.getByRole("button", { name: "Wake", exact: true }).click();
+  await page.clock.runFor(5000);
+  await expect(page.locator(".current-line")).toHaveText("Wake up, Neo...");
+  await page.getByRole("button", { name: "Save word" }).click();
+  await expect(page.getByRole("button", { name: "Saved ✓" })).toBeVisible();
+  await page.getByRole("button", { name: "Back to live subtitles" }).click();
+  await expect(page.locator(".current-line")).toBeEmpty();
+
+  await page.getByRole("button", { name: "Saved", exact: true }).click();
+  const saved = page.getByRole("listitem");
+  await expect(saved).toHaveCount(1);
+  await expect(saved).toContainText("Wake");
+  await expect(saved).toContainText("Wake up, Neo...");
+  await expect(saved).toContainText("The Matrix (1999) · 0:01");
+});
