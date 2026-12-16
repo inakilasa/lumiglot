@@ -1,0 +1,61 @@
+// Bridges the settings screen to providers: key storage, a ProviderCtx per call, error → message.
+import {
+  createProviderContext,
+  type KeyStore,
+  KeyStoreError,
+  openKeyStore,
+  ProviderError,
+  type ProviderInfo,
+} from "@lumiglot/core";
+import { createOpenSubtitlesProvider, tmdbProvider } from "@lumiglot/providers";
+import type { MessageKey } from "../i18n/i18n";
+
+export const openSubtitles = createOpenSubtitlesProvider();
+export { tmdbProvider };
+
+let store: KeyStore | undefined;
+export function keyStore(): KeyStore {
+  store ??= openKeyStore({ indexedDB, IDBKeyRange });
+  return store;
+}
+
+async function contextFor(provider: ProviderInfo) {
+  const secrets = await keyStore().load(provider.id);
+  return createProviderContext({
+    provider,
+    fetch: (url, init) => fetch(url, init),
+    readSecret: (name) => secrets[name],
+  });
+}
+
+export async function testTmdb(): Promise<void> {
+  await tmdbProvider.search("matrix", await contextFor(tmdbProvider));
+}
+
+export async function testOpenSubtitles(): Promise<void> {
+  await openSubtitles.search({ lang: "en", imdbId: "tt0133093" }, await contextFor(openSubtitles));
+}
+
+export async function loginOpenSubtitles(username: string, password: string): Promise<void> {
+  const token = await openSubtitles.login({ username, password }, await contextFor(openSubtitles));
+  await keyStore().save(openSubtitles.id, "loginToken", token);
+}
+
+/** User-facing message for any failure; never includes the error's own text. */
+export function errorMessage(error: unknown): MessageKey {
+  if (error instanceof KeyStoreError) return "settings.error.invalidKey";
+  if (!(error instanceof ProviderError)) return "settings.error.generic";
+  switch (error.code) {
+    case "missing-key":
+      return "settings.error.missingKey";
+    case "unauthorized":
+      return "settings.error.unauthorized";
+    case "rate-limited":
+      return "settings.error.rateLimited";
+    case "timeout":
+    case "network":
+      return "settings.error.network";
+    default:
+      return "settings.error.generic";
+  }
+}

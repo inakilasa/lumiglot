@@ -70,3 +70,90 @@ h1 {
   background: var(--accent);
   color: var(--bg);
 }
+
+.top-nav {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+button {
+  min-height: 44px;
+  padding: 0 1rem;
+  border: 1px solid var(--muted);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+}
+
+button:disabled {
+  opacity: 0.5;
+}
+
+.top-nav button[aria-current="page"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.settings h3 {
+  margin: 2rem 0 0.5rem;
+}
+
+.key-field,
+.login {
+  display: grid;
+  gap: 0.5rem;
+}
+
+input {
+  min-height: 44px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--muted);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+}
+
+.login {
+  margin-top: 1.5rem;
+}
+
+.login label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.hint,
+.key-status,
+.attribution {
+  margin: 0;
+  color: var(--muted);
+}
+
+.feedback.ok {
+  color: #7bd88f;
+}
+
+.feedback.error {
+  color: #ff8a80;
+}
+
+.danger {
+  margin-top: 2rem;
+  border-color: #ff8a80;
+  color: #ff8a80;
+}
+
+.attribution {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+}

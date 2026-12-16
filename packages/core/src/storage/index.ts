@@ -20,6 +20,7 @@ export {
   type TableName,
 } from "./db";
 export { JSON_LIMITS } from "./json-value";
+export { DEFAULT_KEYS_DB_NAME, type KeyStore, KeyStoreError, openKeyStore } from "./keys";
 export {
   type Analysis,
   analysisSchema,
