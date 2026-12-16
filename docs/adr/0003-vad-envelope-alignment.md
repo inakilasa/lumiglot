@@ -42,9 +42,11 @@ Pipeline in `@lumiglot/sync` (pure TypeScript, no DOM, no dependency):
    (best minus the best rival ≥ 2 s away, both from the 100 ms coarse pass: the thresholds
    below are calibrated on that). Refuses windows with < 10 % speech (silent scenes) and inputs
    outside `ALIGN_LIMITS` (search range ≤ 6 h, recording ≤ 120 s, frame ≥ 5 ms).
-4. **Acceptance rule for M5-T3** (from the numbers below): listen 20 s, accept the lock if
-   `margin ≥ 0.05`; otherwise keep listening up to 30–45 s and retry; if still ambiguous, ask
-   ASR (M5-T2) to choose between the top peaks. Periodic re-checks (M5-T4) must not trust a
+4. **Acceptance rule for M5-T3** (revised in M5-T3a, see "Lock policy" below): listen
+   **30 s**, accept the lock if `margin ≥ 0.05`; otherwise listen 45 s and retry, then slide a
+   45 s window every 10 s; while still ambiguous, ask ASR (M5-T2) to choose between the top
+   peaks (`envelopeCandidates`, more than ~15 s apart on the coarse pass). The first spike
+   rule locked from 20 s. Periodic re-checks (M5-T4) must not trust a
    10 s envelope alone: require consistency with the current lock (small drift) or ASR.
 
 ### Measured accuracy (20 film positions per condition, whole 2 h track searched)
@@ -73,6 +75,24 @@ gate rejects them) and one abstention (the noisy clip opens on a silent stretch)
 
 Estimates are late by ~+90 ms on average because subtitles stay on screen after the voice;
 this is a calibration constant to measure on real recordings, not a code bug.
+
+### Lock policy (M5-T3a, `decideLock`)
+Checking the 0.05 gate at several checkpoints in a row is multiple testing: on a denser grid
+(40 positions × 3 profiles, `45 000 + k × 171 377` ms, 65 s recordings) two **wrong 20 s
+locks passed the gate** (music profile, margins 0.07 and 0.108; at 20 s 28 of 114 windows were
+wrong). At 30 s: 4 wrong of 120, all with margin < 0.044; at 45 s and on sliding 45 s windows:
+0 wrong. Hence no lock before 30 s. Policy benchmark (`runLockBench`, whole 2 h film searched,
+run with `LUMIGLOT_BENCH=1`; the default `pnpm test` only runs 6 + 4 positions per profile):
+
+| Grid | Envelope locks | Wrong | Median lock at | Median \|err\| | Sent to ASR (truth among candidates / first) | Undecided |
+|---|---|---|---|---|---|---|
+| spike 20 × 3 profiles | 60 / 60 | 0 | 30 s | 87–107 ms | 0 | 0 |
+| dense 40 × 3 profiles | 119 / 120 | 0 | 30 s | 68–84 ms | 1 (1 / 1) | 0 |
+| forced ASR (gate off), 40 × 3 at 45 s | – | – | – | – | 120 (120 / 120) | 0 |
+
+Where the 30 s window was ambiguous (19 of 120), the true start was always the first or
+second of the candidates (> 15 s apart). Candidates are local maxima of the coarse correlation
+(a shoulder of the best peak is never a "rival"), refined like the best one.
 
 ### Measured cost (latency)
 Same numbers in Node 26 and headless Chromium 160 (desktop x86-64, single thread):
@@ -115,7 +135,8 @@ cost will be keeping the mic and an `AudioContext` alive with the screen on. Hum
 
 ## How to reproduce
 - Node (part of `pnpm test`): `packages/sync/src/testing/spike.test.ts`; full grid with
-  `LUMIGLOT_BENCH=1 pnpm test -- packages/sync/src/testing/spike.test.ts`.
+  `LUMIGLOT_BENCH=1 pnpm test -- packages/sync/src/testing/spike.test.ts`. Lock policy:
+  `packages/sync/src/testing/lock-bench.test.ts` (same `LUMIGLOT_BENCH=1` switch).
 - Chromium: inside `mcr.microsoft.com/playwright:v1.66.0-noble`,
   `pnpm --filter @lumiglot/pwa exec vite build --config ../../scripts/sync-spike/vite.bench.config.mjs`
   then `node scripts/sync-spike/bench-browser.mjs` (JSON on stdout).

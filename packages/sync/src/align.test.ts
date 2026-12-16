@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ALIGN_LIMITS, alignEnvelope } from "./align";
+import { ALIGN_LIMITS, alignEnvelope, envelopeCandidates } from "./align";
 import { cueActivity } from "./cue-activity";
 
 /** Irregular dialogue: cue lengths and gaps from a fixed list, 2 minutes long. */
@@ -72,5 +72,38 @@ describe("alignEnvelope", () => {
   it("gives up when the subtitles have no cues in range", () => {
     const heard = cueActivity(cues, 47_300, 67_300, 20);
     expect(alignEnvelope(heard, [], { searchFromMs: 0, searchToMs: 60_000 })).toBeUndefined();
+  });
+});
+
+describe("envelopeCandidates", () => {
+  const cues = dialogue();
+  const heard = cueActivity(cues, 47_340, 67_340, 20);
+  const search = { searchFromMs: 0, searchToMs: 90_000 };
+
+  it("puts alignEnvelope's answer first, with the same margin", () => {
+    const found = envelopeCandidates(heard, cues, { ...search, count: 4, distanceMs: 15_000 });
+    const single = alignEnvelope(heard, cues, search);
+    expect(found?.candidates[0]?.mediaStartMs).toBe(single?.mediaStartMs);
+    expect(found?.candidates[0]?.score).toBeCloseTo(single?.score ?? 0);
+    expect(found?.margin).toBeCloseTo(single?.margin ?? 0);
+  });
+
+  it("returns refined rivals, best first and more than distanceMs apart", () => {
+    const found = envelopeCandidates(heard, cues, { ...search, count: 4, distanceMs: 15_000 });
+    const starts = found?.candidates.map((c) => c.mediaStartMs) ?? [];
+    expect(starts.length).toBeGreaterThan(1);
+    expect(starts.length).toBeLessThanOrEqual(4);
+    for (const [i, a] of starts.entries())
+      for (const b of starts.slice(i + 1)) expect(Math.abs(a - b)).toBeGreaterThan(15_000);
+    const coarse = found?.candidates.map((c) => c.coarseScore) ?? [];
+    expect(coarse).toEqual([...coarse].sort((a, b) => b - a));
+  });
+
+  it("gives up like alignEnvelope, and on a bad count or distance", () => {
+    const silence = new Float32Array(1_000);
+    const opts = { ...search, count: 3, distanceMs: 15_000 };
+    expect(envelopeCandidates(silence, cues, opts)).toBeUndefined();
+    expect(envelopeCandidates(heard, cues, { ...opts, count: 0 })).toBeUndefined();
+    expect(envelopeCandidates(heard, cues, { ...opts, distanceMs: Number.NaN })).toBeUndefined();
   });
 });

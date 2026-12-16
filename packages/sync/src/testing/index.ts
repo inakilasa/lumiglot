@@ -17,4 +17,12 @@ export {
   syntheticFilm,
 } from "./clips";
 export type { FilmPlan } from "./film";
+export {
+  type LockBenchOptions,
+  type LockBenchRow,
+  type LockTrial,
+  lockBenchRow,
+  lockTrial,
+  runLockBench,
+} from "./lock-bench";
 export { encodeWav } from "./wav";

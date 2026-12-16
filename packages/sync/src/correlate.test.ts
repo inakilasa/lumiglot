@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bestPeak, correlateAtLags } from "./correlate";
+import { bestPeak, correlateAtLags, topPeaks } from "./correlate";
 
 describe("correlateAtLags", () => {
   const track = Float32Array.from([0, 0, 1, 1, 0, 1, 0, 0, 1, 1, 1, 0]);
@@ -46,5 +46,36 @@ describe("bestPeak", () => {
 
   it("returns index -1 for no scores", () => {
     expect(bestPeak(new Float32Array(0), 1).index).toBe(-1);
+  });
+});
+
+describe("topPeaks", () => {
+  const scores = Float32Array.from([0.1, 0.5, 0.9, 0.8, 0.7, 0.2, 0.6, 0.1, 0.85, 0.3]);
+
+  it("returns local maxima best first, the first being bestPeak's", () => {
+    expect(topPeaks(scores, 5, 0)).toEqual([2, 8, 6]);
+    expect(topPeaks(scores, 1, 0)[0]).toBe(bestPeak(scores, 0).index);
+  });
+
+  it("never returns a shoulder of a better peak", () => {
+    expect(topPeaks(scores, 5, 0)).not.toContain(3);
+  });
+
+  it("drops peaks within `distance` of a better one and caps the count", () => {
+    expect(topPeaks(scores, 5, 4)).toEqual([2, 8]);
+    expect(topPeaks(scores, 1, 0)).toEqual([2]);
+  });
+
+  it("reports a flat top once, at its first index", () => {
+    expect(topPeaks(Float32Array.from([0.1, 0.7, 0.7, 0.7, 0.2]), 5, 0)).toEqual([1]);
+  });
+
+  it("keeps a given first index first", () => {
+    expect(topPeaks(scores, 3, 1, 8)).toEqual([8, 2, 6]);
+  });
+
+  it("ignores non-positive scores and empty input", () => {
+    expect(topPeaks(Float32Array.from([0, -0.2, 0]), 3, 0)).toEqual([]);
+    expect(topPeaks(new Float32Array(0), 3, 0)).toEqual([]);
   });
 });
