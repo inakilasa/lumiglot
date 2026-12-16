@@ -2,13 +2,14 @@
 
 ## Current
 - Milestone: M4 (M0–M3 done except M3-T8 HUMAN; see docs/CHANGELOG-MILESTONES.md)
-- Next task: M4-T7 (Anki export), unblocked
-- Branch: m4/t6-fsrs-review (PR open)
+- Next task: M4-T7b (.apkg) or M4-T8, both unblocked
+- Branch: m4/t7-anki-export (PR open)
 
 ## Last session (max 5 bullets)
-- M4-T6: `packages/srs` wraps ts-fsrs 6.0.1 (MIT): `newCard`, `reviewCard`, `isDue`. `cardSchema.learningSteps` added (optional, backward compatible).
-- PWA "Review" screen (`apps/pwa/src/review/`): up to 20 due saved items, line with the word hidden, reveal, grade Again/Hard/Good/Easy; cards saved in `cards`, words feed `{kind:"review"}` evidence to lexemes.
-- i18n en/es; happy-path e2e extended with a review step.
+- M4-T7: `savedItemsToAnkiCsv` in packages/srs (tab-separated Anki import, Cloze notetype, tags column). Untrusted text: HTML + brace escaping, `::` defused, formula guard via invisible prefix.
+- Saved screen has "Export to Anki" button (downloads lumiglot-anki.txt); en/es strings.
+- .apkg split into M4-T7b: no dependency added (sql.js needs 'wasm-unsafe-eval'); see ROADMAP.
+- Reviewed by general-purpose agent acting as code-reviewer + security-auditor; all findings fixed.
 
 ## Blockers (needs human)
 
