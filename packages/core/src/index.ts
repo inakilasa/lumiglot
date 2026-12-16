@@ -3,10 +3,10 @@ export type { Cue } from "./cue";
 export {
   type ClockState,
   formatClock,
+  jumpTimeFromParts,
   MAX_MEDIA_MS,
   mediaTime,
   nudgeClock,
-  parseJumpTime,
   pauseClock,
   STOPPED_CLOCK,
   seekClock,

@@ -79,8 +79,11 @@
   "player.hearNow": "I hear this line now",
   "player.jumpLabel": "Jump to time",
   "player.jump": "Go",
-  "player.jumpHelp": "As shown on the TV: 65 (minutes), 1:05 or 1:02:05.",
-  "player.jumpInvalid": "Use minutes (65), m:ss (1:05) or h:mm:ss (1:02:05).",
+  "player.jumpHelp": "As shown on the TV, e.g. 1 h 5 min 30 s, or just 65 min.",
+  "player.jumpInvalid": "Check the time: minutes and seconds go up to 59 (minutes can be more if hours are empty).",
   "player.subsLater": "Subtitles 0.5 s later",
-  "player.subsEarlier": "Subtitles 0.5 s earlier"
+  "player.subsEarlier": "Subtitles 0.5 s earlier",
+  "player.hours": "h",
+  "player.minutes": "min",
+  "player.seconds": "s"
 }
