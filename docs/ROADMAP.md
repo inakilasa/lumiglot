@@ -91,7 +91,7 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
   Card: word, sentence with cloze, translation, title + timestamp. (.apkg via small lib or SQL.js — researcher picks, license check.)
 - [x] M4-T7b · Anki .apkg export · M · sonnet · T7
   Needs a SQLite file inside a zip. sql.js needs WASM ('wasm-unsafe-eval' in CSP): prefer a hand-written minimal SQLite writer + store-only zip in packages/srs, or get security-auditor sign-off on the CSP change. Licence check on any lib.
-- [ ] M4-T8 · Difficulty index per track · S · sonnet · T4
+- [x] M4-T8 · Difficulty index per track · S · sonnet · T4
   Unknown-word ratio for your profile, words/min, slang density → label.
 
 ## M5 · Auto-sync by listening (release v0.2 — the "wow")
