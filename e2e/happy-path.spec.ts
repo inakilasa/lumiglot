@@ -41,4 +41,12 @@ test("happy path: film → subtitles → sync → save a word → review it", as
   await expect(saved).toContainText("Wake");
   await expect(saved).toContainText("Wake up, Neo...");
   await expect(saved).toContainText("The Matrix (1999) · 0:01");
+
+  // Review: the word is hidden in its line until revealed, then graded.
+  await page.getByRole("button", { name: "Review", exact: true }).click();
+  await expect(page.getByText("_____ up, Neo...")).toBeVisible();
+  await page.getByRole("button", { name: "Show answer" }).click();
+  await expect(page.getByText("Wake", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Good" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Done for now" })).toBeVisible();
 });
