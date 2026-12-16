@@ -129,13 +129,15 @@ test("player: sync to a line, follow time, nudge and pause", async ({ page }) =>
   // 62.7 s: between the two lines (the first ends at 62.0 s), so nothing is on screen.
   await expect(line).toBeEmpty();
 
-  await page.getByLabel("Jump to time").fill("1:03");
+  const jump = page.getByRole("group", { name: "Jump to time" });
+  await jump.getByLabel("min").fill("1");
+  await jump.getByLabel("s", { exact: true }).fill("3");
   await page.getByRole("button", { name: "Go" }).click();
   await expect(clock).toHaveText("1:03");
   await expect(line).toHaveText("Follow the white rabbit.");
-  await page.getByLabel("Jump to time").fill("1,5");
+  await jump.getByLabel("s", { exact: true }).fill("75");
   await page.getByRole("button", { name: "Go" }).click();
-  await expect(page.getByRole("alert")).toContainText("m:ss (1:05)");
+  await expect(page.getByRole("alert")).toContainText("up to 59");
 
   // A line picked with ‹ stays picked while the clock runs; tapping syncs to it.
   await page.getByRole("button", { name: "Start", exact: true }).click();

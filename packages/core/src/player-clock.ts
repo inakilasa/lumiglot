@@ -55,17 +55,20 @@ export function formatClock(ms: number): string {
 }
 
 /**
- * Parses what a viewer reads off the TV: "65" (minutes), "1:05" (m:ss) or "1:02:05" (h:mm:ss).
- * Returns ms, or null when malformed or beyond MAX_MEDIA_MS.
+ * Builds a jump target from what a viewer reads off the TV, typed in separate fields so a
+ * phone's numeric keypad (no ":") is enough. Empty fields count as 0; minutes may exceed 59
+ * only when hours are empty ("65" min). Returns ms, or null when malformed or beyond MAX_MEDIA_MS.
  */
-export function parseJumpTime(input: string): number | null {
-  const parts = input.trim().split(":");
-  if (parts.length > 3 || parts.some((p) => !/^\d{1,4}$/.test(p))) return null;
-  const numbers = parts.map(Number);
-  if (numbers.slice(1).some((n) => n >= 60)) return null;
-  const [a = 0, b = 0, c = 0] = numbers;
-  const seconds =
-    parts.length === 1 ? a * 60 : parts.length === 2 ? a * 60 + b : a * 3600 + b * 60 + c;
-  const ms = seconds * 1000;
+export function jumpTimeFromParts(parts: {
+  hours: string;
+  minutes: string;
+  seconds: string;
+}): number | null {
+  const fields = [parts.hours, parts.minutes, parts.seconds].map((f) => f.trim());
+  if (fields.every((f) => f === "") || fields.some((f) => f !== "" && !/^\d{1,4}$/.test(f)))
+    return null;
+  const [h, m, sec] = fields.map((f) => (f === "" ? 0 : Number(f))) as [number, number, number];
+  if (sec >= 60 || (fields[0] !== "" && m >= 60)) return null;
+  const ms = ((h * 60 + m) * 60 + sec) * 1000;
   return ms <= MAX_MEDIA_MS ? ms : null;
 }

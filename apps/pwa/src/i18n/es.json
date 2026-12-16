@@ -79,8 +79,11 @@
   "player.hearNow": "Oigo esta frase ahora",
   "player.jumpLabel": "Ir al tiempo",
   "player.jump": "Ir",
-  "player.jumpHelp": "Como lo ves en la tele: 65 (minutos), 1:05 o 1:02:05.",
-  "player.jumpInvalid": "Usa minutos (65), m:ss (1:05) o h:mm:ss (1:02:05).",
+  "player.jumpHelp": "Como lo ves en la tele, p. ej. 1 h 5 min 30 s, o solo 65 min.",
+  "player.jumpInvalid": "Revisa el tiempo: minutos y segundos llegan hasta 59 (los minutos pueden ser más si dejas las horas vacías).",
   "player.subsLater": "Subtítulos 0,5 s más tarde",
-  "player.subsEarlier": "Subtítulos 0,5 s antes"
+  "player.subsEarlier": "Subtítulos 0,5 s antes",
+  "player.hours": "h",
+  "player.minutes": "min",
+  "player.seconds": "s"
 }

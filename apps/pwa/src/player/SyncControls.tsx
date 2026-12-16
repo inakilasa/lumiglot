@@ -1,7 +1,8 @@
-import { type Cue, parseJumpTime } from "@lumiglot/core";
+import type { Cue } from "@lumiglot/core";
 import { lastStartedCueIndex } from "@lumiglot/subtitles";
 import { useState } from "react";
 import type { Translate } from "../i18n/i18n";
+import { JumpToTime } from "./JumpToTime";
 
 interface Props {
   cues: readonly Cue[];
@@ -13,13 +14,11 @@ interface Props {
 
 const clampIndex = (index: number, length: number) => Math.min(Math.max(index, 0), length - 1);
 
-/** "Tap when you hear this line" (pick which line) and "jump to a time read off the TV". */
+/** "Tap when you hear this line" (pick which line) and jump to a time read off the TV. */
 export function SyncControls({ cues, timeMs, t, onSync, onSeek }: Props) {
   const upcoming = clampIndex(lastStartedCueIndex(cues, timeMs) + 1, cues.length);
   // null = follow the upcoming line; a number = the line the user picked (stays put while time runs).
   const [selected, setSelected] = useState<number | null>(null);
-  const [jump, setJump] = useState("");
-  const [jumpInvalid, setJumpInvalid] = useState(false);
   const index = selected ?? upcoming;
   const line = cues[index];
 
@@ -28,14 +27,6 @@ export function SyncControls({ cues, timeMs, t, onSync, onSeek }: Props) {
     if (!line) return;
     onSync(line.startMs);
     setSelected(null);
-  };
-  const submitJump = (event: React.FormEvent) => {
-    event.preventDefault();
-    const ms = parseJumpTime(jump);
-    setJumpInvalid(ms === null);
-    if (ms === null) return;
-    onSeek(ms);
-    setJump("");
   };
 
   return (
@@ -63,29 +54,7 @@ export function SyncControls({ cues, timeMs, t, onSync, onSeek }: Props) {
       <button type="button" className="primary" disabled={!line} onClick={sync}>
         {t("player.hearNow")}
       </button>
-      <form className="actions" onSubmit={submitJump}>
-        <label htmlFor="jump-time">{t("player.jumpLabel")}</label>
-        <input
-          id="jump-time"
-          inputMode="numeric"
-          size={8}
-          placeholder="1:05:30"
-          aria-invalid={jumpInvalid}
-          aria-describedby="jump-help"
-          value={jump}
-          onChange={(e) => setJump(e.target.value)}
-        />
-        <button type="submit" disabled={jump.trim() === ""}>
-          {t("player.jump")}
-        </button>
-      </form>
-      <p
-        id="jump-help"
-        role={jumpInvalid ? "alert" : undefined}
-        className={jumpInvalid ? "feedback error" : "hint"}
-      >
-        {t(jumpInvalid ? "player.jumpInvalid" : "player.jumpHelp")}
-      </p>
+      <JumpToTime t={t} onSeek={onSeek} />
     </div>
   );
 }

@@ -6,7 +6,7 @@
 - Branch: —
 
 ## Last session (max 5 bullets)
-- M3-T2: pure clock in core (player-clock.ts, parseJumpTime); PWA player (apps/pwa/src/player): Date.now clock held in App, ±0.5 s, tap-to-sync line picker, jump to time, wake lock.
+- M3-T2: pure clock in core (player-clock.ts, jumpTimeFromParts (h/min/s fields)); PWA player (apps/pwa/src/player): Date.now clock held in App, ±0.5 s, tap-to-sync line picker, jump to time, wake lock.
 - Process: `verify` + `e2e` are required checks on main (2026-12-16); relay fixed (Accept header) and redeployed; real download confirmed by maintainer.
 - M3-T1: Watch screen (apps/pwa/src/watch): TMDB search → details → season/episode → ranked OpenSubtitles tracks or upload → saved in `tracks` (optional `title`). e2e with mocked APIs.
 - M2-T8: Settings screen (keys in separate IndexedDB `lumiglot-keys`, test/remove, OpenSubtitles login → token), CSP allows TMDB + relay.

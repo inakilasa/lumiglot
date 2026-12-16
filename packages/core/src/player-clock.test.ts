@@ -2,10 +2,10 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   formatClock,
+  jumpTimeFromParts,
   MAX_MEDIA_MS,
   mediaTime,
   nudgeClock,
-  parseJumpTime,
   pauseClock,
   STOPPED_CLOCK,
   seekClock,
@@ -56,17 +56,18 @@ describe("player clock", () => {
   });
 
   it.each([
-    ["65", 3_900_000],
-    ["1:05", 65_000],
-    [" 1:02:05 ", 3_725_000],
-    ["0", 0],
-    ["1:60", null],
-    ["1,5", null],
-    ["", null],
-    ["-3", null],
-    ["1:2:3:4", null],
-    ["9999", null],
-  ])("parseJumpTime(%j) = %j", (input, expected) => {
-    expect(parseJumpTime(input)).toBe(expected);
+    [{ hours: "", minutes: "65", seconds: "" }, 3_900_000],
+    [{ hours: "", minutes: "1", seconds: "05" }, 65_000],
+    [{ hours: "1", minutes: "2", seconds: "5" }, 3_725_000],
+    [{ hours: "", minutes: "", seconds: "30" }, 30_000],
+    [{ hours: "1", minutes: "60", seconds: "" }, null],
+    [{ hours: "", minutes: "1", seconds: "60" }, null],
+    [{ hours: "", minutes: "1,5", seconds: "" }, null],
+    [{ hours: "", minutes: "", seconds: "" }, null],
+    [{ hours: "13", minutes: "", seconds: "" }, null],
+    [{ hours: "12", minutes: "", seconds: "" }, 43_200_000],
+    [{ hours: "0", minutes: "65", seconds: "" }, null],
+  ])("jumpTimeFromParts(%j) = %j", (parts, expected) => {
+    expect(jumpTimeFromParts(parts)).toBe(expected);
   });
 });

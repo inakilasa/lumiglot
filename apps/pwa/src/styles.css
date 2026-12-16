@@ -258,3 +258,25 @@ button.primary {
 .sync-line button {
   min-width: 44px;
 }
+
+.jump fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.jump legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+}
+
+.time-part {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.time-part input {
+  width: 4.5rem;
+  text-align: center;
+}
