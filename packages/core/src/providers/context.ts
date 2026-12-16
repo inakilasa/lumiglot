@@ -141,13 +141,18 @@ export function createProviderContext(options: ProviderContextOptions): Provider
     }
   }
 
+  // A plugin only ever sees the keys it declared, so it cannot send another provider's key.
+  const readDeclared = (name: string): string | undefined => {
+    if (!options.provider.secrets.includes(name)) {
+      throw new ProviderError("missing-key", id, `Undeclared key "${name}"`);
+    }
+    return options.readSecret(name) || undefined;
+  };
+
   return {
+    getOptionalSecret: readDeclared,
     getSecret(name) {
-      // A plugin only ever sees the keys it declared, so it cannot send another provider's key.
-      if (!options.provider.secrets.includes(name)) {
-        throw new ProviderError("missing-key", id, `Undeclared key "${name}"`);
-      }
-      const value = options.readSecret(name);
+      const value = readDeclared(name);
       if (!value) throw new ProviderError("missing-key", id, `Missing user key "${name}"`);
       return value;
     },

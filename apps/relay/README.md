@@ -8,5 +8,8 @@ Stateless Cloudflare Worker that lets the browser reach the OpenSubtitles API ([
 
 Build tooling: `vite` + `@cloudflare/vite-plugin` bundle the Worker; `cf` deploys it. `workerd` install scripts are disabled (`allowBuilds` in pnpm-workspace.yaml) because deploys don't need it; enable it if you want `cf dev` locally.
 
+## Project deployment
+`https://lumiglot-relay.porton-7k2q.workers.dev` (maintainer's Cloudflare account) — the default `DEFAULT_RELAY_URL` in packages/providers.
+
 ## Self-host
 Fork, edit `allowedOrigins` in `src/config.ts`, then from this folder: `pnpm deploy` (needs the `cf` CLI, logged in). Point Lumiglot's settings to your Worker URL.

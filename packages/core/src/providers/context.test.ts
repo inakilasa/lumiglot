@@ -62,6 +62,8 @@ describe("provider context", () => {
   it("gives secrets and reports missing ones without leaking", () => {
     const { ctx } = ctxFor({});
     expect(ctx.getSecret("apiKey")).toBe("s3cr3t");
+    expect(ctx.getOptionalSecret("apiKey")).toBe("s3cr3t");
+    expect(() => ctx.getOptionalSecret("otherProviderKey")).toThrow(ProviderError);
     expect(() => ctx.getSecret("otherProviderKey")).toThrow(
       expect.objectContaining({ code: "missing-key" }),
     );

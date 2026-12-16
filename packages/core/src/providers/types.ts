@@ -29,6 +29,8 @@ export interface ProviderRequest {
 export interface ProviderCtx {
   /** User-supplied key for this provider; throws ProviderError("missing-key") when absent. */
   getSecret(name: string): string;
+  /** Same scoping as getSecret, for keys the user may leave empty (e.g. a login token). */
+  getOptionalSecret(name: string): string | undefined;
   requestText(request: ProviderRequest): Promise<string>;
   /** Parses JSON and validates it; anything unexpected is ProviderError("invalid-response"). */
   requestJson<T>(request: ProviderRequest, schema: ZodType<T>): Promise<T>;
@@ -47,7 +49,9 @@ export interface ProviderInfo {
 
 export interface SubtitleQuery {
   lang: string;
+  /** For episodes (season/episode set) this is the series' id, not the episode's. */
   imdbId?: string;
+  /** For episodes (season/episode set) this is the series' id, not the episode's. */
   tmdbId?: number;
   title?: string;
   season?: number;
