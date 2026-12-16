@@ -27,3 +27,10 @@
 - Tap a word to freeze the line; tap a second word for a phrase; save with line, title and time; "Saved" screen.
 - Level highlighting (English): bundled top-25k film-subtitle frequency list (CC BY-SA 4.0, `data/en`), CEFR → rank cutoff; display preferences (size, highlight, previous line).
 - e2e happy path (film → sync → save → review), README "Try it" + demo placeholder.
+
+## M4 · Level engine, priorities, review — 2026-12-16
+- English language pack without dependencies: tokenizer, rule-based lemmatizer (239/240 on fixture), `LanguagePack` interface; highlighting by lemma rank.
+- Multi-word expressions (phrasal verbs incl. separable, idioms, collocations; 103/104 recall) and priority categories (irregular verbs, slang, false friends en→es, tense patterns), all hand-written lists.
+- Known-word model per lemma (placement, marks, reviews, exposure) + 3-minute placement test screen.
+- FSRS review screen (ts-fsrs, MIT) and Anki export: import text + `.apkg` built by a small own SQLite/zip writer (no WASM, CSP unchanged).
+- Difficulty badge per track (unknown-word ratio, words/min, slang density). Tasks run as separate sessions per roadmap model (Sonnet/Opus).
