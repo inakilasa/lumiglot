@@ -207,3 +207,54 @@ select {
   color: var(--muted);
   font-size: 0.8rem;
 }
+
+.clock {
+  margin: 0.5rem 0;
+  font-size: clamp(2.5rem, 14vw, 4rem);
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+.current-line {
+  min-height: 4.5em;
+  font-size: 1.5rem;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.sync {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.sync-line {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.sync-line blockquote {
+  margin: 0;
+  white-space: pre-line;
+}
+
+button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.sync-line button {
+  min-width: 44px;
+}

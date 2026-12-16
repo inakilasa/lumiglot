@@ -59,7 +59,7 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
 
 ## M3 · MVP second screen (release v0.1)
 - [x] M3-T1 · Search → title → episode → track flow · M · sonnet · M2
-- [ ] M3-T2 · Player clock + manual sync · M · sonnet · M1
+- [x] M3-T2 · Player clock + manual sync · M · sonnet · M1
   Start/pause clock, ±0.5 s, "tap when you hear this line", jump to minute. Wake lock while playing.
 - [ ] M3-T3 · Subtitle view (simultaneous mode) · M · sonnet · T2
   Current + previous lines, large readable type, tap word → freeze + quick dictionary placeholder.

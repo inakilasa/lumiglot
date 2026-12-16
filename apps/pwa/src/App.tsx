@@ -1,18 +1,30 @@
+import type { StoredTrack } from "@lumiglot/core";
 import { useState } from "react";
 import { useI18n } from "./i18n/useI18n";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { PlayerScreen } from "./player/PlayerScreen";
+import { useClock } from "./player/useClock";
 import { SettingsScreen } from "./settings/SettingsScreen";
 import { WatchScreen } from "./watch/WatchScreen";
 
-type Screen = "home" | "watch" | "settings";
+type Screen = "home" | "watch" | "player" | "settings";
 
 export function App() {
   const { locale, setLocale, t } = useI18n();
   const [screen, setScreen] = useState<Screen>("home");
+  const [track, setTrack] = useState<StoredTrack | null>(null);
+  const clock = useClock(track?.id ?? null);
+  const screens: Screen[] = track
+    ? ["home", "watch", "player", "settings"]
+    : ["home", "watch", "settings"];
+  const openPlayer = (chosen: StoredTrack) => {
+    setTrack(chosen);
+    setScreen("player");
+  };
   return (
     <main className="shell">
       <nav className="top-nav" aria-label={t("nav.label")}>
-        {(["home", "watch", "settings"] as const).map((option) => (
+        {screens.map((option) => (
           <button
             key={option}
             type="button"
@@ -30,7 +42,9 @@ export function App() {
           <p className="status">{t("app.status")}</p>
         </>
       ) : screen === "watch" ? (
-        <WatchScreen locale={locale} t={t} />
+        <WatchScreen locale={locale} t={t} onOpenPlayer={openPlayer} />
+      ) : screen === "player" && track ? (
+        <PlayerScreen track={track} clock={clock} t={t} />
       ) : (
         <SettingsScreen t={t} />
       )}
