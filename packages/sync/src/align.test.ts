@@ -48,7 +48,11 @@ describe("alignEnvelope", () => {
     expect(align(60_000, 10_000)).toBeUndefined();
     expect(align(0, Number.POSITIVE_INFINITY)).toBeUndefined();
     expect(align(0, ALIGN_LIMITS.maxSearchMs + 1)).toBeUndefined();
-    expect(align(0, 60_000, new Float32Array(ALIGN_LIMITS.maxActivityMs / 20 + 1))).toBeUndefined();
+    const longest = ALIGN_LIMITS.maxActivityMs / 20;
+    const speechy = (frames: number) =>
+      Float32Array.from({ length: frames }, (_, i) => (i % 150 < 90 ? 1 : 0));
+    expect(align(0, 60_000, speechy(longest + 1))).toBeUndefined();
+    expect(align(0, 60_000, speechy(longest))).toBeDefined();
     expect(
       alignEnvelope(heard, cues, { searchFromMs: 0, searchToMs: 60_000, frameMs: 0 }),
     ).toBeUndefined();

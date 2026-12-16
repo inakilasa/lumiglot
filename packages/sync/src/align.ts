@@ -43,6 +43,8 @@ function validInput(activity: Float32Array, o: EnvelopeAlignOptions): boolean {
   const range = o.searchToMs - o.searchFromMs;
   return (
     Number.isFinite(range) &&
+    Number.isFinite(o.coarseFactor) &&
+    Number.isFinite(o.rivalExclusionMs) &&
     range >= 0 &&
     range <= ALIGN_LIMITS.maxSearchMs &&
     o.frameMs >= ALIGN_LIMITS.minFrameMs &&
