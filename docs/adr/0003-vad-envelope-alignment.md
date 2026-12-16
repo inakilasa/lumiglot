@@ -1,0 +1,116 @@
+# ADR-0003: Locate the film position from speech/silence timing (VAD + envelope alignment)
+- Status: accepted (spike; numbers on synthetic clips, real-clip check pending)
+- Date: 2026-12-16
+
+## Context
+M5-T1 spike for step 1–2 of the sync design (docs/ARCHITECTURE.md "Sync design (M5)"): can the
+phone find *where in the film* the TV is, using only the mic's speech/silence pattern and the
+subtitle cue timing, cheaply enough to run in a browser on a phone? ASR confirmation (M5-T2) is
+out of scope here; this ADR says when it is needed.
+
+Constraints: audio never leaves the device; no new dependencies unless needed; must work with
+room noise, TV volume changes and music under dialogue.
+
+**Test material.** No real recordings could be made in the agent environment, and film audio
+cannot be downloaded (copyright). So the 3 committed clips are *synthetic and deterministic*
+(`packages/sync/fixtures/spike`, see its `SOURCE.md`): a 2-hour subtitle track with 1215 cues
+whose edges are off the voice like real subtitles (-150…+250 ms start, -100…+500 ms end), and a
+speech-like signal (formant-filtered pulse trains, 4–6 syllables/s) rendered under three
+conditions:
+
+| Clip | Conditions |
+|---|---|
+| 01-quiet-room (30 s) | quiet room, speech ~30 dB above room noise, steady volume |
+| 02-noisy-room (45 s) | fan noise (SNR ~8 dB), sound effects, TV volume steps ±8 dB every 5–10 s |
+| 03-music-bed (60 s) | chord soundtrack ~5 dB under speech, noise (SNR ~10 dB), effects, volume steps ±6 dB |
+
+All three add a short room reverb. The committed clips are Opus 24 kbit/s mono 16 kHz
+(~380 KB total), so the browser run goes through real `decodeAudioData` + resampling.
+
+## Decision
+Pipeline in `@lumiglot/sync` (pure TypeScript, no DOM, no dependency):
+1. **VAD** (`SpeechDetector`, streaming): 250–3500 Hz band-pass (2 biquads) → 20 ms frame
+   energy in dB → distance to the minimum of the last 1.5 s ("minimum statistics" noise floor,
+   which follows volume changes) → probability ramp 4…12 dB above the floor.
+2. **Smoothing** (`smoothActivity`): symmetric max + mean filter (±100 ms) so pauses between
+   syllables look like one cue. Non-causal, fine because we align buffered windows.
+3. **Alignment** (`alignEnvelope`): Pearson correlation of the speech activity with the cue
+   envelope (`cueActivity`) at every candidate offset; coarse pass at 100 ms over the whole
+   search range, refine at 20 ms around the best peak. Returns `score` and `margin`
+   (best minus the best rival ≥ 2 s away). Refuses windows with < 10 % speech (silent scenes).
+4. **Acceptance rule for M5-T3** (from the numbers below): listen 20 s, accept the lock if
+   `margin ≥ 0.05`; otherwise keep listening up to 30–45 s and retry; if still ambiguous, ask
+   ASR (M5-T2) to choose between the top peaks. Periodic re-checks (M5-T4) must not trust a
+   10 s envelope alone: require consistency with the current lock (small drift) or ASR.
+
+### Measured accuracy (20 film positions per condition, whole 2 h track searched)
+Error = estimated − true start. "Wrong" = off by > 500 ms. "Gate" = wrong locks a
+`margin ≥ 0.05` rule would still accept / correct locks it would reject.
+
+| Clip profile | Window | Abstained | Wrong | Median \|err\| | p90 \|err\| | Gate: wrong accepted / correct rejected |
+|---|---|---|---|---|---|---|
+| quiet | 10 s | 4 | 9 | 93 ms | 234 ms | 0 / 6 |
+| quiet | 20 s | 3 | 2 | 93 ms | 146 ms | 0 / 5 |
+| quiet | 30 s | 1 | 0 | 67 ms | 155 ms | 0 / 3 |
+| noisy | 10 s | 3 | 14 | 40 ms | 191 ms | 0 / 2 |
+| noisy | 20 s | 3 | 2 | 83 ms | 188 ms | 0 / 5 |
+| noisy | 30 s | 0 | 0 | 86 ms | 168 ms | 0 / 4 |
+| music | 10 s | 2 | 16 | 231 ms | 231 ms | 0 / 1 |
+| music | 20 s | 2 | 5 | 106 ms | 191 ms | 0 / 7 |
+| music | 30 s | 0 | 0 | 107 ms | 175 ms | 0 / 4 |
+
+Local re-check (±30 s around the known position): 10 s windows still give 2–4 wrong locks per
+20 and 1–2 of them pass the gate, 5 s windows are unusable. Hence rule 4.
+
+The 3 committed Opus clips decoded in Chromium (first N seconds, whole film searched):
+quiet 20 s +120 ms, 30 s +160 ms · noisy 20 s +200 ms, 30 s +20 ms, 45 s +20 ms ·
+music 20 s +90 ms, 30 s −30 ms, 60 s +130 ms. At 10 s: two wrong locks (margin 0.01, so the
+gate rejects them) and one abstention (the noisy clip opens on a silent stretch).
+
+Estimates are late by ~+90 ms on average because subtitles stay on screen after the voice;
+this is a calibration constant to measure on real recordings, not a code bug.
+
+### Measured cost (latency)
+Same numbers in Node 26 and headless Chromium 160 (desktop x86-64, single thread):
+- Streaming VAD in 128-sample chunks (AudioWorklet quantum): **0.025 % of one core** in real time.
+- One-shot alignment of a 30 s window against the whole 2 h track: **~37–42 ms**
+  (10 s: ~14 ms, 20 s: ~25 ms, 60 s: ~62 ms); ±30 s local re-check: ~2.5 ms.
+- Opus decode of a 30–60 s clip: 45–145 ms (only relevant for the benchmark, the app gets PCM).
+- So time-to-lock is dominated by **how much audio we need (20–30 s)**, not by compute. A
+  mid-range phone is maybe 3–5× slower: still < 0.25 s per attempt. No FFT/Worker needed yet.
+
+### Battery
+**Not measured** (no phone in the agent environment). Compute is negligible (above); the real
+cost will be keeping the mic and an `AudioContext` alive with the screen on. Human check below.
+
+## Consequences (good / bad)
+- Good: tiny (≈ 300 lines of logic), no dependency, no model download, works offline and
+  in a Worker/AudioWorklet; precise enough (median ~0.1 s) for subtitles once locked.
+- Good: `margin` is a usable confidence: no wrong lock passed the gate in 180 whole-film trials.
+- Bad: needs 20–30 s of dialogue before a confident blind lock; silent or music-only scenes give
+  nothing (it abstains). Dense dialogue with only short gaps is ambiguous (seen at 10 s windows).
+- Bad: synthetic speech is kinder than reality. Expected trouble on real films: unsubtitled
+  speech (crowds, background TV), songs with lyrics, phone noise suppression / AGC.
+  Envelope alone cannot fix those; ASR confirmation (M5-T2/T3) is still required.
+- Human checks (PROGRESS.md): record 3 real clips (phone next to a TV: quiet room, noisy room,
+  music scene) with their film + subtitle file, rerun the benchmark on them, calibrate the bias,
+  and measure battery drain over 30 min of listening on a mid-range Android and an iPhone.
+
+## Alternatives considered
+- **WebRTC VAD (GMM, BSD)**: would need a WASM build; energy + adaptive floor is enough for an
+  envelope (we need timing, not per-frame truth). Revisit if real clips show many false speech
+  frames from music/effects.
+- **Silero VAD (MIT, ONNX ~2 MB + onnxruntime-web)**: much better on music/noise, but a model
+  download and a large runtime; consider only if ASR (M5-T2) is not used for confirmation.
+- **FFT cross-correlation**: O(n log n), unnecessary at ~40 ms for 2 h; keep in mind for
+  longer windows or slow phones.
+- **alass-style split alignment** (piecewise offsets): needed later for fps/cut differences
+  (M5-T4 drift), not for the first lock.
+
+## How to reproduce
+- Node (part of `pnpm test`): `packages/sync/src/testing/spike.test.ts`; full grid with
+  `LUMIGLOT_BENCH=1 pnpm test -- packages/sync/src/testing/spike.test.ts`.
+- Chromium: inside `mcr.microsoft.com/playwright:v1.66.0-noble`,
+  `pnpm --filter @lumiglot/pwa exec vite build --config ../../scripts/sync-spike/vite.bench.config.mjs`
+  then `node scripts/sync-spike/bench-browser.mjs` (JSON on stdout).
+- Clips: `scripts/sync-spike/make-clips.sh` (needs ffmpeg with libopus).

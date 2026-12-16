@@ -95,7 +95,7 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
   Unknown-word ratio for your profile, words/min, slang density → label.
 
 ## M5 · Auto-sync by listening (release v0.2 — the "wow")
-- [ ] M5-T1 · Spike: VAD + envelope alignment in browser · M · opus · M1
+- [x] M5-T1 · Spike: VAD + envelope alignment in browser · M · opus · M1
   Prototype on 3 recorded clips (committed, short, own recordings). Report accuracy/latency/battery. ADR.
 - [ ] M5-T2 · Spike: Whisper on device · M · opus · M1
   transformers.js tiny vs base, WebGPU vs WASM on mid-range Android + iPhone Safari. ADR with model choice.

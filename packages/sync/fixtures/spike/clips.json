@@ -1,0 +1,20 @@
+[
+  {
+    "id": "01-quiet-room",
+    "mediaStartMs": 120000,
+    "durationMs": 30000,
+    "conditions": "quiet room, speech 30 dB above room noise, steady volume"
+  },
+  {
+    "id": "02-noisy-room",
+    "mediaStartMs": 390500,
+    "durationMs": 45000,
+    "conditions": "fan noise (SNR ~8 dB), sound effects, TV volume steps ±8 dB"
+  },
+  {
+    "id": "03-music-bed",
+    "mediaStartMs": 661250,
+    "durationMs": 60000,
+    "conditions": "soundtrack under dialogue (music ~5 dB below speech), noise (SNR ~10 dB), volume steps ±6 dB"
+  }
+]
