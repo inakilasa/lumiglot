@@ -20,10 +20,11 @@ interface PendingAsr {
   outcome: Promise<AsrOutcome>;
 }
 
-type Event =
+type StopEvent = { kind: "abort" } | { kind: "budget" };
+type RunEvent =
   | { kind: "chunk"; chunk: IteratorResult<Float32Array> }
   | { kind: "asr"; outcome: AsrOutcome; question: AsrQuestion }
-  | { kind: "abort" };
+  | StopEvent;
 
 /** Shortest ASR window worth sending (shorter = too few words to judge). */
 const MIN_ASR_MS = 2_000;
@@ -95,58 +96,52 @@ class LocateRun {
   }
 
   async run(): Promise<LocateResult> {
-    const signal = this.o.signal;
-    signal?.throwIfAborted();
-    const aborted = abortEvent(signal);
+    this.o.signal?.throwIfAborted();
+    const stops = stopEvents(this.o.signal, this.o.budgetMs);
     const chunks = this.ports.audio.stream(this.stop.signal)[Symbol.asyncIterator]();
+    let next = chunks.next();
     try {
-      let next = chunks.next();
       for (;;) {
-        const event = await this.nextEvent(next, aborted.event);
-        if (event.kind === "abort") throw signal?.reason;
-        if (event.kind === "chunk") {
-          if (event.chunk.done) return await this.drain(aborted.event);
-          next = chunks.next();
-        }
+        const event = await Promise.race([this.asrEvent(), stops.event, chunkEvent(next)]);
+        if (event.kind === "chunk" && event.chunk.done) return await this.drain(stops.event);
+        if (event.kind === "chunk") next = chunks.next();
         const result = this.handle(event);
         if (result) return result;
       }
     } finally {
-      aborted.dispose();
-      this.stop.abort();
+      stops.dispose();
+      this.stop.abort(); // the mic and a running transcription stop now
+      next.catch(() => undefined); // a source may reject its pending read on abort
+      // Releasing the iterator is asynchronous (it may wait for that read): not awaited.
       chunks.return?.().catch(() => undefined);
     }
   }
 
-  private nextEvent(
-    next: Promise<IteratorResult<Float32Array>>,
-    aborted: Promise<Event>,
-  ): Promise<Event> {
-    const racers: Promise<Event>[] = [next.then((chunk) => ({ kind: "chunk", chunk })), aborted];
+  /** Settles when the running transcription does; never when there is none. */
+  private asrEvent(): Promise<RunEvent> {
     const pending = this.pending;
-    if (pending)
-      racers.push(
-        pending.outcome.then((outcome) => ({ kind: "asr", outcome, question: pending.question })),
-      );
-    return Promise.race(racers);
+    if (!pending) return new Promise<RunEvent>(() => undefined);
+    return pending.outcome.then((outcome) => ({
+      kind: "asr",
+      outcome,
+      question: pending.question,
+    }));
   }
 
   /** The source ended: a transcription still running may yet lock. */
-  private async drain(aborted: Promise<Event>): Promise<LocateResult> {
-    const pending = this.pending;
-    if (pending) {
-      const event = await Promise.race<Event>([
-        pending.outcome.then((outcome) => ({ kind: "asr", outcome, question: pending.question })),
-        aborted,
-      ]);
-      if (event.kind === "abort") throw this.o.signal?.reason;
-      const result = this.handle(event);
+  private async drain(stops: Promise<StopEvent>): Promise<LocateResult> {
+    if (this.pending) {
+      const result = this.handle(await Promise.race([this.asrEvent(), stops]));
       if (result) return result;
     }
     return this.undecided("ended");
   }
 
-  private handle(event: Exclude<Event, { kind: "abort" }>): LocateResult | undefined {
+  /** Abort wins over anything that settled at the same time (then `locate` rejects). */
+  private handle(event: RunEvent): LocateResult | undefined {
+    const signal = this.o.signal;
+    if (event.kind === "abort" || signal?.aborted) throw signal?.reason;
+    if (event.kind === "budget") return this.undecided("budget");
     if (event.kind === "asr") return this.onAsr(event.outcome, event.question);
     if (event.chunk.done) return undefined;
     this.listener.push(event.chunk.value);
@@ -223,16 +218,28 @@ class LocateRun {
   }
 }
 
-/** A promise that settles (never rejects) when `signal` aborts, plus listener cleanup. */
-function abortEvent(signal: AbortSignal | undefined): {
-  event: Promise<Event>;
-  dispose: () => void;
-} {
-  if (!signal) return { event: new Promise<Event>(() => undefined), dispose: () => undefined };
+function chunkEvent(next: Promise<IteratorResult<Float32Array>>): Promise<RunEvent> {
+  return next.then((chunk) => ({ kind: "chunk", chunk }));
+}
+
+/**
+ * Settles (never rejects) when `signal` aborts or the wall-clock budget runs out, even if no
+ * audio arrives (a stalled mic, a hung transcriber). `dispose` clears the timer and listener.
+ */
+function stopEvents(
+  signal: AbortSignal | undefined,
+  budgetMs: number,
+): { event: Promise<StopEvent>; dispose: () => void } {
   let onAbort: () => void = () => undefined;
-  const event = new Promise<Event>((resolve) => {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const event = new Promise<StopEvent>((resolve) => {
     onAbort = () => resolve({ kind: "abort" });
-    signal.addEventListener("abort", onAbort, { once: true });
+    signal?.addEventListener("abort", onAbort, { once: true });
+    timer = setTimeout(() => resolve({ kind: "budget" }), budgetMs);
   });
-  return { event, dispose: () => signal.removeEventListener("abort", onAbort) };
+  const dispose = () => {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", onAbort);
+  };
+  return { event, dispose };
 }

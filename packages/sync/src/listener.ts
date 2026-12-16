@@ -122,7 +122,9 @@ export class Listener {
   question(checkpoint: Extract<Checkpoint, { kind: "confirm" }>, asrMs: number): AsrQuestion {
     const partial = this.samples - this.frames.total * this.frameSamples;
     const wanted = this.toSamples(asrMs);
-    const pcm = this.pcm.tail(wanted + partial).subarray(0, wanted);
+    const tail = this.pcm.tail(wanted + partial);
+    const end = Math.max(0, tail.length - partial); // drop the partial frame after `frameEndMs`
+    const pcm = tail.subarray(Math.max(0, end - wanted), end);
     const windowMs = (pcm.length * 1000) / this.setup.sampleRate;
     const starts = asrStarts(checkpoint.decision.candidates, checkpoint.alignedMs, windowMs);
     const { searchFromMs, searchToMs } = this.setup;

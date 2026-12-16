@@ -6,8 +6,9 @@ export const ENGINE_SAMPLE_RATE = 16_000;
 
 /**
  * The microphone (or tab audio), injected. `stream` yields 16 kHz mono PCM chunks in real
- * time until `signal` aborts, at which point it must release the mic. Breaking out of the
- * iteration (lock, budget, cancel) also calls the iterator's `return()`.
+ * time until `signal` aborts, at which point it must release the mic. `signal` aborts as soon
+ * as `locate` settles (lock, end, budget, cancel); the iterator's `return()` is then called
+ * without waiting for it, so release the mic on `signal`, not only in `finally`.
  */
 export interface AudioSource {
   readonly sampleRate: number;
@@ -32,8 +33,8 @@ export interface LocateOptions {
   language: string;
   signal?: AbortSignal;
   /**
-   * Give up after this much wall time (ms). Checked whenever audio or an ASR answer
-   * arrives, so a source that stops sending chunks must end its stream.
+   * Give up after this much wall time (ms): a timer, plus the injected `clock` checked on every
+   * chunk. Stops the mic and any transcription (their `signal` aborts).
    */
   budgetMs: number;
   /** Media time range where the film may be now. Default: 0 to the end of the last cue. */

@@ -101,9 +101,10 @@ export function answerAsr(
     ...options,
     windowMs: question.windowMs,
   });
-  const chosen = match.mediaStartMs !== null && question.persistent.includes(match.mediaStartMs);
+  const start = match.mediaStartMs;
+  const chosen = start !== null && question.persistent.some((p) => Math.abs(p - start) < 1);
   return {
-    mediaEndMs: chosen ? (match.mediaStartMs ?? 0) + question.windowMs : null,
+    mediaEndMs: chosen ? start + question.windowMs : null,
     score: match.score,
     margin: match.margin,
   };
