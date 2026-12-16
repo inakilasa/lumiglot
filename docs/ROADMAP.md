@@ -97,7 +97,7 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
 ## M5 · Auto-sync by listening (release v0.2 — the "wow")
 - [x] M5-T1 · Spike: VAD + envelope alignment in browser · M · opus · M1
   Prototype on 3 recorded clips (committed, short, own recordings). Report accuracy/latency/battery. ADR.
-- [ ] M5-T2 · Spike: Whisper on device · M · opus · M1
+- [x] M5-T2 · Spike: Whisper on device · M · opus · M1
   transformers.js tiny vs base, WebGPU vs WASM on mid-range Android + iPhone Safari. ADR with model choice.
 - [ ] M5-T3 · SyncEngine.locate · L→split · opus · T1, T2
 - [ ] M5-T4 · Periodic verify + drift + pause detection · M · opus · T3

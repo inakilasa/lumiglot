@@ -1,0 +1,7 @@
+# Own root on purpose: this spike is not part of the main workspace (no new deps for the app/CI).
+# Browser-only use: drop the Node runtime and the image library (sharp pulls LGPL libvips).
+overrides:
+  onnxruntime-node: "-"
+  sharp: "-"
+allowBuilds:
+  protobufjs: false
