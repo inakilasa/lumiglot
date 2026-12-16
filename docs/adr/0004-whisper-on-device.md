@@ -147,8 +147,9 @@ Forced ASR (envelope gate off: every lock must come from ASR), 40 positions × 3
 
 Unit tests (default `pnpm test`) also cover silent, looping ("you you you"), wrong-language and
 throwing transcribers (no lock, keeps listening to the end), no transcriber, cancel during a
-transcription (rejects with `AbortError`, aborts the transcriber, releases the mic) and the
-wall-clock budget. Real Whisper output will be noisier than these fakes; the device run
+transcription (rejects with `AbortError`, aborts the transcriber, releases the mic), an abort
+landing together with a lock (still rejects), and the wall-clock budget (a timer, so a stalled
+mic or a hung transcriber cannot keep it listening). Real Whisper output will be noisier than these fakes; the device run
 (below) should also log how often rules 1–3 reject a pick that was right.
 
 ### WebGPU
