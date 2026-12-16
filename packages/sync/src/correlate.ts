@@ -63,3 +63,28 @@ export function bestPeak(scores: Float32Array, exclusion: number) {
     runnerUp: Number.isFinite(runnerUp) ? runnerUp : 0,
   };
 }
+
+/**
+ * Up to `count` local maxima (score > 0, > the left neighbour, ≥ the right one: a flat top
+ * counts once, at its first index), best first, each more than `distance` lags from every
+ * better one (greedy non-maximum suppression). Shoulders of a peak are not local maxima, so
+ * they never come back as fake rivals. `first`, when given, is kept first (the caller's best).
+ */
+export function topPeaks(
+  scores: Float32Array,
+  count: number,
+  distance: number,
+  first?: number,
+): number[] {
+  const at = (i: number) => scores[i] ?? Number.NEGATIVE_INFINITY;
+  const maxima: number[] = [];
+  for (let i = 0; i < scores.length; i++)
+    if (at(i) > 0 && at(i) > at(i - 1) && at(i) >= at(i + 1)) maxima.push(i);
+  maxima.sort((a, b) => at(b) - at(a) || a - b);
+  const kept: number[] = first === undefined || count < 1 ? [] : [first];
+  for (const i of maxima) {
+    if (kept.length >= count) break;
+    if (kept.every((k) => Math.abs(k - i) > distance)) kept.push(i);
+  }
+  return kept;
+}

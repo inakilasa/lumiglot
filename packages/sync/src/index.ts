@@ -5,9 +5,20 @@ export {
   alignEnvelope,
   type EnvelopeAlignment,
   type EnvelopeAlignOptions,
+  type EnvelopeCandidate,
+  type EnvelopeCandidates,
+  envelopeCandidates,
 } from "./align";
 export { correlateAtLags } from "./correlate";
 export { cueActivity, downsample } from "./cue-activity";
+export {
+  alignWindowMs,
+  DEFAULT_LOCK_POLICY,
+  decideLock,
+  type LockDecision,
+  type LockPolicyOptions,
+  nextCheckpointMs,
+} from "./lock-policy";
 export {
   type CandidateScore,
   matchTranscript,
