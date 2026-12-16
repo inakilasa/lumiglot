@@ -34,7 +34,7 @@ export interface LocateOptions {
   signal?: AbortSignal;
   /**
    * Give up after this much wall time (ms): a timer, plus the injected `clock` checked on every
-   * chunk. Stops the mic and any transcription (their `signal` aborts).
+   * chunk. Stops the mic and any transcription (their `signal` aborts). At most 1 h.
    */
   budgetMs: number;
   /** Media time range where the film may be now. Default: 0 to the end of the last cue. */

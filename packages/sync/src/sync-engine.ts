@@ -26,6 +26,8 @@ type RunEvent =
   | { kind: "asr"; outcome: AsrOutcome; question: AsrQuestion }
   | StopEvent;
 
+/** Longest listening budget (also keeps `setTimeout` far below its 2^31 ms limit). */
+const MAX_BUDGET_MS = 3_600_000;
 /** Shortest ASR window worth sending (shorter = too few words to judge). */
 const MIN_ASR_MS = 2_000;
 /** Transcripts are untrusted port output: cap what the O(heard × expected) matcher reads. */
@@ -43,8 +45,10 @@ function resolveOptions(cues: readonly Cue[], options: LocateOptions): Resolved 
   if (cues.length === 0) throw new RangeError("SyncEngine: no cues to align against");
   if (!(o.searchFromMs >= 0 && range >= 0 && range <= ALIGN_LIMITS.maxSearchMs))
     throw new RangeError("SyncEngine: search range must be ≥ 0, ascending and ≤ 6 h");
-  if (!(o.budgetMs > 0 && o.asrWindowsMs.length > 0 && o.asrWindowsMs.every((w) => w > 0)))
-    throw new RangeError("SyncEngine: budgetMs and asrWindowsMs must be > 0");
+  if (!(o.budgetMs > 0 && o.budgetMs <= MAX_BUDGET_MS))
+    throw new RangeError("SyncEngine: budgetMs must be > 0 and ≤ 1 h");
+  if (!(o.asrWindowsMs.length > 0 && o.asrWindowsMs.every((w) => w > 0)))
+    throw new RangeError("SyncEngine: asrWindowsMs must be > 0");
   return o;
 }
 
@@ -98,9 +102,11 @@ class LocateRun {
   async run(): Promise<LocateResult> {
     this.o.signal?.throwIfAborted();
     const stops = stopEvents(this.o.signal, this.o.budgetMs);
-    const chunks = this.ports.audio.stream(this.stop.signal)[Symbol.asyncIterator]();
-    let next = chunks.next();
+    let chunks: AsyncIterator<Float32Array> | undefined;
+    let next: Promise<IteratorResult<Float32Array>> | undefined;
     try {
+      chunks = this.ports.audio.stream(this.stop.signal)[Symbol.asyncIterator]();
+      next = chunks.next();
       for (;;) {
         const event = await Promise.race([this.asrEvent(), stops.event, chunkEvent(next)]);
         if (event.kind === "chunk" && event.chunk.done) return await this.drain(stops.event);
@@ -111,9 +117,9 @@ class LocateRun {
     } finally {
       stops.dispose();
       this.stop.abort(); // the mic and a running transcription stop now
-      next.catch(() => undefined); // a source may reject its pending read on abort
+      next?.catch(() => undefined); // a source may reject its pending read on abort
       // Releasing the iterator is asynchronous (it may wait for that read): not awaited.
-      chunks.return?.().catch(() => undefined);
+      chunks?.return?.().catch(() => undefined);
     }
   }
 
@@ -130,6 +136,7 @@ class LocateRun {
 
   /** The source ended: a transcription still running may yet lock. */
   private async drain(stops: Promise<StopEvent>): Promise<LocateResult> {
+    this.o.signal?.throwIfAborted();
     if (this.pending) {
       const result = this.handle(await Promise.race([this.asrEvent(), stops]));
       if (result) return result;

@@ -131,6 +131,39 @@ describe("SyncEngine.locate: misbehaving ports", () => {
   }, 60_000);
 });
 
+describe("SyncEngine.locate: setup failures", () => {
+  it("a source that throws when opened rejects, and leaves no timer behind", async () => {
+    const audio = {
+      sampleRate: 16_000,
+      stream(): AsyncIterable<Float32Array> {
+        throw new Error("mic denied");
+      },
+    };
+    const engine = new SyncEngine({ audio });
+    await expect(engine.locate(film.cues, { language: "en", budgetMs: 5 })).rejects.toThrow(
+      "mic denied",
+    );
+  });
+
+  it("an abort when the audio ends together with it still rejects", async () => {
+    const controller = new AbortController();
+    const audio = {
+      sampleRate: 16_000,
+      // biome-ignore lint/correctness/useYield: ends at once, aborting on the way out
+      async *stream() {
+        controller.abort();
+      },
+    };
+    const engine = new SyncEngine({ audio });
+    const pending = engine.locate(film.cues, {
+      language: "en",
+      budgetMs: 1_000,
+      signal: controller.signal,
+    });
+    await expect(pending).rejects.toMatchObject({ name: "AbortError" });
+  });
+});
+
 describe("SyncEngine: input checks", () => {
   it("rejects audio that is not 16 kHz", () => {
     const audio = { ...fakeAudioSource(new Float32Array(1)), sampleRate: 44_100 };
@@ -141,6 +174,9 @@ describe("SyncEngine: input checks", () => {
     const engine = new SyncEngine({ audio: fakeAudioSource(new Float32Array(1)) });
     const base = { language: "en", budgetMs: 1_000 };
     expect(() => engine.locate([], base)).toThrow(RangeError);
+    expect(() => engine.locate(film.cues, { ...base, budgetMs: Number.POSITIVE_INFINITY })).toThrow(
+      RangeError,
+    );
     expect(() => engine.locate(film.cues, { ...base, searchToMs: 7 * 3_600_000 })).toThrow(
       RangeError,
     );
