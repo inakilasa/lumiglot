@@ -33,7 +33,7 @@ export function TrackPicker({ selection, locale, t, onReady }: Props) {
   const names = new Intl.DisplayNames([locale], { type: "language" });
   const [lang, setLang] = useState<string>("en");
   const [tracks, setTracks] = useState<RankedCandidate[] | null>(null);
-  const { busy, error, run } = useTask();
+  const { busy, error, detail, run } = useTask();
 
   const find = async () => {
     const found = await run(() => findTracks(selection, lang));
@@ -64,7 +64,7 @@ export function TrackPicker({ selection, locale, t, onReady }: Props) {
           {t("watch.track.find")}
         </button>
       </div>
-      <TaskStatus busy={busy} error={error} t={t} />
+      <TaskStatus busy={busy} error={error} detail={detail} t={t} />
       {tracks?.length === 0 && <p className="hint">{t("watch.track.none")}</p>}
       <ol className="choices">
         {tracks?.map((ranked, index) => (

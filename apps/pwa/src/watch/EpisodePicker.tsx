@@ -15,7 +15,7 @@ export function EpisodePicker({ details, t, onPick }: Props) {
   const seasons = details.seasons ?? [];
   const [season, setSeason] = useState(seasons[0]?.number ?? 1);
   const [episodes, setEpisodes] = useState<CatalogEpisode[]>([]);
-  const { busy, error, run } = useTask();
+  const { busy, error, detail, run } = useTask();
 
   useEffect(() => {
     setEpisodes([]);
@@ -37,7 +37,7 @@ export function EpisodePicker({ details, t, onPick }: Props) {
           </option>
         ))}
       </select>
-      <TaskStatus busy={busy} error={error} t={t} />
+      <TaskStatus busy={busy} error={error} detail={detail} t={t} />
       <ul className="choices">
         {episodes.map((episode) => (
           <li key={episode.number}>

@@ -15,7 +15,7 @@ interface Props {
 export function TitleSearch({ t, disabled, onPick }: Props) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<CatalogItem[] | null>(null);
-  const { busy, error, run } = useTask();
+  const { busy, error, detail, run } = useTask();
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -34,7 +34,7 @@ export function TitleSearch({ t, disabled, onPick }: Props) {
           </button>
         </div>
       </form>
-      <TaskStatus busy={busy} error={error} t={t} />
+      <TaskStatus busy={busy} error={error} detail={detail} t={t} />
       {results?.length === 0 && <p className="hint">{t("watch.search.none")}</p>}
       <ul className="choices">
         {results?.map((item) => (

@@ -2,7 +2,7 @@ import { ProviderError } from "@lumiglot/core";
 import { UploadError } from "@lumiglot/providers";
 import { SubtitleParseError } from "@lumiglot/subtitles";
 import { describe, expect, it } from "vitest";
-import { flowError, selectionTitle, trackQuery } from "./flow";
+import { flowError, flowErrorDetail, selectionTitle, trackQuery } from "./flow";
 
 const details = {
   providerId: "tmdb",
@@ -51,5 +51,23 @@ describe("watch flow helpers", () => {
       "settings.error.unauthorized",
     );
     expect(flowError(new Error("boom"))).toBe("settings.error.generic");
+    expect(flowError(new ProviderError("http", "opensubtitles", "x", 406))).toBe(
+      "watch.error.quota",
+    );
+  });
+
+  it("gives a safe technical detail for bug reports", () => {
+    expect(
+      flowErrorDetail(
+        new ProviderError(
+          "http",
+          "opensubtitles",
+          "HTTP 502 at relay.test/opensubtitles/file",
+          502,
+        ),
+      ),
+    ).toBe("[opensubtitles] HTTP 502 at relay.test/opensubtitles/file");
+    expect(flowErrorDetail(new UploadError("too-large"))).toBe("too-large");
+    expect(flowErrorDetail("weird")).toBeNull();
   });
 });

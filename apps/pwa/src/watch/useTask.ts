@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MessageKey } from "../i18n/i18n";
-import { flowError } from "./flow";
+import { flowError, flowErrorDetail } from "./flow";
 
 /**
  * Runs async steps; only the latest run may update state or return a value, and nothing
@@ -9,6 +9,7 @@ import { flowError } from "./flow";
 export function useTask() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
+  const [detail, setDetail] = useState<string | null>(null);
   const latest = useRef(0);
   useEffect(() => {
     latest.current = 0;
@@ -22,15 +23,19 @@ export function useTask() {
     const id = ++latest.current;
     setBusy(true);
     setError(null);
+    setDetail(null);
     try {
       const result = await task();
       return id === latest.current ? result : undefined;
     } catch (caught) {
-      if (id === latest.current) setError(flowError(caught));
+      if (id === latest.current) {
+        setError(flowError(caught));
+        setDetail(flowErrorDetail(caught));
+      }
       return undefined;
     } finally {
       if (id === latest.current) setBusy(false);
     }
   }, []);
-  return { busy, error, run };
+  return { busy, error, detail, run };
 }
