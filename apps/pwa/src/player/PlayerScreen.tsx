@@ -1,6 +1,6 @@
 import { type Cue, formatClock, type Profile, type StoredTrack } from "@lumiglot/core";
-import { isAboveLevel, type Selection } from "@lumiglot/nlp";
-import { useCallback } from "react";
+import { englishPack, isAboveLevelByLemma, type Selection } from "@lumiglot/nlp";
+import { useCallback, useMemo } from "react";
 import { studyDb } from "../data/db";
 import type { ProfilePatch } from "../data/profile";
 import type { Translate } from "../i18n/i18n";
@@ -32,9 +32,10 @@ export function PlayerScreen({
   const level = profile.cefr;
   const display = displayWithDefaults(profile.display);
   const frequency = useFrequencyList(track.lang);
+  const pack = useMemo(() => (frequency === null ? null : englishPack(frequency)), [frequency]);
   const isHard = useCallback(
-    (word: string) => frequency !== null && isAboveLevel(word, frequency, level),
-    [frequency, level],
+    (word: string) => pack !== null && isAboveLevelByLemma(word, pack, level),
+    [pack, level],
   );
   const save = async (picked: Selection, cue: Cue) => {
     await saveItem(studyDb(), {

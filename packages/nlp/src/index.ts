@@ -12,6 +12,7 @@ export {
   parseFrequencyList,
   wordRank,
 } from "./frequency";
+export { isAboveLevelByLemma } from "./level";
 export {
   type LanguagePack,
   type Mwe,
