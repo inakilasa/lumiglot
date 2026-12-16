@@ -47,9 +47,9 @@ interface LanguagePack {
   iso: string;
   tokenize(text: string): Token[];
   lemma(token: Token): string;
-  findMwes(tokens: Token[]): Mwe[];          // phrasal verbs, idioms
-  frequencyRank(lemma: string): number | undefined;
-  categories: PriorityCategory[];            // e.g. phrasal-verb, irregular-verb, idiom, slang, false-friend
+  findMwes(tokens: readonly Token[]): Mwe[]; // phrasal verbs, idioms; Mwe = token range + canonical + category
+  frequencyRank(lemma: string): number | undefined; // best rank among the lemma's forms
+  categories: readonly PriorityCategory[];   // e.g. phrasal-verb, irregular-verb, idiom, slang, false-friend
 }
 
 interface LlmAdapter {
