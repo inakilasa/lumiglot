@@ -71,9 +71,15 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
 - [ ] M3-T8 · HUMAN · Release v0.1 (tag, demo URL, record GIF with phone next to TV)
 
 ## M4 · Level engine, priorities, review
-- [ ] M4-T1 · English language pack · L→split · opus · M3
-  Tokenizer, lemmatizer (evaluate wink-nlp vs compromise via researcher; license!), openly licensed frequency list in `data/en`.
-- [ ] M4-T2 · Multi-word expressions · M · opus · T1
+- M4-T1 · English language pack · L→split · opus · M3 (frequency list in `data/en` done in M3-T4)
+  Lemmatizer choice (researcher, 2026-12-16): own rule-based, no dependency. wink-eng-lite-web-model carries WordNet-derived data (licence not on our list) and ~1 MB gz; compromise is ~150 KB gz and needs POS tagging.
+  - [x] M4-T1a · Tokenizer + rule-based lemmatizer · M · opus · M3
+    `tokenizeEn` (Token: text, normal, index) on top of `segmentLine`; `lemmatizeEn` = clitics + hand-written irregular verbs/plurals + suffix rules checked against a known-word set. Done when: ≥ 95% on a ≥ 150-pair hand-written fixture using `data/en` as dictionary.
+  - [ ] M4-T1b · LanguagePack interface + English pack · M · opus · T1a
+    `LanguagePack` type in nlp (per ARCHITECTURE), `englishPack(list)`: tokenize, lemma, `frequencyRank(lemma)` = best rank among the lemma's forms, `findMwes` stub (→ T2), categories list.
+  - [ ] M4-T1c · Level hint by lemma in the PWA · S · sonnet · T1b
+    Player highlighting uses the pack (lemma rank) instead of the raw word form; lazy-load stays; e2e unchanged.
+- [ ] M4-T2 · Multi-word expressions · M · opus · T1b
   Phrasal verbs (separable: "turn it off"), idioms, collocations. Done when: ≥ 85% recall on 100-sentence fixture.
 - [ ] M4-T3 · Priority categories · M · sonnet · T1
   phrasal-verb, irregular-verb, idiom, slang, false-friend (en↔es), tense patterns. User toggles in profile.
