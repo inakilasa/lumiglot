@@ -40,7 +40,10 @@ function titleQuery(title: string | undefined): string | undefined {
   return trimmed ? Array.from(trimmed).slice(0, 200).join("") : undefined;
 }
 
-/** OpenSubtitles wants lowercase params in alphabetical order (else it redirects, which the relay refuses). */
+/**
+ * OpenSubtitles redirects (which the relay refuses) unless params are lowercase, sorted, and
+ * never set to a default value, e.g. machine_translated=exclude (verified live 2026-12-16).
+ */
 export function searchParams(query: SubtitleQuery): string {
   const lang = query.lang.toLowerCase();
   if (!LANG.test(lang)) fail("invalid language");
@@ -56,7 +59,6 @@ export function searchParams(query: SubtitleQuery): string {
       imdb === undefined ? undefined : String(Number(imdb)),
     [isEpisode ? "parent_tmdb_id" : "tmdb_id"]: wholeNumber(query.tmdbId, "tmdb id", 1),
     languages: lang,
-    machine_translated: "exclude",
     query: imdb === undefined && query.tmdbId === undefined ? titleQuery(query.title) : undefined,
     season_number: wholeNumber(query.season, "season"),
   };

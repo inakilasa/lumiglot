@@ -27,15 +27,20 @@ function setup(
 describe("opensubtitles search params", () => {
   it("sorts params alphabetically and uses parent ids for episodes", () => {
     expect(searchParams({ lang: "EN", imdbId: "tt0133093" })).toBe(
-      "ai_translated=exclude&imdb_id=133093&languages=en&machine_translated=exclude",
+      "ai_translated=exclude&imdb_id=133093&languages=en",
     );
     expect(searchParams({ lang: "es", imdbId: "tt0903747", season: 1, episode: 2 })).toBe(
-      "ai_translated=exclude&episode_number=2&languages=es&machine_translated=exclude&parent_imdb_id=903747&season_number=1",
+      "ai_translated=exclude&episode_number=2&languages=es&parent_imdb_id=903747&season_number=1",
     );
     expect(searchParams({ lang: "en", title: "  The Matrix " })).toContain("query=the+matrix");
     expect(searchParams({ lang: "en", tmdbId: 1396, season: 1, episode: 1 })).toContain(
       "parent_tmdb_id=1396",
     );
+  });
+
+  it("never sends default-valued params (OpenSubtitles redirects on them)", () => {
+    const params = searchParams({ lang: "en", imdbId: "tt0133093", season: 1, episode: 1 });
+    expect(params).not.toContain("machine_translated");
   });
 
   it("rejects searches that are empty or malformed", () => {

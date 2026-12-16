@@ -37,5 +37,6 @@
   "settings.error.network": "Could not reach the service. Check your connection.",
   "settings.error.generic": "Something went wrong.",
   "settings.error.invalidKey": "Keys must be 1-4096 characters without spaces.",
-  "settings.error.storage": "This browser does not allow local storage here (private mode?). Keys cannot be saved."
+  "settings.error.storage": "This browser does not allow local storage here (private mode?). Keys cannot be saved.",
+  "settings.os.testOk": "Connected to OpenSubtitles. Your key is fully checked when you log in or download."
 }

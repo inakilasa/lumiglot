@@ -37,5 +37,6 @@
   "settings.error.network": "No se pudo conectar con el servicio. Revisa tu conexión.",
   "settings.error.generic": "Algo ha fallado.",
   "settings.error.invalidKey": "Las claves deben tener de 1 a 4096 caracteres y ningún espacio.",
-  "settings.error.storage": "Este navegador no permite guardar datos aquí (¿modo privado?). No se pueden guardar claves."
+  "settings.error.storage": "Este navegador no permite guardar datos aquí (¿modo privado?). No se pueden guardar claves.",
+  "settings.os.testOk": "Conexión con OpenSubtitles correcta. La clave se comprueba del todo al iniciar sesión o descargar."
 }
