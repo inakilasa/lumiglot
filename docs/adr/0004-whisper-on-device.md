@@ -130,8 +130,8 @@ device run should also try decoder q8 or fp16 on WebGPU; if speed is similar, us
 - Model download from huggingface.co would need `connect-src https://huggingface.co
   https://*.hf.co` (files redirect to region CDNs such as `us.aws.cdn.hf.co`), a wildcard we do
   not control, and it tells Hugging Face the user's IP (no audio). **Prefer same-origin hosting**
-  of the pinned files (GitHub Pages allows 100 MB per file; the largest tiny file is 32.9 MB,
-  base's fp32 encoder 82.5 MB): no `connect-src` change at all. Never let transformers.js pick
+  of the pinned files (GitHub Pages allows 100 MB per file; the largest file of the chosen tiny config is
+  32.9 MB; the q4 decoder is 86.7 MB and base's fp32 encoder 82.5 MB): no `connect-src` change at all. Never let transformers.js pick
   a CDN or fall back to the Hub: set `wasmPaths`, `localModelPath` and
   `env.allowRemoteModels = false` explicitly (fail closed in code, not only by CSP).
 - Multi-threaded WASM needs `crossOriginIsolated` (COOP + COEP). GitHub Pages cannot set

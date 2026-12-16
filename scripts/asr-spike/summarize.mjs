@@ -38,7 +38,15 @@ for (const r of results.filter((x) => !x.skipped)) {
 // MIN_WORDS different words were heard count: below that matchTranscript abstains anyway.
 const MIN_WORDS = 3;
 const words = (text) =>
-  new Set(text.toLowerCase().match(/[\p{L}\p{N}]+(?:'[\p{L}\p{N}]+)*/gu) ?? []).size;
+  // Same folding as transcriptWords in @lumiglot/sync: drop [Music]/(laughs), strip accents.
+  new Set(
+    text
+      .replace(/\[[^\]]*\]|\([^)]*\)/g, " ")
+      .normalize("NFKD")
+      .replace(/\p{M}/gu, "")
+      .toLowerCase()
+      .match(/[\p{L}\p{N}]+(?:'[\p{L}\p{N}]+)*/gu) ?? [],
+  ).size;
 console.log("\n| Config | Window | τ | Judged | True passes | Wrong passes |");
 console.log("|---|---|---|---|---|---|");
 for (const r of results.filter((x) => !x.skipped)) {
