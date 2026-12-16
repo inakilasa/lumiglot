@@ -31,6 +31,8 @@ export const lexemeSchema = z.object({
   lemma: text(200),
   status: z.enum(["new", "learning", "known", "ignored"]),
   evidence: z.number().int().min(0).max(1_000_000),
+  /** The learner set `status` by hand (M4-T4); optional so older rows and backups stay valid. */
+  explicit: z.boolean().optional(),
   updatedAt: timestamp,
 });
 

@@ -12,6 +12,21 @@ export {
   parseFrequencyList,
   wordRank,
 } from "./frequency";
+export {
+  applyEvidence,
+  EXPOSURE_CAP,
+  isLikelyUnknown,
+  KNOWN_THRESHOLD,
+  type KnownWordProfile,
+  type LexemeStatus,
+  lemmaKey,
+  lexemeId,
+  lexemeMap,
+  MAX_EVIDENCE,
+  MAX_LEMMA_LENGTH,
+  type ReviewGrade,
+  type WordEvidence,
+} from "./known-words";
 export { isAboveLevelByLemma } from "./level";
 export {
   enabledCategories,

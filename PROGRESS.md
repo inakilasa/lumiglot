@@ -2,13 +2,14 @@
 
 ## Current
 - Milestone: M4 (M0–M3 done except M3-T8 HUMAN; see docs/CHANGELOG-MILESTONES.md)
-- Next task: M4-T4 (known-word model) or M4-T6 (FSRS review), unblocked
-- Branch: m4/t3-priority-categories (PR open)
+- Next task: M4-T5 (placement test) or M4-T6 (FSRS review), unblocked
+- Branch: m4/t4-known-word-model (PR open)
 
 ## Last session (max 5 bullets)
-- M4-T3: `pack.findPriorities(tokens, nativeLang)` returns spans for phrasal-verb, idiom (from MWEs), irregular-verb, slang, false-friend (en→es only), tense-pattern (present/past perfect, conditional/modal perfect, used to).
-- Lists hand-written in en/priority-list.ts; no external data. Profile toggles reuse existing `priorities: string[]` (no schema change): `enabledCategories` (empty = all on, "none" sentinel = all off), `togglePriority`, `keepEnabled`.
-- Not shown in the PWA yet (no UI toggle/highlight task done).
+- M4-T4: `packages/nlp/src/known-words.ts`: `applyEvidence` (placement, hand mark, review grade 1-4, exposure → lexeme status + evidence score), `isLikelyUnknown(lemma, profile)`, `lexemeMap`, `lemmaKey` (NFC, lower case).
+- Lexeme schema gained optional `explicit` (hand-marked); old rows/backups still validate, no Dexie version bump.
+- Placement-unknown stores status "learning"; exposure-only rows stay "new" and fall back to the frequency guess.
+- Not wired into the PWA yet (player still uses `isAboveLevelByLemma`; nothing writes lexemes).
 
 ## Blockers (needs human)
 
@@ -24,8 +25,8 @@
 - At the end of development: rotate the TMDB token and OpenSubtitles API key (pasted in chat).
 
 ## Notes for next session (max 5 bullets)
-- Known gaps: false friends match surface forms only (no "realized"); tense patterns miss "I'd finished", "would've" and questions ("Have you seen").
+- M4-T5 should feed `{kind:"placement"}` evidence; M4-T6 `{kind:"review", grade}`; player should switch to `isLikelyUnknown` with `lexemeMap` + `pack.frequencyRank`.
+- Known gaps: false friends match surface forms only; tense patterns miss "I'd finished", "would've", questions.
 - Lemmatizer bug: "changed" → "chang"; fix with failing test first.
 - CEFR_RANK_CUTOFF was tuned on word forms; lemma ranks are lower → may need re-tune.
-- depcruise uses its own TypeScript 6.0.3 until it supports TS 7.1+.
 - Project agents only load when the session starts in the repo; otherwise run their prompt via general-purpose.
