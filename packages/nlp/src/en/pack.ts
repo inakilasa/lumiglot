@@ -4,6 +4,7 @@ import type { LanguagePack } from "../pack";
 import { PRIORITY_CATEGORIES } from "../pack";
 import type { Token } from "../token";
 import { type IsKnownWord, lemmatizeEn } from "./lemma";
+import { buildMweIndex, findMwesEn, type MweIndex } from "./mwe";
 import { tokenizeEn } from "./tokenize";
 
 /**
@@ -21,15 +22,24 @@ function rankByLemma(list: FrequencyList, isKnown: IsKnownWord): Map<string, num
   return ranks;
 }
 
-/** English pack over a frequency list (also its dictionary). Lemma ranks are built on first use. */
+/** English pack over a frequency list (also its dictionary). Lemma ranks and the expression index are built on first use. */
 export function englishPack(list: FrequencyList): LanguagePack {
   const isKnown: IsKnownWord = (word) => list.has(word);
+  const lemmaOf = (word: string) => lemmatizeEn(word, isKnown);
   let lemmaRanks: Map<string, number> | undefined;
+  let mweIndex: MweIndex | undefined;
   return {
     iso: "en",
     tokenize: tokenizeEn,
-    lemma: (token: Token) => lemmatizeEn(token.normal, isKnown),
-    findMwes: () => [], // M4-T2
+    lemma: (token: Token) => lemmaOf(token.normal),
+    findMwes(tokens: readonly Token[]) {
+      mweIndex ??= buildMweIndex(lemmaOf);
+      return findMwesEn(
+        mweIndex,
+        tokens,
+        tokens.map((t) => lemmaOf(t.normal)),
+      );
+    },
     frequencyRank(lemma: string) {
       lemmaRanks ??= rankByLemma(list, isKnown);
       return lemmaRanks.get(lemma);

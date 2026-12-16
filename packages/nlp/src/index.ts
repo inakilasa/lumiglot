@@ -16,6 +16,7 @@ export { isAboveLevelByLemma } from "./level";
 export {
   type LanguagePack,
   type Mwe,
+  type MweCategory,
   PRIORITY_CATEGORIES,
   type PriorityCategory,
 } from "./pack";

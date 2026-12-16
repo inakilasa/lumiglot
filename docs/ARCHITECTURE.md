@@ -21,7 +21,7 @@ packages/
   llm/          LlmAdapter (OpenAI-compatible, Anthropic, Ollama) + prompt templates + output schemas
   providers/    catalog (TMDB) and subtitle providers (OpenSubtitles, Subdl, upload) + _template
   ui/           shared presentational components (subtitle line, word chip)
-data/<iso>/     frequency lists, MWE lists (gz) + SOURCE.md license
+data/<iso>/     frequency lists + SOURCE.md license (hand-written MWE lists live in packages/nlp/src/<iso>/)
 ```
 Dependency rules (enforced by dependency-cruiser in `pnpm verify`, see `.dependency-cruiser.cjs`): `core` imports nothing internal; `apps/*` may import any package but not each other; packages never import apps; no cycles; every import resolves.
 

@@ -79,7 +79,7 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
     `LanguagePack` type in nlp (per ARCHITECTURE), `englishPack(list)`: tokenize, lemma, `frequencyRank(lemma)` = best rank among the lemma's forms, `findMwes` stub (→ T2), categories list.
   - [x] M4-T1c · Level hint by lemma in the PWA · S · sonnet · T1b
     Player highlighting uses the pack (lemma rank) instead of the raw word form; lazy-load stays; e2e unchanged.
-- [ ] M4-T2 · Multi-word expressions · M · opus · T1b
+- [x] M4-T2 · Multi-word expressions · M · opus · T1b
   Phrasal verbs (separable: "turn it off"), idioms, collocations. Done when: ≥ 85% recall on 100-sentence fixture.
 - [ ] M4-T3 · Priority categories · M · sonnet · T1
   phrasal-verb, irregular-verb, idiom, slang, false-friend (en↔es), tense patterns. User toggles in profile.
