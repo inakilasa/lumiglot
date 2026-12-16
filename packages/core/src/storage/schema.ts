@@ -16,7 +16,13 @@ export const profileSchema = z.object({
   nativeLang: lang,
   cefr: z.enum(CEFR_LEVELS),
   priorities: z.array(text(64)).max(50),
-  display: z.object({ bilingual: z.boolean(), fontScale: z.number().min(0.5).max(3) }),
+  display: z.object({
+    bilingual: z.boolean(),
+    fontScale: z.number().min(0.5).max(3),
+    /** Optional so profiles and backups from before M3-T6 stay valid; absent = on. */
+    highlight: z.boolean().optional(),
+    previousLine: z.boolean().optional(),
+  }),
 });
 
 export const lexemeSchema = z.object({

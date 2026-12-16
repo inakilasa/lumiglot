@@ -191,4 +191,16 @@ test("player: sync to a line, follow time, nudge and pause", async ({ page }) =>
   await expect(saved).toContainText("The Matrix (1999) · 1:03");
   await page.getByRole("button", { name: "Remove: white rabbit" }).click();
   await expect(page.getByText("Nothing saved yet.", { exact: false })).toBeVisible();
+
+  // Display preferences apply at once (stored in the profile like the level, see profile.test.ts).
+  await page.getByRole("button", { name: "Player" }).click();
+  await expect(page.locator(".previous-line")).toBeVisible();
+  await page.locator(".display-prefs summary").click();
+  await page.getByLabel("Show the previous line").uncheck();
+  await expect(page.locator(".previous-line")).toHaveCount(0);
+  await page.getByLabel("Highlight words above my level").uncheck();
+  await expect(page.getByLabel("Your level")).toHaveCount(0);
+  await page.getByLabel("Subtitle size").fill("1.5");
+  await expect(page.locator(".subtitles")).toHaveAttribute("style", /--subtitle-scale: 1.5/);
+  await expect(page.locator(".display-prefs output")).toHaveText("150%");
 });

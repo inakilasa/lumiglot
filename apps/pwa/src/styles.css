@@ -230,13 +230,13 @@ select {
 
 .previous-line {
   color: var(--muted);
-  font-size: 1.15rem;
+  font-size: calc(1.15rem * var(--subtitle-scale, 1));
   line-height: 1.4;
 }
 
 .current-line {
   min-height: 3em;
-  font-size: clamp(1.5rem, 6.5vw, 2.1rem);
+  font-size: calc(clamp(1.5rem, 6.5vw, 2.1rem) * var(--subtitle-scale, 1));
   line-height: 1.45;
 }
 
@@ -254,6 +254,19 @@ select {
   text-decoration: underline 0.12em var(--accent);
   text-underline-offset: 0.2em;
   color: var(--accent);
+}
+
+.display-prefs {
+  margin-top: 1rem;
+}
+
+.display-prefs label {
+  display: block;
+  margin-top: 0.5rem;
+}
+
+.display-prefs summary {
+  cursor: pointer;
 }
 
 .level-picker {

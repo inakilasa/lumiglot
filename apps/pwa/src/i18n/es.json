@@ -102,5 +102,9 @@
   "saved.title": "Palabras guardadas",
   "saved.empty": "Aún no has guardado nada. En el reproductor, toca una palabra y elige «Guardar palabra».",
   "saved.storageError": "No se pudieron leer las palabras guardadas en este dispositivo.",
-  "saved.removeShort": "Quitar"
+  "saved.removeShort": "Quitar",
+  "display.title": "Visualización",
+  "display.size": "Tamaño de los subtítulos",
+  "display.highlight": "Resaltar palabras por encima de mi nivel",
+  "display.previousLine": "Mostrar la línea anterior"
 }
