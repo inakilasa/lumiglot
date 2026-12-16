@@ -11,7 +11,9 @@ What every provider gets from `ProviderCtx` (enforced, not optional):
 | Provider | Kind | Auth | Limits | Terms checked | Status |
 |---|---|---|---|---|---|
 | `_template` (api.example.org) | subtitles | `apiKey` | — | n/a (fictional) | example only, not registered |
-| TMDB | catalog | user read access token (Bearer header), direct from browser | fair use; attribution required | 2026-12-15, non-commercial OK (maintainer) | M2-T3 |
-| OpenSubtitles | subtitles | user API key (`Api-Key` header) via the Lumiglot relay ([ADR-0002](adr/0002-subtitle-api-access.md)) | downloads 5/24 h anonymous, more when logged in | 2026-12-15, per-user keys in open-source client OK (maintainer) | M2-T5 |
+| TMDB | catalog | user read access token (Bearer header), direct from browser | fair use; attribution required | 2026-12-15, non-commercial OK (maintainer) | done (M2-T3) |
+| OpenSubtitles | subtitles | user API key (`Api-Key` header) via the Lumiglot relay ([ADR-0002](adr/0002-subtitle-api-access.md)) | downloads 5/24 h anonymous, more when logged in | 2026-12-15, per-user keys in open-source client OK (maintainer) | done (M2-T5) |
 
 Attribution: the UI must show "This product uses the TMDB API but is not endorsed or certified by TMDB" wherever TMDB data appears (About/Settings).
+
+OpenSubtitles: users paste their API key and may log in (Settings) so downloads use their own quota instead of the relay's shared per-IP anonymous quota.

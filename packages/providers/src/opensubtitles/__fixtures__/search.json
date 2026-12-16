@@ -1,0 +1,64 @@
+{
+  "total_pages": 1,
+  "total_count": 3,
+  "per_page": 60,
+  "page": 1,
+  "data": [
+    {
+      "id": "3460154",
+      "type": "subtitle",
+      "attributes": {
+        "subtitle_id": "3460154",
+        "language": "en",
+        "download_count": 152034,
+        "new_download_count": 120,
+        "hearing_impaired": false,
+        "hd": true,
+        "fps": 23.976,
+        "votes": 12,
+        "ratings": 8.5,
+        "from_trusted": true,
+        "foreign_parts_only": false,
+        "upload_date": "2009-09-04T19:36:00Z",
+        "ai_translated": false,
+        "machine_translated": false,
+        "release": "The.Matrix.1999.1080p.BluRay.x264",
+        "uploader": { "uploader_id": 1, "name": "someone", "rank": "trusted" },
+        "feature_details": {
+          "feature_id": 1,
+          "feature_type": "Movie",
+          "year": 1999,
+          "title": "The Matrix",
+          "imdb_id": 133093,
+          "tmdb_id": 603
+        },
+        "url": "https://www.opensubtitles.com/en/subtitles/legacy/3460154",
+        "files": [
+          {
+            "file_id": 1954677,
+            "cd_number": 1,
+            "file_name": "The.Matrix.1999.1080p.BluRay.x264.srt"
+          }
+        ]
+      }
+    },
+    {
+      "id": "5000001",
+      "type": "subtitle",
+      "attributes": {
+        "language": "en",
+        "download_count": 900,
+        "hearing_impaired": true,
+        "fps": 0,
+        "ratings": 0,
+        "release": "The.Matrix.1999.SDH",
+        "files": [{ "file_id": 7000002, "cd_number": 1, "file_name": "matrix.sdh.srt" }]
+      }
+    },
+    {
+      "id": "5000002",
+      "type": "subtitle",
+      "attributes": { "language": "en", "release": "no files here", "files": [] }
+    }
+  ]
+}
