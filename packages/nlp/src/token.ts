@@ -7,4 +7,6 @@ export interface Token {
   normal: string;
   /** Offset in the original line (UTF-16 units). */
   index: number;
+  /** Set when punctuation separates this word from the previous one ("Wait. Look"). */
+  afterPunctuation?: true;
 }

@@ -35,8 +35,10 @@ describe("englishPack", () => {
     expect(bundled.frequencyRank("be")).toBe(wordRank("is", list));
   });
 
-  it("has no expressions yet and offers every priority category", () => {
-    expect(bundled.findMwes(bundled.tokenize("Turn it off."))).toEqual([]);
+  it("finds expressions and offers every priority category", () => {
+    expect(bundled.findMwes(bundled.tokenize("Turn it off.")).map((m) => m.canonical)).toEqual([
+      "turn off",
+    ]);
     expect(bundled.iso).toBe("en");
     expect(bundled.categories).toEqual(PRIORITY_CATEGORIES);
   });
