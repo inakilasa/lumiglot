@@ -171,7 +171,9 @@ export const KEEP: ReadonlySet<string> = new Set(
   `news yes its ours yours hers theirs series species physics politics mathematics economics
   lens chaos themselves ourselves yourselves nothing something anything everything morning
   evening during ceiling wedding pudding darling wicked naked sacred rugged crooked
-  always perhaps clothes`.split(/\s+/),
+  always perhaps clothes lower pants jeans scissors glasses trousers gonna wanna gotta`.split(
+    /\s+/,
+  ),
 );
 
 /** Common short adjectives; "-er"/"-est" are only stripped to reach one of these. */

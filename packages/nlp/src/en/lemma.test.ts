@@ -54,6 +54,16 @@ describe("lemmatizeEn rules", () => {
     expect(lemmatizeEn("won't", tiny())).toBe("will");
   });
 
+  it("takes a possessive host as written and strips one clitic layer only", () => {
+    expect(lemmatizeEn("James's", tiny("jam", "james"))).toBe("james");
+    expect(lemmatizeEn("it's's", tiny())).toBe("it's");
+  });
+
+  it("returns overlong crafted words normalised without lemmatising them", () => {
+    const crafted = `x${"’s".repeat(30_000)}`;
+    expect(lemmatizeEn(crafted, isKnown)).toBe(crafted.replaceAll("’", "'"));
+  });
+
   it("never throws and returns a non-empty lowercase string for any word", () => {
     fc.assert(
       fc.property(fc.string({ minLength: 1 }), (word) => {

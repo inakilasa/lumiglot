@@ -73,7 +73,7 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
 ## M4 · Level engine, priorities, review
 - M4-T1 · English language pack · L→split · opus · M3 (frequency list in `data/en` done in M3-T4)
   Lemmatizer choice (researcher, 2026-12-16): own rule-based, no dependency. wink-eng-lite-web-model carries WordNet-derived data (licence not on our list) and ~1 MB gz; compromise is ~150 KB gz and needs POS tagging.
-  - [ ] M4-T1a · Tokenizer + rule-based lemmatizer · M · opus · M3
+  - [x] M4-T1a · Tokenizer + rule-based lemmatizer · M · opus · M3
     `tokenizeEn` (Token: text, normal, index) on top of `segmentLine`; `lemmatizeEn` = clitics + hand-written irregular verbs/plurals + suffix rules checked against a known-word set. Done when: ≥ 95% on a ≥ 150-pair hand-written fixture using `data/en` as dictionary.
   - [ ] M4-T1b · LanguagePack interface + English pack · M · opus · T1a
     `LanguagePack` type in nlp (per ARCHITECTURE), `englishPack(list)`: tokenize, lemma, `frequencyRank(lemma)` = best rank among the lemma's forms, `findMwes` stub (→ T2), categories list.

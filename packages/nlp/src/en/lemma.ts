@@ -1,7 +1,9 @@
 // Rule-based English lemmatizer: irregular forms, then suffix rules whose guesses must be real
 // words (checked against a dictionary such as the frequency list). No POS tagging, so it picks
-// the most useful reading for a learner, not always the grammatically right one.
+// the most useful reading for a learner, not always the grammatically right one. Slang
+// ("gonna", "wanna") is kept as is: priority categories handle it (roadmap M4-T3).
 import { COMPARABLE, IRREGULAR, KEEP } from "./irregular";
+import { normalizeEn } from "./normalize";
 
 /** Whether a lowercase word exists (e.g. is in the frequency list). */
 export type IsKnownWord = (word: string) => boolean;
@@ -11,17 +13,10 @@ const CLITIC = /^(.+)'(?:s|ll|d|re|ve|m)$/;
 const PLURAL_POSSESSIVE = /^(.+s)'$/;
 const VOWEL = /[aeiouy]/;
 const MIN_LEMMA_LENGTH = 3;
+/** Longer "words" (garbage, crafted lines) are returned normalised, not lemmatised. */
+const MAX_WORD_LENGTH = 64;
 /** Final doubles that belong to the base ("call", "kiss"), not to the inflection ("stopped"). */
 const BASE_DOUBLES = new Set(["ll", "ss", "ff", "zz"]);
-
-/** Lowercase, curly apostrophes made straight. */
-export function normalizeEn(word: string): string {
-  return word.toLowerCase().replaceAll("’", "'");
-}
-
-function stripClitic(word: string): string | undefined {
-  return NEGATION.exec(word)?.[1] ?? CLITIC.exec(word)?.[1] ?? PLURAL_POSSESSIVE.exec(word)?.[1];
-}
 
 function isDoubled(stem: string): boolean {
   const a = stem.at(-1);
@@ -73,11 +68,10 @@ function isPlausible(candidate: string, isKnown: IsKnownWord): boolean {
   return candidate.length >= MIN_LEMMA_LENGTH && VOWEL.test(candidate) && isKnown(candidate);
 }
 
-function lemmatizeNormal(word: string, isKnown: IsKnownWord): string {
+/** Irregular form, kept word, or the first suffix-rule guess the dictionary knows. */
+function lemmatizeBare(word: string, isKnown: IsKnownWord): string {
   const irregular = IRREGULAR.get(word);
   if (irregular !== undefined) return irregular;
-  const base = stripClitic(word);
-  if (base !== undefined) return lemmatizeNormal(base, isKnown);
   if (KEEP.has(word)) return word;
   const comparative = comparativeCandidates(word)[0];
   if (comparative !== undefined) return comparative;
@@ -85,10 +79,21 @@ function lemmatizeNormal(word: string, isKnown: IsKnownWord): string {
   return candidates.find((c) => isPlausible(c, isKnown)) ?? word;
 }
 
+/** One clitic layer at most. The part before "'s"/"n't" is taken as written ("James's"). */
+function lemmatizeNormal(word: string, isKnown: IsKnownWord): string {
+  const irregular = IRREGULAR.get(word);
+  if (irregular !== undefined) return irregular;
+  const host = NEGATION.exec(word)?.[1] ?? CLITIC.exec(word)?.[1];
+  if (host !== undefined) return IRREGULAR.get(host) ?? host;
+  const plural = PLURAL_POSSESSIVE.exec(word)?.[1];
+  return lemmatizeBare(plural ?? word, isKnown);
+}
+
 /**
  * Dictionary form of an English word as written in a subtitle: "Running" → "run", "mice" →
  * "mouse", "doesn't" → "do", "rabbit's" → "rabbit". Unknown words come back normalised.
  */
 export function lemmatizeEn(word: string, isKnown: IsKnownWord): string {
-  return lemmatizeNormal(normalizeEn(word), isKnown);
+  const normal = normalizeEn(word);
+  return normal.length > MAX_WORD_LENGTH ? normal : lemmatizeNormal(normal, isKnown);
 }

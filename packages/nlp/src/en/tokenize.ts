@@ -1,7 +1,7 @@
 // English tokenizer: the words of a line (Intl.Segmenter), with normalised forms.
 import { segmentLine } from "../segment";
 import type { Token } from "../token";
-import { normalizeEn } from "./lemma";
+import { normalizeEn } from "./normalize";
 
 const HAS_LETTER = /\p{L}/u;
 

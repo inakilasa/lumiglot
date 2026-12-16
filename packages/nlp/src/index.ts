@@ -1,6 +1,7 @@
 // Public API of @lumiglot/nlp. Export only from this file.
 
-export { type IsKnownWord, lemmatizeEn, normalizeEn } from "./en/lemma";
+export { type IsKnownWord, lemmatizeEn } from "./en/lemma";
+export { normalizeEn } from "./en/normalize";
 export { tokenizeEn } from "./en/tokenize";
 export {
   CEFR_RANK_CUTOFF,

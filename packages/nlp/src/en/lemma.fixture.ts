@@ -17,11 +17,11 @@ drank drink|flew fly|hid hide|stole steal|woke wake|forgot forget|chose choose|s
 slept sleep|stuck stick|hung hang|tore tear|swore swear|became become|fought fight
 cats cat|dogs dog|boxes box|wishes wish|classes class|watches watch|buses bus|shoes shoe
 heroes hero|potatoes potato|houses house|horses horse|studies study|babies baby|cities city
-movies movie|lies lie|knives knife|wives wife|wolves wolf|lives live|leaves leave
+movies movie|knives knife|wives wife|wolves wolf|lives live|leaves leave
 halves half|selves self|men man|women woman|children child|feet foot|teeth tooth|mice mouse
 geese goose|policemen policeman|gentlemen gentleman|crises crisis|people people
 news news|yes yes|this this|his his|its its|us us|bus bus|boss boss|always always
-perhaps perhaps|series series|species species|is be|was be|famous famous|minus minus
+perhaps perhaps|series series|species species|famous famous|minus minus
 nothing nothing|something something|morning morning|evening evening|thing thing|king king
 during during|wedding wedding|bring bring|spring spring|need need|seed seed|feed feed
 speed speed|bed bed|red red|hundred hundred|naked naked
@@ -31,7 +31,8 @@ killer killer|dinner dinner|number number|brother brother|water water|never neve
 power power|letter letter|forest forest|honest honest|interest interest|summer summer
 don't do|doesn't do|didn't do|isn't be|wasn't be|aren't be|haven't have|can't can
 won't will|couldn't could|I'm i|you're you|he's he|she'll she|we've we|they'd they
-let's let|rabbit's rabbit|dogs' dog|Don’t do|it’s it|Running run|MICE mouse
+let's let|rabbit's rabbit|James's james|children's child|boss's boss
+lower lower|jeans jeans|pants pants|glasses glasses|gonna gonna|wanna wanna|dogs' dog|Don’t do|it’s it|Running run|MICE mouse
 `
   .trim()
   .split(/\||\n/)
