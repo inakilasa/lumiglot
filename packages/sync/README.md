@@ -2,4 +2,11 @@
 
 Audio to subtitle offset: VAD envelope alignment plus ASR verification.
 
-Status: empty scaffold (M0-T1). See [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md) and [docs/ROADMAP.md](../../docs/ROADMAP.md).
+Status: envelope part from the M5-T1 spike (see [ADR-0003](../../docs/adr/0003-vad-envelope-alignment.md));
+`SyncEngine.locate` comes in M5-T3. Pure TypeScript, no DOM, no network: audio stays on the device.
+
+- `SpeechDetector` / `detectSpeech`: streaming energy VAD (band-pass, adaptive noise floor), speech probability per 20 ms frame.
+- `smoothActivity`: bridges pauses between syllables so speech looks like subtitle cues.
+- `cueActivity`: the speech envelope expected from subtitle cues.
+- `alignEnvelope`: where a recording sits in the subtitle track (coarse-to-fine Pearson correlation), with `score` and `margin` (confidence).
+- `@lumiglot/sync/testing`: deterministic synthetic film/clip generator and the spike benchmark (tests only).

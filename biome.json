@@ -11,5 +11,28 @@
       "security": { "noDangerouslySetInnerHtml": "error", "noGlobalEval": "error" }
     }
   },
-  "assist": { "enabled": true, "actions": { "source": { "organizeImports": "on" } } }
+  "assist": { "enabled": true, "actions": { "source": { "organizeImports": "on" } } },
+  "overrides": [
+    {
+      "includes": ["packages/sync/src/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "fetch": "Audio never leaves the device: no network in @lumiglot/sync (docs/SECURITY-MODEL.md).",
+                  "XMLHttpRequest": "Audio never leaves the device: no network in @lumiglot/sync (docs/SECURITY-MODEL.md).",
+                  "WebSocket": "Audio never leaves the device: no network in @lumiglot/sync (docs/SECURITY-MODEL.md).",
+                  "EventSource": "Audio never leaves the device: no network in @lumiglot/sync (docs/SECURITY-MODEL.md).",
+                  "navigator": "Audio never leaves the device: no network in @lumiglot/sync (docs/SECURITY-MODEL.md)."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

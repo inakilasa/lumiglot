@@ -31,6 +31,14 @@ module.exports = {
       to: { path: "^packages/providers/src/", pathNot: "^packages/providers/src/$1/" },
     },
     {
+      name: "sync-testing-only-in-tests",
+      comment:
+        "@lumiglot/sync/testing (synthetic clips, benchmark) is for tests: keep it out of app bundles.",
+      severity: "error",
+      from: { path: "^apps/" },
+      to: { path: "^packages/sync/src/testing/" },
+    },
+    {
       name: "no-circular",
       comment: "Circular dependencies make modules impossible to reason about in isolation.",
       severity: "error",

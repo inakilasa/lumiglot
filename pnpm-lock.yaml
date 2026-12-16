@@ -320,7 +320,15 @@ importers:
         specifier: workspace:*
         version: link:../core
 
-  packages/sync: {}
+  packages/sync:
+    dependencies:
+      '@lumiglot/core':
+        specifier: workspace:*
+        version: link:../core
+    devDependencies:
+      '@lumiglot/subtitles':
+        specifier: workspace:*
+        version: link:../subtitles
 
   packages/ui: {}
 
