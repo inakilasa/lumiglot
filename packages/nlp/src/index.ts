@@ -2,6 +2,7 @@
 
 export { type IsKnownWord, lemmatizeEn } from "./en/lemma";
 export { normalizeEn } from "./en/normalize";
+export { englishPack } from "./en/pack";
 export { tokenizeEn } from "./en/tokenize";
 export {
   CEFR_RANK_CUTOFF,
@@ -11,5 +12,11 @@ export {
   parseFrequencyList,
   wordRank,
 } from "./frequency";
+export {
+  type LanguagePack,
+  type Mwe,
+  PRIORITY_CATEGORIES,
+  type PriorityCategory,
+} from "./pack";
 export { type Segment, type Selection, segmentLine, selectionText } from "./segment";
 export type { Token } from "./token";
