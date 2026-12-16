@@ -1,5 +1,5 @@
 import { formatClock, type SavedItem } from "@lumiglot/core";
-import { savedItemsToAnkiCsv } from "@lumiglot/srs";
+import { savedItemsToAnkiCsv, savedItemsToApkg } from "@lumiglot/srs";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { studyDb } from "../data/db";
 import type { Translate } from "../i18n/i18n";
@@ -33,17 +33,31 @@ export function SavedScreen({ t }: { t: Translate }) {
     }
   };
 
-  const exportAnki = () => {
-    if (items === null || items.length === 0) return;
-    const blob = new Blob([savedItemsToAnkiCsv(items)], { type: "text/plain;charset=utf-8" });
+  const download = (blob: Blob, fileName: string) => {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "lumiglot-anki.txt";
+    link.download = fileName;
     document.body.append(link);
     link.click();
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10_000);
+  };
+
+  const exportAnki = () => {
+    if (items === null || items.length === 0) return;
+    download(
+      new Blob([savedItemsToAnkiCsv(items)], { type: "text/plain;charset=utf-8" }),
+      "lumiglot-anki.txt",
+    );
+  };
+
+  const exportApkg = () => {
+    if (items === null || items.length === 0) return;
+    download(
+      new Blob([savedItemsToApkg(items, Date.now())], { type: "application/octet-stream" }),
+      "lumiglot.apkg",
+    );
   };
 
   return (
@@ -55,6 +69,9 @@ export function SavedScreen({ t }: { t: Translate }) {
       {items?.length === 0 && <p className="hint">{t("saved.empty")}</p>}
       {items !== null && items.length > 0 && (
         <>
+          <button type="button" onClick={exportApkg}>
+            {t("saved.exportApkg")}
+          </button>{" "}
           <button type="button" onClick={exportAnki}>
             {t("saved.exportAnki")}
           </button>

@@ -2,14 +2,15 @@
 
 ## Current
 - Milestone: M4 (M0–M3 done except M3-T8 HUMAN; see docs/CHANGELOG-MILESTONES.md)
-- Next task: M4-T7b (.apkg) or M4-T8, both unblocked
-- Branch: m4/t7-anki-export (PR open)
+- Next task: M4-T8 (difficulty index per track)
+- Branch: m4/t7b-anki-apkg (PR open)
 
 ## Last session (max 5 bullets)
-- M4-T7: `savedItemsToAnkiCsv` in packages/srs (tab-separated Anki import, Cloze notetype, tags column). Untrusted text: HTML + brace escaping, `::` defused, formula guard via invisible prefix.
-- Saved screen has "Export to Anki" button (downloads lumiglot-anki.txt); en/es strings.
-- .apkg split into M4-T7b: no dependency added (sql.js needs 'wasm-unsafe-eval'); see ROADMAP.
-- Reviewed by general-purpose agent acting as code-reviewer + security-auditor; all findings fixed.
+- M4-T7b: `savedItemsToApkg(items, nowMs)` in packages/srs: hand-written minimal SQLite writer (leaf/interior/overflow pages) + store-only zip + tiny SHA-1; no dependency, no CSP change.
+- Verified with node:sqlite `PRAGMA integrity_check` and python zipfile/sqlite3; tests sweep interior-page boundaries (review found the 201-leaf bug, fixed).
+- Saved screen: "Export to Anki package (.apkg)" button next to the text export; en/es strings.
+- Fields reuse `ankiNote` (HTML/brace escaped); control chars stripped (U+001F would split fields). Stable guids → re-import updates.
+- Reviewed (code-reviewer + security-auditor roles); findings fixed. Local e2e 11/11.
 
 ## Blockers (needs human)
 

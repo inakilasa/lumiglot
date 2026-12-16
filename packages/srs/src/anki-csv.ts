@@ -52,6 +52,16 @@ function tagOf(item: SavedItem): string {
   return `lumiglot ${item.lang.replace(/[^A-Za-z0-9_-]/g, "")}`.trim();
 }
 
+/** The Cloze note of a saved item: HTML-escaped fields ready for Anki, plus its tags. */
+export function ankiNote(item: SavedItem): { text: string; backExtra: string; tags: string } {
+  const back = [`<b>${escapeHtml(item.text)}</b>`, escapeHtml(item.note ?? ""), sourceField(item)];
+  return {
+    text: clozeField(item),
+    backExtra: back.filter((part) => part !== "").join("<br>"),
+    tags: tagOf(item),
+  };
+}
+
 /**
  * Saved items as an Anki-importable text file (Cloze note type). Columns: cloze sentence (Text),
  * back extra (word, note, source), tags. Subtitle text is untrusted: HTML-escaped for Anki and
@@ -59,16 +69,8 @@ function tagOf(item: SavedItem): string {
  */
 export function savedItemsToAnkiCsv(items: readonly SavedItem[]): string {
   const rows = items.map((item) => {
-    const back = [
-      `<b>${escapeHtml(item.text)}</b>`,
-      escapeHtml(item.note ?? ""),
-      sourceField(item),
-    ];
-    return [
-      csvField(clozeField(item)),
-      csvField(back.filter((part) => part !== "").join("<br>")),
-      csvField(tagOf(item)),
-    ].join("\t");
+    const note = ankiNote(item);
+    return [csvField(note.text), csvField(note.backExtra), csvField(note.tags)].join("\t");
   });
   return `${[HEADER, ...rows].join("\n")}\n`;
 }

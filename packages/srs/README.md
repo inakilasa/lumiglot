@@ -8,4 +8,5 @@ FSRS scheduling (ts-fsrs) over the stored `Card` type from `@lumiglot/core`.
 
 - `savedItemsToAnkiCsv(items)`: tab-separated Anki import text (Cloze notes), HTML-, cloze- and formula-escaped.
 
-`.apkg` export is split into M4-T7b. See [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).
+- `savedItemsToApkg(items, nowMs)`: Anki package (.apkg, schema 11): hand-written minimal SQLite writer + store-only zip, no dependency; read back with real SQLite in tests.
+ See [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md).
