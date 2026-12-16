@@ -40,5 +40,14 @@ export {
   type PrioritySpan,
   togglePriority,
 } from "./pack";
+export {
+  buildPlacementItems,
+  PLACEMENT_PSEUDO_WORDS,
+  PLACEMENT_REAL_WORDS,
+  type PlacementItem,
+  type PlacementResult,
+  PSEUDO_WORDS,
+  scorePlacement,
+} from "./placement";
 export { type Segment, type Selection, segmentLine, selectionText } from "./segment";
 export type { Token } from "./token";

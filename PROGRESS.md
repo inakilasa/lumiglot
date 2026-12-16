@@ -2,14 +2,14 @@
 
 ## Current
 - Milestone: M4 (M0–M3 done except M3-T8 HUMAN; see docs/CHANGELOG-MILESTONES.md)
-- Next task: M4-T5 (placement test) or M4-T6 (FSRS review), unblocked
-- Branch: m4/t4-known-word-model (PR open)
+- Next task: M4-T6 (FSRS review), unblocked
+- Branch: m4/t5-placement-test (PR open)
 
 ## Last session (max 5 bullets)
-- M4-T4: `packages/nlp/src/known-words.ts`: `applyEvidence` (placement, hand mark, review grade 1-4, exposure → lexeme status + evidence score), `isLikelyUnknown(lemma, profile)`, `lexemeMap`, `lemmaKey` (NFC, lower case).
-- Lexeme schema gained optional `explicit` (hand-marked); old rows/backups still validate, no Dexie version bump.
-- Placement-unknown stores status "learning"; exposure-only rows stay "new" and fall back to the frequency guess.
-- Not wired into the PWA yet (player still uses `isAboveLevelByLemma`; nothing writes lexemes).
+- M4-T5: `packages/nlp/src/placement.ts`: `buildPlacementItems` (32 real words on log-spaced rank bands + 6 hand-written made-up words, seeded) and `scorePlacement` (level, knownRank, falseClaimRate).
+- PWA "Level test" screen (`apps/pwa/src/placement/`): yes/no per word, result, button to apply the CEFR level; answers saved as `{kind:"placement"}` evidence in lexemes (unreadable rows left untouched).
+- i18n en/es, e2e `e2e/placement.spec.ts`.
+- Player still uses `isAboveLevelByLemma`; nothing reads the stored lexemes yet.
 
 ## Blockers (needs human)
 

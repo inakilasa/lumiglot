@@ -85,7 +85,7 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
   phrasal-verb, irregular-verb, idiom, slang, false-friend (en↔es), tense patterns. User toggles in profile.
 - [x] M4-T4 · Known-word model · M · opus · T1
   Status per lemma; evidence from placement test, explicit marks, reviews, exposure. Pure function `isLikelyUnknown(lemma, profile)`.
-- [ ] M4-T5 · Placement test (3 min) · M · sonnet · T4
+- [x] M4-T5 · Placement test (3 min) · M · sonnet · T4
 - [ ] M4-T6 · FSRS review screen · M · sonnet · M3-T5
 - [ ] M4-T7 · Anki export (CSV + .apkg) · M · sonnet · T6
   Card: word, sentence with cloze, translation, title + timestamp. (.apkg via small lib or SQL.js — researcher picks, license check.)

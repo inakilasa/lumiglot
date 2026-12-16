@@ -106,5 +106,18 @@
   "display.title": "Display",
   "display.size": "Subtitle size",
   "display.highlight": "Highlight words above my level",
-  "display.previousLine": "Show the previous line"
+  "display.previousLine": "Show the previous line",
+  "nav.placement": "Level test",
+  "placement.title": "Level test",
+  "placement.intro": "About 40 English words, three minutes. Say whether you know each one; a few are made up to keep the result honest. Your answers stay on this device.",
+  "placement.start": "Start",
+  "placement.know": "I know it",
+  "placement.dontKnow": "I don't know it",
+  "placement.result": "Estimated level:",
+  "placement.falseClaims": "You said you knew several made-up words, so the estimate was lowered. Try again, answering only for words you really know.",
+  "placement.saveFailed": "Could not save your answers on this device.",
+  "placement.current": "Your current level:",
+  "placement.useLevel": "Use level",
+  "placement.again": "Take the test again",
+  "placement.privacy": "Words you mark here seed which words are highlighted for you."
 }

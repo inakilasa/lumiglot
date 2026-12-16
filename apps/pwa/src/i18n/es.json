@@ -106,5 +106,18 @@
   "display.title": "Visualización",
   "display.size": "Tamaño de los subtítulos",
   "display.highlight": "Resaltar palabras por encima de mi nivel",
-  "display.previousLine": "Mostrar la línea anterior"
+  "display.previousLine": "Mostrar la línea anterior",
+  "nav.placement": "Test de nivel",
+  "placement.title": "Test de nivel",
+  "placement.intro": "Unas 40 palabras en inglés, tres minutos. Di si conoces cada una; algunas están inventadas para que el resultado sea fiable. Tus respuestas se quedan en este dispositivo.",
+  "placement.start": "Empezar",
+  "placement.know": "La conozco",
+  "placement.dontKnow": "No la conozco",
+  "placement.result": "Nivel estimado:",
+  "placement.falseClaims": "Dijiste conocer varias palabras inventadas, así que se ha bajado la estimación. Repite el test respondiendo solo por las palabras que conozcas de verdad.",
+  "placement.saveFailed": "No se han podido guardar tus respuestas en este dispositivo.",
+  "placement.current": "Tu nivel actual:",
+  "placement.useLevel": "Usar nivel",
+  "placement.again": "Repetir el test",
+  "placement.privacy": "Las palabras que marques aquí sirven para decidir cuáles se resaltan para ti."
 }
