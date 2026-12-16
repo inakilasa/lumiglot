@@ -85,6 +85,7 @@ export function SettingsScreen({ t }: { t: Translate }) {
         onSave={saver(openSubtitles.id, "apiKey")}
         onRemove={removeOpenSubtitlesKey}
         onTest={testOpenSubtitles}
+        testOkKey="settings.os.testOk"
         errorOf={errorMessage}
       />
       <OpenSubtitlesLogin

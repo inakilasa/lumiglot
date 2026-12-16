@@ -9,13 +9,17 @@ interface Props {
   onSave: (value: string) => Promise<void>;
   onRemove: () => Promise<void>;
   onTest?: () => Promise<void>;
+  /** Message after a successful test (some services only check the connection, not the key). */
+  testOkKey?: MessageKey;
   errorOf: (error: unknown) => MessageKey;
 }
 
 type Feedback = { kind: "ok" | "error"; key: MessageKey } | null;
 
 /** One user key: masked input, never shows the stored value back. */
-export function KeyField({ label, help, isSet, t, onSave, onRemove, onTest, errorOf }: Props) {
+export function KeyField(props: Props) {
+  const { label, help, isSet, t, onSave, onRemove, onTest, errorOf } = props;
+  const testOkKey = props.testOkKey ?? "settings.testOk";
   const id = useId();
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
@@ -63,11 +67,7 @@ export function KeyField({ label, help, isSet, t, onSave, onRemove, onTest, erro
           {t("settings.save")}
         </button>
         {onTest && (
-          <button
-            type="button"
-            disabled={busy || !isSet}
-            onClick={() => run(onTest, "settings.testOk")}
-          >
+          <button type="button" disabled={busy || !isSet} onClick={() => run(onTest, testOkKey)}>
             {t("settings.test")}
           </button>
         )}

@@ -20,7 +20,7 @@
 
 ## Human to-do (skipped, later tasks continue)
 - Optional: rotate the TMDB token later (it was pasted in a chat).
-- Try Settings on the demo with real TMDB/OpenSubtitles keys ("Probar" buttons); report anything odd.
+- OpenSubtitles download/login not yet tried with a real key. Try Settings on the demo with real TMDB/OpenSubtitles keys ("Probar" buttons); report anything odd.
 
 ## Notes for next session (max 5 bullets)
 - depcruise uses its own TypeScript 6.0.3 (pnpm `packageExtensions`) until it supports TS 7.1+.
