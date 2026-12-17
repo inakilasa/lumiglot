@@ -45,10 +45,10 @@ describe("pauseEvidence", () => {
     });
   });
 
-  it("detects a pause that started before the window", () => {
+  it("detects a pause that started before the window, without inventing a freeze point", () => {
     expect(pauseEvidence(new Float32Array(1_000), cues, 20_000)).toMatchObject({
       kind: "paused",
-      silentSinceMs: 0,
+      silentSinceMs: null,
     });
   });
 
@@ -71,5 +71,7 @@ describe("pauseEvidence", () => {
     expect(() => pauseEvidence(activity, cues, Number.NaN)).toThrow(RangeError);
     expect(() => pauseEvidence(activity, cues, 0, { frameMs: 0 })).toThrow(RangeError);
     expect(() => pauseEvidence(activity, cues, 0, { minMissedSpeechMs: 0 })).toThrow(RangeError);
+    expect(() => pauseEvidence(activity, cues, 0, { speechThreshold: 0 })).toThrow(RangeError);
+    expect(() => pauseEvidence(activity, cues, 0, { speechThreshold: 1.5 })).toThrow(RangeError);
   });
 });

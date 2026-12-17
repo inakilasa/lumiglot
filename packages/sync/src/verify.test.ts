@@ -67,11 +67,31 @@ describe("verifyLock", () => {
     expect(v).toMatchObject({ kind: "confirmed", offsetMs: 0 });
   });
 
+  it("refuses windows shorter than minWindowMs", () => {
+    expect(verifyLock(heard(200_000, 20_000), cues, 200_000)).toEqual({
+      kind: "unsure",
+      reason: "short",
+    });
+  });
+
+  const lastEnd = cues.reduce((end, cue) => Math.max(end, cue.endMs), 0);
+  it.each([
+    ["film start", 1_000, 5_000],
+    ["film start", 6_000, -5_000],
+    ["film end", lastEnd - 35_000, 5_000],
+    ["film end", lastEnd - 40_000, -5_000],
+  ])("near the %s (truth %i ms), a lock %i ms off is not confirmed", (_, truth, lockError) => {
+    const v = verifyLock(heard(truth), cues, truth + lockError);
+    expect(v.kind).not.toBe("confirmed");
+  });
+
   it("rejects bad options", () => {
     const activity = heard(200_000);
     expect(() => verifyLock(activity, cues, Number.NaN)).toThrow(RangeError);
     expect(() => verifyLock(activity, cues, 0, { maxDriftMs: 40_000 })).toThrow(RangeError);
     expect(() => verifyLock(activity, cues, 0, { contextMs: Infinity })).toThrow(RangeError);
     expect(() => verifyLock(activity, cues, 0, { maxDriftMs: -1 })).toThrow(RangeError);
+    expect(() => verifyLock(activity, cues, 0, { frameMs: 0 })).toThrow(RangeError);
+    expect(() => verifyLock(activity, cues, 0, { frameMs: Number.NaN })).toThrow(RangeError);
   });
 });

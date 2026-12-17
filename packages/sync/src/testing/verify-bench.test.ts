@@ -22,12 +22,13 @@ describe("verifyLock on synthetic clips (30 s windows)", () => {
   );
 
   it.each(clips)(
-    "%s: a far-off lock is never confirmed; a seek within 30 s is flagged at the truth",
+    "%s: a far-off lock is never confirmed; a seek within the context is flagged at the truth",
     (_, clip) => {
-      for (const lockErrorMs of [5_000, -180_000]) {
+      for (const lockErrorMs of [5_000, -20_000, -180_000]) {
         const row = verifyBenchRow(film, clip, { windowSec: 30, lockErrorMs, trials: 6 });
         expect(row.confirmed).toBe(0);
-        if (lockErrorMs === 5_000) expect(row.mismatchAtTruth).toBe(6);
+        expect(row.wrongConfirms).toBe(0);
+        if (lockErrorMs !== -180_000) expect(row.mismatchAtTruth).toBe(6);
       }
     },
     60_000,

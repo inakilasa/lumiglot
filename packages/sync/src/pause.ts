@@ -1,4 +1,5 @@
 import type { Cue } from "@lumiglot/core";
+import { ALIGN_LIMITS } from "./align";
 import { cueActivity } from "./cue-activity";
 
 /**
@@ -31,9 +32,11 @@ export type PauseEvidence =
   /**
    * No speech heard since `silentSinceMs` (ms from the window start) although the cues expect
    * `missedSpeechMs` of it. The film stopped somewhere after `silentSinceMs`: freeze the clock
-   * there (the earliest point consistent with what was heard).
+   * there (the earliest point consistent with what was heard). `null`: no speech in the whole
+   * window, the pause began before it; keep an earlier freeze point (a sliding window would
+   * otherwise move it forward on every check).
    */
-  | { kind: "paused"; silentSinceMs: number; missedSpeechMs: number }
+  | { kind: "paused"; silentSinceMs: number | null; missedSpeechMs: number }
   /** Speech was heard recently enough, or the cues expect too little: no reason to freeze. */
   | { kind: "playing"; missedSpeechMs: number };
 
@@ -50,19 +53,21 @@ export function pauseEvidence(
   const o = { ...DEFAULT_PAUSE_OPTIONS, ...options };
   if (!validOptions(o, expectedStartMs))
     throw new RangeError("pauseEvidence: options must be finite and > 0");
-  const silentFrom = lastSpeechEnd(activity, o);
+  const lastSpeech = lastSpeechEnd(activity, o);
+  const silentFrom = lastSpeech ?? 0;
   const fromMs = expectedStartMs + silentFrom * o.frameMs + o.toleranceMs;
   const toMs = expectedStartMs + activity.length * o.frameMs;
   const expected = fromMs < toMs ? cueActivity(cues, fromMs, toMs, o.frameMs) : new Float32Array();
   let missedFrames = 0;
-  for (const v of expected) if (v >= 0.5) missedFrames++;
+  for (const covered of expected) if (covered > 0) missedFrames++;
   const missedSpeechMs = missedFrames * o.frameMs;
   if (missedSpeechMs < o.minMissedSpeechMs) return { kind: "playing", missedSpeechMs };
-  return { kind: "paused", silentSinceMs: silentFrom * o.frameMs, missedSpeechMs };
+  const silentSinceMs = lastSpeech === undefined ? null : lastSpeech * o.frameMs;
+  return { kind: "paused", silentSinceMs, missedSpeechMs };
 }
 
-/** Frame index just after the last speech run of at least `minSpeechRunMs`; 0 if none. */
-function lastSpeechEnd(activity: Float32Array, o: PauseOptions): number {
+/** Frame index just after the last speech run of at least `minSpeechRunMs`, if any. */
+function lastSpeechEnd(activity: Float32Array, o: PauseOptions): number | undefined {
   const minRun = Math.max(1, Math.round(o.minSpeechRunMs / o.frameMs));
   let run = 0;
   for (let i = activity.length - 1; i >= 0; i--) {
@@ -71,15 +76,17 @@ function lastSpeechEnd(activity: Float32Array, o: PauseOptions): number {
       if (run >= minRun) return i + run;
     } else run = 0;
   }
-  return 0;
+  return undefined;
 }
 
 function validOptions(o: PauseOptions, expectedStartMs: number): boolean {
   return (
     Number.isFinite(expectedStartMs) &&
-    o.frameMs > 0 &&
     Number.isFinite(o.frameMs) &&
-    Number.isFinite(o.speechThreshold) &&
+    o.frameMs >= ALIGN_LIMITS.minFrameMs &&
+    o.speechThreshold > 0 &&
+    o.speechThreshold <= 1 &&
+    Number.isFinite(o.minSpeechRunMs) &&
     o.minSpeechRunMs >= 0 &&
     o.toleranceMs >= 0 &&
     Number.isFinite(o.toleranceMs) &&

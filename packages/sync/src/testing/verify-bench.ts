@@ -76,7 +76,9 @@ export function verifyBenchRow(
   const results = verifyPositions(trials).map((truth) => {
     const activity = heardActivity(film, clip, truth, windowSec * 1000);
     const expected = truth + lockErrorMs;
-    return { truth, expected, v: verifyLock(activity, film.cues, expected, verify) };
+    // minWindowMs 0: measure every window length (the default refuses < 30 s).
+    const v = verifyLock(activity, film.cues, expected, { minWindowMs: 0, ...verify });
+    return { truth, expected, v };
   });
   const after = results.flatMap((r) =>
     r.v.kind === "confirmed" ? [Math.abs(r.expected + r.v.offsetMs - r.truth)] : [],
@@ -124,7 +126,8 @@ export function pauseBenchRow(
   const found = verifyPositions(trials).flatMap((truth) => {
     const activity = heardActivity(film, clip, truth, windowMs, pauseAtMs);
     const evidence = pauseEvidence(activity, film.cues, truth, pause);
-    return evidence.kind === "paused" ? [evidence.silentSinceMs] : [];
+    // null (no speech in the whole window) would keep an earlier freeze: count it as 0 here.
+    return evidence.kind === "paused" ? [evidence.silentSinceMs ?? 0] : [];
   });
   const at = pauseAtMs ?? windowMs;
   return {
@@ -143,10 +146,10 @@ export const VERIFY_LOCK_ERRORS_MS = [
   0, 400, -1_200, 2_500, 5_000, -20_000, 90_000, -180_000, 180_000, 600_000,
 ] as const;
 
-/** ADR-0003 "Periodic verify" tables: 3 noise profiles × 20/30 s windows × lock errors. */
+/** ADR-0003 "Periodic verify" tables: 3 noise profiles × 10/20/30 s windows × lock errors. */
 export function runVerifyBench(film: FilmPlan, trials = 40): VerifyBenchRow[] {
   return CLIPS.flatMap((clip) =>
-    [20, 30].flatMap((windowSec) =>
+    [10, 20, 30].flatMap((windowSec) =>
       VERIFY_LOCK_ERRORS_MS.map((lockErrorMs) =>
         verifyBenchRow(film, clip, { windowSec, lockErrorMs, trials }),
       ),

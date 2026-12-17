@@ -114,31 +114,45 @@ the lock says the film is (`contextMs`). The lock is the prior; the window alone
   position **and** local margin ≥ **0.2** (`confirmMargin`).
 - `mismatch`: best local peak farther away with margin ≥ 0.05. A hint only (seek, wrong lock):
   the follow loop (M5-T4b) must confirm it with ASR or `locate` before moving the lock.
-- `unsure` (silent / ambiguous): keep the lock as it is.
+- `unsure` (short / silent / ambiguous): keep the lock as it is.
+
+The context is slid, not clipped, to stay inside the film (near its start or end a clipped
+range loses the rivals on one side and inflates the margin). Windows shorter than
+`minWindowMs` (30 s) are `unsure: short`.
 
 Why 0.2 and not the 0.05 lock gate: with a wrong lock (90 s–10 min off), a chance local peak
-fell within ±1.5 s of it in **24 of 960** checks at margin 0.05 with 20–30 s windows, all with
-margin < 0.19 (10 s windows: 13 of 480, margins up to 0.44, so they are not used). Right locks
-at 30 s have median margin 0.43 (p5 0.27).
+fell within ±1.5 s of it in **24 of 960** checks at margin 0.05 with 20–30 s windows (one-off
+run of the grid below with `confirmMargin: 0.05`), all with
+margin < 0.19 (10 s windows: 13 of 480, margins up to 0.44). Right locks at 30 s have median
+margin 0.43 (p5 0.27).
 
-Benchmark (`runVerifyBench`, 40 positions `45 000 + k × 171 377` ms per row, 3 noise profiles,
-with `LUMIGLOT_BENCH=1 pnpm test -- packages/sync/src/testing/verify-bench.test.ts`):
+Benchmark (`runVerifyBench`, `confirmMargin` 0.2, `minWindowMs` 0 to measure every length;
+40 positions `45 000 + k × 171 377` ms × 3 noise profiles per lock error, whole grid with
+`LUMIGLOT_BENCH=1 pnpm test -- packages/sync/src/testing/verify-bench.test.ts`). Lock errors:
+drift = 0, +0.4 s, −1.2 s; near = +2.5 s, +5 s, −20 s; far = ±90 s, ±3 min, +10 min.
 
-| Lock error | Window | Confirmed | Mismatch (at truth) | Unsure | Wrong confirms | Worse after correction (> \|lock error\| + 250 ms) | Median \|error\| after |
+| Window | Lock error | Checks | Confirmed | Mismatch (at truth) | Unsure | Wrong confirms | Worse after correction¹ |
 |---|---|---|---|---|---|---|---|
-| 0, +0.4 s, −1.2 s | 30 s | 115 of 120 | 0 | 5 | 0 | 0 | 60–100 ms |
-| 0, +0.4 s, −1.2 s | 20 s | 93–96 of 120 | 0–2 | 23–25 | 0 | 2 (lock error 0) | 60–120 ms |
-| +2.5 s, +5 s, −20 s | 30 s | 0 | 120 (120) | 0 | 0 | – | – |
-| +2.5 s, +5 s, −20 s | 20 s | 0 | 112–113 (112) | 7–8 | 0 | – | – |
-| ±90 s, ±3 min, +10 min | 20/30 s | 0 | 16–28 of 40 per row (never at truth: out of context) | rest | 0 | – | – |
+| 30 s | drift | 360 | 345 | 0 | 15 | 0 | 0 |
+| 30 s | near | 360 | 0 | 360 (360) | 0 | 0 | – |
+| 30 s | far | 480 | 0 | 267 (3²) | 213 | 0 | – |
+| 20 s | drift | 360 | 285 | 3 (2) | 72 | 0 | 2 |
+| 20 s | near | 360 | 0 | 338 (336) | 22 | 0 | – |
+| 20 s | far | 480 | 0 | 285 (3²) | 195 | 0 | – |
+| 10 s | drift | 360 | 146 | 13 (2) | 201 | 0 | 0 |
+| 10 s | near | 360 | 0 | 254 (247) | 106 | 0 | – |
+| 10 s | far | 480 | **5** | 247 (1) | 228 | **5** | – |
 
-So: 30 s windows (the follow loop has them: the VAD frame buffer keeps 45 s), and the caller
-needs a dead-band (~250 ms) before applying an offset. A wrong lock is never "confirmed" here;
-it shows up as mismatches or unsure checks.
+¹ error after > |lock error| + 250 ms (the envelope's own p90 precision). ² the slid context
+near the film start happened to contain the truth.
+Median |error| after a correction: 60–100 ms (30 s). Hence the 30 s minimum (the VAD frame
+buffer keeps 45 s), and the follow loop still needs a dead-band (~250 ms) before applying an
+offset. A wrong lock is never "confirmed" at 20–30 s; it shows up as mismatches or unsure.
 
 **Pause** (`pauseEvidence`): no speech run ≥ 300 ms heard since `silentSinceMs`, while the cues
 (at the lock, skipping 1.5 s of tolerance) expected ≥ 4 s of speech since then → `paused`;
-freeze the clock at `silentSinceMs` (the earliest point consistent with what was heard). A
+freeze the clock at `silentSinceMs` (the earliest point consistent with what was heard;
+`null` when the whole window is silent: the pause began earlier, keep the earlier freeze). A
 silent scene has no cues, so it is never a pause; a muted TV looks like one (cannot tell apart).
 `runPauseBench`, 20 s windows, 40 positions × 3 profiles:
 
