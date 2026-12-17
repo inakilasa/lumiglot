@@ -24,6 +24,8 @@ const ONSET_STEP_MS = 500;
 const ONSET_SCAN_MS = 10_000;
 /** Speech needed to call it a resume (longer than a pause check's run: effects are short). */
 const RESUME_SPEECH_MS = 500;
+/** Wide re-checks search ±(this + 30 s): beyond a minute it is a fresh `locate`, not a re-check. */
+const MAX_RESUME_DRIFT_MS = 60_000;
 /** No line within this of the freeze point: resume at the freeze point itself. */
 const RESUME_MAX_GAP_MS = 30_000;
 
@@ -181,7 +183,7 @@ export class Follower {
       this.activity(this.o.windowMs),
       this.cues,
       clock.mediaAt(startMs),
-      this.verifyOptions(),
+      verifySettings(this.o, this.wide),
     );
     const mediaTimeMs = clock.mediaAt(heard);
     this.emit({ kind: "checked", verification, wide: this.wide, mediaTimeMs });
@@ -190,10 +192,6 @@ export class Follower {
 
   private get narrowDriftMs(): number {
     return this.o.verify?.maxDriftMs ?? DEFAULT_VERIFY_OPTIONS.maxDriftMs;
-  }
-
-  private verifyOptions(): VerifyOptions {
-    return verifySettings(this.o, this.wide);
   }
 
   private act(clock: MediaClock, v: Verification, windowMs: number, mediaTimeMs: number): void {
@@ -250,12 +248,15 @@ export function followSettings(options: FollowOptions): FollowSettings {
     o.deadBandMs >= 0 &&
     o.agreeMs >= 0 &&
     o.resumeDriftMs >= 0 &&
+    o.resumeDriftMs <= MAX_RESUME_DRIFT_MS &&
     o.pauseCheckEveryMs >= 1_000 &&
+    o.pauseCheckEveryMs <= o.pauseWindowMs && // windows overlap: no audio escapes the last-speech tracking
     o.pauseWindowMs >= 2_000 &&
     o.pauseWindowMs <= 120_000 &&
     o.warmupMs >= 0;
-  const minWindowMs = o.verify?.minWindowMs ?? DEFAULT_VERIFY_OPTIONS.minWindowMs;
-  if (!valid || o.windowMs < minWindowMs)
+  const verify = { ...DEFAULT_VERIFY_OPTIONS, ...o.verify };
+  // A dead-band wider than the drift band would never let a correction through.
+  if (!valid || o.windowMs < verify.minWindowMs || o.deadBandMs > verify.maxDriftMs)
     throw new RangeError("SyncEngine.follow: invalid options (see FollowOptions)");
   // Throws now (RangeError) rather than mid-stream on bad verify / pause options.
   verifyLock(new Float32Array(0), [], 0, verifySettings(o, false));

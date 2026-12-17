@@ -98,17 +98,23 @@ describe("SyncEngine.follow: stop and misbehaving ports", () => {
 
   it("a failing mic rejects `done` and its signal aborts", async () => {
     let signal: AbortSignal | undefined;
+    let released = false;
     const audio = {
       sampleRate: 16_000,
       async *stream(s: AbortSignal): AsyncGenerator<Float32Array> {
         signal = s;
-        yield new Float32Array(160);
-        throw new Error("mic unplugged");
+        try {
+          yield new Float32Array(160);
+          throw new Error("mic unplugged");
+        } finally {
+          released = true;
+        }
       },
     };
     const session = new SyncEngine({ audio }).follow(film.cues, { lock });
     await expect(session.done).rejects.toThrow("mic unplugged");
     expect(signal?.aborted).toBe(true);
+    expect(released).toBe(true);
   });
 
   it("a throwing onEvent listener does not stop following", async () => {
@@ -130,6 +136,12 @@ describe("SyncEngine.follow: stop and misbehaving ports", () => {
     ["a window shorter than verify's minimum", { windowMs: 20_000 }],
     ["verify drift wider than its context", { verify: { maxDriftMs: 50_000 } }],
     ["a pause threshold above 1", { pause: { speechThreshold: 2 } }],
+    [
+      "pause checks sparser than their window",
+      { pauseCheckEveryMs: 15_000, pauseWindowMs: 10_000 },
+    ],
+    ["a dead-band wider than the drift band", { deadBandMs: 2_000 }],
+    ["a resume drift over a minute", { resumeDriftMs: 120_000 }],
   ])("rejects %s synchronously", (_, options) => {
     const engine = new SyncEngine({ audio: fakeAudioSource(new Float32Array(0)) });
     expect(() => engine.follow(film.cues, { lock, ...options })).toThrow(RangeError);

@@ -175,7 +175,7 @@ between chunks with the injected wall clock) and acts on the pure checks above:
   previous confirmed check agreed within **400 ms** (the mean is applied). `unsure` keeps a
   pending offset; a `mismatch` drops it and is only reported (M5-T4c confirms it with ASR or a
   local `locate`).
-- **Pause**: `pauseEvidence` on the last 20 s every 5 s, **only while the lock is trusted**
+- **Pause**: `pauseEvidence` on the last 20 s every 5 s (checks never sparser than their window, so the last speech heard is always tracked), **only while the lock is trusted**
   (a re-check confirmed within ±1.5 s, or a correction applied; a wide confirm does not count). Freeze at the end of the last speech heard (tracked across the
   overlapping windows, so a fully silent window no longer freezes late).
 - **Resume** on ≥ 500 ms of speech (longer than the pause run: effects are short). Guess: if the

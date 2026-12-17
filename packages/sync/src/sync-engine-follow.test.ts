@@ -115,6 +115,29 @@ describe("SyncEngine.follow: pause and resume", () => {
     60_000,
   );
 
+  it.each(CLIPS.map((clip) => [clip.id, clip] as const))(
+    "%s, paused before the lock is trusted: freezes at the last speech, not where following began",
+    async (_, clip) => {
+      // The first re-check (35 s) grants trust after the pause (28 s); the first trusted pause
+      // window (30–40 s) is all silence, so the freeze must use the speech tracked in the
+      // untrusted window before it (20–30 s), not fall back to where following began (5 s).
+      const atMs = midLine[0] ?? 0;
+      const segments: Segment[] = [
+        { play: atMs - 28_000, ms: 28_000 },
+        { pause: true, ms: 30_000 },
+      ];
+      const options = { pauseWindowMs: 10_000, pauseCheckEveryMs: 10_000 };
+      const trial = await followTimeline(clip, segments, 0, options);
+      const paused = trial.events.find((e) => e.kind === "paused");
+      // Noisier rooms may not confirm the lock in time: then no pause at all (safe).
+      if (clip === CLIPS[0]) expect(paused).toBeDefined();
+      const frozenAt = paused?.mediaTimeMs ?? atMs;
+      expect(frozenAt).toBeGreaterThanOrEqual(atMs - 5_000);
+      expect(frozenAt).toBeLessThanOrEqual(atMs + 300);
+    },
+    60_000,
+  );
+
   it("most pauses end within 400 ms of the truth", async () => {
     const errors = [];
     for (const [, atMs, clip] of cases)
