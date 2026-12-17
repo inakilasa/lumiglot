@@ -108,7 +108,12 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
   - [x] M5-T3b · SyncEngine.locate (orchestration + ASR confirm) · M · opus · T3a, T2
     `SyncEngine` with injected ports `AudioSource` (16 kHz mono PCM chunks) and `Transcriber` (`transcribe(pcm, language) → text`), streaming VAD, `decideLock`, 8 s (then 12 s) ASR windows matched with `matchTranscript`; result = media time now + confidence + `via: envelope | asr`; `AbortSignal` cancel and an overall time budget; abstain ≠ mismatch (keep listening).
     Done when: tests with fake audio (synthetic clips) and fake transcribers (perfect, silent/looping, wrong text, throwing) show 0 wrong locks, ASR confirms ambiguous starts, cancel stops the mic loop; no model download anywhere in tests.
-- [ ] M5-T4 · Periodic verify + drift + pause detection · M · opus · T3
+- M5-T4 · Periodic verify + drift + pause detection · M→split · opus · T3
+  Split 2026-12-17. Pure checks first (benchmarked on the synthetic film), then the follow loop that uses them.
+  - [x] M5-T4a · Local re-check + pause evidence · M · opus · T3b
+    Pure `verifyLock` (window aligned only near the current lock: `confirmed` with a small offset ≤ 1.5 s, `mismatch` = hint only, `unsure` = keep the lock) and `pauseEvidence` (cues expect speech, mic heard none since → `paused` + where to freeze). Done when: unit tests; benchmark shows 0 wrong corrections of a right lock, no confirmation of a far-off lock, 0 false pauses on playing windows (ADR-0003 "Periodic verify").
+  - [ ] M5-T4b · SyncEngine.follow (media clock, re-check cadence, freeze/resume) · M · opus · T4a
+    Media clock from the lock (injected clock); verify every 30–60 s on the last 30 s; apply offsets only past a dead-band and when two checks agree; mismatch → ASR / `locate` near the suspected position, never a jump from one envelope check; pause → freeze at `silentSinceMs`, resume on speech with a wider local re-check; rate drift (fps 23.976↔25) from successive offsets. Tests with fake audio, fake clocks and fake transcribers.
 - [ ] M5-T5 · Mic UX & privacy · S · sonnet · T3
   Clear on-device notice, indicator, auto-stop, battery saver interval.
 - [ ] M5-T6 · Model download, cache, hash check · S · sonnet · T2

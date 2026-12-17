@@ -107,6 +107,52 @@ Same numbers in Node 26 and headless Chromium 160 (desktop x86-64, single thread
 **Not measured** (no phone in the agent environment). Compute is negligible (above); the real
 cost will be keeping the mic and an `AudioContext` alive with the screen on. Human check below.
 
+### Periodic verify and pause evidence (M5-T4a, `verifyLock`, `pauseEvidence`)
+Once locked, a re-check aligns the last window of heard activity only within ±30 s of where
+the lock says the film is (`contextMs`). The lock is the prior; the window alone is not trusted:
+- `confirmed` + `offsetMs`: best local peak within **±1.5 s** (`maxDriftMs`) of the expected
+  position **and** local margin ≥ **0.2** (`confirmMargin`).
+- `mismatch`: best local peak farther away with margin ≥ 0.05. A hint only (seek, wrong lock):
+  the follow loop (M5-T4b) must confirm it with ASR or `locate` before moving the lock.
+- `unsure` (silent / ambiguous): keep the lock as it is.
+
+Why 0.2 and not the 0.05 lock gate: with a wrong lock (90 s–10 min off), a chance local peak
+fell within ±1.5 s of it in **24 of 960** checks at margin 0.05 with 20–30 s windows, all with
+margin < 0.19 (10 s windows: 13 of 480, margins up to 0.44, so they are not used). Right locks
+at 30 s have median margin 0.43 (p5 0.27).
+
+Benchmark (`runVerifyBench`, 40 positions `45 000 + k × 171 377` ms per row, 3 noise profiles,
+with `LUMIGLOT_BENCH=1 pnpm test -- packages/sync/src/testing/verify-bench.test.ts`):
+
+| Lock error | Window | Confirmed | Mismatch (at truth) | Unsure | Wrong confirms | Worse after correction (> \|lock error\| + 250 ms) | Median \|error\| after |
+|---|---|---|---|---|---|---|---|
+| 0, +0.4 s, −1.2 s | 30 s | 115 of 120 | 0 | 5 | 0 | 0 | 60–100 ms |
+| 0, +0.4 s, −1.2 s | 20 s | 93–96 of 120 | 0–2 | 23–25 | 0 | 2 (lock error 0) | 60–120 ms |
+| +2.5 s, +5 s, −20 s | 30 s | 0 | 120 (120) | 0 | 0 | – | – |
+| +2.5 s, +5 s, −20 s | 20 s | 0 | 112–113 (112) | 7–8 | 0 | – | – |
+| ±90 s, ±3 min, +10 min | 20/30 s | 0 | 16–28 of 40 per row (never at truth: out of context) | rest | 0 | – | – |
+
+So: 30 s windows (the follow loop has them: the VAD frame buffer keeps 45 s), and the caller
+needs a dead-band (~250 ms) before applying an offset. A wrong lock is never "confirmed" here;
+it shows up as mismatches or unsure checks.
+
+**Pause** (`pauseEvidence`): no speech run ≥ 300 ms heard since `silentSinceMs`, while the cues
+(at the lock, skipping 1.5 s of tolerance) expected ≥ 4 s of speech since then → `paused`;
+freeze the clock at `silentSinceMs` (the earliest point consistent with what was heard). A
+silent scene has no cues, so it is never a pause; a muted TV looks like one (cannot tell apart).
+`runPauseBench`, 20 s windows, 40 positions × 3 profiles:
+
+| TV paused at | Detected | Freeze later than the pause (+300 ms) | Median freeze before the pause |
+|---|---|---|---|
+| never (playing) | 0 of 120 (and 0 of 600 in the 200-position run) | – | – |
+| 5 s | 85 of 120 | 0 | 260–400 ms |
+| 10 s | 67 of 120 | 0 | 140–280 ms |
+| 15 s | 0 of 120 (too little dialogue missed yet) | – | – |
+
+Detection needs ~4 s of missed dialogue, so it lags the pause by 5–15 s depending on the
+scene; the freeze is retroactive, so the subtitles only show a little ahead meanwhile. Not
+modelled: people talking in the room during a pause (would delay detection, not fake it).
+
 ## Consequences (good / bad)
 - Good: tiny (≈ 300 lines of logic), no dependency, no model download, works offline and
   in a Worker/AudioWorklet; precise enough (median ~0.1 s) for subtitles once locked.

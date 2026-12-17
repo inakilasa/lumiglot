@@ -49,4 +49,16 @@ export {
   lockTrial,
   runLockBench,
 } from "./lock-bench";
+export {
+  heardActivity,
+  type PauseBenchRow,
+  pauseBenchRow,
+  runPauseBench,
+  runVerifyBench,
+  VERIFY_LOCK_ERRORS_MS,
+  type VerifyBenchRow,
+  verifyBenchRow,
+  verifyPositions,
+  WORSE_SLACK_MS,
+} from "./verify-bench";
 export { encodeWav } from "./wav";
