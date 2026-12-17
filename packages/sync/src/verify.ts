@@ -23,7 +23,8 @@ export interface VerifyOptions {
   confirmMargin: number;
   /** Local margin needed to report a mismatch (only a hint: it never moves the lock alone). */
   mismatchMargin: number;
-  /** Shorter windows are `unsure`: at 20 s, 2 of 285 right locks were corrected the wrong way. */
+  /** Shorter windows are `unsure`: at 20 s, 2 of 285 confirmed drift checks (both
+   * with lock error 0) were corrected the wrong way. */
   minWindowMs: number;
 }
 
@@ -84,7 +85,8 @@ export function verifyLock(
 
 /**
  * `expected ± contextMs`, slid (not clipped) to stay within the film: near its start or end a
- * clipped range would lose the rivals on one side and inflate the margin.
+ * clipped range would lose the rivals on one side and inflate the margin. If `expectedStartMs`
+ * is outside the film, the range may not contain it: the result is then mismatch or unsure.
  */
 function contextRange(
   cues: readonly Cue[],

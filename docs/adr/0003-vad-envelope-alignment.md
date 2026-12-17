@@ -121,8 +121,8 @@ range loses the rivals on one side and inflates the margin). Windows shorter tha
 `minWindowMs` (30 s) are `unsure: short`.
 
 Why 0.2 and not the 0.05 lock gate: with a wrong lock (90 s–10 min off), a chance local peak
-fell within ±1.5 s of it in **24 of 960** checks at margin 0.05 with 20–30 s windows (one-off
-run of the grid below with `confirmMargin: 0.05`), all with
+fell within ±1.5 s of it in **24 of 960** checks at margin 0.05 with 20–30 s windows (the grid
+below, `runVerifyBench(film, 40, { confirmMargin: 0.05 })`), all with
 margin < 0.19 (10 s windows: 13 of 480, margins up to 0.44). Right locks at 30 s have median
 margin 0.43 (p5 0.27).
 

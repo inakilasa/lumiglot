@@ -147,11 +147,15 @@ export const VERIFY_LOCK_ERRORS_MS = [
 ] as const;
 
 /** ADR-0003 "Periodic verify" tables: 3 noise profiles × 10/20/30 s windows × lock errors. */
-export function runVerifyBench(film: FilmPlan, trials = 40): VerifyBenchRow[] {
+export function runVerifyBench(
+  film: FilmPlan,
+  trials = 40,
+  verify: Partial<VerifyOptions> = {},
+): VerifyBenchRow[] {
   return CLIPS.flatMap((clip) =>
     [10, 20, 30].flatMap((windowSec) =>
       VERIFY_LOCK_ERRORS_MS.map((lockErrorMs) =>
-        verifyBenchRow(film, clip, { windowSec, lockErrorMs, trials }),
+        verifyBenchRow(film, clip, { windowSec, lockErrorMs, trials }, verify),
       ),
     ),
   );
