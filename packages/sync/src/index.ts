@@ -22,6 +22,23 @@ export {
   type Transcriber,
 } from "./engine-types";
 export {
+  type Agreement,
+  type AgreementOptions,
+  agreeOffset,
+  resumeMediaMs,
+  speechOnset,
+} from "./follow-policy";
+export {
+  DEFAULT_FOLLOW_OPTIONS,
+  type FollowEnd,
+  type FollowEvent,
+  type FollowEventBody,
+  type FollowLock,
+  type FollowOptions,
+  type FollowSession,
+  MAX_CHECK_EVERY_MS,
+} from "./follow-types";
+export {
   alignWindowMs,
   DEFAULT_LOCK_POLICY,
   decideLock,
@@ -29,6 +46,7 @@ export {
   type LockPolicyOptions,
   nextCheckpointMs,
 } from "./lock-policy";
+export { MediaClock } from "./media-clock";
 export {
   DEFAULT_PAUSE_OPTIONS,
   type PauseEvidence,

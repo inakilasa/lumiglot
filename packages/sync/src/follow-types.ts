@@ -1,0 +1,84 @@
+import type { PauseOptions } from "./pause";
+import type { Verification, VerifyOptions } from "./verify";
+
+/** Where `locate` (or the user) put the film: media time `mediaTimeMs` at wall time `atMs`. */
+export interface FollowLock {
+  mediaTimeMs: number;
+  /** In the units of the injected `clock` (`SyncPorts.clock`, default `performance.now`). */
+  atMs: number;
+}
+
+export interface FollowOptions {
+  lock: FollowLock;
+  /** Stops following (and the mic). `done` then resolves with `stopped`. */
+  signal?: AbortSignal;
+  /** Re-check cadence (ms of audio heard). ≥ `windowMs`, so two checks never share audio. */
+  checkEveryMs?: number;
+  /** Audio each re-check aligns (ADR-0003 "Periodic verify": ≥ 30 s). */
+  windowMs?: number;
+  /** Offsets this small are envelope precision (p90 ~250 ms), not drift: never applied. */
+  deadBandMs?: number;
+  /** Two consecutive confirmed offsets must agree this closely before one is applied. */
+  agreeMs?: number;
+  /** After a resume the lock is a guess: re-checks accept offsets up to this (still two agreeing). */
+  resumeDriftMs?: number;
+  /** Pause checks: how often and over how much of the latest audio. */
+  pauseCheckEveryMs?: number;
+  pauseWindowMs?: number;
+  /** Frames of a cold VAD read as silence: ignore this much audio after the mic starts. */
+  warmupMs?: number;
+  verify?: Partial<Omit<VerifyOptions, "frameMs">>;
+  pause?: Partial<Omit<PauseOptions, "frameMs">>;
+  /** Called synchronously on every decision; keep it cheap (audio path). Errors it throws are ignored. */
+  onEvent?: (event: FollowEvent) => void;
+}
+
+export const DEFAULT_FOLLOW_OPTIONS = {
+  checkEveryMs: 30_000,
+  windowMs: 30_000,
+  deadBandMs: 250,
+  agreeMs: 400,
+  resumeDriftMs: 10_000,
+  pauseCheckEveryMs: 5_000,
+  pauseWindowMs: 20_000,
+  warmupMs: 5_000,
+} as const;
+
+/** Longest re-check cadence accepted (the roadmap asks for 30–60 s; 10 min caps a typo). */
+export const MAX_CHECK_EVERY_MS = 600_000;
+
+/** What the follow loop decided; `mediaTimeMs` is the clock at `heardMs` (audio heard so far). */
+export type FollowEvent = FollowEventBody & { heardMs: number };
+
+export type FollowEventBody =
+  /** A re-check ran (`wide`: right after a resume). `mediaTimeMs`: the clock before acting. */
+  | { kind: "checked"; verification: Verification; wide: boolean; mediaTimeMs: number }
+  /** Two agreeing re-checks moved the clock by `offsetMs` (`mediaTimeMs`: after). */
+  | { kind: "corrected"; offsetMs: number; mediaTimeMs: number }
+  /**
+   * The envelope prefers another position (`suspectedMediaMs`, film time at `heardMs`). A hint
+   * only: the lock does not move (M5-T4c confirms it with ASR or a local `locate`).
+   */
+  | { kind: "mismatch"; suspectedMediaMs: number; mediaTimeMs: number }
+  /** Expected dialogue was not heard: the clock is frozen at `mediaTimeMs`. */
+  | { kind: "paused"; mediaTimeMs: number }
+  /** Speech again: the clock runs again (from a guess a later re-check refines). */
+  | { kind: "resumed"; mediaTimeMs: number };
+
+export interface FollowEnd {
+  /** `ended`: the audio source finished; `stopped`: `signal` aborted. */
+  reason: "ended" | "stopped";
+  heardMs: number;
+  /** Film time on the clock when following stopped. */
+  mediaTimeMs: number;
+  corrections: number;
+  pauses: number;
+}
+
+export interface FollowSession {
+  /** Film time now (frozen while paused), from the last audio heard plus the wall clock since. */
+  mediaTimeMs(): number;
+  readonly paused: boolean;
+  /** Resolves when following stops; rejects only if the audio source fails. */
+  readonly done: Promise<FollowEnd>;
+}
