@@ -29,7 +29,7 @@ export interface FollowOptions {
   warmupMs?: number;
   verify?: Partial<Omit<VerifyOptions, "frameMs">>;
   pause?: Partial<Omit<PauseOptions, "frameMs">>;
-  /** Called synchronously on every decision; keep it cheap (it runs on the audio path). */
+  /** Called synchronously on every decision; keep it cheap (audio path). Errors it throws are ignored. */
   onEvent?: (event: FollowEvent) => void;
 }
 

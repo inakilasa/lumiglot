@@ -6,6 +6,7 @@ import {
   FakeClock,
   fakeAudioSource,
   film,
+  followTimeline,
   pausePoints,
   pauseTimeline,
   renderTimeline,
@@ -87,17 +88,38 @@ describe("SyncEngine.follow: stop and misbehaving ports", () => {
     expect(source.pulled).toBe(0);
   });
 
-  it("a failing mic rejects `done`", async () => {
+  it("the end of the audio resolves `ended` and releases the mic", async () => {
+    const source = fakeAudioSource(new Float32Array(16_000));
+    const session = new SyncEngine({ audio: source }).follow(film.cues, { lock });
+    await expect(session.done).resolves.toMatchObject({ reason: "ended", heardMs: 1_000 });
+    expect(source.signal?.aborted).toBe(true);
+    expect(source.released).toBe(true);
+  });
+
+  it("a failing mic rejects `done` and its signal aborts", async () => {
+    let signal: AbortSignal | undefined;
     const audio = {
       sampleRate: 16_000,
-      // biome-ignore lint/correctness/useYield: a source that fails before its first chunk
-      async *stream(): AsyncGenerator<Float32Array> {
+      async *stream(s: AbortSignal): AsyncGenerator<Float32Array> {
+        signal = s;
+        yield new Float32Array(160);
         throw new Error("mic unplugged");
       },
     };
     const session = new SyncEngine({ audio }).follow(film.cues, { lock });
     await expect(session.done).rejects.toThrow("mic unplugged");
+    expect(signal?.aborted).toBe(true);
   });
+
+  it("a throwing onEvent listener does not stop following", async () => {
+    const clip = CLIPS[1] as ClipSpec;
+    const trial = await followTimeline(clip, [{ play: 400_000, ms: 100_000 }], 900, {
+      onEvent: () => {
+        throw new Error("listener bug");
+      },
+    });
+    expect(trial.end).toMatchObject({ reason: "ended", corrections: 1 });
+  }, 60_000);
 
   it.each([
     ["re-checks closer than their window", { checkEveryMs: 20_000 }],
@@ -105,6 +127,9 @@ describe("SyncEngine.follow: stop and misbehaving ports", () => {
     ["a cadence over 10 min", { checkEveryMs: 700_000 }],
     ["a negative dead-band", { deadBandMs: -1 }],
     ["a NaN lock", { lock: { mediaTimeMs: Number.NaN, atMs: 0 } }],
+    ["a window shorter than verify's minimum", { windowMs: 20_000 }],
+    ["verify drift wider than its context", { verify: { maxDriftMs: 50_000 } }],
+    ["a pause threshold above 1", { pause: { speechThreshold: 2 } }],
   ])("rejects %s synchronously", (_, options) => {
     const engine = new SyncEngine({ audio: fakeAudioSource(new Float32Array(0)) });
     expect(() => engine.follow(film.cues, { lock, ...options })).toThrow(RangeError);

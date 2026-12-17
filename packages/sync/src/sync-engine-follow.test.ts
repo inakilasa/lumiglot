@@ -88,6 +88,33 @@ describe("SyncEngine.follow: pause and resume", () => {
     60_000,
   );
 
+  it.each(CLIPS.map((clip) => [clip.id, clip] as const))(
+    "%s, seeked 9 s ahead during the pause: wide re-checks correct it, no pause check before",
+    async (_, clip) => {
+      const atMs = gap[1] ?? 0;
+      const segments: Segment[] = [
+        ...pauseTimeline(atMs).slice(0, 2),
+        { play: atMs + 9_000, ms: 100_000 },
+      ];
+      const trial = await followTimeline(clip, segments, 0);
+      const after = trial.events.slice(kinds(trial).indexOf("resumed"));
+      const corrected = after.findIndex((e) => e.kind === "corrected");
+      const wideOff = after.findIndex(
+        (e) =>
+          e.kind === "checked" &&
+          e.wide &&
+          e.verification.kind === "confirmed" &&
+          Math.abs(e.verification.offsetMs) > 1_500,
+      );
+      expect(wideOff).toBeGreaterThanOrEqual(0);
+      expect(corrected).toBeGreaterThan(wideOff);
+      expect(after.slice(0, corrected).map((e) => e.kind)).not.toContain("paused");
+      expect(worseCorrections(trial, segments)).toBe(0);
+      expect(Math.abs(trial.errorMs)).toBeLessThanOrEqual(400);
+    },
+    60_000,
+  );
+
   it("most pauses end within 400 ms of the truth", async () => {
     const errors = [];
     for (const [, atMs, clip] of cases)

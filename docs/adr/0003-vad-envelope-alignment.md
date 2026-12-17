@@ -176,7 +176,7 @@ between chunks with the injected wall clock) and acts on the pure checks above:
   pending offset; a `mismatch` drops it and is only reported (M5-T4c confirms it with ASR or a
   local `locate`).
 - **Pause**: `pauseEvidence` on the last 20 s every 5 s, **only while the lock is trusted**
-  (last re-check confirmed). Freeze at the end of the last speech heard (tracked across the
+  (a re-check confirmed within ±1.5 s, or a correction applied; a wide confirm does not count). Freeze at the end of the last speech heard (tracked across the
   overlapping windows, so a fully silent window no longer freezes late).
 - **Resume** on ≥ 500 ms of speech (longer than the pause run: effects are short). Guess: if the
   freeze point is inside a line with > 1.5 s left, the pause cut it → resume there; otherwise
@@ -199,12 +199,14 @@ Benchmark (`runFollowBench`, 10 positions × 3 profiles; 130 s playing for lock 
 | in the dead-band (+150 ms) | 30 | 0 | 0 | 0 | 150 / 150 ms | 0 |
 | drift +400, −800, +1200 ms | 90 | 90 | 0 | 0 | 50–70 / 90–150 ms | 0 |
 | seek +5 s, −20 s; wrong lock +3 min | 90 | 0 | 0 | 0 | unchanged | 0 |
-| pause mid-line | 30 | 7 | 0 | 27 | 125–200 ms / 30 s³ | 0 |
-| pause between lines | 30 | 6 | 0 | 29 | 102–153 / 257–353 ms (one 30 s³) | 0 |
+| pause mid-line | 30 | 7 | 0 | 29 | 125–200 ms / 220 ms–30 s³ | 0 |
+| pause between lines | 30 | 7 | 0 | 30 | 102–153 / 257–353 ms | 0 |
 
 ¹ clock farther from the truth after the correction (by > 250 ms). ² end error > the lock
 error (+ a pause's 30 s) + 250 ms. ³ the pause came before the first confirmed re-check, so
 it was not detected (gate above): the clock ran on, as without the loop.
+A seek during the pause (tests): +4 to +9 s is corrected by the two wide re-checks (end error
+~100–150 ms); beyond ±10 s only mismatches remain (−17 s left vs −39 s without the loop).
 Not covered yet (M5-T4c): rate drift (25 vs 23.976 fps moves ~1.2 s per 30 s and leaves the
 ±1.5 s band within a minute), acting on mismatches (seeks, pauses not detected).
 

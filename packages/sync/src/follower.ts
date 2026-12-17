@@ -10,7 +10,12 @@ import { MediaClock } from "./media-clock";
 import { DEFAULT_PAUSE_OPTIONS, lastSpeechEnd, type PauseOptions, pauseEvidence } from "./pause";
 import { TailBuffer } from "./tail-buffer";
 import { DEFAULT_VAD_OPTIONS, SpeechDetector, smoothActivity } from "./vad";
-import { DEFAULT_VERIFY_OPTIONS, type Verification, verifyLock } from "./verify";
+import {
+  DEFAULT_VERIFY_OPTIONS,
+  type Verification,
+  type VerifyOptions,
+  verifyLock,
+} from "./verify";
 
 const FRAME_MS = DEFAULT_VAD_OPTIONS.frameMs;
 /** While paused, look for speech this often (ms of audio). */
@@ -42,8 +47,9 @@ export class Follower {
   /**
    * Pause evidence assumes the lock is right: with a wrong lock the cues expect speech at the
    * wrong moments and a "pause" would freeze the clock farther off (bench: a seek of −20 s
-   * right after the lock ended worse than no follow loop in 23 of 30 runs). Only a confirmed
-   * re-check gives trust; a mismatch or a resume (its position is a guess) withdraws it.
+   * right after the lock ended worse than no follow loop in 23 of 30 runs). Trust comes from a
+   * re-check confirmed within the narrow band (a wide one up to 10 s off does not count) or an
+   * applied correction; a mismatch or a resume (its position is a guess) withdraws it.
    */
   private trusted = false;
   private nextVerifyMs: number;
@@ -97,7 +103,7 @@ export class Follower {
       if (heard >= this.nextOnsetMs) this.tryResume(clock, heard);
       return;
     }
-    if (this.trusted && heard >= this.nextPauseMs && this.checkPause(clock, heard)) return;
+    if (heard >= this.nextPauseMs && this.checkPause(clock, heard)) return;
     if (heard >= this.nextVerifyMs) this.verify(clock, heard);
   }
 
@@ -119,7 +125,7 @@ export class Follower {
     return smoothActivity(this.frames.tail(Math.floor(windowMs / FRAME_MS)));
   }
 
-  /** True when the clock was frozen. */
+  /** Tracks the last speech heard; true when the clock was frozen. */
   private checkPause(clock: MediaClock, heard: number): boolean {
     this.nextPauseMs = heard + this.o.pauseCheckEveryMs;
     const usableMs = heard - this.usableFromMs(clock);
@@ -129,6 +135,7 @@ export class Follower {
     const activity = this.activity(windowMs);
     const speechEnd = lastSpeechEnd(activity, this.pauseOptions);
     if (speechEnd !== undefined) this.lastSpeechMs = startMs + speechEnd * FRAME_MS;
+    if (!this.trusted) return false; // still track the last speech: a later freeze needs it
     const expectedMs = clock.mediaAt(startMs);
     const evidence = pauseEvidence(activity, this.cues, expectedMs, this.pauseOptions);
     if (evidence.kind !== "paused") return false;
@@ -181,17 +188,19 @@ export class Follower {
     this.act(clock, verification, heard - startMs, mediaTimeMs);
   }
 
-  private verifyOptions() {
-    const base = { ...DEFAULT_VERIFY_OPTIONS, ...this.o.verify, frameMs: FRAME_MS };
-    if (!this.wide) return base;
-    const maxDriftMs = Math.max(base.maxDriftMs, this.o.resumeDriftMs);
-    return { ...base, maxDriftMs, contextMs: Math.max(base.contextMs, maxDriftMs + 30_000) };
+  private get narrowDriftMs(): number {
+    return this.o.verify?.maxDriftMs ?? DEFAULT_VERIFY_OPTIONS.maxDriftMs;
+  }
+
+  private verifyOptions(): VerifyOptions {
+    return verifySettings(this.o, this.wide);
   }
 
   private act(clock: MediaClock, v: Verification, windowMs: number, mediaTimeMs: number): void {
     const agreement = agreeOffset(this.pending, v, this.o);
     this.pending = agreement.pending;
-    if (v.kind !== "unsure") this.trusted = v.kind === "confirmed";
+    if (v.kind === "mismatch") this.trusted = false;
+    if (v.kind === "confirmed" && Math.abs(v.offsetMs) <= this.narrowDriftMs) this.trusted = true;
     if (agreement.settled) this.wide = false;
     if (v.kind === "mismatch")
       this.emit({ kind: "mismatch", suspectedMediaMs: v.mediaStartMs + windowMs, mediaTimeMs });
@@ -199,6 +208,7 @@ export class Follower {
     clock.shift(agreement.applyMs);
     this.corrections++;
     this.wide = false;
+    this.trusted = true;
     this.emit({
       kind: "corrected",
       offsetMs: agreement.applyMs,
@@ -206,8 +216,13 @@ export class Follower {
     });
   }
 
+  /** A throwing listener must not stop following halfway through a decision: errors are dropped. */
   private emit(event: FollowEventBody): void {
-    this.o.onEvent?.({ ...event, heardMs: this.frameEndMs });
+    try {
+      this.o.onEvent?.({ ...event, heardMs: this.frameEndMs });
+    } catch {
+      // the listener's own bug; the clock state is already consistent
+    }
   }
 }
 
@@ -239,6 +254,20 @@ export function followSettings(options: FollowOptions): FollowSettings {
     o.pauseWindowMs >= 2_000 &&
     o.pauseWindowMs <= 120_000 &&
     o.warmupMs >= 0;
-  if (!valid) throw new RangeError("SyncEngine.follow: invalid options (see FollowOptions)");
+  const minWindowMs = o.verify?.minWindowMs ?? DEFAULT_VERIFY_OPTIONS.minWindowMs;
+  if (!valid || o.windowMs < minWindowMs)
+    throw new RangeError("SyncEngine.follow: invalid options (see FollowOptions)");
+  // Throws now (RangeError) rather than mid-stream on bad verify / pause options.
+  verifyLock(new Float32Array(0), [], 0, verifySettings(o, false));
+  verifyLock(new Float32Array(0), [], 0, verifySettings(o, true));
+  pauseEvidence(new Float32Array(0), [], 0, { ...o.pause, frameMs: FRAME_MS });
   return o;
+}
+
+/** Re-check options; `wide` right after a resume (its position is a guess). */
+function verifySettings(o: FollowSettings, wide: boolean): VerifyOptions {
+  const base = { ...DEFAULT_VERIFY_OPTIONS, ...o.verify, frameMs: FRAME_MS };
+  if (!wide) return base;
+  const maxDriftMs = Math.max(base.maxDriftMs, o.resumeDriftMs);
+  return { ...base, maxDriftMs, contextMs: Math.max(base.contextMs, maxDriftMs + 30_000) };
 }
