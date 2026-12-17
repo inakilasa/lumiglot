@@ -2,14 +2,14 @@
 
 ## Current
 - Milestone: M5 (M0–M4 done except M3-T8 HUMAN; see docs/CHANGELOG-MILESTONES.md)
-- Next task: M5-T4 (periodic verify + drift + pause detection)
-- Branch: m5/t3b-sync-engine-locate (PR open)
+- Next task: M5-T4b (SyncEngine.follow: media clock, re-check cadence, freeze/resume); M5-T4 split 2026-12-17
+- Branch: m5/t4a-verify-drift-pause (PR open)
 
 ## Last session (max 5 bullets)
-- `SyncEngine.locate(cues, { language, budgetMs, signal })` in packages/sync: injected `AudioSource` (16 kHz chunks, async iterable, released on `signal`) and `Transcriber`; streaming VAD into bounded `TailBuffer`s (45 s of frames, 12 s of PCM), `decideLock` checkpoints in `Listener`, ASR concurrent with listening (8 s then 12 s windows); result = film time now + `via` + confidence.
-- Fake transcribers showed `matchTranscript` alone confirms wrong peaks on the synthetic film (tiny vocabulary). Added 3 safeguards (ADR-0004 "Engine safeguards"): 24 far-away decoys, persistent peaks only, weak picks (< 0.8) must repeat. Bench: 0 wrong in 840 forced-ASR trials incl. hold-outs; perfect 120/120 at 45 s, degraded 117/120 at 55 s.
-- Cancel rejects with AbortError and aborts mic + transcriber; budget is a timer (stalled mic, hung ASR); abort wins over a simultaneous lock.
-- Test helpers in `@lumiglot/sync/testing`: `fakeAudioSource`, `fakeTranscriber`, `FakeClock`, `engine-trials.ts` (trials + `runEngineBench`).
+- M5-T4 split into T4a (pure checks, done) and T4b (follow loop). ROADMAP has the T4b spec.
+- `verifyLock(activity, cues, expectedStartMs)`: aligns the last ≥ 30 s window within ±30 s of the lock (context slid inside the film); `confirmed` + `offsetMs` only if ≤ 1.5 s away AND local margin ≥ 0.2; far peak with margin ≥ 0.05 → `mismatch` (hint only); else `unsure` (short/silent/ambiguous).
+- `pauseEvidence(activity, cues, expectedStartMs)`: no speech run ≥ 300 ms since `silentSinceMs` while cues expected ≥ 4 s (after 1.5 s tolerance) → `paused`; `silentSinceMs: null` when the whole window is silent (keep the earlier freeze).
+- Bench (ADR-0003 "Periodic verify", `runVerifyBench` / `runPauseBench`): 30 s windows 0 wrong confirms, 0 worse corrections, every ±2.5–20 s seek flagged at the truth; 10 s windows confirmed 5 far-off locks (why min 30 s). Pauses: 0 false in 600 playing windows, never freezes late, detected 85/120 when ≥ 15 s after the pause.
 
 ## Blockers (needs human)
 
@@ -30,8 +30,8 @@
 - At the end of development: rotate the TMDB token and OpenSubtitles API key (pasted in chat).
 
 ## Notes for next session (max 5 bullets)
-- M5-T4: reuse `Listener`/`TailBuffer`/`answerAsr` for re-checks; a local re-check must agree with the current lock (small drift) or be confirmed by ASR. The engine safeguards' false-reject rate on real Whisper output is unknown: log it in the device run.
-- M5-T4 must not trust a 10 s envelope re-check alone (±30 s local: 1–2 wrong locks per 20 pass the gate) → consistency with current lock or ASR.
+- M5-T4b: apply `offsetMs` only past a ~250 ms dead-band and when two checks agree; a `mismatch` never moves the lock alone (ASR or `locate` in a narrowed range); several `unsure` in a row are normal (silent scenes).
+- M5-T4b pause: freeze at `silentSinceMs` (keep the first freeze if later checks return null); on resume, verify with a wider forward range (playback resumes at the freeze point unless the user seeked meanwhile). A muted TV looks like a pause.
 - M5-T6 CSP: `'wasm-unsafe-eval'`, `env.useWasmCache = false` (avoid blob: scripts), self-host pinned model files + ort WASM (no huggingface.co in connect-src), lazy `import()`, keep out of Workbox precache. GitHub Pages has no COOP/COEP → 1 thread (~2× slower).
 - Lemmatizer bug: "changed" → "chang"; fix with failing test first. Review uses the surface form as lemma (switch to `isLikelyUnknown` + `lexemeMap`). Gaps: false friends surface-only; tense patterns miss "I'd finished", "would've".
 - Project agents only load when the session starts in the repo; otherwise run their prompt via general-purpose.

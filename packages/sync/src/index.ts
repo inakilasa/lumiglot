@@ -29,6 +29,12 @@ export {
   type LockPolicyOptions,
   nextCheckpointMs,
 } from "./lock-policy";
+export {
+  DEFAULT_PAUSE_OPTIONS,
+  type PauseEvidence,
+  type PauseOptions,
+  pauseEvidence,
+} from "./pause";
 export { SyncEngine } from "./sync-engine";
 export {
   type CandidateScore,
@@ -46,3 +52,9 @@ export {
   smoothActivity,
   type VadOptions,
 } from "./vad";
+export {
+  DEFAULT_VERIFY_OPTIONS,
+  type Verification,
+  type VerifyOptions,
+  verifyLock,
+} from "./verify";

@@ -75,7 +75,7 @@ interface SyncEngine {
 1. Mic → 16 kHz mono → speech/silence envelope (WebRTC-style VAD).
 2. Correlate envelope with cue timing pattern (ffsubsync/alass idea) → candidate offsets. Cheap, battery-friendly.
 3. Confirm best candidate with on-device ASR (Whisper tiny/base via transformers.js, WebGPU → WASM fallback) and fuzzy text match (`matchTranscript`, ADR-0004: tiny multilingual, fp32 encoder + q8 decoder, 8 s windows). `SyncEngine.locate` (packages/sync) runs steps 1–3 with injected `AudioSource` / `Transcriber` ports; ASR picks must beat far-away decoys, be persistent envelope peaks, and repeat when weak (ADR-0004 "Engine safeguards").
-4. Re-check every 30–60 s or on mismatch; detect pause (no speech match) and freeze clock.
+4. Re-check every 30–60 s or on mismatch; detect pause (no speech match) and freeze clock. Pure checks: `verifyLock` (last 30 s aligned within ±30 s of the lock: confirm an offset ≤ 1.5 s at margin ≥ 0.2, else mismatch hint / unsure) and `pauseEvidence` (cues expect ≥ 4 s of speech, none heard → freeze at the last speech heard); ADR-0003 "Periodic verify". The follow loop using them is M5-T4b.
 5. Models downloaded once, cached, hash-verified.
 
 ## LLM usage
