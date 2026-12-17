@@ -105,7 +105,7 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
   - [x] M5-T3a · Envelope candidates + lock policy · M · opus · T1
     `envelopeCandidates` (top-N refined local peaks ≥ a given distance apart, + margin; `alignEnvelope` unchanged in behaviour) and pure `decideLock` (listen 30 → 45 s, then a sliding 45 s window every 10 s; lock on `margin ≥ 0.05`, never from a 20 s window (bench: a wrong 20 s peak passed the gate); at ≥ 45 s still ambiguous → ask ASR with candidates > 15 s apart on the coarse pass).
     Done when: unit tests for both; synthetic-film benchmark of the policy (3 noise profiles, whole 2 h film) shows 0 wrong envelope locks, and for windows sent to ASR the true start is among the candidates (recall reported in ADR-0003); `alignEnvelope` tests unchanged and green.
-  - [ ] M5-T3b · SyncEngine.locate (orchestration + ASR confirm) · M · opus · T3a, T2
+  - [x] M5-T3b · SyncEngine.locate (orchestration + ASR confirm) · M · opus · T3a, T2
     `SyncEngine` with injected ports `AudioSource` (16 kHz mono PCM chunks) and `Transcriber` (`transcribe(pcm, language) → text`), streaming VAD, `decideLock`, 8 s (then 12 s) ASR windows matched with `matchTranscript`; result = media time now + confidence + `via: envelope | asr`; `AbortSignal` cancel and an overall time budget; abstain ≠ mismatch (keep listening).
     Done when: tests with fake audio (synthetic clips) and fake transcribers (perfect, silent/looping, wrong text, throwing) show 0 wrong locks, ASR confirms ambiguous starts, cancel stops the mic loop; no model download anywhere in tests.
 - [ ] M5-T4 · Periodic verify + drift + pause detection · M · opus · T3

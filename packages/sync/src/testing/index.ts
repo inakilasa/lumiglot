@@ -16,6 +16,30 @@ export {
   renderClip,
   syntheticFilm,
 } from "./clips";
+export {
+  degradedAnswer,
+  engineBenchRow,
+  FORCE_ASR,
+  film,
+  lockError,
+  positions,
+  renderTrial,
+  runEngineBench,
+  runTrial,
+  sceneAnswer,
+  type Trial,
+  trialGrid,
+} from "./engine-trials";
+export {
+  type Answer,
+  type FakeAudioSource,
+  FakeClock,
+  type FakeTranscriber,
+  fakeAudioSource,
+  fakeTranscriber,
+  perfectAnswer,
+  spokenText,
+} from "./fakes";
 export type { FilmPlan } from "./film";
 export {
   type LockBenchOptions,
