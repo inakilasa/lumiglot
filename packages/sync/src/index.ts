@@ -25,7 +25,11 @@ export {
   type Agreement,
   type AgreementOptions,
   agreeOffset,
+  nextSuspect,
+  relocation,
   resumeMediaMs,
+  SUSPECT_MAX_AGE,
+  type Suspect,
   speechOnset,
 } from "./follow-policy";
 export {
@@ -38,6 +42,7 @@ export {
   type FollowSession,
   MAX_CHECK_EVERY_MS,
 } from "./follow-types";
+export { LOST_AFTER_MISMATCHES } from "./follower";
 export {
   alignWindowMs,
   DEFAULT_LOCK_POLICY,

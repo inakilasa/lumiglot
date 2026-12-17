@@ -1,6 +1,13 @@
 import type { Cue } from "@lumiglot/core";
 import { describe, expect, it } from "vitest";
-import { agreeOffset, resumeMediaMs, speechOnset } from "./follow-policy";
+import {
+  agreeOffset,
+  nextSuspect,
+  relocation,
+  resumeMediaMs,
+  SUSPECT_MAX_AGE,
+  speechOnset,
+} from "./follow-policy";
 import { MediaClock } from "./media-clock";
 import type { Verification } from "./verify";
 
@@ -94,5 +101,65 @@ describe("MediaClock", () => {
 
   it("rejects a non-finite anchor", () => {
     expect(() => new MediaClock(0, Number.NaN)).toThrow(RangeError);
+  });
+});
+
+describe("relocation (M5-T4c)", () => {
+  const o = { maxDriftMs: 1_500, confirmMargin: 0.2 };
+  const mismatchAt = (mediaStartMs: number, margin = 0.3): Verification => ({
+    kind: "mismatch",
+    mediaStartMs,
+    score: 0.6,
+    margin,
+  });
+  const unsure: Verification = { kind: "unsure", reason: "ambiguous" };
+
+  it("jumps when this window's mismatch and its narrow check both point at the suspect", () => {
+    expect(relocation(mismatchAt(115_100), confirmed(200), 100_000, 115_000, o)).toBe(15_200);
+    expect(relocation(mismatchAt(79_000), confirmed(-300), 100_000, 80_000, o)).toBe(-20_300);
+  });
+
+  it("never jumps on a confirmed or unsure lock check, or an unconfirmed suspect", () => {
+    expect(relocation(confirmed(0), confirmed(0), 100_000, 115_000, o)).toBeUndefined();
+    expect(relocation(unsure, confirmed(0), 100_000, 115_000, o)).toBeUndefined();
+    expect(relocation(mismatchAt(115_000), mismatchAt(0), 100_000, 115_000, o)).toBeUndefined();
+    expect(relocation(mismatchAt(115_000), unsure, 100_000, 115_000, o)).toBeUndefined();
+    expect(relocation(mismatchAt(115_000), undefined, 100_000, 115_000, o)).toBeUndefined();
+  });
+
+  it("never jumps on a weak mismatch or one pointing elsewhere", () => {
+    expect(
+      relocation(mismatchAt(115_000, 0.17), confirmed(0), 100_000, 115_000, o),
+    ).toBeUndefined();
+    expect(relocation(mismatchAt(125_000), confirmed(0), 100_000, 115_000, o)).toBeUndefined();
+  });
+
+  it("leaves offsets inside the drift band (or a wide confirm) to the agreement rule", () => {
+    expect(relocation(mismatchAt(101_000), confirmed(100), 100_000, 101_000, o)).toBeUndefined();
+    expect(relocation(mismatchAt(119_000), confirmed(4_000), 100_000, 115_000, o)).toBeUndefined();
+  });
+});
+
+describe("nextSuspect", () => {
+  const unsure: Verification = { kind: "unsure", reason: "silent" };
+  const s = { mediaMs: 50_000, heardMs: 40_000, age: 0 };
+
+  it("a mismatch names the suspect at the window end", () => {
+    const v: Verification = { kind: "mismatch", mediaStartMs: 70_000, score: 0.5, margin: 0.1 };
+    expect(nextSuspect(s, v, 30_000, 65_000)).toEqual({
+      mediaMs: 100_000,
+      heardMs: 65_000,
+      age: 0,
+    });
+  });
+
+  it("a confirm clears it; an unsure keeps it for SUSPECT_MAX_AGE checks", () => {
+    const ok: Verification = { kind: "confirmed", offsetMs: 0, score: 0.6, margin: 0.3 };
+    expect(nextSuspect(s, ok, 30_000, 65_000)).toBeUndefined();
+    let kept: typeof s | undefined = s;
+    for (let k = 0; k < SUSPECT_MAX_AGE; k++) kept = nextSuspect(kept, unsure, 30_000, 65_000);
+    expect(kept).toMatchObject({ mediaMs: 50_000, heardMs: 40_000, age: SUSPECT_MAX_AGE });
+    expect(nextSuspect(kept, unsure, 30_000, 95_000)).toBeUndefined();
+    expect(nextSuspect(undefined, unsure, 30_000, 95_000)).toBeUndefined();
   });
 });

@@ -80,10 +80,13 @@ export function truthAt(segments: readonly Segment[], heardMs: number): number {
   return media;
 }
 
-/** Corrections that left the clock farther from the truth (by more than `WORSE_SLACK_MS`). */
+/**
+ * Corrections and relocations that left the clock farther from the truth (by more than
+ * `WORSE_SLACK_MS`).
+ */
 export function worseCorrections(trial: FollowTrial, segments: readonly Segment[]): number {
   return trial.events.filter((e) => {
-    if (e.kind !== "corrected") return false;
+    if (e.kind !== "corrected" && e.kind !== "relocated") return false;
     const truth = truthAt(segments, e.heardMs);
     const before = Math.abs(e.mediaTimeMs - e.offsetMs - truth);
     return Math.abs(e.mediaTimeMs - truth) > before + WORSE_SLACK_MS;
@@ -105,6 +108,12 @@ export function pausePoints(count: number): { midLine: number[]; gap: number[] }
   }
   return { midLine, gap };
 }
+
+/** 70 s playing from `fromMs`, then a seek by `jumpMs` and 100 s playing on. */
+export const seekTimeline = (fromMs: number, jumpMs: number): Segment[] => [
+  { play: fromMs, ms: 70_000 },
+  { play: fromMs + 70_000 + jumpMs, ms: 100_000 },
+];
 
 /** 50 s playing, a `pauseMs` pause, then 80 s playing on from the pause point. */
 export const pauseTimeline = (atMs: number, pauseMs = 30_000): Segment[] => [

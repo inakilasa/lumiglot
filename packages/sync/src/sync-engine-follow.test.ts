@@ -54,14 +54,51 @@ describe("SyncEngine.follow: drift", () => {
   );
 });
 
-describe("SyncEngine.follow: a seek or a wrong lock only raises mismatches", () => {
-  it.each(grid([5_000, -20_000, 180_000]))(
-    "%s, lock off by %i ms at %i: no correction, no pause",
+describe("SyncEngine.follow: mismatches (M5-T4c)", () => {
+  it.each(grid([5_000, -20_000, 12_000]))(
+    "%s, lock off by %i ms at %i: one jump, only after a mismatch then a confirm",
     async (_, lockErrorMs, startMs, clip) => {
       const trial = await followTimeline(clip, playing(startMs), lockErrorMs);
-      expect(trial.end).toMatchObject({ corrections: 0, pauses: 0 });
+      expect(trial.end).toMatchObject({ relocations: 1, pauses: 0 });
+      expect(Math.abs(trial.errorMs)).toBeLessThanOrEqual(250);
+      expect(worseCorrections(trial, playing(startMs))).toBe(0);
+      const at = kinds(trial).indexOf("relocated");
+      const before = trial.events.slice(0, at).filter((e) => e.kind === "checked");
+      // Never from one envelope check: an earlier re-check named the suspect.
+      expect(before.length).toBeGreaterThanOrEqual(2);
+      expect(kinds(trial).slice(0, at)).toContain("mismatch");
+    },
+    60_000,
+  );
+
+  it("a lock beyond the local context is never moved, and most runs report it lost", async () => {
+    let lost = 0;
+    const runs = grid([180_000, -240_000, 180_000, -240_000]);
+    for (const [, lockErrorMs, startMs, clip] of runs) {
+      const segments: Segment[] = [{ play: startMs, ms: 250_000 }];
+      const trial = await followTimeline(clip, segments, lockErrorMs);
+      expect(trial.end).toMatchObject({ corrections: 0, relocations: 0, pauses: 0 });
       expect(trial.errorMs).toBeCloseTo(lockErrorMs, 6);
-      if (Math.abs(lockErrorMs) < 30_000) expect(kinds(trial)).toContain("mismatch");
+      if (kinds(trial).includes("lost")) lost++;
+    }
+    expect(lost).toBeGreaterThanOrEqual((runs.length * 2) / 3);
+  }, 300_000);
+
+  it.each(CLIPS.map((clip) => [clip.id, clip] as const))(
+    "%s, a seek of +15 s while following: found again by the next two re-checks",
+    async (_, clip) => {
+      const from = verifyPositions(4)[1] ?? 0;
+      const segments: Segment[] = [
+        { play: from, ms: 70_000 },
+        { play: from + 70_000 + 15_000, ms: 100_000 },
+      ];
+      const trial = await followTimeline(clip, segments, 0);
+      expect(worseCorrections(trial, segments)).toBe(0);
+      expect(trial.end.relocations).toBeLessThanOrEqual(1);
+      // A jump of 15 s is inside the ±30 s context: found unless the room hides it (then unchanged).
+      const end = Math.abs(trial.errorMs);
+      expect(end <= 400 || Math.abs(end - 15_000) <= 250).toBe(true);
+      if (clip === CLIPS[0]) expect(end).toBeLessThanOrEqual(400);
     },
     60_000,
   );

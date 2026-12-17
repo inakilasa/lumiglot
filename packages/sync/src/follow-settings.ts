@@ -1,0 +1,62 @@
+import { DEFAULT_FOLLOW_OPTIONS, type FollowOptions, MAX_CHECK_EVERY_MS } from "./follow-types";
+import { pauseEvidence } from "./pause";
+import { DEFAULT_VAD_OPTIONS } from "./vad";
+import { DEFAULT_VERIFY_OPTIONS, type VerifyOptions, verifyLock } from "./verify";
+
+export const FRAME_MS = DEFAULT_VAD_OPTIONS.frameMs;
+/** Wide re-checks search ±(this + 30 s): beyond a minute it is a fresh `locate`, not a re-check. */
+const MAX_RESUME_DRIFT_MS = 60_000;
+
+export type FollowSettings = Required<
+  Omit<FollowOptions, "signal" | "verify" | "pause" | "onEvent" | "lock">
+> &
+  Pick<FollowOptions, "lock" | "verify" | "pause" | "onEvent">;
+
+/** Defaults filled in and checked; throws `RangeError` on nonsense. */
+export function followSettings(options: FollowOptions): FollowSettings {
+  const o = { ...DEFAULT_FOLLOW_OPTIONS, ...options };
+  const finite = [
+    o.lock.mediaTimeMs,
+    o.lock.atMs,
+    o.checkEveryMs,
+    o.windowMs,
+    o.deadBandMs,
+    o.agreeMs,
+    o.resumeDriftMs,
+    o.pauseCheckEveryMs,
+    o.pauseWindowMs,
+    o.warmupMs,
+  ].every(Number.isFinite);
+  const valid =
+    finite &&
+    o.windowMs >= 10_000 &&
+    o.windowMs <= 120_000 &&
+    o.checkEveryMs >= o.windowMs &&
+    o.checkEveryMs <= MAX_CHECK_EVERY_MS &&
+    o.deadBandMs >= 0 &&
+    o.agreeMs >= 0 &&
+    o.resumeDriftMs >= 0 &&
+    o.resumeDriftMs <= MAX_RESUME_DRIFT_MS &&
+    o.pauseCheckEveryMs >= 1_000 &&
+    o.pauseCheckEveryMs <= o.pauseWindowMs && // windows overlap: no audio escapes the last-speech tracking
+    o.pauseWindowMs >= 2_000 &&
+    o.pauseWindowMs <= 120_000 &&
+    o.warmupMs >= 0;
+  const verify = { ...DEFAULT_VERIFY_OPTIONS, ...o.verify };
+  // A dead-band wider than the drift band would never let a correction through.
+  if (!valid || o.windowMs < verify.minWindowMs || o.deadBandMs > verify.maxDriftMs)
+    throw new RangeError("SyncEngine.follow: invalid options (see FollowOptions)");
+  // Throws now (RangeError) rather than mid-stream on bad verify / pause options.
+  verifyLock(new Float32Array(0), [], 0, verifySettings(o, false));
+  verifyLock(new Float32Array(0), [], 0, verifySettings(o, true));
+  pauseEvidence(new Float32Array(0), [], 0, { ...o.pause, frameMs: FRAME_MS });
+  return o;
+}
+
+/** Re-check options; `wide` right after a resume (its position is a guess). */
+export function verifySettings(o: FollowSettings, wide: boolean): VerifyOptions {
+  const base = { ...DEFAULT_VERIFY_OPTIONS, ...o.verify, frameMs: FRAME_MS };
+  if (!wide) return base;
+  const maxDriftMs = Math.max(base.maxDriftMs, o.resumeDriftMs);
+  return { ...base, maxDriftMs, contextMs: Math.max(base.contextMs, maxDriftMs + 30_000) };
+}

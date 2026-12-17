@@ -1,38 +1,30 @@
 import type { Cue } from "@lumiglot/core";
-import { agreeOffset, resumeMediaMs, speechOnset } from "./follow-policy";
 import {
-  DEFAULT_FOLLOW_OPTIONS,
-  type FollowEventBody,
-  type FollowOptions,
-  MAX_CHECK_EVERY_MS,
-} from "./follow-types";
+  agreeOffset,
+  nextSuspect,
+  relocation,
+  resumeMediaMs,
+  type Suspect,
+  speechOnset,
+} from "./follow-policy";
+import { type FollowSettings, FRAME_MS, verifySettings } from "./follow-settings";
+import type { FollowEventBody } from "./follow-types";
 import { MediaClock } from "./media-clock";
 import { DEFAULT_PAUSE_OPTIONS, lastSpeechEnd, type PauseOptions, pauseEvidence } from "./pause";
 import { TailBuffer } from "./tail-buffer";
-import { DEFAULT_VAD_OPTIONS, SpeechDetector, smoothActivity } from "./vad";
-import {
-  DEFAULT_VERIFY_OPTIONS,
-  type Verification,
-  type VerifyOptions,
-  verifyLock,
-} from "./verify";
+import { SpeechDetector, smoothActivity } from "./vad";
+import { DEFAULT_VERIFY_OPTIONS, type Verification, verifyLock } from "./verify";
 
-const FRAME_MS = DEFAULT_VAD_OPTIONS.frameMs;
 /** While paused, look for speech this often (ms of audio). */
 const ONSET_STEP_MS = 500;
 /** Longest stretch scanned for the resume at once (older silence was already scanned). */
 const ONSET_SCAN_MS = 10_000;
 /** Speech needed to call it a resume (longer than a pause check's run: effects are short). */
 const RESUME_SPEECH_MS = 500;
-/** Wide re-checks search ±(this + 30 s): beyond a minute it is a fresh `locate`, not a re-check. */
-const MAX_RESUME_DRIFT_MS = 60_000;
 /** No line within this of the freeze point: resume at the freeze point itself. */
 const RESUME_MAX_GAP_MS = 30_000;
-
-export type FollowSettings = Required<
-  Omit<FollowOptions, "signal" | "verify" | "pause" | "onEvent" | "lock">
-> &
-  Pick<FollowOptions, "lock" | "verify" | "pause" | "onEvent">;
+/** Mismatches in a row (no confirm between) before the position is reported `lost`. */
+export const LOST_AFTER_MISMATCHES = 3;
 
 /**
  * The streaming half of `SyncEngine.follow`: VAD on every chunk, the media clock on the heard
@@ -51,9 +43,13 @@ export class Follower {
    * wrong moments and a "pause" would freeze the clock farther off (bench: a seek of −20 s
    * right after the lock ended worse than no follow loop in 23 of 30 runs). Trust comes from a
    * re-check confirmed within the narrow band (a wide one up to 10 s off does not count) or an
-   * applied correction; a mismatch or a resume (its position is a guess) withdraws it.
+   * applied correction; a mismatch, an ambiguous re-check or a resume (its position is a guess)
+   * withdraws it.
    */
   private trusted = false;
+  /** Where the last mismatch put the film: the next re-check may confirm it (M5-T4c). */
+  private suspect: Suspect | undefined;
+  private mismatchesInRow = 0;
   private nextVerifyMs: number;
   private nextPauseMs: number;
   private nextOnsetMs = 0;
@@ -62,6 +58,7 @@ export class Follower {
   private lastSpeechMs = 0;
   private readonly pauseOptions: PauseOptions;
   corrections = 0;
+  relocations = 0;
   pauses = 0;
 
   constructor(
@@ -179,15 +176,46 @@ export class Follower {
       return;
     }
     this.nextVerifyMs = heard + this.o.checkEveryMs;
-    const verification = verifyLock(
-      this.activity(this.o.windowMs),
-      this.cues,
-      clock.mediaAt(startMs),
-      verifySettings(this.o, this.wide),
-    );
+    const activity = this.activity(this.o.windowMs);
+    const lockStartMs = clock.mediaAt(startMs);
+    const settings = verifySettings(this.o, this.wide);
+    const verification = verifyLock(activity, this.cues, lockStartMs, settings);
     const mediaTimeMs = clock.mediaAt(heard);
     this.emit({ kind: "checked", verification, wide: this.wide, mediaTimeMs });
+    if (this.relocate(clock, activity, verification, startMs, mediaTimeMs)) return;
+    this.suspect = nextSuspect(this.suspect, verification, heard - startMs, heard);
     this.act(clock, verification, heard - startMs, mediaTimeMs);
+  }
+
+  /**
+   * Jumps to the suspect of an earlier mismatch when this window (no shared audio) confirms it
+   * narrowly and does not confirm the lock. True when the clock moved.
+   */
+  private relocate(
+    clock: MediaClock,
+    activity: Float32Array,
+    lockCheck: Verification,
+    startMs: number,
+    mediaTimeMs: number,
+  ): boolean {
+    const suspect = this.suspect;
+    if (!suspect || lockCheck.kind !== "mismatch") return false;
+    const suspectStartMs = suspect.mediaMs + (startMs - suspect.heardMs);
+    const narrow = verifySettings(this.o, false);
+    const check = verifyLock(activity, this.cues, suspectStartMs, narrow);
+    const lockStartMs = clock.mediaAt(startMs);
+    const offsetMs = relocation(lockCheck, check, lockStartMs, suspectStartMs, narrow);
+    if (offsetMs === undefined) return false;
+    clock.shift(offsetMs);
+    this.relocations++;
+    // A fresh position: trust (pause checks) returns with the next confirmed re-check.
+    this.suspect = undefined;
+    this.pending = undefined;
+    this.wide = false;
+    this.trusted = false;
+    this.mismatchesInRow = 0;
+    this.emit({ kind: "relocated", offsetMs, mediaTimeMs: mediaTimeMs + offsetMs });
+    return true;
   }
 
   private get narrowDriftMs(): number {
@@ -197,11 +225,14 @@ export class Follower {
   private act(clock: MediaClock, v: Verification, windowMs: number, mediaTimeMs: number): void {
     const agreement = agreeOffset(this.pending, v, this.o);
     this.pending = agreement.pending;
-    if (v.kind === "mismatch") this.trusted = false;
+    // Ambiguous: the lock no longer explains what is heard (an undetected seek leaves the
+    // cues expecting speech at the wrong moments, and pause checks would freeze it farther off).
+    if (v.kind === "mismatch" || (v.kind === "unsure" && v.reason === "ambiguous"))
+      this.trusted = false;
     if (v.kind === "confirmed" && Math.abs(v.offsetMs) <= this.narrowDriftMs) this.trusted = true;
     if (agreement.settled) this.wide = false;
-    if (v.kind === "mismatch")
-      this.emit({ kind: "mismatch", suspectedMediaMs: v.mediaStartMs + windowMs, mediaTimeMs });
+    if (v.kind === "confirmed") this.mismatchesInRow = 0;
+    if (v.kind === "mismatch") this.onMismatch(v.mediaStartMs + windowMs, mediaTimeMs);
     if (agreement.applyMs === undefined) return;
     clock.shift(agreement.applyMs);
     this.corrections++;
@@ -214,6 +245,13 @@ export class Follower {
     });
   }
 
+  /** Reported every time; `lost` once per run of mismatches (reset by a confirm or a jump). */
+  private onMismatch(suspectedMediaMs: number, mediaTimeMs: number): void {
+    this.mismatchesInRow++;
+    this.emit({ kind: "mismatch", suspectedMediaMs, mediaTimeMs });
+    if (this.mismatchesInRow === LOST_AFTER_MISMATCHES) this.emit({ kind: "lost", mediaTimeMs });
+  }
+
   /** A throwing listener must not stop following halfway through a decision: errors are dropped. */
   private emit(event: FollowEventBody): void {
     try {
@@ -222,53 +260,4 @@ export class Follower {
       // the listener's own bug; the clock state is already consistent
     }
   }
-}
-
-/** Defaults filled in and checked; throws `RangeError` on nonsense. */
-export function followSettings(options: FollowOptions): FollowSettings {
-  const o = { ...DEFAULT_FOLLOW_OPTIONS, ...options };
-  const finite = [
-    o.lock.mediaTimeMs,
-    o.lock.atMs,
-    o.checkEveryMs,
-    o.windowMs,
-    o.deadBandMs,
-    o.agreeMs,
-    o.resumeDriftMs,
-    o.pauseCheckEveryMs,
-    o.pauseWindowMs,
-    o.warmupMs,
-  ].every(Number.isFinite);
-  const valid =
-    finite &&
-    o.windowMs >= 10_000 &&
-    o.windowMs <= 120_000 &&
-    o.checkEveryMs >= o.windowMs &&
-    o.checkEveryMs <= MAX_CHECK_EVERY_MS &&
-    o.deadBandMs >= 0 &&
-    o.agreeMs >= 0 &&
-    o.resumeDriftMs >= 0 &&
-    o.resumeDriftMs <= MAX_RESUME_DRIFT_MS &&
-    o.pauseCheckEveryMs >= 1_000 &&
-    o.pauseCheckEveryMs <= o.pauseWindowMs && // windows overlap: no audio escapes the last-speech tracking
-    o.pauseWindowMs >= 2_000 &&
-    o.pauseWindowMs <= 120_000 &&
-    o.warmupMs >= 0;
-  const verify = { ...DEFAULT_VERIFY_OPTIONS, ...o.verify };
-  // A dead-band wider than the drift band would never let a correction through.
-  if (!valid || o.windowMs < verify.minWindowMs || o.deadBandMs > verify.maxDriftMs)
-    throw new RangeError("SyncEngine.follow: invalid options (see FollowOptions)");
-  // Throws now (RangeError) rather than mid-stream on bad verify / pause options.
-  verifyLock(new Float32Array(0), [], 0, verifySettings(o, false));
-  verifyLock(new Float32Array(0), [], 0, verifySettings(o, true));
-  pauseEvidence(new Float32Array(0), [], 0, { ...o.pause, frameMs: FRAME_MS });
-  return o;
-}
-
-/** Re-check options; `wide` right after a resume (its position is a guess). */
-function verifySettings(o: FollowSettings, wide: boolean): VerifyOptions {
-  const base = { ...DEFAULT_VERIFY_OPTIONS, ...o.verify, frameMs: FRAME_MS };
-  if (!wide) return base;
-  const maxDriftMs = Math.max(base.maxDriftMs, o.resumeDriftMs);
-  return { ...base, maxDriftMs, contextMs: Math.max(base.contextMs, maxDriftMs + 30_000) };
 }
