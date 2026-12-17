@@ -42,6 +42,22 @@ export {
 } from "./fakes";
 export type { FilmPlan } from "./film";
 export {
+  FOLLOW_LOCK_ERRORS_MS,
+  type FollowBenchRow,
+  runFollowBench,
+} from "./follow-bench";
+export {
+  type FollowTrial,
+  followTimeline,
+  pausePoints,
+  pauseTimeline,
+  renderTimeline,
+  type Segment,
+  timelineEndMs,
+  truthAt,
+  worseCorrections,
+} from "./follow-trials";
+export {
   type LockBenchOptions,
   type LockBenchRow,
   type LockTrial,

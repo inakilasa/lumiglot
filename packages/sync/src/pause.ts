@@ -67,7 +67,10 @@ export function pauseEvidence(
 }
 
 /** Frame index just after the last speech run of at least `minSpeechRunMs`, if any. */
-function lastSpeechEnd(activity: Float32Array, o: PauseOptions): number | undefined {
+export function lastSpeechEnd(
+  activity: Float32Array,
+  o: Pick<PauseOptions, "frameMs" | "speechThreshold" | "minSpeechRunMs">,
+): number | undefined {
   const minRun = Math.max(1, Math.round(o.minSpeechRunMs / o.frameMs));
   let run = 0;
   for (let i = activity.length - 1; i >= 0; i--) {

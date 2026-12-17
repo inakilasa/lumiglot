@@ -167,6 +167,47 @@ Detection needs ~4 s of missed dialogue, so it lags the pause by 5–15 s depend
 scene; the freeze is retroactive, so the subtitles only show a little ahead meanwhile. Not
 modelled: people talking in the room during a pause (would delay detection, not fake it).
 
+### Follow loop (M5-T4b, `SyncEngine.follow`)
+After a lock, `follow` keeps a media clock on the heard-audio timeline (rate 1, extrapolated
+between chunks with the injected wall clock) and acts on the pure checks above:
+- **Re-check** every `checkEveryMs` (30 s, ≥ the window so two checks share no audio) on the
+  last 30 s. An offset moves the clock only if it is past the **250 ms dead-band** and the
+  previous confirmed check agreed within **400 ms** (the mean is applied). `unsure` keeps a
+  pending offset; a `mismatch` drops it and is only reported (M5-T4c confirms it with ASR or a
+  local `locate`).
+- **Pause**: `pauseEvidence` on the last 20 s every 5 s, **only while the lock is trusted**
+  (last re-check confirmed). Freeze at the end of the last speech heard (tracked across the
+  overlapping windows, so a fully silent window no longer freezes late).
+- **Resume** on ≥ 500 ms of speech (longer than the pause run: effects are short). Guess: if the
+  freeze point is inside a line with > 1.5 s left, the pause cut it → resume there; otherwise
+  the next line's start (≤ 30 s away). The next re-checks are *wide* (±10 s, context ±40 s) but
+  still need two agreeing: one wide check confirmed a wrong position in ~5 % of far-off locks
+  (2–4 of 40 per profile at 60 s / 3 min off), never two in a row at the same place.
+
+Why trust gates the pause check: with a wrong lock the cues expect speech at the wrong
+moments, `pauseEvidence` fires and the freeze moves the clock farther off. Without the gate, a
+lock 20 s off ended worse than no follow loop in 23 of 30 runs; gated, 0. Cost: a pause in
+the first ~35 s after a lock or a resume is not detected by the envelope (the clock runs on,
+as it would with no follow loop; the next re-check reports a mismatch).
+
+Benchmark (`runFollowBench`, 10 positions × 3 profiles; 130 s playing for lock errors; 50 s +
+30 s pause + 80 s for pauses; `LUMIGLOT_BENCH=1 pnpm test -- packages/sync/src/sync-engine-follow.test.ts`):
+
+| Scenario | Runs | Corrections | Worse corrections¹ | Pauses detected | Median / p90 end error | Worse than no loop² |
+|---|---|---|---|---|---|---|
+| lock right (0) | 30 | 0 | 0 | 0 | 0 / 0 ms | 0 |
+| in the dead-band (+150 ms) | 30 | 0 | 0 | 0 | 150 / 150 ms | 0 |
+| drift +400, −800, +1200 ms | 90 | 90 | 0 | 0 | 50–70 / 90–150 ms | 0 |
+| seek +5 s, −20 s; wrong lock +3 min | 90 | 0 | 0 | 0 | unchanged | 0 |
+| pause mid-line | 30 | 7 | 0 | 27 | 125–200 ms / 30 s³ | 0 |
+| pause between lines | 30 | 6 | 0 | 29 | 102–153 / 257–353 ms (one 30 s³) | 0 |
+
+¹ clock farther from the truth after the correction (by > 250 ms). ² end error > the lock
+error (+ a pause's 30 s) + 250 ms. ³ the pause came before the first confirmed re-check, so
+it was not detected (gate above): the clock ran on, as without the loop.
+Not covered yet (M5-T4c): rate drift (25 vs 23.976 fps moves ~1.2 s per 30 s and leaves the
+±1.5 s band within a minute), acting on mismatches (seeks, pauses not detected).
+
 ## Consequences (good / bad)
 - Good: tiny (≈ 300 lines of logic), no dependency, no model download, works offline and
   in a Worker/AudioWorklet; precise enough (median ~0.1 s) for subtitles once locked.

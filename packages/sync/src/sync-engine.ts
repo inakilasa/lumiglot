@@ -8,6 +8,8 @@ import {
   type LocateResult,
   type SyncPorts,
 } from "./engine-types";
+import { startFollow } from "./follow-run";
+import type { FollowOptions, FollowSession } from "./follow-types";
 import { type Checkpoint, Listener } from "./listener";
 
 type Resolved = Required<Omit<LocateOptions, "signal" | "policy" | "match">> &
@@ -68,6 +70,20 @@ export class SyncEngine {
   locate(cues: readonly Cue[], options: LocateOptions): Promise<LocateResult> {
     const o = resolveOptions(cues, options);
     return new LocateRun(this.ports, cues, o).run();
+  }
+
+  /**
+   * Keeps the film position after a lock (M5-T4b): a media clock on the heard audio, a re-check
+   * every `checkEveryMs` (offsets applied only past the dead-band when two agree), freeze on a
+   * pause and resume on speech. Mismatches are reported, never acted on (M5-T4c).
+   */
+  follow(cues: readonly Cue[], options: FollowOptions): FollowSession {
+    return startFollow(
+      this.ports.audio,
+      this.ports.clock ?? (() => performance.now()),
+      cues,
+      options,
+    );
   }
 }
 
