@@ -25,6 +25,8 @@ export function startFollow(
     corrections: follower.corrections,
     relocations: follower.relocations,
     pauses: follower.pauses,
+    rateChanges: follower.rateChanges,
+    rate: follower.rate,
   });
   const done = run(audio, clock, follower, options.signal).then(end);
   return {

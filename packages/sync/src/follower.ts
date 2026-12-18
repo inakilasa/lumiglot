@@ -12,9 +12,10 @@ import { type FollowSettings, FRAME_MS, verifySettings } from "./follow-settings
 import type { FollowEventBody } from "./follow-types";
 import { MediaClock } from "./media-clock";
 import { DEFAULT_PAUSE_OPTIONS, lastSpeechEnd, type PauseOptions, pauseEvidence } from "./pause";
+import { RateTracker, stretchActivity } from "./rate-drift";
 import { TailBuffer } from "./tail-buffer";
 import { SpeechDetector, smoothActivity } from "./vad";
-import { DEFAULT_VERIFY_OPTIONS, type Verification, verifyLock } from "./verify";
+import { type Verification, verifyLock } from "./verify";
 
 /** While paused, look for speech this often (ms of audio). */
 const ONSET_STEP_MS = 500;
@@ -49,6 +50,8 @@ export class Follower {
   /** Where the last mismatch put the film: the next re-check may confirm it (M5-T4c). */
   private suspect: Suspect | undefined;
   private mismatchesInRow = 0;
+  /** Where re-checks put the film since the clock last froze (rate drift, M5-T4d). */
+  private readonly rates = new RateTracker();
   private nextVerifyMs: number;
   private nextPauseMs: number;
   private nextOnsetMs = 0;
@@ -59,6 +62,7 @@ export class Follower {
   corrections = 0;
   relocations = 0;
   pauses = 0;
+  rateChanges = 0;
 
   constructor(
     private readonly sampleRate: number,
@@ -81,12 +85,16 @@ export class Follower {
     return this.clock?.paused ?? false;
   }
 
+  get rate(): number {
+    return this.clock?.rate ?? 1;
+  }
+
   /** Film time at wall time `nowMs`: the lock before any audio, frozen while paused. */
   mediaTimeMs(nowMs: number): number {
     const { lock } = this.o;
     if (!this.clock) return lock.mediaTimeMs + (nowMs - lock.atMs);
     if (this.clock.paused) return this.clock.mediaAt(this.heardMs);
-    return this.clock.mediaAt(this.heardMs) + (nowMs - this.wallAtLastChunk);
+    return this.clock.mediaAt(this.heardMs) + (nowMs - this.wallAtLastChunk) * this.clock.rate;
   }
 
   /** `nowMs`: wall time this chunk arrived (its last sample was heard then). */
@@ -135,12 +143,14 @@ export class Follower {
     if (speechEnd !== undefined) this.lastSpeechMs = startMs + speechEnd * FRAME_MS;
     if (!this.trusted) return false; // still track the last speech: a later freeze needs it
     const expectedMs = clock.mediaAt(startMs);
-    const evidence = pauseEvidence(activity, this.cues, expectedMs, this.pauseOptions);
+    const filmActivity = stretchActivity(activity, clock.rate);
+    const evidence = pauseEvidence(filmActivity, this.cues, expectedMs, this.pauseOptions);
     if (evidence.kind !== "paused") return false;
     // The film stopped after the last speech heard (in this window or an earlier one).
     clock.freeze(clock.mediaAt(Math.max(this.lastSpeechMs, this.usableFromMs(clock))));
     this.pending = undefined;
     this.suspect = undefined; // film time no longer runs with heard time: it cannot be moved on
+    this.rates.reset(); // nor do the observations before the pause line up with those after
     this.pauses++;
     this.scanFromMs = heard;
     this.nextOnsetMs = heard + ONSET_STEP_MS;
@@ -177,15 +187,39 @@ export class Follower {
       return;
     }
     this.nextVerifyMs = heard + this.o.checkEveryMs;
-    const activity = this.activity(this.o.windowMs);
+    // On the film's timeline: the cues are compared frame for frame at the clock's rate.
+    const activity = stretchActivity(this.activity(this.o.windowMs), clock.rate);
+    const spanMs = activity.length * FRAME_MS;
     const lockStartMs = clock.mediaAt(startMs);
-    const settings = verifySettings(this.o, this.wide);
+    const settings = verifySettings(this.o, this.wide, clock.rate);
     const verification = verifyLock(activity, this.cues, lockStartMs, settings);
     const mediaTimeMs = clock.mediaAt(heard);
     this.emit({ kind: "checked", verification, wide: this.wide, mediaTimeMs });
+    this.rates.observe(verification, lockStartMs, spanMs, (startMs + heard) / 2);
+    if (this.adjustRate(clock, heard, mediaTimeMs)) return;
     if (this.relocate(clock, activity, verification, startMs, mediaTimeMs)) return;
-    this.suspect = nextSuspect(this.suspect, verification, heard - startMs, heard);
-    this.act(clock, verification, heard - startMs, mediaTimeMs);
+    this.suspect = nextSuspect(this.suspect, verification, spanMs, heard);
+    this.act(clock, verification, spanMs, mediaTimeMs);
+  }
+
+  /**
+   * Takes the rate of the latest observations when they line up off the clock's rate (M5-T4d);
+   * the clock jumps onto the fitted line. True when it did.
+   */
+  private adjustRate(clock: MediaClock, heard: number, mediaTimeMs: number): boolean {
+    const fit = this.rates.fit(clock.rate);
+    if (!fit) return false;
+    const mediaMs = fit.mediaAt(heard);
+    clock.setRate(heard, mediaMs, fit.rate);
+    this.rateChanges++;
+    this.moved(fit.confirmed); // trusted (pause checks) only if a narrow confirm is on the line
+    this.emit({
+      kind: "rate",
+      rate: fit.rate,
+      offsetMs: mediaMs - mediaTimeMs,
+      mediaTimeMs: mediaMs,
+    });
+    return true;
   }
 
   /**
@@ -201,39 +235,40 @@ export class Follower {
   ): boolean {
     const suspect = this.suspect;
     if (!suspect || lockCheck.kind !== "mismatch") return false;
-    const suspectStartMs = suspect.mediaMs + (startMs - suspect.heardMs);
-    const narrow = verifySettings(this.o, false);
+    const suspectStartMs = suspect.mediaMs + (startMs - suspect.heardMs) * clock.rate;
+    const narrow = verifySettings(this.o, false, clock.rate);
     const check = verifyLock(activity, this.cues, suspectStartMs, narrow);
     const lockStartMs = clock.mediaAt(startMs);
     const offsetMs = relocation(lockCheck, check, lockStartMs, suspectStartMs, narrow);
     if (offsetMs === undefined) return false;
     clock.shift(offsetMs);
     this.relocations++;
-    // A fresh position: trust (pause checks) returns with the next confirmed re-check.
-    this.suspect = undefined;
-    this.pending = undefined;
-    this.wide = false;
-    this.trusted = false;
-    this.mismatchesInRow = 0;
+    this.moved(false); // a fresh position: trust returns with the next confirmed re-check
     this.emit({ kind: "relocated", offsetMs, mediaTimeMs: mediaTimeMs + offsetMs });
     return true;
   }
 
-  private get narrowDriftMs(): number {
-    return this.o.verify?.maxDriftMs ?? DEFAULT_VERIFY_OPTIONS.maxDriftMs;
+  /** The clock jumped to a new position: what was pending or suspected referred to the old one. */
+  private moved(trusted: boolean): void {
+    this.suspect = undefined;
+    this.pending = undefined;
+    this.wide = false;
+    this.trusted = trusted;
+    this.mismatchesInRow = 0;
   }
 
-  private act(clock: MediaClock, v: Verification, windowMs: number, mediaTimeMs: number): void {
+  private act(clock: MediaClock, v: Verification, spanMs: number, mediaTimeMs: number): void {
     const agreement = agreeOffset(this.pending, v, this.o);
     this.pending = agreement.pending;
     // Ambiguous: the lock no longer explains what is heard (an undetected seek leaves the
     // cues expecting speech at the wrong moments, and pause checks would freeze it farther off).
     if (v.kind === "mismatch" || (v.kind === "unsure" && v.reason === "ambiguous"))
       this.trusted = false;
-    if (v.kind === "confirmed" && Math.abs(v.offsetMs) <= this.narrowDriftMs) this.trusted = true;
+    if (v.kind === "confirmed" && Math.abs(v.offsetMs) <= verifySettings(this.o, false).maxDriftMs)
+      this.trusted = true;
     if (agreement.settled) this.wide = false;
     if (v.kind === "confirmed") this.mismatchesInRow = 0;
-    if (v.kind === "mismatch") this.onMismatch(v.mediaStartMs + windowMs, mediaTimeMs);
+    if (v.kind === "mismatch") this.onMismatch(v.mediaStartMs + spanMs, mediaTimeMs);
     if (agreement.applyMs === undefined) return;
     clock.shift(agreement.applyMs);
     this.corrections++;

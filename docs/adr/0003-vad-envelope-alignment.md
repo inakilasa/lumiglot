@@ -207,8 +207,8 @@ error (+ a pause's 30 s) + 250 ms. ³ the pause came before the first confirmed 
 it was not detected (gate above): the clock ran on, as without the loop.
 A seek during the pause (tests): +4 to +9 s is corrected by the two wide re-checks (end error
 ~100–150 ms); beyond ±10 s only mismatches remain (−17 s left vs −39 s without the loop).
-Not covered yet: rate drift (M5-T4d; 25 vs 23.976 fps moves ~1.2 s per 30 s and leaves the
-±1.5 s band within a minute).
+Rate drift (25 vs 23.976 fps moves ~1.3 s per 30 s and leaves the ±1.5 s band within a minute)
+is handled in "Rate drift (M5-T4d)" below.
 
 ### Acting on mismatches (M5-T4c)
 A mismatch only names a **suspect** (film time at the window end). The next re-check (no shared
@@ -244,6 +244,47 @@ before the second agreeing one (25 s off → 3.9 s, still better than no loop). 
 same false pause, on a seek no local check can see (2 min): +13 s on a clock already 2 min
 off. Known gap, accepted for T4c and handed to M5-T4e: only ASR or a new `locate` (on `lost`)
 can fix those.
+
+### Rate drift (M5-T4d, `fitRate`, `stretchActivity`)
+Subtitles timed for 23.976 fps on a 25 fps copy (PAL speed-up) run 4.3 % fast; the reverse
+4.1 % slow. Before T4d the loop did a sawtooth: the offset passed ±1.5 s by the second re-check
+(mismatch), the next one relocated, and so on (190 s runs, 18 runs: end error 0.9–3.1 s, `lost`
+in 3). Now:
+- Every re-check with local margin ≥ 0.1 (confirmed **or mismatch**: a drifting clock leaves
+  the narrow band within a minute) is an **observation**: the film position at the middle of
+  its window, in absolute heard/film time (independent of the clock's later shifts). The last 4
+  are kept; a freeze (pause) clears them.
+- `fitRate`: least squares on the last 4 (else the last 3) observations; it is a rate only if
+  they span ≥ 50 s, every residual is ≤ 400 ms (a rigid 30 s window on a stretched film is off
+  by up to ±0.6 s), the slope is within 5 % of 1 and ≥ 1 % off the clock's rate (a 3-point fit
+  on a steady film wanders ~0.2 %; 23.976 vs 24 fps, 0.1 %, stays with the dead-band
+  corrections), and **every step** between two observations drifts the same way by at least
+  half the fitted change. The last rule is the guard against seeks: a seek is one step between
+  flat stretches, so it never reads as a slope even when its residuals are small.
+- On a fit the clock jumps onto the fitted line and runs at its rate (`rate` event), which
+  drops the suspect and pending offset; trust (pause checks) comes on only if a confirmed
+  re-check is among the fitted observations (mismatches alone could be chance peaks). Later
+  re-checks and pause checks resample the heard activity onto the film's timeline (`stretchActivity`) so the
+  cues line up frame for frame; later fits refine the rate when it is still ≥ 1 % off.
+  The rate survives pauses and resumes.
+
+Benchmark (`runFollowBench` rate rows: 250 s from a right lock; with a 30 s pause after 100 s;
+3 profiles × 10 positions; same command as above). No follow loop: 10.5 s off (+ 30 s with
+the pause).
+
+| Scenario | Runs | Rate changes | Worse corrections¹ | Median / p90 end error | Worse than no loop² |
+|---|---|---|---|---|---|
+| film +4.3 % | 30 | 39 | 0 | 230–320 / 410–750 ms | 0 |
+| film −4.1 % | 30 | 39 | 0 | 240–430 ms / 0.76–1.24 s | 0 |
+| film +4.3 %, paused 30 s | 30 | 30 | 0 | 220–380 / 640–730 ms | 0 |
+| film −4.1 %, paused 30 s | 30 | 14 | 0 | 0.75–37 s / 40 s⁵ | 0 |
+| every rate-1 row above (lock errors, seeks, pauses) | 390 | **0** | 0 | unchanged | 2 (T4c gap) |
+
+¹ including the `rate` jumps (judged at the jump; a wrong rate would show in the end error). ⁵ the pause came before the rate was found (first fit after 95–185 s
+of audio): trust was still off, so the pause was missed (as with no loop) and the clock ran on
+beyond the local context (`lost`). Known limit: a pause in the first ~2 min of a drifting film.
+Also seen: a few runs never line up 3 observations (rigid alignment noise) and keep the
+pre-T4d sawtooth, ending ~2 s off (still far better than 10 s).
 
 ## Consequences (good / bad)
 - Good: tiny (≈ 300 lines of logic), no dependency, no model download, works offline and

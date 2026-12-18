@@ -1,6 +1,8 @@
 import { CLIPS, type ClipSpec } from "./clips";
 import {
+  driftTimeline,
   followTimeline,
+  PAL_SPEEDUP,
   pausePoints,
   pauseTimeline,
   type Segment,
@@ -9,7 +11,7 @@ import {
 } from "./follow-trials";
 import { verifyPositions } from "./verify-bench";
 
-// ADR-0003 "Follow loop" benchmark (M5-T4b, mismatches M5-T4c): SyncEngine.follow on the synthetic film.
+// ADR-0003 "Follow loop" benchmark (M5-T4b, mismatches M5-T4c, rate drift M5-T4d): SyncEngine.follow on the synthetic film.
 
 export interface FollowBenchRow {
   clip: string;
@@ -18,7 +20,9 @@ export interface FollowBenchRow {
   trials: number;
   corrections: number;
   relocations: number;
-  /** Corrections and relocations that left the clock farther from the truth: must stay 0. */
+  /** `rate` events (M5-T4d). */
+  rateChanges: number;
+  /** Corrections, relocations and rate changes that left the clock farther from the truth: must stay 0. */
   worse: number;
   pausesDetected: number;
   /** |clock − truth| at the end: median, p90, and how many ended worse than no follow loop. */
@@ -36,12 +40,20 @@ async function benchRow(
   scenario: string,
   runs: { segments: Segment[]; lockErrorMs: number; baselineMs: number }[],
 ): Promise<FollowBenchRow> {
-  const row = { corrections: 0, relocations: 0, worse: 0, pausesDetected: 0, worseThanBaseline: 0 };
+  const row = {
+    corrections: 0,
+    relocations: 0,
+    rateChanges: 0,
+    worse: 0,
+    pausesDetected: 0,
+    worseThanBaseline: 0,
+  };
   const ends: number[] = [];
   for (const run of runs) {
     const trial = await followTimeline(clip, run.segments, run.lockErrorMs);
     row.corrections += trial.end.corrections;
     row.relocations += trial.end.relocations;
+    row.rateChanges += trial.end.rateChanges;
     row.worse += worseCorrections(trial, run.segments);
     if (trial.end.pauses > 0) row.pausesDetected++;
     ends.push(Math.abs(trial.errorMs));
@@ -61,6 +73,30 @@ async function benchRow(
 export const FOLLOW_LOCK_ERRORS_MS = [0, 150, 400, -800, 1_200, 5_000, -20_000, 180_000] as const;
 /** Seeks while following (lock right): within the ±30 s context, and beyond it. */
 export const FOLLOW_SEEKS_MS = [15_000, -25_000, 120_000] as const;
+
+/** Film rates (film ms per heard ms): 23.976 fps subtitles on a 25 fps copy, and the reverse. */
+export const FOLLOW_RATES = [PAL_SPEEDUP, 1 / PAL_SPEEDUP] as const;
+
+/** Rate rows: 250 s playing at a film rate from a right lock; then the same with a 30 s pause. */
+async function rateRows(clip: ClipSpec, trials: number): Promise<FollowBenchRow[]> {
+  const rows: FollowBenchRow[] = [];
+  for (const rate of FOLLOW_RATES) {
+    const label = `${rate > 1 ? "+" : ""}${((rate - 1) * 100).toFixed(1)} %`;
+    const runs = verifyPositions(trials).map((startMs) => ({
+      segments: driftTimeline(startMs, rate),
+      lockErrorMs: 0,
+      baselineMs: Math.abs(rate - 1) * 250_000,
+    }));
+    rows.push(await benchRow(clip, `rate ${label}`, runs));
+    const paused = pausePoints(trials).gap.map((atMs) => ({
+      segments: driftTimeline(atMs - 100_000, rate, 30_000),
+      lockErrorMs: 0,
+      baselineMs: Math.abs(rate - 1) * 250_000 + 30_000,
+    }));
+    rows.push(await benchRow(clip, `rate ${label} + pause`, paused));
+  }
+  return rows;
+}
 
 /** Lock-error rows (130 s playing), seek rows (70 s + 100 s), then pause rows (30 s pause), `trials` positions each. */
 export async function runFollowBench(trials = 10): Promise<FollowBenchRow[]> {
@@ -91,6 +127,7 @@ export async function runFollowBench(trials = 10): Promise<FollowBenchRow[]> {
       }));
       rows.push(await benchRow(clip, `pause ${name}`, runs));
     }
+    rows.push(...(await rateRows(clip, trials)));
   }
   return rows;
 }
