@@ -122,7 +122,7 @@ describe("SyncEngine.follow: lost and trust (M5-T4c)", () => {
   );
 
   it.each(grid([-20_000, 5_000]))(
-    "%s, lock off by %i ms at %i: a jump resets the count (no `lost`)",
+    "%s, lock off by %i ms at %i: found by a jump, never reported lost",
     async (_, lockErrorMs, startMs, clip) => {
       const segments: Segment[] = [{ play: startMs, ms: 250_000 }];
       const trial = await followTimeline(clip, segments, lockErrorMs);
@@ -132,9 +132,9 @@ describe("SyncEngine.follow: lost and trust (M5-T4c)", () => {
     60_000,
   );
 
-  it.each(grid([0, 0, 0, 0]))(
-    "%s, lock off by %i ms, from %i: a seek of +2 min no local check sees: no false pause",
-    async (_, _lockErrorMs, startMs, clip) => {
+  it.each(CLIPS.flatMap((clip) => verifyPositions(4).map((at) => [clip.id, at, clip] as const)))(
+    "%s, from %i: a seek of +2 min no local check sees: no false pause, never moved",
+    async (_, startMs, clip) => {
       // Ambiguous re-checks withdraw trust; before, quiet-room at 45 s froze the clock (+19 s).
       const segments = seekTimeline(startMs, 120_000);
       const trial = await followTimeline(clip, segments, 0);

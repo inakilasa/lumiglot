@@ -242,7 +242,8 @@ Benchmark (`runFollowBench` with seek rows: 70 s playing, a seek, 100 s playing;
 the clock, the resume guess landed 3.9 s off, and one wide re-check confirmed it; the run ended
 before the second agreeing one (25 s off → 3.9 s, still better than no loop). ⁴ the
 same false pause, on a seek no local check can see (2 min): +13 s on a clock already 2 min
-off. Only ASR or a new `locate` (M5-T4e, on `lost`) can fix those.
+off. Known gap, accepted for T4c and handed to M5-T4e: only ASR or a new `locate` (on `lost`)
+can fix those.
 
 ## Consequences (good / bad)
 - Good: tiny (≈ 300 lines of logic), no dependency, no model download, works offline and
