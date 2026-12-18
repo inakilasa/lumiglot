@@ -25,7 +25,12 @@ export {
   type Agreement,
   type AgreementOptions,
   agreeOffset,
+  LOST_AFTER_MISMATCHES,
+  nextSuspect,
+  relocation,
   resumeMediaMs,
+  SUSPECT_MAX_AGE,
+  type Suspect,
   speechOnset,
 } from "./follow-policy";
 export {

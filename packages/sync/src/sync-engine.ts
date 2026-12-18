@@ -75,7 +75,8 @@ export class SyncEngine {
   /**
    * Keeps the film position after a lock (M5-T4b): a media clock on the heard audio, a re-check
    * every `checkEveryMs` (offsets applied only past the dead-band when two agree), freeze on a
-   * pause and resume on speech. Mismatches are reported, never acted on (M5-T4c).
+   * pause and resume on speech. A mismatch moves the clock only once the next re-check confirms
+   * that position (M5-T4c); repeated mismatches report `lost`.
    */
   follow(cues: readonly Cue[], options: FollowOptions): FollowSession {
     return startFollow(

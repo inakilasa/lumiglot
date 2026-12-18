@@ -207,8 +207,43 @@ error (+ a pause's 30 s) + 250 ms. ³ the pause came before the first confirmed 
 it was not detected (gate above): the clock ran on, as without the loop.
 A seek during the pause (tests): +4 to +9 s is corrected by the two wide re-checks (end error
 ~100–150 ms); beyond ±10 s only mismatches remain (−17 s left vs −39 s without the loop).
-Not covered yet (M5-T4c): rate drift (25 vs 23.976 fps moves ~1.2 s per 30 s and leaves the
-±1.5 s band within a minute), acting on mismatches (seeks, pauses not detected).
+Not covered yet: rate drift (M5-T4d; 25 vs 23.976 fps moves ~1.2 s per 30 s and leaves the
+±1.5 s band within a minute).
+
+### Acting on mismatches (M5-T4c)
+A mismatch only names a **suspect** (film time at the window end). The next re-check (no shared
+audio) jumps the clock there only if, on that window, (a) the check around the lock is itself a
+mismatch at the suspect (±1.5 s) with the **full confirm margin (0.2)** and (b) a narrow
+`verifyLock` centred on the suspect confirms (offset ≤ 1.5 s, margin ≥ 0.2). An unsure check
+keeps the suspect once, a confirm clears it. After a jump, trust (pause checks) waits for the
+next confirmed re-check. **Three mismatches without a confirm** raise `lost` once: the clock
+runs on unchanged and the app should re-run `locate` (ASR in M5-T4e). An **ambiguous** re-check
+now also withdraws trust: after an undetected seek the cues expect speech at the wrong moments
+and pause checks froze the clock farther off (seek +120 s: 11 of 30 runs worse than no loop
+before, 2 after).
+First rule tried (suspect confirmed, lock not confirmed): 1 wrong jump in 30 far seeks (two
+weak mismatches, margins 0.09 and 0.17, agreed on a chance peak 22 s off while the truth was
+2 min away); requiring (a) removed it.
+
+Benchmark (`runFollowBench` with seek rows: 70 s playing, a seek, 100 s playing; 3 profiles ×
+10 positions; same command as above):
+
+| Scenario | Runs | Jumps | Worse jumps/corrections¹ | Median / p90 end error | Worse than no loop² |
+|---|---|---|---|---|---|
+| lock right, dead-band, drift (as above) | 150 | 0 | 0 | unchanged | 0 |
+| lock +5 s, −20 s | 60 | 60 | 0 | 60–80 / 140–160 ms | 0 |
+| lock +3 min (beyond the ±30 s context) | 30 | 0 | 0 | unchanged (`lost` in most longer runs) | 0 |
+| seek +15 s while following | 30 | 30 | 0 | 80–130 / 180–260 ms | 0 |
+| seek −25 s while following | 30 | 27 | 0 | 100–130 ms / 3.9 s³ | 0 |
+| seek +2 min while following | 30 | 0 | 0 | 120 / 134 s | 2⁴ |
+| pauses (as above) | 60 | 1 | 0 | unchanged | 0 |
+
+³ the same position in two profiles: a false pause right after the seek (trust still on) froze
+the clock, the resume guess landed 3.9 s off, and one wide re-check confirmed it; the run ended
+before the second agreeing one (25 s off → 3.9 s, still better than no loop). ⁴ the
+same false pause, on a seek no local check can see (2 min): +13 s on a clock already 2 min
+off. Known gap, accepted for T4c and handed to M5-T4e: only ASR or a new `locate` (on `lost`)
+can fix those.
 
 ## Consequences (good / bad)
 - Good: tiny (≈ 300 lines of logic), no dependency, no model download, works offline and

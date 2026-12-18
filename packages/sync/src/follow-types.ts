@@ -57,9 +57,19 @@ export type FollowEventBody =
   | { kind: "corrected"; offsetMs: number; mediaTimeMs: number }
   /**
    * The envelope prefers another position (`suspectedMediaMs`, film time at `heardMs`). A hint
-   * only: the lock does not move (M5-T4c confirms it with ASR or a local `locate`).
+   * only: the clock moves there only if the next re-check confirms it (`relocated`).
    */
   | { kind: "mismatch"; suspectedMediaMs: number; mediaTimeMs: number }
+  /**
+   * The next re-check confirmed the suspect, not the lock: the clock jumped by `offsetMs`. That
+   * re-check emits no `mismatch` (and does not count toward `lost`), and it resets the count.
+   */
+  | { kind: "relocated"; offsetMs: number; mediaTimeMs: number }
+  /**
+   * Mismatches kept coming without a confirm (an undetected seek or pause, or a lock off by more
+   * than the local context): the clock runs on unchanged; run `locate` again to find the film.
+   */
+  | { kind: "lost"; mediaTimeMs: number }
   /** Expected dialogue was not heard: the clock is frozen at `mediaTimeMs`. */
   | { kind: "paused"; mediaTimeMs: number }
   /** Speech again: the clock runs again (from a guess a later re-check refines). */
@@ -72,6 +82,8 @@ export interface FollowEnd {
   /** Film time on the clock when following stopped. */
   mediaTimeMs: number;
   corrections: number;
+  /** Jumps to a confirmed suspect (`relocated` events). */
+  relocations: number;
   pauses: number;
 }
 

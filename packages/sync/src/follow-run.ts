@@ -1,7 +1,8 @@
 import type { Cue } from "@lumiglot/core";
 import type { AudioSource } from "./engine-types";
+import { followSettings } from "./follow-settings";
 import type { FollowEnd, FollowOptions, FollowSession } from "./follow-types";
-import { Follower, followSettings } from "./follower";
+import { Follower } from "./follower";
 
 type Event = { kind: "chunk"; chunk: IteratorResult<Float32Array> } | { kind: "abort" };
 
@@ -22,6 +23,7 @@ export function startFollow(
     heardMs: follower.heardMs,
     mediaTimeMs: follower.mediaTimeMs(clock()),
     corrections: follower.corrections,
+    relocations: follower.relocations,
     pauses: follower.pauses,
   });
   const done = run(audio, clock, follower, options.signal).then(end);

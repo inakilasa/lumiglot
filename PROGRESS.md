@@ -2,15 +2,15 @@
 
 ## Current
 - Milestone: M5 (M0–M4 done except M3-T8 HUMAN; see docs/CHANGELOG-MILESTONES.md)
-- Next task: M5-T4c (follow: act on mismatches with ASR / local locate + rate drift); M5-T4b split 2026-12-17
-- Branch: m5/t4b-follow-loop (PR open)
+- Next task: M5-T4d (follow: rate drift); M5-T4c split 2026-12-17 into T4c (mismatches, done) / T4d (rate drift) / T4e (ASR in follow + `lost`)
+- Branch: m5/t4c-follow-mismatch-rate (PR open)
 
 ## Last session (max 5 bullets)
-- `SyncEngine.follow(cues, { lock: { mediaTimeMs, atMs }, onEvent })` → `FollowSession` (`mediaTimeMs()`, `paused`, `done`). Media clock on the heard-audio timeline (`MediaClock`), extrapolated with the injected clock between chunks; abort resolves `stopped`.
-- Re-check every 30 s on the last 30 s: offset applied only past 250 ms and when two consecutive confirmed checks agree within 400 ms (mean). Mismatch = `mismatch` event only, drops the pending offset.
-- Pause check every 5 s on 20 s, only while the lock is trusted (last re-check confirmed): without the gate a −20 s wrong lock froze the clock further off (23/30 worse than no loop). Freeze at the last speech heard (tracked across windows).
-- Resume on ≥ 500 ms speech: at the freeze point if it cut a line (> 1.5 s left), else the next line's start; then wide re-checks (±10 s) that still need two agreeing (one wide check is wrong ~5 % on far locks).
-- Bench (ADR-0003 "Follow loop", 300 runs): 0 worse corrections, 0 runs worse than no loop; drift ends at 50–70 ms median; pauses detected 56/60, end median 100–200 ms.
+- Mismatch → `Suspect` (film time at the window end). The next re-check jumps the clock (`relocated`) only if its lock check is a mismatch at the suspect with margin ≥ 0.2 and a narrow `verifyLock` around the suspect confirms (`relocation`, pure). Unsure keeps the suspect once; confirm/freeze/resume clear it.
+- 3 mismatches without a confirm or jump → `lost` once (clock unchanged; the app should re-run `locate`). `FollowEnd.relocations` added.
+- An `ambiguous` re-check now withdraws pause trust: an undetected seek of 2 min made false pauses in 11/30 runs, now 2/30 (the ones before the first post-seek re-check; known gap → T4e).
+- Bench (ADR-0003 "Acting on mismatches", 390 runs): 0 worse jumps/corrections; lock ±5/−20 s and seek +15 s: 100 % found, median 60–130 ms; seek −25 s: 27/30.
+- `followSettings`/`verifySettings` moved to `follow-settings.ts` (follower.ts stays < 300 lines).
 
 ## Blockers (needs human)
 
@@ -31,8 +31,8 @@
 - At the end of development: rotate the TMDB token and OpenSubtitles API key (pasted in chat).
 
 ## Notes for next session (max 5 bullets)
-- M5-T4c: `FollowEvent.mismatch` carries `suspectedMediaMs` at `heardMs`; confirm with ASR (`answerAsr` with starts = lock vs suspected, decoys as in locate) or a narrowed `locate`; then `MediaClock.resume`/re-anchor. Trust (pause gate) returns only after a confirmed re-check.
-- M5-T4c rate drift: 25 vs 23.976 fps = ~1.2 s per 30 s, leaves the ±1.5 s band within a minute: estimate the rate from 2–3 applied offsets (MediaClock is rate 1 today) or shorten the cadence while offsets keep growing.
+- M5-T4d rate drift: 25 vs 23.976 fps = ~1.2 s per 30 s, leaves the ±1.5 s band within a minute: estimate the rate from 2–3 applied offsets (`MediaClock` is rate 1 today) or shorten the cadence while offsets keep growing. Watch the jump rule: a fast-drifting clock must not look like a suspect.
+- M5-T4e: `answerAsr` with starts = lock vs suspect (decoys as in locate) instead of waiting for the next re-check; on `lost`, narrowed `locate`. Async in `Follower` (synchronous today): one transcription at a time, abort on stop.
 - M5-T6 CSP: `'wasm-unsafe-eval'`, `env.useWasmCache = false` (avoid blob: scripts), self-host pinned model files + ort WASM (no huggingface.co in connect-src), lazy `import()`, keep out of Workbox precache. GitHub Pages has no COOP/COEP → 1 thread (~2× slower).
 - Lemmatizer bug: "changed" → "chang"; fix with failing test first. Review uses the surface form as lemma (switch to `isLikelyUnknown` + `lexemeMap`). Gaps: false friends surface-only; tense patterns miss "I'd finished", "would've".
 - Project agents only load when the session starts in the repo; otherwise run their prompt via general-purpose.
