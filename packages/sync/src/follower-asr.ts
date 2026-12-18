@@ -19,6 +19,8 @@ import type { Verification } from "./verify";
 
 /** Stop asking a transcriber that failed this many times in a row (as `locate` does). */
 const MAX_ASR_ERRORS = 3;
+/** Re-checks a refuted resume may wait through for evidence before the doubt lapses. */
+const DOUBT_CHECKS = 2;
 /** A transcription still running after this much audio (ms) is abandoned: decide without it. */
 const ASR_STALE_MS = 20_000;
 
@@ -43,9 +45,10 @@ export class AsrFollower extends Follower {
   /**
    * Clock version when ASR refuted a resume (neither the guess nor "never paused" fits): words
    * not in the subtitles (people in the room) refute too, so the pause is undone only if the
-   * next re-check does not confirm the clock either.
+   * next re-check does not confirm the clock either (silent or short re-checks wait, at most
+   * `DOUBT_CHECKS` of them; a freeze or a jump ends the doubt).
    */
-  private doubtedResume: number | undefined;
+  private doubt: { version: number; checksLeft: number } | undefined;
   asrCalls = 0;
   asrErrors = 0;
   unpauses = 0;
@@ -110,7 +113,7 @@ export class AsrFollower extends Follower {
 
   protected override verify(clock: MediaClock, heard: number): Verification | undefined {
     const verification = super.verify(clock, heard);
-    if (verification && this.doubtedResume !== undefined) this.settleDoubt(clock, verification);
+    if (verification && this.doubt) this.settleDoubt(clock, verification, this.doubt);
     const suspect = this.suspect;
     // A mismatch of this very re-check (an older suspect was already asked about).
     if (suspect && suspect.age === 0 && suspect.heardMs === heard)
@@ -119,11 +122,17 @@ export class AsrFollower extends Follower {
   }
 
   /** A confirm keeps the doubted resume; a mismatch or an ambiguous check undoes the pause. */
-  private settleDoubt(clock: MediaClock, v: Verification): void {
-    if (v.kind === "unsure" && v.reason !== "ambiguous") return; // no evidence: keep doubting
-    const doubted = this.doubtedResume;
-    this.doubtedResume = undefined;
-    if (v.kind === "confirmed" || clock.paused || clock.version !== doubted) return;
+  private settleDoubt(
+    clock: MediaClock,
+    v: Verification,
+    doubt: { version: number; checksLeft: number },
+  ): void {
+    const evidence = v.kind !== "unsure" || v.reason === "ambiguous";
+    doubt.checksLeft--;
+    if (!evidence && doubt.checksLeft > 0) return; // silent or short: keep doubting
+    this.doubt = undefined;
+    if (!evidence || v.kind === "confirmed") return;
+    if (clock.paused || clock.version !== doubt.version) return;
     this.unpause(clock, true);
   }
 
@@ -177,6 +186,11 @@ export class AsrFollower extends Follower {
     const asrMs = this.o.asrWindowMs;
     const pcm = this.canAsk ? this.pcmWindow(startMs, startMs + asrMs) : undefined;
     if (!pcm) return false;
+    if (this.inFlight) {
+      // Abandoned after `ASR_STALE_MS`: a hung transcriber counts as failing, and stops being asked.
+      this.asrErrors++;
+      this.errorsInRow++;
+    }
     const filmWindowMs = asrMs * clock.rate;
     const base = hypothesisQuestion(pcm, startMs + asrMs, filmWindowMs, starts, this.filmEndMs);
     const question = { ...base, check, round, version: clock.version };
@@ -193,12 +207,13 @@ export class AsrFollower extends Follower {
     const from = Math.round(fromMs * rate);
     const to = Math.round(toMs * rate);
     if (from < 0 || to > total || total - from > this.pcm.capacity) return undefined;
-    return this.pcm.tail(total - from).subarray(0, to - from);
+    return this.pcm.tail(total - from).slice(0, to - from); // a copy: the question holds only its window
   }
 
   /**
    * The suspect, strongly or in two disjoint windows → relocate now; the lock, strongly → the
-   * mismatch was a chance peak (suspect dropped, not counted toward `lost`).
+   * mismatch was a chance peak: counts as a confirm (suspect dropped, mismatch count reset).
+   * The suspect still counts while an unsure re-check keeps it (it is then an aged copy).
    */
   private onSuspectAnswer(
     clock: MediaClock,
@@ -206,7 +221,9 @@ export class AsrFollower extends Follower {
     verdict: HypothesisVerdict,
   ): void {
     const suspect = this.askedSuspect;
-    if (!suspect || suspect !== this.suspect || verdict.kind !== "pick") return;
+    const current = this.suspect;
+    const same = current?.heardMs === suspect?.heardMs && current?.mediaMs === suspect?.mediaMs;
+    if (!suspect || !current || !same || verdict.kind !== "pick") return;
     if (verdict.index === 0) {
       if (!strongPick(verdict)) return;
       this.suspect = undefined;
@@ -225,7 +242,8 @@ export class AsrFollower extends Follower {
 
   /** "Never paused" fits → undo the pause; neither fits → undo it unless the next re-check confirms. */
   private onResumeAnswer(clock: MediaClock, verdict: HypothesisVerdict): void {
-    if (verdict.kind === "refuted") this.doubtedResume = clock.version;
+    if (verdict.kind === "refuted")
+      this.doubt = { version: clock.version, checksLeft: DOUBT_CHECKS };
     if (verdict.kind === "pick" && verdict.index === 1) this.unpause(clock, false);
   }
 
@@ -239,11 +257,12 @@ export class AsrFollower extends Follower {
     clock.shift(offsetMs);
     this.unpauses++;
     const suspect = this.suspect; // in film time: still where the last mismatch put the film
+    const reported = this.mismatchesInRow >= LOST_AFTER_MISMATCHES; // this run of mismatches
     this.moved(false);
     this.suspect = suspect;
     this.emit({ kind: "unpaused", offsetMs, mediaTimeMs: mediaTimeMs + offsetMs });
-    if (!lost) return;
-    this.mismatchesInRow = LOST_AFTER_MISMATCHES; // reported once, until a confirm or a jump
-    this.emit({ kind: "lost", mediaTimeMs: mediaTimeMs + offsetMs });
+    // `lost` once per run of mismatches: the re-check that settled the doubt may have raised it.
+    if (lost || reported) this.mismatchesInRow = LOST_AFTER_MISMATCHES;
+    if (lost && !reported) this.emit({ kind: "lost", mediaTimeMs: mediaTimeMs + offsetMs });
   }
 }

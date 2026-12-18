@@ -290,7 +290,7 @@ pre-T4d sawtooth, ending ~2 s off (still far better than 10 s).
 ### ASR in the follow loop (M5-T4e, `AsrFollower`, `judgeHypotheses`)
 With a `Transcriber` port and `FollowOptions.language`, the follow loop asks ASR (8 s windows,
 one transcription at a time, aborted on stop; abandoned and aborted if still running after 20 s
-of audio; not called again after 3 errors in a row). It never asks "where is the film?", only
+of audio when the next question comes; not called again after 3 errors or abandonments in a row). It never asks "where is the film?", only
 which of **two positions the loop already names** the words belong to, scored together with 24
 decoys spread over the film (ADR-0004 "Engine safeguards"): a pick needs ≥ 3 different words,
 score ≥ 0.5 and 0.2 ahead of the other position and every decoy; **refuted** = ≥ 3 different
@@ -299,13 +299,14 @@ window + 4 s share cue words and are not asked (the envelope resolves those).
 - **Suspects**: on a mismatch, lock vs suspect on the last 8 s. Suspect with score ≥ 0.8 →
   relocate at once (`relocated`, `via: "asr"`); a weaker suspect pick asks the disjoint 8 s
   before it, and relocates only if that one picks the suspect too. Lock with score ≥ 0.8 → the
-  mismatch was a chance peak: suspect dropped, not counted toward `lost`. The envelope rules of
+  mismatch was a chance peak: counts as a confirm (suspect dropped, mismatch count reset). The envelope rules of
   T4c still run alongside.
 - **Resumes**: once 8 s of speech after a resume are heard, the resume guess vs "the film never
   paused" (the clock before the freeze, run on). "Never paused" → `unpaused`: the clock goes
   back to exactly what it would show without the pause (so never worse than no follow loop).
   **Refuted** (neither fits) → the pause is undone only if the next re-check does not confirm
-  the clock either (mismatch or ambiguous), then `lost`: an "other scene" transcriber (words not
+  the clock either (mismatch or ambiguous; up to 2 silent or short re-checks wait, a freeze or
+  jump ends the doubt), then `lost`: an "other scene" transcriber (words not
   in the subtitles, like people talking in the room) refuted 49 of 60 real pauses before this
   rule and undid them; with it, 0.
 

@@ -9,6 +9,7 @@ import { AsrFollower } from "./follower-asr";
 type Event =
   | { kind: "chunk"; chunk: IteratorResult<Float32Array> }
   | { kind: "asr"; question: FollowAsrQuestion; outcome: AsrOutcome }
+  | { kind: "failed"; error: unknown }
   | { kind: "abort" };
 
 export interface FollowPorts {
@@ -67,7 +68,47 @@ function transcription(transcriber: Transcriber, language: string): Transcribe {
     }));
 }
 
-const never = new Promise<Event>(() => undefined);
+/**
+ * Events of one run (chunks, transcriptions, abort) in arrival order. Each source settles into
+ * it once, so a long session never piles reactions onto a promise that stays pending (a hung
+ * transcription, the abort signal).
+ */
+class EventQueue {
+  private readonly events: Event[] = [];
+  private wake: (() => void) | undefined;
+
+  push(event: Event): void {
+    this.events.push(event);
+    this.wake?.();
+  }
+
+  async next(): Promise<Event> {
+    while (this.events.length === 0) await new Promise<void>((resolve) => (this.wake = resolve));
+    this.wake = undefined;
+    return this.events.shift() as Event;
+  }
+}
+
+/** Asks the transcriber one question at a time; a newer question aborts an abandoned one. */
+class AsrCalls {
+  private stop: AbortController | undefined;
+
+  constructor(
+    private readonly transcribe: Transcribe | undefined,
+    private readonly queue: EventQueue,
+  ) {}
+
+  start(question: FollowAsrQuestion | undefined): void {
+    if (!question || !this.transcribe) return;
+    this.stop?.abort(); // an abandoned (stale) transcription stops before the next one starts
+    this.stop = new AbortController();
+    this.transcribe(question, this.stop.signal).then((event) => this.queue.push(event));
+  }
+
+  abort(): void {
+    this.stop?.abort();
+  }
+}
 
 async function run(
   audio: AudioSource,
@@ -78,49 +119,38 @@ async function run(
 ): Promise<FollowEnd["reason"]> {
   if (signal?.aborted) return "stopped";
   const stop = new AbortController();
-  const aborted = abortEvent(signal);
+  const queue = new EventQueue();
+  const asr = new AsrCalls(transcribe, queue);
+  const onAbort = () => queue.push({ kind: "abort" });
+  signal?.addEventListener("abort", onAbort, { once: true });
   let chunks: AsyncIterator<Float32Array> | undefined;
   let next: Promise<IteratorResult<Float32Array>> | undefined;
-  let asr: Promise<Event> = never; // one transcription at a time
-  let asrStop: AbortController | undefined;
   try {
     chunks = audio.stream(stop.signal)[Symbol.asyncIterator]();
     for (;;) {
-      next ??= chunks.next();
-      const chunk = next.then((c): Event => ({ kind: "chunk", chunk: c }));
-      const event = await Promise.race([chunk, asr, aborted.event]);
+      if (!next) {
+        next = chunks.next();
+        next.then(
+          (chunk) => queue.push({ kind: "chunk", chunk }),
+          (error: unknown) => queue.push({ kind: "failed", error }),
+        );
+      }
+      const event = await queue.next();
       if (event.kind === "abort" || signal?.aborted) return "stopped";
-      if (event.kind === "asr") {
-        asr = never;
-        follower.answer(event.question, event.outcome);
-      } else {
+      if (event.kind === "failed") throw event.error; // the source failed: `done` rejects
+      if (event.kind === "asr") follower.answer(event.question, event.outcome);
+      else {
         next = undefined;
         if (event.chunk.done) return "ended";
         follower.push(event.chunk.value, clock());
       }
-      const question = follower.takeQuestion();
-      if (!question || !transcribe) continue;
-      asrStop?.abort(); // an abandoned (stale) transcription stops before the next one starts
-      asrStop = new AbortController();
-      asr = transcribe(question, asrStop.signal);
+      asr.start(follower.takeQuestion());
     }
   } finally {
-    aborted.dispose();
+    signal?.removeEventListener("abort", onAbort);
     stop.abort(); // the mic stops now, and a running transcription
-    asrStop?.abort();
+    asr.abort();
     next?.catch(() => undefined); // a source may reject its pending read on abort
     chunks?.return?.().catch(() => undefined);
   }
-}
-
-function abortEvent(signal: AbortSignal | undefined): {
-  event: Promise<Event>;
-  dispose: () => void;
-} {
-  let onAbort: () => void = () => undefined;
-  const event = new Promise<Event>((resolve) => {
-    onAbort = () => resolve({ kind: "abort" });
-    signal?.addEventListener("abort", onAbort, { once: true });
-  });
-  return { event, dispose: () => signal?.removeEventListener("abort", onAbort) };
 }
