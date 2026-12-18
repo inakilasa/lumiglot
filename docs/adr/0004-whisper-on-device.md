@@ -152,6 +152,9 @@ landing together with a lock (still rejects), and the wall-clock budget (a timer
 mic or a hung transcriber cannot keep it listening). Real Whisper output will be noisier than these fakes; the device run
 (below) should also log how often rules 1–3 reject a pick that was right.
 
+Follow loop (M5-T4e): the same decoys and thresholds decide between two positions the loop
+already names (lock vs suspect, resume guess vs "never paused"); ADR-0003 "ASR in the follow loop".
+
 ### WebGPU
 No GPU in the agent environment. Headless Chromium with SwiftShader (CPU-emulated WebGPU) gets an
 adapter and runs the WebGPU path end to end: `tiny-webgpu` (encoder fp32 + decoder q4) loads

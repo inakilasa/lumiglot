@@ -1,6 +1,5 @@
 import { degrade, film } from "./engine-trials";
-import { type Answer, spokenText } from "./fakes";
-import type { Segment } from "./follow-trials";
+import { spokenText } from "./fakes";
 
 // Fake transcribers for the follow loop (M5-T4e): what Whisper "hears" in a window of a
 // timeline (plays, seeks and pauses), from the words really spoken there. No model anywhere.
@@ -20,25 +19,3 @@ export const FOLLOW_TRANSCRIBERS = {
 } satisfies Record<string, FilmWords>;
 
 export type FollowTranscriberName = keyof typeof FOLLOW_TRANSCRIBERS;
-
-/**
- * An `Answer` for `fakeTranscriber(audio, 0, …)` over a timeline: the heard window is mapped
- * through each `play` segment to film time; pauses add nothing.
- */
-export function timelineAnswer(segments: readonly Segment[], words: FilmWords): Answer {
-  return (window) => {
-    if (!window) return "";
-    const parts: string[] = [];
-    let at = 0;
-    for (const s of segments) {
-      const from = Math.max(at, window.fromMs);
-      const to = Math.min(at + s.ms, window.toMs);
-      if ("play" in s && to > from) {
-        const rate = s.rate ?? 1;
-        parts.push(words(s.play + (from - at) * rate, s.play + (to - at) * rate));
-      }
-      at += s.ms;
-    }
-    return parts.filter((p) => p.length > 0).join(" ");
-  };
-}

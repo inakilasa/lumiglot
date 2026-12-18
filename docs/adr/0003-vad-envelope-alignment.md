@@ -243,7 +243,8 @@ the clock, the resume guess landed 3.9 s off, and one wide re-check confirmed it
 before the second agreeing one (25 s off → 3.9 s, still better than no loop). ⁴ the
 same false pause, on a seek no local check can see (2 min): +13 s on a clock already 2 min
 off. Known gap, accepted for T4c and handed to M5-T4e: only ASR or a new `locate` (on `lost`)
-can fix those.
+can fix those. Closed in M5-T4e when a transcriber hears words ("ASR in the follow loop"
+below): such a false pause is undone.
 
 ### Rate drift (M5-T4d, `fitRate`, `stretchActivity`)
 Subtitles timed for 23.976 fps on a 25 fps copy (PAL speed-up) run 4.3 % fast; the reverse
@@ -285,6 +286,60 @@ of audio): trust was still off, so the pause was missed (as with no loop) and th
 beyond the local context (`lost`). Known limit: a pause in the first ~2 min of a drifting film.
 Also seen: a few runs never line up 3 observations (rigid alignment noise) and keep the
 pre-T4d sawtooth, ending ~2 s off (still far better than 10 s).
+
+### ASR in the follow loop (M5-T4e, `AsrFollower`, `judgeHypotheses`)
+With a `Transcriber` port and `FollowOptions.language`, the follow loop asks ASR (8 s windows,
+one transcription at a time, aborted on stop; abandoned and aborted if still running after 20 s
+of audio; not called again after 3 errors in a row). It never asks "where is the film?", only
+which of **two positions the loop already names** the words belong to, scored together with 24
+decoys spread over the film (ADR-0004 "Engine safeguards"): a pick needs ≥ 3 different words,
+score ≥ 0.5 and 0.2 ahead of the other position and every decoy; **refuted** = ≥ 3 different
+words and neither position reaches 0.5; anything else abstains. Positions closer than the
+window + 4 s share cue words and are not asked (the envelope resolves those).
+- **Suspects**: on a mismatch, lock vs suspect on the last 8 s. Suspect with score ≥ 0.8 →
+  relocate at once (`relocated`, `via: "asr"`); a weaker suspect pick asks the disjoint 8 s
+  before it, and relocates only if that one picks the suspect too. Lock with score ≥ 0.8 → the
+  mismatch was a chance peak: suspect dropped, not counted toward `lost`. The envelope rules of
+  T4c still run alongside.
+- **Resumes**: once 8 s of speech after a resume are heard, the resume guess vs "the film never
+  paused" (the clock before the freeze, run on). "Never paused" → `unpaused`: the clock goes
+  back to exactly what it would show without the pause (so never worse than no follow loop).
+  **Refuted** (neither fits) → the pause is undone only if the next re-check does not confirm
+  the clock either (mismatch or ambiguous), then `lost`: an "other scene" transcriber (words not
+  in the subtitles, like people talking in the room) refuted 49 of 60 real pauses before this
+  rule and undid them; with it, 0.
+
+Why the T4c gap is a resume question, not a pause question: after an undetected far seek the
+new position opens with silence where the lock expected speech; the last speech heard is from
+*before* the seek, so it matches the lock and ASR on it proves nothing. The words heard after
+the resume do not fit the resume guess.
+
+Benchmark (`runFollowBench(10, words)`, all rows of the tables above, 510 runs per transcriber;
+fake transcribers `FOLLOW_TRANSCRIBERS`: perfect, degraded = every 3rd word wrong and every 5th
+dropped, other scene = the words 10 min later, looping = "you you you you";
+`LUMIGLOT_BENCH=1 pnpm test -- packages/sync/src/sync-engine-follow-asr.test.ts`):
+
+| Transcriber | ASR calls | Relocations via ASR | Worse corrections¹ | Unpauses (farther than the guess⁶) | Real pauses undone | Worse than no loop² |
+|---|---|---|---|---|---|---|
+| none (T4d) | 0 | – | 0 | – | – | 2 (seek +2 min) |
+| perfect | 287 | 82 | 0 | 11 (1) | 0 of 120 | **0** |
+| degraded | 309 | 75 | 0 | 11 (1) | 0 of 120 | **0** |
+| other scene | 297 | 0 | 0 | 11 (1) | 0 of 120 | **0** |
+| looping | 296 | 0 | 0 | 0 | 0 of 120 | 2 (abstains: as without ASR) |
+
+Rows that change (median end error; the others are as in the tables above):
+- lock −20 s: relocated by ASR at the first mismatch in 25 of 30 runs (perfect, degraded), one
+  re-check (30 s) earlier than the envelope; end error 20–100 ms (60–80 without ASR).
+- seek +15 s: 8 false pauses right after the seek undone, relocated by ASR in 27–29 of 30;
+  seek −25 s: 1 undone, 17–20 relocated by ASR; end errors unchanged or slightly better.
+- seek +2 min: the 2 false pauses (T4c footnote 4) undone, end error back to the no-loop 120 s
+  (the clock cannot see a seek that far: `lost`, M5-T4f re-locates).
+- rate rows with a pause: 6–8 relocations via ASR (perfect, degraded), 0 worse.
+
+⁶ once, at seek −25 s, the resume guess was 12 s off and "never paused" 25 s off: the unpause
+was farther than the guess (not than no loop), and the mismatch named in the same re-check
+relocated the clock 0.3 s later. Not handled yet: `lost` only reports; the narrowed `locate`
+is M5-T4f. Real Whisper output (device run, ADR-0004) will abstain more often than these fakes.
 
 ## Consequences (good / bad)
 - Good: tiny (≈ 300 lines of logic), no dependency, no model download, works offline and

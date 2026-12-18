@@ -45,7 +45,6 @@ export {
   type FilmWords,
   FOLLOW_TRANSCRIBERS,
   type FollowTranscriberName,
-  timelineAnswer,
 } from "./follow-asr-fakes";
 export {
   FOLLOW_LOCK_ERRORS_MS,
@@ -64,6 +63,7 @@ export {
   renderTimeline,
   type Segment,
   seekTimeline,
+  timelineAnswer,
   timelineEndMs,
   truthAt,
   worseCorrections,
