@@ -8,6 +8,7 @@ import {
   pauseTimeline,
   runFollowBench,
   type Segment,
+  seekTimeline,
   verifyPositions,
   worseCorrections,
 } from "./testing";
@@ -94,11 +95,51 @@ describe("SyncEngine.follow: mismatches (M5-T4c)", () => {
       ];
       const trial = await followTimeline(clip, segments, 0);
       expect(worseCorrections(trial, segments)).toBe(0);
-      expect(trial.end.relocations).toBeLessThanOrEqual(1);
-      // A jump of 15 s is inside the ±30 s context: found unless the room hides it (then unchanged).
-      const end = Math.abs(trial.errorMs);
-      expect(end <= 400 || Math.abs(end - 15_000) <= 250).toBe(true);
-      if (clip === CLIPS[0]) expect(end).toBeLessThanOrEqual(400);
+      // Bench: 30 of 30 seeks of +15 s found, in every profile.
+      expect(trial.end.relocations).toBe(1);
+      expect(Math.abs(trial.errorMs)).toBeLessThanOrEqual(400);
+    },
+    60_000,
+  );
+});
+
+describe("SyncEngine.follow: lost and trust (M5-T4c)", () => {
+  it.each(CLIPS.map((clip) => [clip.id, clip] as const))(
+    "%s, lock 3 min off: `lost` exactly once per run of mismatches",
+    async (_, clip) => {
+      const segments: Segment[] = [{ play: verifyPositions(4)[1] ?? 0, ms: 250_000 }];
+      const trial = await followTimeline(clip, segments, 180_000);
+      const lostAt = kinds(trial).indexOf("lost");
+      expect(lostAt).toBeGreaterThan(0);
+      expect(kinds(trial).filter((k) => k === "lost")).toHaveLength(1);
+      const before = kinds(trial)
+        .slice(0, lostAt)
+        .filter((k) => k === "mismatch");
+      expect(before).toHaveLength(3);
+      expect(kinds(trial).slice(lostAt)).toContain("mismatch"); // later ones: no second `lost`
+    },
+    60_000,
+  );
+
+  it.each(grid([-20_000, 5_000]))(
+    "%s, lock off by %i ms at %i: a jump resets the count (no `lost`)",
+    async (_, lockErrorMs, startMs, clip) => {
+      const segments: Segment[] = [{ play: startMs, ms: 250_000 }];
+      const trial = await followTimeline(clip, segments, lockErrorMs);
+      expect(trial.end.relocations).toBe(1);
+      expect(kinds(trial)).not.toContain("lost");
+    },
+    60_000,
+  );
+
+  it.each(grid([0, 0, 0, 0]))(
+    "%s, lock off by %i ms, from %i: a seek of +2 min no local check sees: no false pause",
+    async (_, _lockErrorMs, startMs, clip) => {
+      // Ambiguous re-checks withdraw trust; before, quiet-room at 45 s froze the clock (+19 s).
+      const segments = seekTimeline(startMs, 120_000);
+      const trial = await followTimeline(clip, segments, 0);
+      expect(trial.end).toMatchObject({ pauses: 0, corrections: 0, relocations: 0 });
+      expect(trial.errorMs).toBeCloseTo(-120_000, 6);
     },
     60_000,
   );

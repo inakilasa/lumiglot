@@ -25,6 +25,7 @@ export {
   type Agreement,
   type AgreementOptions,
   agreeOffset,
+  LOST_AFTER_MISMATCHES,
   nextSuspect,
   relocation,
   resumeMediaMs,
@@ -42,7 +43,6 @@ export {
   type FollowSession,
   MAX_CHECK_EVERY_MS,
 } from "./follow-types";
-export { LOST_AFTER_MISMATCHES } from "./follower";
 export {
   alignWindowMs,
   DEFAULT_LOCK_POLICY,

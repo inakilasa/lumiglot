@@ -85,6 +85,9 @@ export interface Suspect {
   age: number;
 }
 
+/** Mismatches with no confirm or jump between before the position is reported `lost`. */
+export const LOST_AFTER_MISMATCHES = 3;
+
 /** An unsure re-check keeps a suspect this many times; then it is stale (the film moved on). */
 export const SUSPECT_MAX_AGE = 1;
 

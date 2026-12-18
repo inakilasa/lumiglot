@@ -1,6 +1,7 @@
 import type { Cue } from "@lumiglot/core";
 import {
   agreeOffset,
+  LOST_AFTER_MISMATCHES,
   nextSuspect,
   relocation,
   resumeMediaMs,
@@ -23,8 +24,6 @@ const ONSET_SCAN_MS = 10_000;
 const RESUME_SPEECH_MS = 500;
 /** No line within this of the freeze point: resume at the freeze point itself. */
 const RESUME_MAX_GAP_MS = 30_000;
-/** Mismatches in a row (no confirm between) before the position is reported `lost`. */
-export const LOST_AFTER_MISMATCHES = 3;
 
 /**
  * The streaming half of `SyncEngine.follow`: VAD on every chunk, the media clock on the heard
@@ -141,6 +140,7 @@ export class Follower {
     // The film stopped after the last speech heard (in this window or an earlier one).
     clock.freeze(clock.mediaAt(Math.max(this.lastSpeechMs, this.usableFromMs(clock))));
     this.pending = undefined;
+    this.suspect = undefined; // film time no longer runs with heard time: it cannot be moved on
     this.pauses++;
     this.scanFromMs = heard;
     this.nextOnsetMs = heard + ONSET_STEP_MS;
@@ -162,6 +162,7 @@ export class Follower {
     });
     clock.resume(onsetMs, mediaMs);
     this.lastSpeechMs = onsetMs;
+    this.suspect = undefined;
     this.wide = true;
     this.trusted = false;
     this.nextVerifyMs = this.usableFromMs(clock) + this.o.windowMs;

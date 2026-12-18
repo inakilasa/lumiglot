@@ -60,7 +60,10 @@ export type FollowEventBody =
    * only: the clock moves there only if the next re-check confirms it (`relocated`).
    */
   | { kind: "mismatch"; suspectedMediaMs: number; mediaTimeMs: number }
-  /** The next re-check confirmed the suspect, not the lock: the clock jumped by `offsetMs`. */
+  /**
+   * The next re-check confirmed the suspect, not the lock: the clock jumped by `offsetMs`. That
+   * re-check emits no `mismatch` (and does not count toward `lost`), and it resets the count.
+   */
   | { kind: "relocated"; offsetMs: number; mediaTimeMs: number }
   /**
    * Mismatches kept coming without a confirm (an undetected seek or pause, or a lock off by more
