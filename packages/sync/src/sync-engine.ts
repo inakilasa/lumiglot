@@ -1,6 +1,12 @@
 import type { Cue } from "@lumiglot/core";
 import { ALIGN_LIMITS } from "./align";
-import { type AsrPick, type AsrQuestion, answerAsr, corroborate } from "./asr-confirm";
+import {
+  type AsrPick,
+  type AsrQuestion,
+  answerAsr,
+  corroborate,
+  transcribeCapped,
+} from "./asr-confirm";
 import {
   DEFAULT_LOCATE_OPTIONS,
   ENGINE_SAMPLE_RATE,
@@ -32,8 +38,6 @@ type RunEvent =
 const MAX_BUDGET_MS = 3_600_000;
 /** Shortest ASR window worth sending (shorter = too few words to judge). */
 const MIN_ASR_MS = 2_000;
-/** Transcripts are untrusted port output: cap what the O(heard × expected) matcher reads. */
-const MAX_TRANSCRIPT_CHARS = 2_000;
 
 function resolveOptions(cues: readonly Cue[], options: LocateOptions): Resolved {
   const lastEnd = cues.reduce((end, cue) => Math.max(end, cue.endMs), 0);
@@ -76,15 +80,13 @@ export class SyncEngine {
    * Keeps the film position after a lock (M5-T4b): a media clock on the heard audio, a re-check
    * every `checkEveryMs` (offsets applied only past the dead-band when two agree), freeze on a
    * pause and resume on speech. A mismatch moves the clock only once the next re-check confirms
-   * that position (M5-T4c); repeated mismatches report `lost`.
+   * that position (M5-T4c); repeated mismatches report `lost`. With a transcriber and
+   * `options.language`, the words heard decide sooner between the lock and a suspect, and undo
+   * a false pause (M5-T4e).
    */
   follow(cues: readonly Cue[], options: FollowOptions): FollowSession {
-    return startFollow(
-      this.ports.audio,
-      this.ports.clock ?? (() => performance.now()),
-      cues,
-      options,
-    );
+    const clock = this.ports.clock ?? (() => performance.now());
+    return startFollow({ ...this.ports, clock }, cues, options);
   }
 }
 
@@ -188,14 +190,7 @@ class LocateRun {
     const question = this.listener.question(checkpoint, asrMs);
     if (question.windowMs < MIN_ASR_MS) return;
     this.asrCalls++;
-    const outcome = Promise.resolve()
-      .then(() => transcriber.transcribe(question.pcm, this.o.language, this.stop.signal))
-      .then(
-        (text): AsrOutcome => ({
-          text: typeof text === "string" ? text.slice(0, MAX_TRANSCRIPT_CHARS) : "",
-        }),
-        (error: unknown): AsrOutcome => ({ error }),
-      );
+    const outcome = transcribeCapped(transcriber, question.pcm, this.o.language, this.stop.signal);
     this.pending = { question, outcome };
   }
 

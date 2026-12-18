@@ -42,6 +42,11 @@ export {
 } from "./fakes";
 export type { FilmPlan } from "./film";
 export {
+  type FilmWords,
+  FOLLOW_TRANSCRIBERS,
+  type FollowTranscriberName,
+} from "./follow-asr-fakes";
+export {
   FOLLOW_LOCK_ERRORS_MS,
   FOLLOW_RATES,
   FOLLOW_SEEKS_MS,
@@ -58,9 +63,11 @@ export {
   renderTimeline,
   type Segment,
   seekTimeline,
+  timelineAnswer,
   timelineEndMs,
   truthAt,
   worseCorrections,
+  worseUnpauses,
 } from "./follow-trials";
 export {
   type LockBenchOptions,

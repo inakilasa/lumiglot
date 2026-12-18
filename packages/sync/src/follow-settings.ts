@@ -4,13 +4,25 @@ import { DEFAULT_VAD_OPTIONS } from "./vad";
 import { DEFAULT_VERIFY_OPTIONS, type VerifyOptions, verifyLock } from "./verify";
 
 export const FRAME_MS = DEFAULT_VAD_OPTIONS.frameMs;
+/** While paused, look for speech this often (ms of audio). */
+export const ONSET_STEP_MS = 500;
+/** Longest stretch scanned for the resume at once (older silence was already scanned). */
+export const ONSET_SCAN_MS = 10_000;
+/** Speech needed to call it a resume (longer than a pause check's run: effects are short). */
+export const RESUME_SPEECH_MS = 500;
+/** No line within this of the freeze point: resume at the freeze point itself. */
+export const RESUME_MAX_GAP_MS = 30_000;
+
 /** Wide re-checks search ±(this + 30 s): beyond a minute it is a fresh `locate`, not a re-check. */
 const MAX_RESUME_DRIFT_MS = 60_000;
 
 export type FollowSettings = Required<
-  Omit<FollowOptions, "signal" | "verify" | "pause" | "onEvent" | "lock">
+  Omit<FollowOptions, "signal" | "verify" | "pause" | "onEvent" | "lock" | "language">
 > &
-  Pick<FollowOptions, "lock" | "verify" | "pause" | "onEvent">;
+  Pick<FollowOptions, "lock" | "verify" | "pause" | "onEvent" | "language">;
+
+/** ASR windows accepted: shorter hold too few words, longer cost too much on a phone. */
+const ASR_WINDOW_RANGE_MS = [2_000, 15_000] as const;
 
 /** Defaults filled in and checked; throws `RangeError` on nonsense. */
 export function followSettings(options: FollowOptions): FollowSettings {
@@ -26,6 +38,7 @@ export function followSettings(options: FollowOptions): FollowSettings {
     o.pauseCheckEveryMs,
     o.pauseWindowMs,
     o.warmupMs,
+    o.asrWindowMs,
   ].every(Number.isFinite);
   const valid =
     finite &&
@@ -41,7 +54,9 @@ export function followSettings(options: FollowOptions): FollowSettings {
     o.pauseCheckEveryMs <= o.pauseWindowMs && // windows overlap: no audio escapes the last-speech tracking
     o.pauseWindowMs >= 2_000 &&
     o.pauseWindowMs <= 120_000 &&
-    o.warmupMs >= 0;
+    o.warmupMs >= 0 &&
+    o.asrWindowMs >= ASR_WINDOW_RANGE_MS[0] &&
+    o.asrWindowMs <= ASR_WINDOW_RANGE_MS[1];
   const verify = { ...DEFAULT_VERIFY_OPTIONS, ...o.verify };
   // A dead-band wider than the drift band would never let a correction through.
   if (!valid || o.windowMs < verify.minWindowMs || o.deadBandMs > verify.maxDriftMs)

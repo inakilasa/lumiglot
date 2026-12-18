@@ -88,10 +88,13 @@ describe("MediaClock", () => {
   });
 
   it("freezes, then resumes from a new anchor", () => {
-    const clock = new MediaClock(0, 0);
-    clock.freeze(7_000);
+    const clock = new MediaClock(0, 1_000);
+    const version = clock.version;
+    clock.freeze(7_000); // heard ms: the film stopped at 8 s
     expect(clock.paused).toBe(true);
-    expect(clock.mediaAt(99_000)).toBe(7_000);
+    expect(clock.version).not.toBe(version);
+    expect(clock.frozeAt).toEqual({ heardMs: 7_000, mediaMs: 8_000 });
+    expect(clock.mediaAt(99_000)).toBe(8_000);
     expect(() => clock.shift(100)).toThrow();
     clock.resume(20_000, 9_000);
     expect(clock.paused).toBe(false);

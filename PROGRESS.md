@@ -2,15 +2,15 @@
 
 ## Current
 - Milestone: M5 (M0–M4 done except M3-T8 HUMAN; see docs/CHANGELOG-MILESTONES.md)
-- Next task: M5-T4e (follow: ASR confirmation of suspects and `lost`, plus the T4c far-seek false-pause gap)
-- Branch: m5/t4d-follow-rate-drift (PR open)
+- Next task: M5-T4f (follow: narrowed `locate` on `lost`; split from T4e 2026-12-18)
+- Branch: m5/t4e-follow-asr-confirm (PR open)
 
 ## Last session (max 5 bullets)
-- M5-T4d rate drift: `rate-drift.ts` (`fitRate`, `RateTracker`, `stretchActivity`); `MediaClock` has a rate (`setRate`), kept across pause/resume.
-- Each re-check with margin ≥ 0.1 (confirm or mismatch) = observation (film time at window middle, absolute). Last 3–4 lined up (span ≥ 50 s, residuals ≤ 400 ms, slope 1–5 % off the clock, every step drifting the same way: a seek is a step, not a slope) → `rate` event, clock onto the line, trust on.
-- Re-checks/pause checks resample the activity by the clock's rate. `FollowEnd.rateChanges`/`rate` added.
-- Bench (ADR-0003 "Rate drift", 510 runs): 0 worse corrections; 0 rate changes on all 390 rate-1 runs; ±4.1–4.3 % over 250 s: median 230–430 ms end error vs 10.5 s with no loop.
-- Known limit: a drifting film paused before the rate is found (first ~2 min) misses the pause (−4.1 % + pause: 2 of 3 profiles end ~37 s off, as with no loop, `lost`).
+- M5-T4e: `AsrFollower` (follower-asr.ts) adds ASR to the envelope `Follower`; `judgeHypotheses` (follow-asr.ts) picks between 2 positions + 24 decoys, or `refuted`. Needs `SyncPorts.transcriber` + `FollowOptions.language`.
+- Suspects: lock vs suspect on the last 8 s; strong suspect pick (≥ 0.8) or two disjoint windows → `relocated` `via: "asr"`; strong lock pick = a confirm.
+- Resumes: guess vs "never paused" on the first 8 s of speech; "never paused" → `unpaused` (clock back to the no-pause clock); refuted → undone only if the next re-check is not a confirm, then `lost`. Closes the T4c far-seek gap (false pauses after seeks were more common than footnote 4 said: also ±15–25 s).
+- follow-run.ts: an `EventQueue` (chunks, transcriptions, abort) instead of racing never-settling promises; one transcription at a time, stale (20 s) ones aborted and counted as errors, 3 → no more ASR. `MediaClock.freeze` now takes heard ms (+ `version`, `frozeAt`).
+- Bench (ADR-0003 "ASR in the follow loop", 510 runs × 4 fake transcribers): 0 worse corrections; 0 runs worse than no loop (2 without ASR, still 2 with a looping transcriber); 0 of 120 real pauses undone, even with words from another scene.
 
 ## Blockers (needs human)
 
@@ -22,7 +22,7 @@
 - data/en frequency list: FrequencyWords (CC BY-SA 4.0, kept separate from MIT code), approved by maintainer 2026-12-16
 - English lemmatizer: own rule-based, no dependency (2026-12-16, see ROADMAP M4-T1)
 - MWE lists: hand-written in code, not in data/ (2026-12-16, M4-T2)
-- Maintainer 2026-12-18: T4c far-seek false-pause gap (2/30 runs) accepted for now, assigned to M5-T4e
+- Maintainer 2026-12-18: T4c far-seek false-pause gap (2/30 runs) accepted for now, assigned to M5-T4e (closed by T4e with a transcriber)
 
 ## Human to-do (skipped, later tasks continue)
 - M3-T8 release v0.1: try the demo with a real film (sync drift, highlighting, saving), record the GIF (phone next to TV) as docs/screenshots/demo.gif, then tag v0.1.0.
@@ -32,7 +32,7 @@
 - At the end of development: rotate the TMDB token and OpenSubtitles API key (pasted in chat).
 
 ## Notes for next session (max 5 bullets)
-- M5-T4e: `answerAsr` with starts = lock vs suspect (decoys as in locate) instead of waiting for the next re-check; on `lost`, narrowed `locate`. Async in `Follower` (synchronous today, 299 lines: extract before adding). Could also catch the drifting-film early pause (ASR confirms the lock before the rate fit).
+- M5-T4f: on `lost`, a `Listener` with a narrowed range (clock ± a few min) inside `follow`; reuse `LocateRun` pieces; `follower.ts` is at 299 lines (extend `AsrFollower` or extract first).
 - M5-T6 CSP: `'wasm-unsafe-eval'`, `env.useWasmCache = false` (avoid blob: scripts), self-host pinned model files + ort WASM (no huggingface.co in connect-src), lazy `import()`, keep out of Workbox precache. GitHub Pages has no COOP/COEP → 1 thread (~2× slower).
 - Lemmatizer bug: "changed" → "chang"; fix with failing test first. Review uses the surface form as lemma (switch to `isLikelyUnknown` + `lexemeMap`). Gaps: false friends surface-only; tense patterns miss "I'd finished", "would've".
 - Project agents only load when the session starts in the repo; otherwise run their prompt via general-purpose.

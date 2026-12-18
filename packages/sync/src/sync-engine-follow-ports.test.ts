@@ -142,6 +142,8 @@ describe("SyncEngine.follow: stop and misbehaving ports", () => {
     ],
     ["a dead-band wider than the drift band", { deadBandMs: 2_000 }],
     ["a resume drift over a minute", { resumeDriftMs: 120_000 }],
+    ["an ASR window under 2 s", { asrWindowMs: 1_000 }],
+    ["an ASR window over 15 s", { asrWindowMs: 20_000 }],
   ])("rejects %s synchronously", (_, options) => {
     const engine = new SyncEngine({ audio: fakeAudioSource(new Float32Array(0)) });
     expect(() => engine.follow(film.cues, { lock, ...options })).toThrow(RangeError);

@@ -2,8 +2,15 @@ import type { FollowEnd, FollowEvent, FollowOptions } from "../follow-types";
 import { SyncEngine } from "../sync-engine";
 import { CLIP_RATE, type ClipSpec, renderClip } from "./clips";
 import { film } from "./engine-trials";
-import { FakeClock, fakeAudioSource } from "./fakes";
+import {
+  type Answer,
+  FakeClock,
+  type FakeTranscriber,
+  fakeAudioSource,
+  fakeTranscriber,
+} from "./fakes";
 import type { FilmPlan } from "./film";
+import type { FilmWords } from "./follow-asr-fakes";
 import { createRng } from "./rng";
 import { roomNoise } from "./room";
 import { WORSE_SLACK_MS } from "./verify-bench";
@@ -63,6 +70,8 @@ export function timelineEndMs(segments: readonly Segment[]): number {
 
 export interface FollowTrial {
   end: FollowEnd;
+  /** The fake transcriber, when the trial had one. */
+  transcriber?: FakeTranscriber;
   events: FollowEvent[];
   /** Clock error at the end: film time claimed − film time really playing. */
   errorMs: number;
@@ -70,26 +79,33 @@ export interface FollowTrial {
 
 /**
  * Follows a timeline from a lock `lockErrorMs` off the truth (the lock is taken at wall time 0,
- * when the first segment starts playing).
+ * when the first segment starts playing). With `words`, a fake transcriber hears those words of
+ * the film (language "en").
  */
 export async function followTimeline(
   clip: ClipSpec,
   segments: readonly Segment[],
   lockErrorMs: number,
   options: Partial<FollowOptions> = {},
+  words?: FilmWords,
 ): Promise<FollowTrial> {
   const first = segments[0];
   if (!first || !("play" in first)) throw new Error("a timeline starts playing");
   const clock = new FakeClock();
-  const audio = fakeAudioSource(renderTimeline(clip, segments), { clock });
+  const pcm = renderTimeline(clip, segments);
+  const audio = fakeAudioSource(pcm, { clock });
+  const transcriber = words && fakeTranscriber(pcm, 0, timelineAnswer(segments, words));
   const events: FollowEvent[] = [];
-  const session = new SyncEngine({ audio, clock: clock.now }).follow(film.cues, {
+  const engine = new SyncEngine({ audio, clock: clock.now, ...(transcriber && { transcriber }) });
+  const session = engine.follow(film.cues, {
     lock: { mediaTimeMs: first.play + lockErrorMs, atMs: 0 },
     onEvent: (e) => events.push(e),
+    ...(transcriber && { language: "en" }),
     ...options,
   });
   const end = await session.done;
-  return { end, events, errorMs: end.mediaTimeMs - timelineEndMs(segments) };
+  const errorMs = end.mediaTimeMs - timelineEndMs(segments);
+  return { end, events, errorMs, ...(transcriber && { transcriber }) };
 }
 
 /** Film time really playing when `heardMs` of the timeline had been heard. */
@@ -112,6 +128,19 @@ export function truthAt(segments: readonly Segment[], heardMs: number): number {
 export function worseCorrections(trial: FollowTrial, segments: readonly Segment[]): number {
   return trial.events.filter((e) => {
     if (e.kind !== "corrected" && e.kind !== "relocated" && e.kind !== "rate") return false;
+    const truth = truthAt(segments, e.heardMs);
+    const before = Math.abs(e.mediaTimeMs - e.offsetMs - truth);
+    return Math.abs(e.mediaTimeMs - truth) > before + WORSE_SLACK_MS;
+  }).length;
+}
+
+/**
+ * Unpauses (M5-T4e) that left the clock farther from the truth than the resume guess. Never
+ * farther than no follow loop: the clock goes back to what it showed before the pause, run on.
+ */
+export function worseUnpauses(trial: FollowTrial, segments: readonly Segment[]): number {
+  return trial.events.filter((e) => {
+    if (e.kind !== "unpaused") return false;
     const truth = truthAt(segments, e.heardMs);
     const before = Math.abs(e.mediaTimeMs - e.offsetMs - truth);
     return Math.abs(e.mediaTimeMs - truth) > before + WORSE_SLACK_MS;
@@ -158,4 +187,26 @@ export function driftTimeline(fromMs: number, rate: number, pauseMs = 0): Segmen
     { pause: true, ms: pauseMs },
     { play: fromMs + 100_000 * rate, ms: 150_000, rate },
   ];
+}
+
+/**
+ * An `Answer` for `fakeTranscriber(audio, 0, …)` over a timeline: the heard window is mapped
+ * through each `play` segment to film time; pauses add nothing.
+ */
+export function timelineAnswer(segments: readonly Segment[], words: FilmWords): Answer {
+  return (window) => {
+    if (!window) return "";
+    const parts: string[] = [];
+    let at = 0;
+    for (const s of segments) {
+      const from = Math.max(at, window.fromMs);
+      const to = Math.min(at + s.ms, window.toMs);
+      if ("play" in s && to > from) {
+        const rate = s.rate ?? 1;
+        parts.push(words(s.play + (from - at) * rate, s.play + (to - at) * rate));
+      }
+      at += s.ms;
+    }
+    return parts.filter((p) => p.length > 0).join(" ");
+  };
 }
