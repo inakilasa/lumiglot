@@ -1,7 +1,8 @@
 /**
  * Film time as a function of audio heard (ms of mic audio since following started). Runs at
  * `rate` film ms per heard ms (1 until a rate drift is measured, M5-T4d) from an anchor; a
- * correction shifts the anchor, a pause freezes it, a resume re-anchors it (the rate stays). Heard time is the timeline every check uses, so the clock lives on it too.
+ * correction shifts the anchor, a pause freezes it, a resume re-anchors it (the rate stays).
+ * Heard time is the timeline every check uses, so the clock lives on it too.
  */
 export class MediaClock {
   private anchorHeardMs: number;

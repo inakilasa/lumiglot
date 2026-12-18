@@ -262,8 +262,9 @@ in 3). Now:
   half the fitted change. The last rule is the guard against seeks: a seek is one step between
   flat stretches, so it never reads as a slope even when its residuals are small.
 - On a fit the clock jumps onto the fitted line and runs at its rate (`rate` event), which
-  counts as a confirmation (trust on, suspect and pending offset dropped). Later re-checks and
-  pause checks resample the heard activity onto the film's timeline (`stretchActivity`) so the
+  drops the suspect and pending offset; trust (pause checks) comes on only if a confirmed
+  re-check is among the fitted observations (mismatches alone could be chance peaks). Later
+  re-checks and pause checks resample the heard activity onto the film's timeline (`stretchActivity`) so the
   cues line up frame for frame; later fits refine the rate when it is still ≥ 1 % off.
   The rate survives pauses and resumes.
 
@@ -279,7 +280,7 @@ the pause).
 | film −4.1 %, paused 30 s | 30 | 14 | 0 | 0.75–37 s / 40 s⁵ | 0 |
 | every rate-1 row above (lock errors, seeks, pauses) | 390 | **0** | 0 | unchanged | 2 (T4c gap) |
 
-¹ including the `rate` jumps. ⁵ the pause came before the rate was found (first fit after 95–185 s
+¹ including the `rate` jumps (judged at the jump; a wrong rate would show in the end error). ⁵ the pause came before the rate was found (first fit after 95–185 s
 of audio): trust was still off, so the pause was missed (as with no loop) and the clock ran on
 beyond the local context (`lost`). Known limit: a pause in the first ~2 min of a drifting film.
 Also seen: a few runs never line up 3 observations (rigid alignment noise) and keep the

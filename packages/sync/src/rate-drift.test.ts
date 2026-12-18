@@ -17,6 +17,7 @@ describe("fitRate", () => {
     for (const points of [line(rate).slice(0, 3), line(rate, [120, -150, 90, -60])]) {
       const fit = fitRate(points, 1);
       expect(fit?.rate).toBeCloseTo(rate, 2);
+      expect(fit?.confirmed).toBe(false); // mismatches only: no trust for pause checks
       expect(fit?.mediaAt(110_000)).toBeCloseTo(100_000 + rate * 110_000, -3);
     }
   });
@@ -74,10 +75,12 @@ describe("RateTracker", () => {
       30_000,
       50_000,
     );
-    tracker.observe(confirmed(400, 0.05), 165_000, 30_000, 65_000); // too unsure: ignored
+    const weak = { kind: "mismatch", mediaStartMs: 150_000, score: 0.3, margin: 0.07 } as const;
+    tracker.observe(weak, 165_000, 30_000, 65_000); // too unsure for an observation: ignored
     tracker.observe({ kind: "unsure", reason: "ambiguous" }, 165_000, 30_000, 65_000);
     expect(tracker.fit(1)).toBeUndefined();
     tracker.observe(confirmed(3_415), 165_000, 30_000, 80_000);
+    expect(tracker.fit(1)).toMatchObject({ confirmed: true });
     expect(tracker.fit(1)?.rate).toBeCloseTo(PAL, 2);
     tracker.reset();
     expect(tracker.fit(1)).toBeUndefined();

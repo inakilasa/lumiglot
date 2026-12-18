@@ -56,6 +56,25 @@ describe("SyncEngine.follow: rate drift (M5-T4d)", () => {
     60_000,
   );
 
+  it.each(
+    [15_000, -25_000].flatMap((jumpMs) => CLIPS.map((clip) => [clip.id, jumpMs, clip] as const)),
+  )(
+    "%s, drifting film seeked by %i ms after the rate is found: relocated, rate kept",
+    async (_, jumpMs, clip) => {
+      const from = verifyPositions(4)[1] ?? 0;
+      const segments: Segment[] = [
+        { play: from, ms: 160_000, rate: PAL_SPEEDUP },
+        { play: from + 160_000 * PAL_SPEEDUP + jumpMs, ms: 120_000, rate: PAL_SPEEDUP },
+      ];
+      const trial = await followTimeline(clip, segments, 0);
+      expect(trial.end.relocations).toBeGreaterThanOrEqual(1);
+      expect(worseCorrections(trial, segments)).toBe(0);
+      expect(Math.abs(trial.end.rate - PAL_SPEEDUP)).toBeLessThan(0.01);
+      expect(Math.abs(trial.errorMs)).toBeLessThanOrEqual(750); // no loop: 15–25 s + 7 s of drift
+    },
+    60_000,
+  );
+
   it("a film at rate 1 never gets a rate: lock errors, seeks and pauses", async () => {
     const from = verifyPositions(4)[2] ?? 0;
     const timelines: [Segment[], number][] = [

@@ -212,7 +212,7 @@ export class Follower {
     const mediaMs = fit.mediaAt(heard);
     clock.setRate(heard, mediaMs, fit.rate);
     this.rateChanges++;
-    this.moved(true); // three or more disjoint windows agree on the line: the clock is right now
+    this.moved(fit.confirmed); // trusted (pause checks) only if a narrow confirm is on the line
     this.emit({
       kind: "rate",
       rate: fit.rate,

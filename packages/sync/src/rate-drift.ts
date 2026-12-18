@@ -12,6 +12,8 @@ export interface RatePoint {
   heardMs: number;
   /** Film time the re-check put there. */
   mediaMs: number;
+  /** From a confirmed re-check (not a mismatch). */
+  confirmed?: boolean;
 }
 
 export interface RateOptions {
@@ -42,6 +44,8 @@ export const DEFAULT_RATE_OPTIONS: RateOptions = {
 
 export interface RateFit {
   rate: number;
+  /** At least one fitted observation came from a confirmed re-check (not only mismatches). */
+  confirmed: boolean;
   /** Film time on the fitted line at heard time `heardMs`. */
   mediaAt(heardMs: number): number;
 }
@@ -80,10 +84,10 @@ function lineUp(points: readonly RatePoint[], currentRate: number, o: RateOption
     const step = (p.mediaMs - previous.mediaMs) / (p.heardMs - previous.heardMs) - currentRate;
     if (step * Math.sign(change) < Math.abs(change) / 2) return undefined;
   }
-  return line;
+  return { ...line, confirmed: points.some((p) => p.confirmed === true) };
 }
 
-function leastSquares(points: readonly RatePoint[]): RateFit {
+function leastSquares(points: readonly RatePoint[]): Omit<RateFit, "confirmed"> {
   const n = points.length;
   const meanHeard = points.reduce((s, p) => s + p.heardMs, 0) / n;
   const meanMedia = points.reduce((s, p) => s + p.mediaMs, 0) / n;
@@ -115,8 +119,9 @@ export class RateTracker {
    */
   observe(v: Verification, lockStartMs: number, spanMs: number, heardMidMs: number): void {
     if (v.kind === "unsure" || v.margin < RATE_MIN_MARGIN) return;
-    const startMs = v.kind === "confirmed" ? lockStartMs + v.offsetMs : v.mediaStartMs;
-    this.points.push({ heardMs: heardMidMs, mediaMs: startMs + spanMs / 2 });
+    const confirmed = v.kind === "confirmed";
+    const startMs = confirmed ? lockStartMs + v.offsetMs : v.mediaStartMs;
+    this.points.push({ heardMs: heardMidMs, mediaMs: startMs + spanMs / 2, confirmed });
     if (this.points.length > this.o.maxPoints) this.points.shift();
   }
 
@@ -124,7 +129,10 @@ export class RateTracker {
     return fitRate(this.points, currentRate, this.o);
   }
 
-  /** The film stopped (or jumped for sure): older observations are on another line. */
+  /**
+   * The film stopped: older observations are on another line. A relocation does not reset (it
+   * may be drift caught up); `fitRate`'s step rule keeps a seek out of a fit instead.
+   */
   reset(): void {
     this.points = [];
   }
