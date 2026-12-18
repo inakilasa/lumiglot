@@ -70,6 +70,11 @@ export type FollowEventBody =
    * than the local context): the clock runs on unchanged; run `locate` again to find the film.
    */
   | { kind: "lost"; mediaTimeMs: number }
+  /**
+   * Re-checks from 3+ disjoint windows line up on a slope (frame-rate mismatch, e.g. 25 vs
+   * 23.976 fps): the clock now runs at `rate` film ms per heard ms and moved by `offsetMs`.
+   */
+  | { kind: "rate"; rate: number; offsetMs: number; mediaTimeMs: number }
   /** Expected dialogue was not heard: the clock is frozen at `mediaTimeMs`. */
   | { kind: "paused"; mediaTimeMs: number }
   /** Speech again: the clock runs again (from a guess a later re-check refines). */
@@ -85,6 +90,9 @@ export interface FollowEnd {
   /** Jumps to a confirmed suspect (`relocated` events). */
   relocations: number;
   pauses: number;
+  /** `rate` events, and the clock's rate (film ms per heard ms) at the end. */
+  rateChanges: number;
+  rate: number;
 }
 
 export interface FollowSession {

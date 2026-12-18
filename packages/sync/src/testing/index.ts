@@ -43,13 +43,16 @@ export {
 export type { FilmPlan } from "./film";
 export {
   FOLLOW_LOCK_ERRORS_MS,
+  FOLLOW_RATES,
   FOLLOW_SEEKS_MS,
   type FollowBenchRow,
   runFollowBench,
 } from "./follow-bench";
 export {
+  driftTimeline,
   type FollowTrial,
   followTimeline,
+  PAL_SPEEDUP,
   pausePoints,
   pauseTimeline,
   renderTimeline,

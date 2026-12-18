@@ -53,9 +53,13 @@ export function followSettings(options: FollowOptions): FollowSettings {
   return o;
 }
 
-/** Re-check options; `wide` right after a resume (its position is a guess). */
-export function verifySettings(o: FollowSettings, wide: boolean): VerifyOptions {
-  const base = { ...DEFAULT_VERIFY_OPTIONS, ...o.verify, frameMs: FRAME_MS };
+/**
+ * Re-check options; `wide` right after a resume (its position is a guess). At a `rate` below 1
+ * the window is shorter in film time, but the heard window is the evidence: not "short".
+ */
+export function verifySettings(o: FollowSettings, wide: boolean, rate = 1): VerifyOptions {
+  const verify = { ...DEFAULT_VERIFY_OPTIONS, ...o.verify, frameMs: FRAME_MS };
+  const base = { ...verify, minWindowMs: verify.minWindowMs * Math.min(1, rate) };
   if (!wide) return base;
   const maxDriftMs = Math.max(base.maxDriftMs, o.resumeDriftMs);
   return { ...base, maxDriftMs, contextMs: Math.max(base.contextMs, maxDriftMs + 30_000) };

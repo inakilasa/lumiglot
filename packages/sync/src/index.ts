@@ -58,6 +58,16 @@ export {
   type PauseOptions,
   pauseEvidence,
 } from "./pause";
+export {
+  DEFAULT_RATE_OPTIONS,
+  fitRate,
+  RATE_MIN_MARGIN,
+  type RateFit,
+  type RateOptions,
+  type RatePoint,
+  RateTracker,
+  stretchActivity,
+} from "./rate-drift";
 export { SyncEngine } from "./sync-engine";
 export {
   type CandidateScore,

@@ -3,6 +3,7 @@ import { SyncEngine } from "../sync-engine";
 import { CLIP_RATE, type ClipSpec, renderClip } from "./clips";
 import { film } from "./engine-trials";
 import { FakeClock, fakeAudioSource } from "./fakes";
+import type { FilmPlan } from "./film";
 import { createRng } from "./rng";
 import { roomNoise } from "./room";
 import { WORSE_SLACK_MS } from "./verify-bench";
@@ -10,13 +11,37 @@ import { WORSE_SLACK_MS } from "./verify-bench";
 // Shared trials for the SyncEngine.follow tests (M5-T4b): what the mic hears while the film
 // plays, pauses and plays on, with a fake clock that runs in step with the audio.
 
-/** `play`: the film from `fromMs`; `pause`: the TV is silent (room noise only). */
-export type Segment = { play: number; ms: number } | { pause: true; ms: number };
+/**
+ * `play`: the film from `fromMs` for `ms` of heard audio, at `rate` film ms per heard ms (1 by
+ * default; 25 / 23.976 when subtitles timed for 23.976 fps play on a 25 fps copy); `pause`: the
+ * TV is silent (room noise only).
+ */
+export type Segment = { play: number; ms: number; rate?: number } | { pause: true; ms: number };
+
+/** 25 fps copy, subtitles timed for 23.976 fps (PAL speed-up): the film runs ~4.3 % fast. */
+export const PAL_SPEEDUP = 25 / 23.976;
+
+/** The film as heard at `rate` from `fromMs`: speech spans moved onto the heard timeline. */
+function stretchedFilm(fromMs: number, rate: number): FilmPlan {
+  if (rate === 1) return film;
+  const heard = (mediaMs: number) => fromMs + (mediaMs - fromMs) / rate;
+  const speech = film.speech.map((s) => ({
+    ...s,
+    startMs: heard(s.startMs),
+    endMs: heard(s.endMs),
+  }));
+  return { cues: film.cues, speech };
+}
 
 /** Mic audio of a sequence of segments (each `play` rendered on its own: a seam every segment). */
 export function renderTimeline(clip: ClipSpec, segments: readonly Segment[]): Float32Array {
   const parts = segments.map((s, i) => {
-    if ("play" in s) return renderClip(film, { ...clip, mediaStartMs: s.play, durationMs: s.ms });
+    if ("play" in s)
+      return renderClip(stretchedFilm(s.play, s.rate ?? 1), {
+        ...clip,
+        mediaStartMs: s.play,
+        durationMs: s.ms,
+      });
     const length = Math.round((s.ms * CLIP_RATE) / 1000);
     return roomNoise(createRng(1_000 + i), CLIP_RATE, length, clip.noiseDb);
   });
@@ -32,7 +57,7 @@ export function renderTimeline(clip: ClipSpec, segments: readonly Segment[]): Fl
 /** Film time really playing at the end of the timeline (a pause keeps the last play's end). */
 export function timelineEndMs(segments: readonly Segment[]): number {
   let end = 0;
-  for (const s of segments) if ("play" in s) end = s.play + s.ms;
+  for (const s of segments) if ("play" in s) end = s.play + s.ms * (s.rate ?? 1);
   return end;
 }
 
@@ -73,7 +98,7 @@ export function truthAt(segments: readonly Segment[], heardMs: number): number {
   let media = 0;
   for (const s of segments) {
     const into = Math.min(s.ms, Math.max(0, heardMs - at));
-    if ("play" in s) media = s.play + into;
+    if ("play" in s) media = s.play + into * (s.rate ?? 1);
     at += s.ms;
     if (heardMs <= at) break;
   }
@@ -86,7 +111,7 @@ export function truthAt(segments: readonly Segment[], heardMs: number): number {
  */
 export function worseCorrections(trial: FollowTrial, segments: readonly Segment[]): number {
   return trial.events.filter((e) => {
-    if (e.kind !== "corrected" && e.kind !== "relocated") return false;
+    if (e.kind !== "corrected" && e.kind !== "relocated" && e.kind !== "rate") return false;
     const truth = truthAt(segments, e.heardMs);
     const before = Math.abs(e.mediaTimeMs - e.offsetMs - truth);
     return Math.abs(e.mediaTimeMs - truth) > before + WORSE_SLACK_MS;
@@ -121,3 +146,16 @@ export const pauseTimeline = (atMs: number, pauseMs = 30_000): Segment[] => [
   { pause: true, ms: pauseMs },
   { play: atMs, ms: 80_000 },
 ];
+
+/**
+ * 250 s of the film from `fromMs` at `rate` (subtitle ms per heard ms); with `pauseMs`, a pause
+ * after 100 s (the film resumes where it stopped, at the same rate).
+ */
+export function driftTimeline(fromMs: number, rate: number, pauseMs = 0): Segment[] {
+  if (pauseMs === 0) return [{ play: fromMs, ms: 250_000, rate }];
+  return [
+    { play: fromMs, ms: 100_000, rate },
+    { pause: true, ms: pauseMs },
+    { play: fromMs + 100_000 * rate, ms: 150_000, rate },
+  ];
+}
