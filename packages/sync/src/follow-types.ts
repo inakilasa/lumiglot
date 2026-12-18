@@ -27,6 +27,13 @@ export interface FollowOptions {
   pauseWindowMs?: number;
   /** Frames of a cold VAD read as silence: ignore this much audio after the mic starts. */
   warmupMs?: number;
+  /**
+   * Language of the film audio (BCP 47) for `SyncPorts.transcriber` (M5-T4e). Without it, or
+   * without a transcriber, following uses the envelope only.
+   */
+  language?: string;
+  /** Audio per transcription (ADR-0004: 8 s). */
+  asrWindowMs?: number;
   verify?: Partial<Omit<VerifyOptions, "frameMs">>;
   pause?: Partial<Omit<PauseOptions, "frameMs">>;
   /** Called synchronously on every decision; keep it cheap (audio path). Errors it throws are ignored. */
@@ -42,6 +49,7 @@ export const DEFAULT_FOLLOW_OPTIONS = {
   pauseCheckEveryMs: 5_000,
   pauseWindowMs: 20_000,
   warmupMs: 5_000,
+  asrWindowMs: 8_000,
 } as const;
 
 /** Longest re-check cadence accepted (the roadmap asks for 30–60 s; 10 min caps a typo). */
@@ -49,6 +57,19 @@ export const MAX_CHECK_EVERY_MS = 600_000;
 
 /** What the follow loop decided; `mediaTimeMs` is the clock at `heardMs` (audio heard so far). */
 export type FollowEvent = FollowEventBody & { heardMs: number };
+
+/** What a transcription was asked: lock vs a mismatch's suspect, or a resume guess vs no pause. */
+export type FollowAsrCheck = "suspect" | "resume";
+
+/** How a relocation was confirmed: by a narrow envelope check or by the words heard (ASR). */
+export type RelocatedVia = "envelope" | "asr";
+
+/**
+ * What a transcription said (M5-T4e). Hypothesis "clock" is where the clock puts the window;
+ * "other" is the mismatch's suspect (`check: suspect`) or, after a resume, the position had the
+ * film never paused (`check: resume`). `refuted`: enough words, and neither explains them.
+ */
+export type AsrVerdict = "clock" | "other" | "refuted" | "abstain" | "error";
 
 export type FollowEventBody =
   /** A re-check ran (`wide`: right after a resume). `mediaTimeMs`: the clock before acting. */
@@ -64,7 +85,7 @@ export type FollowEventBody =
    * The next re-check confirmed the suspect, not the lock: the clock jumped by `offsetMs`. That
    * re-check emits no `mismatch` (and does not count toward `lost`), and it resets the count.
    */
-  | { kind: "relocated"; offsetMs: number; mediaTimeMs: number }
+  | { kind: "relocated"; via: RelocatedVia; offsetMs: number; mediaTimeMs: number }
   /**
    * Mismatches kept coming without a confirm (an undetected seek or pause, or a lock off by more
    * than the local context): the clock runs on unchanged; run `locate` again to find the film.
@@ -75,6 +96,25 @@ export type FollowEventBody =
    * 23.976 fps): the clock now runs at `rate` film ms per heard ms and moved by `offsetMs`.
    */
   | { kind: "rate"; rate: number; offsetMs: number; mediaTimeMs: number }
+  /**
+   * A transcription answered (`score`: best hypothesis). Moves nothing by itself: `relocated`
+   * (via `asr`) or `unpaused` follow when it decides. Answers to a clock that moved meanwhile
+   * are reported with `moot`.
+   */
+  | {
+      kind: "asr";
+      check: FollowAsrCheck;
+      verdict: AsrVerdict;
+      score: number;
+      moot: boolean;
+      mediaTimeMs: number;
+    }
+  /**
+   * The words heard after a resume fit "the film never paused" better than the resume guess, or
+   * fit neither (then `lost` follows): the pause is undone, the clock runs as if it had never
+   * frozen (`offsetMs`: the change).
+   */
+  | { kind: "unpaused"; offsetMs: number; mediaTimeMs: number }
   /** Expected dialogue was not heard: the clock is frozen at `mediaTimeMs`. */
   | { kind: "paused"; mediaTimeMs: number }
   /** Speech again: the clock runs again (from a guess a later re-check refines). */
@@ -93,6 +133,10 @@ export interface FollowEnd {
   /** `rate` events, and the clock's rate (film ms per heard ms) at the end. */
   rateChanges: number;
   rate: number;
+  /** Transcriptions started / failed, and pauses undone by ASR (M5-T4e). */
+  asrCalls: number;
+  asrErrors: number;
+  unpauses: number;
 }
 
 export interface FollowSession {

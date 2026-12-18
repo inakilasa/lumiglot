@@ -1,5 +1,6 @@
 import type { Cue } from "@lumiglot/core";
 import type { EnvelopeCandidate } from "./align";
+import type { Transcriber } from "./engine-types";
 import { matchTranscript, type TranscriptMatchOptions } from "./transcript-match";
 
 /** A window of heard audio sent to ASR, with the envelope's guesses for where it sits. */
@@ -136,4 +137,22 @@ export function corroborate(
     Math.abs(previous.mediaEndMs + pick.heardMs - previous.heardMs - pick.mediaEndMs) <=
       PEAK_PERSISTENCE_MS;
   return { lock: repeats, pending };
+}
+
+/** Transcripts are untrusted port output: cap what the O(heard × expected) matcher reads. */
+export const MAX_TRANSCRIPT_CHARS = 2_000;
+
+/** One transcription, never rejecting: its text (capped, `""` if not a string) or its error. */
+export function transcribeCapped(
+  transcriber: Transcriber,
+  pcm: Float32Array,
+  language: string,
+  signal: AbortSignal,
+): Promise<{ text: string } | { error: unknown }> {
+  return Promise.resolve()
+    .then(() => transcriber.transcribe(pcm, language, signal))
+    .then(
+      (text) => ({ text: typeof text === "string" ? text.slice(0, MAX_TRANSCRIPT_CHARS) : "" }),
+      (error: unknown) => ({ error }),
+    );
 }

@@ -106,7 +106,9 @@ describe("MediaClock rate", () => {
     expect(clock.mediaAt(20_000)).toBeCloseTo(21_600, 6);
     clock.shift(-100);
     expect(clock.mediaAt(20_000)).toBeCloseTo(21_500, 6);
-    clock.freeze(21_500);
+    clock.freeze(20_000);
+    expect(clock.frozeAt).toEqual({ heardMs: 20_000, mediaMs: 21_500 });
+    expect(clock.mediaAt(25_000)).toBe(21_500);
     expect(() => clock.setRate(20_000, 21_500, 1)).toThrow();
     clock.resume(30_000, 21_500);
     expect(clock.mediaAt(40_000)).toBeCloseTo(31_900, 6);

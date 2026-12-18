@@ -22,6 +22,11 @@ export {
   type Transcriber,
 } from "./engine-types";
 export {
+  type HypothesisVerdict,
+  hypothesisQuestion,
+  judgeHypotheses,
+} from "./follow-asr";
+export {
   type Agreement,
   type AgreementOptions,
   agreeOffset,
@@ -32,9 +37,12 @@ export {
   SUSPECT_MAX_AGE,
   type Suspect,
   speechOnset,
+  trustAfter,
 } from "./follow-policy";
 export {
+  type AsrVerdict,
   DEFAULT_FOLLOW_OPTIONS,
+  type FollowAsrCheck,
   type FollowEnd,
   type FollowEvent,
   type FollowEventBody,
@@ -42,6 +50,7 @@ export {
   type FollowOptions,
   type FollowSession,
   MAX_CHECK_EVERY_MS,
+  type RelocatedVia,
 } from "./follow-types";
 export {
   alignWindowMs,

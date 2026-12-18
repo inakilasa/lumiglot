@@ -132,3 +132,14 @@ export function nextSuspect(
     return undefined;
   return { ...suspect, age: suspect.age + 1 };
 }
+
+/**
+ * Whether pause checks may run after a re-check: a narrow confirm (within `maxDriftMs`) gives
+ * trust; a mismatch or an ambiguous check withdraws it (an undetected seek leaves the cues
+ * expecting speech at the wrong moments, and a "pause" would freeze the clock farther off).
+ */
+export function trustAfter(trusted: boolean, v: Verification, maxDriftMs: number): boolean {
+  if (v.kind === "mismatch" || (v.kind === "unsure" && v.reason === "ambiguous")) return false;
+  if (v.kind === "confirmed" && Math.abs(v.offsetMs) <= maxDriftMs) return true;
+  return trusted;
+}

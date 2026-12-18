@@ -10,6 +10,8 @@ export class MediaClock {
   private frozen = false;
   private since: number;
   private speed = 1;
+  private moves = 0;
+  private lastFreeze: { heardMs: number; mediaMs: number } | undefined;
 
   constructor(heardMs: number, mediaMs: number) {
     if (!(Number.isFinite(heardMs) && Number.isFinite(mediaMs)))
@@ -33,6 +35,16 @@ export class MediaClock {
     return this.since;
   }
 
+  /** Changes whenever the clock is shifted, re-rated, frozen or resumed. */
+  get version(): number {
+    return this.moves;
+  }
+
+  /** Where the clock last froze (heard ms, film ms); undefined if it never did. */
+  get frozeAt(): { heardMs: number; mediaMs: number } | undefined {
+    return this.lastFreeze;
+  }
+
   /** Film time when `heardMs` of audio had been heard (the frozen time while paused). */
   mediaAt(heardMs: number): number {
     if (this.frozen) return this.anchorMediaMs;
@@ -43,6 +55,7 @@ export class MediaClock {
   shift(offsetMs: number): void {
     if (this.frozen) throw new Error("MediaClock: cannot correct a paused clock");
     this.anchorMediaMs += offsetMs;
+    this.moves++;
   }
 
   /** From `heardMs` on, the film is at `mediaMs` and runs at `rate`. */
@@ -53,12 +66,16 @@ export class MediaClock {
     this.anchorHeardMs = heardMs;
     this.anchorMediaMs = mediaMs;
     this.speed = rate;
+    this.moves++;
   }
 
-  /** The film stopped at `mediaMs`; the clock shows it until `resume`. */
-  freeze(mediaMs: number): void {
+  /** The film stopped when `heardMs` had been heard; the clock shows that time until `resume`. */
+  freeze(heardMs: number): void {
+    const mediaMs = this.mediaAt(heardMs);
+    this.lastFreeze = { heardMs, mediaMs };
     this.frozen = true;
     this.anchorMediaMs = mediaMs;
+    this.moves++;
   }
 
   /** The film was at `mediaMs` when `heardMs` had been heard, and plays on from there. */
@@ -67,5 +84,6 @@ export class MediaClock {
     this.anchorHeardMs = heardMs;
     this.anchorMediaMs = mediaMs;
     this.since = heardMs;
+    this.moves++;
   }
 }

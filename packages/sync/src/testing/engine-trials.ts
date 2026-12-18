@@ -53,8 +53,11 @@ export const sceneAnswer =
     w ? spokenText(film, w.fromMs + shiftMs, w.toMs + shiftMs) : "";
 
 /** Whisper in a noisy room: every 3rd word misheard, every 5th dropped. */
-export const degradedAnswer: Answer = (w) =>
-  (w ? spokenText(film, w.fromMs, w.toMs) : "")
+export const degradedAnswer: Answer = (w) => degrade(w ? spokenText(film, w.fromMs, w.toMs) : "");
+
+/** Every 3rd word of `text` misheard ("uh"), every 5th dropped. */
+export const degrade = (text: string): string =>
+  text
     .split(" ")
     .filter((_, i) => i % 5 !== 4)
     .map((word, i) => (i % 3 === 2 ? "uh" : word))
