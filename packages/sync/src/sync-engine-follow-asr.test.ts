@@ -49,6 +49,7 @@ describe("SyncEngine.follow + ASR: a false pause after an undetected seek (T4c g
       expect(Math.abs(trial.errorMs)).toBeLessThanOrEqual(120_000 + 250);
       const at = kinds(trial.events).indexOf("unpaused");
       expect(kinds(trial.events)[at + 1]).toBe("lost");
+      expect(kinds(trial.events).filter((k) => k === "lost")).toHaveLength(1);
       const resume = trial.events.find((e) => e.kind === "asr");
       expect(resume).toMatchObject({ check: "resume", verdict: "refuted", moot: false });
     },

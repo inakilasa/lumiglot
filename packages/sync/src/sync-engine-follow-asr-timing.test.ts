@@ -101,7 +101,7 @@ describe("SyncEngine.follow + ASR: answers that come late", () => {
     expect(events.filter((e) => e.kind === "asr")).toHaveLength(end.asrCalls - 1);
   }, 120_000);
 
-  it("a transcriber that never answers stops being asked after 3 abandoned calls", async () => {
+  it("a transcriber that never answers stops being asked once 3 calls were abandoned", async () => {
     const signals: AbortSignal[] = [];
     const deaf = (): Transcriber => ({
       transcribe: (_pcm, _language, signal) => {
@@ -110,7 +110,7 @@ describe("SyncEngine.follow + ASR: answers that come late", () => {
       },
     });
     const { end } = await follow(playing(559_131, 400_000), 180_000, deaf);
-    expect(end).toMatchObject({ asrCalls: 4, asrErrors: 3 });
+    expect(end).toMatchObject({ asrCalls: 3, asrErrors: 3 });
     expect(signals.every((s) => s.aborted)).toBe(true); // abandoned ones, then the last at the end
   }, 120_000);
 });

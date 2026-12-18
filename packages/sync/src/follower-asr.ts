@@ -190,6 +190,8 @@ export class AsrFollower extends Follower {
       // Abandoned after `ASR_STALE_MS`: a hung transcriber counts as failing, and stops being asked.
       this.asrErrors++;
       this.errorsInRow++;
+      this.inFlight = undefined;
+      if (this.errorsInRow >= MAX_ASR_ERRORS) return false;
     }
     const filmWindowMs = asrMs * clock.rate;
     const base = hypothesisQuestion(pcm, startMs + asrMs, filmWindowMs, starts, this.filmEndMs);
