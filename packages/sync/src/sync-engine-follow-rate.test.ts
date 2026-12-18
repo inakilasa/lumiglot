@@ -68,6 +68,10 @@ describe("SyncEngine.follow: rate drift (M5-T4d)", () => {
       ];
       const trial = await followTimeline(clip, segments, 0);
       expect(trial.end.relocations).toBeGreaterThanOrEqual(1);
+      const kinds = trial.events.map((e) => e.kind);
+      // The seek is found with the rate already known (earlier jumps may be drift catch-ups).
+      expect(kinds.indexOf("rate")).toBeGreaterThanOrEqual(0);
+      expect(kinds.lastIndexOf("relocated")).toBeGreaterThan(kinds.indexOf("rate"));
       expect(worseCorrections(trial, segments)).toBe(0);
       expect(Math.abs(trial.end.rate - PAL_SPEEDUP)).toBeLessThan(0.01);
       expect(Math.abs(trial.errorMs)).toBeLessThanOrEqual(750); // no loop: 15–25 s + 7 s of drift
