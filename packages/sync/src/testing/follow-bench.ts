@@ -1,3 +1,4 @@
+import type { FollowEvent } from "../follow-types";
 import { CLIPS, type ClipSpec } from "./clips";
 import type { FilmWords } from "./follow-asr-fakes";
 import {
@@ -33,9 +34,10 @@ export interface FollowBenchRow {
   asrRelocations: number;
   unpauses: number;
   worseUnpauses: number;
-  /** Searches on `lost` (M5-T4f) and the relocations they made. */
+  /** Searches on `lost` (M5-T4f), the relocations they made, and those that made it worse. */
   searches: number;
   locateRelocations: number;
+  worseLocate: number;
   /** |clock − truth| at the end: median, p90, and how many ended worse than no follow loop. */
   medianEndMs: number;
   p90EndMs: number;
@@ -66,6 +68,7 @@ async function benchRow(
     worseUnpauses: 0,
     searches: 0,
     locateRelocations: 0,
+    worseLocate: 0,
     worseThanBaseline: 0,
   };
   const ends: number[] = [];
@@ -80,9 +83,9 @@ async function benchRow(
     ).length;
     row.unpauses += trial.end.unpauses;
     row.searches += trial.end.searches;
-    row.locateRelocations += trial.events.filter(
-      (e) => e.kind === "relocated" && e.via === "locate",
-    ).length;
+    const byLocate = (e: FollowEvent) => e.kind === "relocated" && e.via === "locate";
+    row.locateRelocations += trial.events.filter(byLocate).length;
+    row.worseLocate += worseCorrections(trial, run.segments, byLocate);
     row.worseUnpauses += worseUnpauses(trial, run.segments);
     row.worse += worseCorrections(trial, run.segments);
     if (trial.end.pauses > 0) row.pausesDetected++;

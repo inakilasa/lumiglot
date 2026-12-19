@@ -339,8 +339,53 @@ Rows that change (median end error; the others are as in the tables above):
 
 ⁶ once, at seek −25 s, the resume guess was 12 s off and "never paused" 25 s off: the unpause
 was farther than the guess (not than no loop), and the mismatch named in the same re-check
-relocated the clock 0.3 s later. Not handled yet: `lost` only reports; the narrowed `locate`
-is M5-T4f. Real Whisper output (device run, ADR-0004) will abstain more often than these fakes.
+relocated the clock 0.3 s later. `lost` now starts a search (M5-T4f, below). Real Whisper output (device run, ADR-0004) will abstain more often than these fakes.
+
+### Search on lost (M5-T4f, `LocatingFollower`, `Relocator`)
+On `lost` (three mismatches, or a refuted resume undone), `follow` starts a **search**: the
+`Listener` of `locate` (same lock policy: 30 s, margin ≥ 0.05, then 45 s and sliding windows;
+ambiguous peaks go to ASR as in `locate`, through the follow loop's single transcription slot)
+fed with the audio heard from then on, while the clock runs on (`searching`). A lock counts only
+within **±5 min** of the clock (`relocateRangeMs`) and moves the clock only if it is more than
+the narrow re-check band (1.5 s) away: `relocated`, `via: "locate"`. Nothing within **2 min of
+audio** (`relocateBudgetMs`) → the clock is kept (`searched: budget`), and a later run of
+mismatches may raise `lost` and search again. A narrow confirm, a correction or a pause cancels
+the search (the clock was right, or the film stopped inside the search's window); jumps and rate
+changes do not.
+- **Aligned against the whole film, accepted in the range.** First version: the `Listener`'s
+  search range itself narrowed to clock ± 5 min. When the film was *outside* that range (lock
+  +8 min), chance peaks passed the 0.05 gate in most runs and the clock jumped to wrong places, up
+  to 4.6 min farther from the truth (e.g. 480 s → 757 s off): the gate is calibrated on the best rival of the whole film,
+  and a few minutes hold only weak rivals. Now: 0 of 90.
+- **Small locks are left to the re-checks.** The search aligns at rate 1: on a 4.3 % drifting
+  film it locked ~0.8 s off right after a rate fit had put the clock within 0.2 s (2 worse jumps
+  in 60 rate runs). Re-checks handle anything within ±1.5 s (dead-band, two agreeing).
+- **Jumps do not cancel it.** On these longer runs a T4c envelope jump sometimes lands on a
+  chance peak (+17 s, −23 s; the same with the search off); the search's lock then fixes it.
+
+Benchmark (`runFollowBench` "search" rows, 3 profiles × 10 positions, 5 min into the grid:
+300 s playing from a lock 3 or 4 min early/late, or 8 min late (outside the range); 70 s, a seek
+of +2 min, 250 s; same command as above, all 630 runs per transcriber):
+
+| Scenario | Runs | Searches | Relocated by the search | Worse search jumps¹ | Median end error | Worse than no loop² |
+|---|---|---|---|---|---|---|
+| lock +3 min | 30 | 30 | 29 | 0 | 83–115 ms | 0 |
+| lock −4 min | 30 | 28 | 26 | 0 | 101–143 ms | 0 |
+| lock +8 min (out of range) | 30 | 28 | **0** | 0 | 480 s (kept) | 0 |
+| seek +2 min, no ASR | 30 | 21 | 19 | 0 | 140 ms / 120 s⁷ / 158 ms | 5³ |
+| seek +2 min, perfect / degraded words | 30 | 24 | 23 | 0 | 96 ms / 105 s⁷ / 158 ms | 1³ |
+| seek +2 min, other-scene words | 30 | 22 | 21 | 0 | 109 ms / 120 s⁷ / 158 ms | 3³ |
+| all other rows (tables above) | 510 | 23–34 | 10–12 | 0 | unchanged or better | as before |
+
+Runs not relocated never reached `lost` (it needs three mismatches without a confirm: 95–300 s
+after the seek or lock). ³ the T4c false pause right after a far seek (footnote 4) that the
+words do not undo (no ASR, or words of another scene): 5 / 3 runs, 7 / 5 with the search off.
+⁷ the noisy profile: half its runs reached `lost` too late for a search within the run.
+In every row and with every transcriber, 0 search jumps left the clock farther from the truth.
+Known limits: `lost` comes late (ASR `refuted` on suspect questions, frequent on far-off locks,
+could raise it sooner); the search aligns at rate 1 (on a drifting film its lock is only used
+when the clock is > 1.5 s off; the re-checks refine it); a film more than 5 min from the clock
+is not found by the search (`searched: budget`): the app may run a full `locate`.
 
 ## Consequences (good / bad)
 - Good: tiny (≈ 300 lines of logic), no dependency, no model download, works offline and

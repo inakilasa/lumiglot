@@ -1,8 +1,9 @@
 import type { Cue } from "@lumiglot/core";
 import type { AsrOutcome, FollowAsrQuestion } from "./follow-asr";
-import type { FollowSettings } from "./follow-settings";
+import { type FollowSettings, verifySettings } from "./follow-settings";
 import type { FollowEventBody, SearchOutcome } from "./follow-types";
 import { AsrFollower } from "./follower-asr";
+import type { LockPolicyOptions } from "./lock-policy";
 import { Relocator, type RelocatorLock } from "./relocator";
 
 /**
@@ -16,7 +17,14 @@ export class LocatingFollower extends AsrFollower {
   private search: Relocator | undefined;
   searches = 0;
 
-  constructor(sampleRate: number, cues: readonly Cue[], o: FollowSettings, asr: boolean) {
+  constructor(
+    sampleRate: number,
+    cues: readonly Cue[],
+    o: FollowSettings,
+    asr: boolean,
+    /** Lock policy of the searches (tests force ASR with it); `locate`'s by default. */
+    private readonly searchPolicy: Partial<LockPolicyOptions> = {},
+  ) {
     super(sampleRate, cues, o, asr);
   }
 
@@ -48,7 +56,7 @@ export class LocatingFollower extends AsrFollower {
       moot: !live,
       mediaTimeMs: this.clock?.mediaAt(this.frameEndMs) ?? 0,
     });
-    if (lock && search) this.locked(lock);
+    if (lock) this.locked(lock);
   }
 
   /** Watches the decisions of the loop: `lost` starts a search, a confirm or a jump ends it. */
@@ -74,6 +82,7 @@ export class LocatingFollower extends AsrFollower {
       rangeMs,
       budgetMs: this.o.relocateBudgetMs,
       asrWindowMs: this.o.asrWindowMs,
+      policy: this.searchPolicy,
     });
     this.searches++;
     this.emit({ kind: "searching", fromMs, toMs, mediaTimeMs });
@@ -102,7 +111,11 @@ export class LocatingFollower extends AsrFollower {
     if (this.slot.canAsk(this.frameEndMs)) this.slot.ask(question);
   }
 
-  /** The search locked: the clock jumps there (if it is not already within the dead-band). */
+  /**
+   * The search locked: the clock jumps there, unless it is already within the narrow re-check
+   * band (±1.5 s). Small offsets are the re-checks' job (dead-band, two agreeing): the search
+   * aligns at rate 1, so on a drifting film its lock can be ~1 s off where a rate fit is not.
+   */
   private locked(lock: RelocatorLock): void {
     const clock = this.clock;
     this.endSearch("locked");
@@ -110,8 +123,8 @@ export class LocatingFollower extends AsrFollower {
     const heard = this.frameEndMs;
     const mediaTimeMs = clock.mediaAt(heard);
     const offsetMs = lock.mediaMs + (heard - lock.heardMs) * clock.rate - mediaTimeMs;
-    if (Math.abs(offsetMs) <= this.o.deadBandMs) {
-      // The clock was right: the mismatches were chance peaks.
+    if (Math.abs(offsetMs) <= verifySettings(this.o, false).maxDriftMs) {
+      // The clock was (nearly) right: the mismatches were chance peaks, or drift.
       this.suspect = undefined;
       this.mismatchesInRow = 0;
       return;
@@ -130,17 +143,19 @@ export class LocatingFollower extends AsrFollower {
   }
 }
 
-/** A narrow confirm, a jump, a rate change or a pause: the search's question is settled or void. */
+/**
+ * A narrow confirm (or a correction, made of two) says the clock is right after all; a pause
+ * breaks the search's window (it assumes the film played through it). A jump or a rate change
+ * does not: the search's lock is absolute, and a wrong envelope jump (a chance peak) is exactly
+ * what it can still fix; a right one leaves its lock within the re-check band.
+ */
 export function cancelsSearch(event: FollowEventBody): boolean {
   switch (event.kind) {
     case "checked":
       return event.verification.kind === "confirmed" && !event.wide;
     case "corrected":
-    case "rate":
     case "paused":
       return true;
-    case "relocated":
-      return event.via !== "locate";
     default:
       return false;
   }

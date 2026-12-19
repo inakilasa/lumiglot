@@ -121,7 +121,7 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
   - [x] M5-T4e · Follow: ASR confirmation of suspects and false pauses · M · opus · T4d
     With a `Transcriber` port: `answerAsr` between the lock and the suspected position (decoys as in locate) instead of waiting for the next envelope re-check. Also close the T4c gap: a false pause right after a far undetected seek (ADR-0003 "Acting on mismatches", footnote 4). Async inside the follow loop (one transcription at a time, abort on stop). Fake transcribers only; bench.
     Split 2026-12-18 (the narrowed `locate` on `lost` → T4f). Done: ASR picks lock vs suspect (strong, or two disjoint 8 s windows) and checks each resume guess against "the film never paused" (undo the pause on "never paused"; on neither, undo it only if the next re-check does not confirm, then `lost`); ADR-0003 "ASR in the follow loop".
-  - [ ] M5-T4f · Follow: narrowed `locate` on `lost` · M · opus · T4e
+  - [x] M5-T4f · Follow: narrowed `locate` on `lost` · M · opus · T4e
     On `lost` (three mismatches, or a refuted resume), `follow` runs a `locate` limited to the clock ± a few minutes (envelope + ASR, `Listener` with a narrowed search range) while the clock runs on; a lock there replaces the clock (`relocated`, via `locate`), the old clock is kept if nothing locks within a budget. Fake audio and transcribers; bench rows: lock +3 min, seek +2 min (end error vs no loop).
 - [ ] M5-T5 · Mic UX & privacy · S · sonnet · T3
   Clear on-device notice, indicator, auto-stop, battery saver interval.

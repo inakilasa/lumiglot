@@ -79,7 +79,10 @@ export type FollowAsrCheck = "suspect" | "resume" | "locate";
  */
 export type RelocatedVia = "envelope" | "asr" | "locate";
 
-/** How a search ended: it locked (`relocated` follows unless the clock was already there), ran out of budget, or was cancelled (a confirm, a jump, a pause). */
+/**
+ * How a search ended: it locked (`relocated` follows unless the clock was within ±1.5 s already),
+ * ran out of budget, or was cancelled (a narrow confirm, a correction or a pause).
+ */
 export type SearchOutcome = "locked" | "budget" | "cancelled";
 
 /**
@@ -111,8 +114,9 @@ export type FollowEventBody =
    */
   | { kind: "lost"; mediaTimeMs: number }
   /**
-   * After `lost`: a narrowed `locate` listens for the film in `[fromMs, toMs]` (film time at its
-   * newest audio) while the clock runs on (M5-T4f).
+   * After `lost`: a narrowed `locate` listens for the film in `[fromMs, toMs]` (film time when
+   * it starts, clipped to the film) while the clock runs on (M5-T4f). A lock counts if it is
+   * within the same distance of the clock at the moment it was heard.
    */
   | { kind: "searching"; fromMs: number; toMs: number; mediaTimeMs: number }
   /**
@@ -126,7 +130,8 @@ export type FollowEventBody =
    */
   | { kind: "rate"; rate: number; offsetMs: number; mediaTimeMs: number }
   /**
-   * A transcription answered (`score`: best hypothesis). Moves nothing by itself: `relocated`
+   * A transcription answered (`score`: best hypothesis; for `check: locate`, `other` = the
+   * search locked on the words, `abstain` = no lock yet). Moves nothing by itself: `relocated`
    * (via `asr`) or `unpaused` follow when it decides. Answers to a clock that moved meanwhile
    * are reported with `moot`.
    */

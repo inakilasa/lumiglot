@@ -78,12 +78,6 @@ export {
   RateTracker,
   stretchActivity,
 } from "./rate-drift";
-export {
-  Relocator,
-  type RelocatorLock,
-  type RelocatorSetup,
-  type RelocatorStep,
-} from "./relocator";
 export { SyncEngine } from "./sync-engine";
 export {
   type CandidateScore,
