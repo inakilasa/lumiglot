@@ -34,6 +34,13 @@ export interface FollowOptions {
   language?: string;
   /** Audio per transcription (ADR-0004: 8 s). */
   asrWindowMs?: number;
+  /**
+   * On `lost`, search the film this far (ms) either side of the clock with a narrowed `locate`
+   * (envelope + ASR) while the clock runs on (M5-T4f). 0: never search, only report `lost`.
+   */
+  relocateRangeMs?: number;
+  /** Audio (ms heard) a search may listen to before giving up and keeping the clock. */
+  relocateBudgetMs?: number;
   verify?: Partial<Omit<VerifyOptions, "frameMs">>;
   pause?: Partial<Omit<PauseOptions, "frameMs">>;
   /** Called synchronously on every decision; keep it cheap (audio path). Errors it throws are ignored. */
@@ -50,6 +57,8 @@ export const DEFAULT_FOLLOW_OPTIONS = {
   pauseWindowMs: 20_000,
   warmupMs: 5_000,
   asrWindowMs: 8_000,
+  relocateRangeMs: 300_000,
+  relocateBudgetMs: 120_000,
 } as const;
 
 /** Longest re-check cadence accepted (the roadmap asks for 30–60 s; 10 min caps a typo). */
@@ -58,11 +67,20 @@ export const MAX_CHECK_EVERY_MS = 600_000;
 /** What the follow loop decided; `mediaTimeMs` is the clock at `heardMs` (audio heard so far). */
 export type FollowEvent = FollowEventBody & { heardMs: number };
 
-/** What a transcription was asked: lock vs a mismatch's suspect, or a resume guess vs no pause. */
-export type FollowAsrCheck = "suspect" | "resume";
+/**
+ * What a transcription was asked: lock vs a mismatch's suspect, a resume guess vs no pause, or
+ * (`locate`) which envelope peak of a search the words belong to (M5-T4f).
+ */
+export type FollowAsrCheck = "suspect" | "resume" | "locate";
 
-/** How a relocation was confirmed: by a narrow envelope check or by the words heard (ASR). */
-export type RelocatedVia = "envelope" | "asr";
+/**
+ * How a relocation was confirmed: by a narrow envelope check, by the words heard (ASR) between
+ * the lock and a suspect, or by a search after `lost` (a narrowed `locate`, M5-T4f).
+ */
+export type RelocatedVia = "envelope" | "asr" | "locate";
+
+/** How a search ended: it locked (`relocated` follows unless the clock was already there), ran out of budget, or was cancelled (a confirm, a jump, a pause). */
+export type SearchOutcome = "locked" | "budget" | "cancelled";
 
 /**
  * What a transcription said (M5-T4e). Hypothesis "clock" is where the clock puts the window;
@@ -88,9 +106,20 @@ export type FollowEventBody =
   | { kind: "relocated"; via: RelocatedVia; offsetMs: number; mediaTimeMs: number }
   /**
    * Mismatches kept coming without a confirm (an undetected seek or pause, or a lock off by more
-   * than the local context): the clock runs on unchanged; run `locate` again to find the film.
+   * than the local context): the clock runs on unchanged, and a search starts (`searching`)
+   * unless `relocateRangeMs` is 0 (then run `locate` again to find the film).
    */
   | { kind: "lost"; mediaTimeMs: number }
+  /**
+   * After `lost`: a narrowed `locate` listens for the film in `[fromMs, toMs]` (film time at its
+   * newest audio) while the clock runs on (M5-T4f).
+   */
+  | { kind: "searching"; fromMs: number; toMs: number; mediaTimeMs: number }
+  /**
+   * The search ended. `budget`: nothing locked, the clock is kept and a later run of mismatches
+   * may raise `lost` (and search) again.
+   */
+  | { kind: "searched"; outcome: SearchOutcome; mediaTimeMs: number }
   /**
    * Re-checks from 3+ disjoint windows line up on a slope (frame-rate mismatch, e.g. 25 vs
    * 23.976 fps): the clock now runs at `rate` film ms per heard ms and moved by `offsetMs`.
@@ -137,6 +166,8 @@ export interface FollowEnd {
   asrCalls: number;
   asrErrors: number;
   unpauses: number;
+  /** Searches started after `lost` (M5-T4f); those that relocated count in `relocations`. */
+  searches: number;
 }
 
 export interface FollowSession {

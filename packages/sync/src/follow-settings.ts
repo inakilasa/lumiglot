@@ -24,6 +24,11 @@ export type FollowSettings = Required<
 /** ASR windows accepted: shorter hold too few words, longer cost too much on a phone. */
 const ASR_WINDOW_RANGE_MS = [2_000, 15_000] as const;
 
+/** A search wider than ±1 h is a fresh `locate` of the whole film, not a narrowed one. */
+const MAX_RELOCATE_RANGE_MS = 3_600_000;
+/** A search needs 30 s of audio to lock at all (ADR-0003 lock policy); 10 min caps a typo. */
+const RELOCATE_BUDGET_RANGE_MS = [30_000, 600_000] as const;
+
 /** Defaults filled in and checked; throws `RangeError` on nonsense. */
 export function followSettings(options: FollowOptions): FollowSettings {
   const o = { ...DEFAULT_FOLLOW_OPTIONS, ...options };
@@ -39,6 +44,8 @@ export function followSettings(options: FollowOptions): FollowSettings {
     o.pauseWindowMs,
     o.warmupMs,
     o.asrWindowMs,
+    o.relocateRangeMs,
+    o.relocateBudgetMs,
   ].every(Number.isFinite);
   const valid =
     finite &&
@@ -56,7 +63,11 @@ export function followSettings(options: FollowOptions): FollowSettings {
     o.pauseWindowMs <= 120_000 &&
     o.warmupMs >= 0 &&
     o.asrWindowMs >= ASR_WINDOW_RANGE_MS[0] &&
-    o.asrWindowMs <= ASR_WINDOW_RANGE_MS[1];
+    o.asrWindowMs <= ASR_WINDOW_RANGE_MS[1] &&
+    o.relocateRangeMs >= 0 &&
+    o.relocateRangeMs <= MAX_RELOCATE_RANGE_MS &&
+    o.relocateBudgetMs >= RELOCATE_BUDGET_RANGE_MS[0] &&
+    o.relocateBudgetMs <= RELOCATE_BUDGET_RANGE_MS[1];
   const verify = { ...DEFAULT_VERIFY_OPTIONS, ...o.verify };
   // A dead-band wider than the drift band would never let a correction through.
   if (!valid || o.windowMs < verify.minWindowMs || o.deadBandMs > verify.maxDriftMs)

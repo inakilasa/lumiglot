@@ -105,6 +105,9 @@ export class Listener {
     };
     const persistentEnds = persistentPeaks(this.previousPeaks, peaks);
     this.previousPeaks = peaks;
+    // A caller may decline a lock and listen on (a narrowed search, M5-T4f): checkpoints go on.
+    this.nextCheckMs =
+      decision.kind === "lock" ? nextCheckpointMs(heard, this.policy) : decision.nextCheckMs;
     if (decision.kind === "lock")
       return {
         kind: "lock",
@@ -113,7 +116,6 @@ export class Listener {
         score: decision.score,
         margin: decision.margin,
       };
-    this.nextCheckMs = decision.nextCheckMs;
     if (decision.kind !== "confirm") return undefined;
     return { kind: "confirm", decision, alignedMs, persistentEnds };
   }

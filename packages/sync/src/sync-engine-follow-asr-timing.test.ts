@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Transcriber } from "./engine-types";
-import type { FollowEvent } from "./follow-types";
+import type { FollowEvent, FollowOptions } from "./follow-types";
 import { SyncEngine } from "./sync-engine";
 import {
   CLIPS,
@@ -28,6 +28,7 @@ async function follow(
   segments: Segment[],
   lockErrorMs: number,
   transcriber: (audio: FakeAudioSource, pcm: Float32Array) => Transcriber,
+  options: Partial<FollowOptions> = {},
 ) {
   const first = segments[0] as { play: number };
   const clock = new FakeClock();
@@ -39,6 +40,7 @@ async function follow(
     lock: { mediaTimeMs: first.play + lockErrorMs, atMs: 0 },
     language: "en",
     onEvent: (e) => events.push(e),
+    ...options,
   }).done;
   return { end, events };
 }
@@ -109,7 +111,8 @@ describe("SyncEngine.follow + ASR: answers that come late", () => {
         return new Promise<string>(() => undefined);
       },
     });
-    const { end } = await follow(playing(559_131, 400_000), 180_000, deaf);
+    // No search on `lost` (M5-T4f): it would relocate, and the mismatches asking ASR would stop.
+    const { end } = await follow(playing(559_131, 400_000), 180_000, deaf, { relocateRangeMs: 0 });
     expect(end).toMatchObject({ asrCalls: 3, asrErrors: 3 });
     expect(signals.every((s) => s.aborted)).toBe(true); // abandoned ones, then the last at the end
   }, 120_000);

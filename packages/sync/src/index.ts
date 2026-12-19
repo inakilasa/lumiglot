@@ -51,6 +51,7 @@ export {
   type FollowSession,
   MAX_CHECK_EVERY_MS,
   type RelocatedVia,
+  type SearchOutcome,
 } from "./follow-types";
 export {
   alignWindowMs,
@@ -77,6 +78,12 @@ export {
   RateTracker,
   stretchActivity,
 } from "./rate-drift";
+export {
+  Relocator,
+  type RelocatorLock,
+  type RelocatorSetup,
+  type RelocatorStep,
+} from "./relocator";
 export { SyncEngine } from "./sync-engine";
 export {
   type CandidateScore,
