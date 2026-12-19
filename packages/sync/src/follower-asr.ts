@@ -1,4 +1,5 @@
 import type { Cue } from "@lumiglot/core";
+import { AsrSlot } from "./asr-slot";
 import {
   type AsrOutcome,
   type FollowAsrQuestion,
@@ -17,12 +18,10 @@ import type { MediaClock } from "./media-clock";
 import { TailBuffer } from "./tail-buffer";
 import type { Verification } from "./verify";
 
-/** Stop asking a transcriber that failed this many times in a row (as `locate` does). */
-const MAX_ASR_ERRORS = 3;
 /** Re-checks a refuted resume may wait through for evidence before the doubt lapses. */
 const DOUBT_CHECKS = 2;
-/** A transcription still running after this much audio (ms) is abandoned: decide without it. */
-const ASR_STALE_MS = 20_000;
+/** Audio kept for suspect questions beyond their two windows: a question may wait this long. */
+const ASR_DELAY_MS = 20_000;
 
 /**
  * `Follower` plus ASR (M5-T4e). The envelope loop is unchanged; the words heard only decide
@@ -30,16 +29,14 @@ const ASR_STALE_MS = 20_000;
  * two disjoint windows agreeing, relocates at once instead of waiting for the next re-check),
  * and after a resume, the resume guess or "the film never paused" (undoes a false pause, e.g.
  * right after an undetected far seek, ADR-0003 "Acting on mismatches" ⁴). One question at a
- * time: `takeQuestion` hands it to the caller, `answer` takes the outcome.
+ * time (`slot`): `takeQuestion` hands it to the caller, `answer` takes the outcome.
  */
 export class AsrFollower extends Follower {
   private readonly pcm: TailBuffer;
-  private readonly filmEndMs: number;
-  private outbox: FollowAsrQuestion | undefined;
-  private inFlight: FollowAsrQuestion | undefined;
+  protected readonly filmEndMs: number;
+  protected readonly slot: AsrSlot<FollowAsrQuestion>;
   /** The suspect the running question is about: the answer counts only if it is still the one. */
   private askedSuspect: Suspect | undefined;
-  private errorsInRow = 0;
   /** After a resume: heard ms where speech came back, until its first ASR window is asked. */
   private resumeOnsetMs: number | undefined;
   /**
@@ -49,8 +46,6 @@ export class AsrFollower extends Follower {
    * `DOUBT_CHECKS` of them; a freeze or a jump ends the doubt).
    */
   private doubt: { version: number; checksLeft: number } | undefined;
-  asrCalls = 0;
-  asrErrors = 0;
   unpauses = 0;
 
   constructor(
@@ -60,8 +55,9 @@ export class AsrFollower extends Follower {
     private readonly enabled: boolean,
   ) {
     super(sampleRate, cues, o);
-    // Two disjoint windows back from a mismatch, asked up to `ASR_STALE_MS` later (+ a partial frame).
-    const keepMs = 2 * o.asrWindowMs + ASR_STALE_MS + 1_000;
+    this.slot = new AsrSlot(enabled);
+    // Two disjoint windows back from a mismatch, asked up to `ASR_DELAY_MS` later (+ a partial frame).
+    const keepMs = 2 * o.asrWindowMs + ASR_DELAY_MS + 1_000;
     const keep = enabled ? Math.ceil((keepMs * sampleRate) / 1000) : 1;
     this.pcm = new TailBuffer(keep);
     this.filmEndMs = cues.reduce((end, cue) => Math.max(end, cue.endMs), 0);
@@ -73,21 +69,27 @@ export class AsrFollower extends Follower {
     if (this.resumeOnsetMs !== undefined) this.askResume();
   }
 
+  get asrCalls(): number {
+    return this.slot.calls;
+  }
+
+  get asrErrors(): number {
+    return this.slot.errors;
+  }
+
   /** The question to transcribe now, if any (handed out once). */
   takeQuestion(): FollowAsrQuestion | undefined {
-    const question = this.outbox;
-    this.outbox = undefined;
-    return question;
+    return this.slot.take();
   }
 
   /** The transcriber's outcome for `question` (ignored if it was abandoned meanwhile). */
   answer(question: FollowAsrQuestion, outcome: AsrOutcome): void {
-    if (question !== this.inFlight) return;
-    this.inFlight = undefined;
+    if (!this.slot.settle(question, !("error" in outcome))) return;
     const clock = this.clock;
     if (!clock) return;
     const moot = clock.paused || clock.version !== question.version;
-    const verdict = this.judge(outcome, question);
+    const verdict =
+      "error" in outcome ? undefined : judgeHypotheses(question, outcome.text, this.cues);
     this.emit({
       kind: "asr",
       check: question.check,
@@ -99,16 +101,6 @@ export class AsrFollower extends Follower {
     if (!verdict || moot) return;
     if (question.check === "suspect") this.onSuspectAnswer(clock, question, verdict);
     else this.onResumeAnswer(clock, verdict);
-  }
-
-  private judge(outcome: AsrOutcome, question: FollowAsrQuestion): HypothesisVerdict | undefined {
-    if ("error" in outcome) {
-      this.asrErrors++;
-      this.errorsInRow++;
-      return undefined;
-    }
-    this.errorsInRow = 0;
-    return judgeHypotheses(question, outcome.text, this.cues);
   }
 
   protected override verify(clock: MediaClock, heard: number): Verification | undefined {
@@ -142,8 +134,7 @@ export class AsrFollower extends Follower {
   }
 
   private get canAsk(): boolean {
-    if (!this.enabled || this.errorsInRow >= MAX_ASR_ERRORS) return false;
-    return !this.inFlight || this.frameEndMs - this.inFlight.heardMs > ASR_STALE_MS;
+    return this.slot.canAsk(this.frameEndMs);
   }
 
   /**
@@ -186,20 +177,9 @@ export class AsrFollower extends Follower {
     const asrMs = this.o.asrWindowMs;
     const pcm = this.canAsk ? this.pcmWindow(startMs, startMs + asrMs) : undefined;
     if (!pcm) return false;
-    if (this.inFlight) {
-      // Abandoned after `ASR_STALE_MS`: a hung transcriber counts as failing, and stops being asked.
-      this.asrErrors++;
-      this.errorsInRow++;
-      this.inFlight = undefined;
-      if (this.errorsInRow >= MAX_ASR_ERRORS) return false;
-    }
     const filmWindowMs = asrMs * clock.rate;
     const base = hypothesisQuestion(pcm, startMs + asrMs, filmWindowMs, starts, this.filmEndMs);
-    const question = { ...base, check, round, version: clock.version };
-    this.inFlight = question;
-    this.outbox = question;
-    this.asrCalls++;
-    return true;
+    return this.slot.ask({ ...base, check, round, version: clock.version });
   }
 
   /** PCM heard in `[fromMs, toMs]`, or undefined when it is not (or no longer) buffered. */

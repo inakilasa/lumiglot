@@ -2,15 +2,15 @@
 
 ## Current
 - Milestone: M5 (M0–M4 done except M3-T8 HUMAN; see docs/CHANGELOG-MILESTONES.md)
-- Next task: M5-T4f (follow: narrowed `locate` on `lost`; split from T4e 2026-12-18)
-- Branch: m5/t4e-follow-asr-confirm (PR open)
+- Next task: M5-T5 (mic UX & privacy)
+- Branch: m5/t4f-follow-narrowed-locate (PR open)
 
 ## Last session (max 5 bullets)
-- M5-T4e: `AsrFollower` (follower-asr.ts) adds ASR to the envelope `Follower`; `judgeHypotheses` (follow-asr.ts) picks between 2 positions + 24 decoys, or `refuted`. Needs `SyncPorts.transcriber` + `FollowOptions.language`.
-- Suspects: lock vs suspect on the last 8 s; strong suspect pick (≥ 0.8) or two disjoint windows → `relocated` `via: "asr"`; strong lock pick = a confirm.
-- Resumes: guess vs "never paused" on the first 8 s of speech; "never paused" → `unpaused` (clock back to the no-pause clock); refuted → undone only if the next re-check is not a confirm, then `lost`. Closes the T4c far-seek gap (false pauses after seeks were more common than footnote 4 said: also ±15–25 s).
-- follow-run.ts: an `EventQueue` (chunks, transcriptions, abort) instead of racing never-settling promises; one transcription at a time, stale (20 s) ones aborted and counted as errors, 3 → no more ASR. `MediaClock.freeze` now takes heard ms (+ `version`, `frozeAt`).
-- Bench (ADR-0003 "ASR in the follow loop", 510 runs × 4 fake transcribers): 0 worse corrections; 0 runs worse than no loop (2 without ASR, still 2 with a looping transcriber); 0 of 120 real pauses undone, even with words from another scene.
+- M5-T4f: `LocatingFollower` (follower-locate.ts) on top of `AsrFollower`: on `lost`, a `Relocator` (relocator.ts, the `Listener` of `locate`) listens to new audio; a lock within clock ± `relocateRangeMs` (5 min) replaces the clock (`relocated`, `via: "locate"`), nothing within `relocateBudgetMs` (2 min of audio) keeps it (`searched: budget`; a later run of mismatches may search again). Events `searching` / `searched`; `FollowEnd.searches`.
+- The search aligns against the whole film and only *accepts* in-range locks: a truly narrowed range let chance peaks pass the 0.05 margin gate when the film was outside it (lock +8 min: wrong jumps up to 705 s off). Now 0 of 90.
+- Cancelled only by a narrow confirm, a correction or a pause; jumps and rate changes do not cancel it (it fixes wrong T4c envelope jumps on chance peaks, seen in the new 300 s rows with the search off too).
+- `AsrSlot` (asr-slot.ts) extracted from `AsrFollower`: one transcription at a time shared by suspect, resume and search questions. `Listener` now schedules its next checkpoint after a lock too (a search may decline one).
+- Bench (ADR-0003 "Search on lost"): search rows lock +3/−4/+8 min (300 s) and seek +2 min (70 + 250 s); 0 worse relocations by the search in every row and transcriber.
 
 ## Blockers (needs human)
 
@@ -32,7 +32,8 @@
 - At the end of development: rotate the TMDB token and OpenSubtitles API key (pasted in chat).
 
 ## Notes for next session (max 5 bullets)
-- M5-T4f: on `lost`, a `Listener` with a narrowed range (clock ± a few min) inside `follow`; reuse `LocateRun` pieces; `follower.ts` is at 299 lines (extend `AsrFollower` or extract first).
+- `lost` comes late (3 mismatches, 95–300 s after a far seek); ASR `refuted` on suspect questions (seen often on far-off locks) could raise it sooner: not done, keep "never worse" in mind.
+- The search aligns at rate 1: with a PAL rate already applied, a lock may be ~1–2 s off (later re-checks correct it); not benchmarked separately.
 - M5-T6 CSP: `'wasm-unsafe-eval'`, `env.useWasmCache = false` (avoid blob: scripts), self-host pinned model files + ort WASM (no huggingface.co in connect-src), lazy `import()`, keep out of Workbox precache. GitHub Pages has no COOP/COEP → 1 thread (~2× slower).
 - Lemmatizer bug: "changed" → "chang"; fix with failing test first. Review uses the surface form as lemma (switch to `isLikelyUnknown` + `lexemeMap`). Gaps: false friends surface-only; tense patterns miss "I'd finished", "would've".
 - Project agents only load when the session starts in the repo; otherwise run their prompt via general-purpose.

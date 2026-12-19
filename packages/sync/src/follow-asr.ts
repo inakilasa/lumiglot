@@ -70,9 +70,16 @@ export function hypothesisQuestion(
 /** A question the follow loop sends to the transcriber. */
 export interface FollowAsrQuestion extends AsrQuestion {
   check: FollowAsrCheck;
-  /** `MediaClock.version` when asked: an answer after a jump, freeze or resume is moot. */
+  /**
+   * `MediaClock.version` when asked: an answer after a jump, freeze or resume is moot. For
+   * `locate` the number of the search that asked (its lock does not depend on the clock): an
+   * answer after that search ended is moot.
+   */
   version: number;
-  /** Suspect checks: 0 = the latest window, 1 = the disjoint window before it (corroboration). */
+  /**
+   * Suspect checks: 0 = the latest window, 1 = the disjoint window before it (corroboration).
+   * Always 0 for the other checks.
+   */
   round: number;
 }
 

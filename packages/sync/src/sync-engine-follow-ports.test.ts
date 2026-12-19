@@ -144,6 +144,10 @@ describe("SyncEngine.follow: stop and misbehaving ports", () => {
     ["a resume drift over a minute", { resumeDriftMs: 120_000 }],
     ["an ASR window under 2 s", { asrWindowMs: 1_000 }],
     ["an ASR window over 15 s", { asrWindowMs: 20_000 }],
+    ["a negative search range", { relocateRangeMs: -1 }],
+    ["a search range over an hour", { relocateRangeMs: 4_000_000 }],
+    ["a search budget too short to lock", { relocateBudgetMs: 20_000 }],
+    ["a search budget over 10 min", { relocateBudgetMs: 700_000 }],
   ])("rejects %s synchronously", (_, options) => {
     const engine = new SyncEngine({ audio: fakeAudioSource(new Float32Array(0)) });
     expect(() => engine.follow(film.cues, { lock, ...options })).toThrow(RangeError);

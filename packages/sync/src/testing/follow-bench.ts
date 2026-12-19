@@ -1,3 +1,4 @@
+import type { FollowEvent } from "../follow-types";
 import { CLIPS, type ClipSpec } from "./clips";
 import type { FilmWords } from "./follow-asr-fakes";
 import {
@@ -13,7 +14,8 @@ import {
 } from "./follow-trials";
 import { verifyPositions } from "./verify-bench";
 
-// ADR-0003 "Follow loop" benchmark (M5-T4b, mismatches M5-T4c, rate drift M5-T4d): SyncEngine.follow on the synthetic film.
+// ADR-0003 "Follow loop" benchmark (M5-T4b, mismatches M5-T4c, rate drift M5-T4d, search on
+// `lost` M5-T4f): SyncEngine.follow on the synthetic film.
 
 export interface FollowBenchRow {
   clip: string;
@@ -32,6 +34,10 @@ export interface FollowBenchRow {
   asrRelocations: number;
   unpauses: number;
   worseUnpauses: number;
+  /** Searches on `lost` (M5-T4f), the relocations they made, and those that made it worse. */
+  searches: number;
+  locateRelocations: number;
+  worseLocate: number;
   /** |clock − truth| at the end: median, p90, and how many ended worse than no follow loop. */
   medianEndMs: number;
   p90EndMs: number;
@@ -60,6 +66,9 @@ async function benchRow(
     asrRelocations: 0,
     unpauses: 0,
     worseUnpauses: 0,
+    searches: 0,
+    locateRelocations: 0,
+    worseLocate: 0,
     worseThanBaseline: 0,
   };
   const ends: number[] = [];
@@ -73,6 +82,10 @@ async function benchRow(
       (e) => e.kind === "relocated" && e.via === "asr",
     ).length;
     row.unpauses += trial.end.unpauses;
+    row.searches += trial.end.searches;
+    const byLocate = (e: FollowEvent) => e.kind === "relocated" && e.via === "locate";
+    row.locateRelocations += trial.events.filter(byLocate).length;
+    row.worseLocate += worseCorrections(trial, run.segments, byLocate);
     row.worseUnpauses += worseUnpauses(trial, run.segments);
     row.worse += worseCorrections(trial, run.segments);
     if (trial.end.pauses > 0) row.pausesDetected++;
@@ -93,6 +106,41 @@ async function benchRow(
 export const FOLLOW_LOCK_ERRORS_MS = [0, 150, 400, -800, 1_200, 5_000, -20_000, 180_000] as const;
 /** Seeks while following (lock right): within the ±30 s context, and beyond it. */
 export const FOLLOW_SEEKS_MS = [15_000, -25_000, 120_000] as const;
+
+/**
+ * Search rows (M5-T4f): 300 s from a lock this far off (within the ±5 min search, and beyond
+ * it: a search must then keep the clock), and a seek of +2 min with 250 s playing after it.
+ * Positions 5 min into the grid, so that a lock 4 min early is still inside the film.
+ */
+export const SEARCH_LOCK_ERRORS_MS = [180_000, -240_000, 480_000] as const;
+export const SEARCH_SEEK_MS = 120_000;
+
+async function searchRows(
+  clip: ClipSpec,
+  trials: number,
+  words: FilmWords | undefined,
+): Promise<FollowBenchRow[]> {
+  const rows: FollowBenchRow[] = [];
+  const positions = verifyPositions(trials).map((p) => p + 300_000);
+  for (const lockErrorMs of SEARCH_LOCK_ERRORS_MS) {
+    const runs = positions.map((startMs) => ({
+      segments: [{ play: startMs, ms: 300_000 }],
+      lockErrorMs,
+      baselineMs: Math.abs(lockErrorMs),
+    }));
+    rows.push(await benchRow(clip, `search: lock ${lockErrorMs}`, runs, words));
+  }
+  const seeks = positions.map((startMs) => ({
+    segments: [
+      { play: startMs, ms: 70_000 },
+      { play: startMs + 70_000 + SEARCH_SEEK_MS, ms: 250_000 },
+    ],
+    lockErrorMs: 0,
+    baselineMs: SEARCH_SEEK_MS,
+  }));
+  rows.push(await benchRow(clip, `search: seek ${SEARCH_SEEK_MS}`, seeks, words));
+  return rows;
+}
 
 /** Film rates (film ms per heard ms): 23.976 fps subtitles on a 25 fps copy, and the reverse. */
 export const FOLLOW_RATES = [PAL_SPEEDUP, 1 / PAL_SPEEDUP] as const;
@@ -155,6 +203,7 @@ export async function runFollowBench(trials = 10, words?: FilmWords): Promise<Fo
       rows.push(await benchRow(clip, `pause ${name}`, runs, words));
     }
     rows.push(...(await rateRows(clip, trials, words)));
+    rows.push(...(await searchRows(clip, trials, words)));
   }
   return rows;
 }

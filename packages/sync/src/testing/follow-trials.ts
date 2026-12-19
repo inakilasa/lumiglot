@@ -123,11 +123,16 @@ export function truthAt(segments: readonly Segment[], heardMs: number): number {
 
 /**
  * Corrections and relocations that left the clock farther from the truth (by more than
- * `WORSE_SLACK_MS`).
+ * `WORSE_SLACK_MS`); with `only`, those it accepts.
  */
-export function worseCorrections(trial: FollowTrial, segments: readonly Segment[]): number {
+export function worseCorrections(
+  trial: FollowTrial,
+  segments: readonly Segment[],
+  only?: (e: FollowEvent) => boolean,
+): number {
   return trial.events.filter((e) => {
     if (e.kind !== "corrected" && e.kind !== "relocated" && e.kind !== "rate") return false;
+    if (only && !only(e)) return false;
     const truth = truthAt(segments, e.heardMs);
     const before = Math.abs(e.mediaTimeMs - e.offsetMs - truth);
     return Math.abs(e.mediaTimeMs - truth) > before + WORSE_SLACK_MS;

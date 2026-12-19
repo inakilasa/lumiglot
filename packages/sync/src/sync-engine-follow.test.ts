@@ -77,7 +77,8 @@ describe("SyncEngine.follow: mismatches (M5-T4c)", () => {
     const runs = grid([180_000, -240_000, 180_000, -240_000]);
     for (const [, lockErrorMs, startMs, clip] of runs) {
       const segments: Segment[] = [{ play: startMs, ms: 250_000 }];
-      const trial = await followTimeline(clip, segments, lockErrorMs);
+      // Without the search on `lost` (M5-T4f, tested in sync-engine-follow-locate.test.ts).
+      const trial = await followTimeline(clip, segments, lockErrorMs, { relocateRangeMs: 0 });
       expect(trial.end).toMatchObject({ corrections: 0, relocations: 0, pauses: 0 });
       expect(trial.errorMs).toBeCloseTo(lockErrorMs, 6);
       if (kinds(trial).includes("lost")) lost++;
@@ -108,7 +109,7 @@ describe("SyncEngine.follow: lost and trust (M5-T4c)", () => {
     "%s, lock 3 min off: `lost` exactly once per run of mismatches",
     async (_, clip) => {
       const segments: Segment[] = [{ play: verifyPositions(4)[1] ?? 0, ms: 250_000 }];
-      const trial = await followTimeline(clip, segments, 180_000);
+      const trial = await followTimeline(clip, segments, 180_000, { relocateRangeMs: 0 });
       const lostAt = kinds(trial).indexOf("lost");
       expect(lostAt).toBeGreaterThan(0);
       expect(kinds(trial).filter((k) => k === "lost")).toHaveLength(1);

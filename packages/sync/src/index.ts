@@ -51,6 +51,7 @@ export {
   type FollowSession,
   MAX_CHECK_EVERY_MS,
   type RelocatedVia,
+  type SearchOutcome,
 } from "./follow-types";
 export {
   alignWindowMs,

@@ -4,7 +4,7 @@ import type { AudioSource, Transcriber } from "./engine-types";
 import type { AsrOutcome, FollowAsrQuestion } from "./follow-asr";
 import { followSettings } from "./follow-settings";
 import type { FollowEnd, FollowOptions, FollowSession } from "./follow-types";
-import { AsrFollower } from "./follower-asr";
+import { LocatingFollower } from "./follower-locate";
 
 type Event =
   | { kind: "chunk"; chunk: IteratorResult<Float32Array> }
@@ -31,7 +31,7 @@ export function startFollow(
   if (cues.length === 0) throw new RangeError("SyncEngine.follow: no cues to follow");
   const settings = followSettings(options);
   const asr = ports.transcriber && settings.language ? ports.transcriber : undefined;
-  const follower = new AsrFollower(ports.audio.sampleRate, cues, settings, asr !== undefined);
+  const follower = new LocatingFollower(ports.audio.sampleRate, cues, settings, asr !== undefined);
   const { clock } = ports;
   const end = (reason: FollowEnd["reason"]): FollowEnd => ({
     reason,
@@ -45,6 +45,7 @@ export function startFollow(
     asrCalls: follower.asrCalls,
     asrErrors: follower.asrErrors,
     unpauses: follower.unpauses,
+    searches: follower.searches,
   });
   const transcribe = asr && transcription(asr, settings.language ?? "");
   const done = run(ports.audio, clock, follower, transcribe, options.signal).then(end);
@@ -113,7 +114,7 @@ class AsrCalls {
 async function run(
   audio: AudioSource,
   clock: () => number,
-  follower: AsrFollower,
+  follower: LocatingFollower,
   transcribe: Transcribe | undefined,
   signal: AbortSignal | undefined,
 ): Promise<FollowEnd["reason"]> {
