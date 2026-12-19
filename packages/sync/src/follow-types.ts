@@ -110,7 +110,8 @@ export type FollowEventBody =
   /**
    * Mismatches kept coming without a confirm (an undetected seek or pause, or a lock off by more
    * than the local context): the clock runs on unchanged, and a search starts (`searching`)
-   * unless `relocateRangeMs` is 0 (then run `locate` again to find the film).
+   * unless one is already running or `relocateRangeMs` is 0 (then run `locate` again to find
+   * the film).
    */
   | { kind: "lost"; mediaTimeMs: number }
   /**

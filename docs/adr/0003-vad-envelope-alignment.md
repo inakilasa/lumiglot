@@ -342,7 +342,8 @@ was farther than the guess (not than no loop), and the mismatch named in the sam
 relocated the clock 0.3 s later. `lost` now starts a search (M5-T4f, below). Real Whisper output (device run, ADR-0004) will abstain more often than these fakes.
 
 ### Search on lost (M5-T4f, `LocatingFollower`, `Relocator`)
-On `lost` (three mismatches, or a refuted resume undone), `follow` starts a **search**: the
+On `lost` (three mismatches, or a refuted resume undone), `follow` starts a **search** (unless
+one is already running): the
 `Listener` of `locate` (same lock policy: 30 s, margin ≥ 0.05, then 45 s and sliding windows;
 ambiguous peaks go to ASR as in `locate`, through the follow loop's single transcription slot)
 fed with the audio heard from then on, while the clock runs on (`searching`). A lock counts only

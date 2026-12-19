@@ -10,7 +10,7 @@ import { Relocator, type RelocatorLock } from "./relocator";
  * `AsrFollower` plus a search on `lost` (M5-T4f): a narrowed `locate` (`Relocator`) over the
  * clock ± `relocateRangeMs`, fed with the audio heard from then on while the clock runs on. A
  * lock replaces the clock (`relocated`, `via: "locate"`); nothing within `relocateBudgetMs`
- * keeps it. A narrow confirm, any other jump or a pause cancels the search: the clock was right
+ * keeps it. A narrow confirm, a correction or a pause cancels the search: the clock was right
  * after all, or the film stopped (a lock assumes it played through the whole window).
  */
 export class LocatingFollower extends AsrFollower {
@@ -59,7 +59,7 @@ export class LocatingFollower extends AsrFollower {
     if (lock) this.locked(lock);
   }
 
-  /** Watches the decisions of the loop: `lost` starts a search, a confirm or a jump ends it. */
+  /** Watches the decisions of the loop: `lost` starts a search; a narrow confirm, a correction or a pause ends it. */
   protected override emit(event: FollowEventBody): void {
     super.emit(event);
     if (event.kind === "lost") this.startSearch();
