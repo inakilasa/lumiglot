@@ -27,6 +27,8 @@ jobs:
         env:
           REPO: ${{ github.event.repository.name }}
         run: grep -q "\"scope\":\"/$REPO/\"" apps/pwa/dist/manifest.webmanifest
+      - name: Mirror the pinned ASR model and onnxruntime WASM (hashes checked, ADR-0004)
+        run: node scripts/fetch-asr-model.mjs apps/pwa/dist # after the build: never in the Workbox precache
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with: { path: apps/pwa/dist }
   deploy:

@@ -62,6 +62,17 @@ share the same cues, so text cannot separate them: the matcher abstains on such 
    (docs/SECURITY-MODEL.md "Tampered model files") before handing it to the runtime. Lazy: the
    transformers.js chunk is loaded with a dynamic `import()` only when listening is turned on.
 
+**M5-T6a (2026-12-19) hosting.** Hashes are pinned in `packages/sync/src/asr-manifest.json`:
+7 model files (66.4 MB incl. tokenizer/config; no weights in git) and onnxruntime-web
+`1.31.0-dev.20260914-8d85527a0` WASM taken from the npm tarball (tarball hash pinned; both the
+asyncify and the plain `ort-wasm-simd-threaded` builds, 14 + 27 MB, so T6b/the phone run can pick).
+`scripts/fetch-asr-model.mjs` runs in the Pages build (after `vite build`, so never precached) and
+aborts on any mismatch. Licences re-verified: Xenova conversion Apache-2.0 (card metadata only, no
+LICENSE file), OpenAI Whisper MIT, transformers.js Apache-2.0, onnxruntime-web MIT (the npm package
+ships no LICENSE/ThirdPartyNotices, so the build mirrors them from the matching commit into
+`asr/licenses/`). The app's `ModelStore` re-hashes on every `read` (T6b must make `read` the only source of model bytes: never hand the runtime a bare URL). The manifest is a build-time JSON in git, checked by hand in `asr-manifest.ts` (no zod: not a runtime boundary). Threading decision stays
+1 thread (GitHub Pages cannot send COOP/COEP; a service-worker shim is not "small and clearly safe").
+
 ### Measured: size and speed (WASM, 4 threads unless noted)
 | Model (encoder / decoder) | Download | Cold load | Warm load | 5 s window | 8 s window | 12 s window |
 |---|---|---|---|---|---|---|
