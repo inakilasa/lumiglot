@@ -2,14 +2,15 @@
 
 ## Current
 - Milestone: M5 (M0–M4 done except M3-T8 HUMAN; see docs/CHANGELOG-MILESTONES.md)
-- Next task: M5-T6 (model download, cache, hash check)
-- Branch: m5/t5-mic-ux-privacy (PR open)
+- Next task: M5-T6b (transformers.js Transcriber + download UI + CSP)
+- Branch: m5/t6a-model-hosting-cache (PR open)
 
 ## Last session (max 5 bullets)
-- M5-T5: `runSyncSession` (packages/sync/sync-session.ts): locate → follow as one stoppable session; events `locating/locked/clock/lost/stopped`; stop reasons incl. `idle` (film paused 10 min) and `error`; battery saver = re-check 90 s (`listenIntervals`). Pure `StreamResampler` + `ChunkQueue`.
-- PWA `src/mic/`: `browserAudioSource` (getUserMedia → AudioWorklet `public/mic-worklet.js` → resample 16 kHz), `useListening` (aborts on hidden/pagehide/unmount), `ListenPanel` (privacy notice first, indicator, stop, saver, errors), prefs in localStorage. Envelope-only: no Transcriber yet (M5-T6). Manual sync kept.
-- CSP unchanged (same-origin worklet file). Permissions-Policy documented in SECURITY-MODEL. e2e with Chromium fake mic (3 tests).
-- Not done: real-phone check (iOS AudioContext/worklet, battery) and hidden-page e2e; human to-do below.
+- M5-T6 split in ROADMAP: T6a done (this PR), T6b next.
+- `asr-manifest.json` pins hashes/sizes (model 66.4 MB, ORT WASM from the npm tarball, licence texts); `scripts/fetch-asr-model.mjs` mirrors them into `dist/asr/{model,ort,licenses}` in the Pages build (verified run locally: 64 MB model + 40 MB ort).
+- `ModelStore` (packages/sync): verify-before-store, re-hash on read, errors `http|network|size|hash|quota|aborted`; 8 fake-based tests.
+- Licences re-verified (see ADR-0004 M5-T6a note). No new dependency.
+- Not done: Cache Storage adapter, transformers.js, CSP, UI (T6b).
 
 ## Blockers (needs human)
 
@@ -33,6 +34,6 @@
 ## Notes for next session (max 5 bullets)
 - `lost` comes late (3 mismatches, 95–300 s after a far seek); ASR `refuted` on suspect questions (seen often on far-off locks) could raise it sooner: not done, keep "never worse" in mind.
 - The search aligns at rate 1: with a PAL rate already applied, a lock may be ~1–2 s off (later re-checks correct it); not benchmarked separately.
-- M5-T6 CSP: `'wasm-unsafe-eval'`, `env.useWasmCache = false` (avoid blob: scripts), self-host pinned model files + ort WASM (no huggingface.co in connect-src), lazy `import()`, keep out of Workbox precache. GitHub Pages has no COOP/COEP → 1 thread (~2× slower).
+- M5-T6b CSP: `'wasm-unsafe-eval'`, `env.useWasmCache = false` (avoid blob: scripts), self-host pinned model files + ort WASM (no huggingface.co in connect-src), lazy `import()`, keep out of Workbox precache. GitHub Pages has no COOP/COEP → 1 thread (~2× slower).
 - Lemmatizer bug: "changed" → "chang"; fix with failing test first. Review uses the surface form as lemma (switch to `isLikelyUnknown` + `lexemeMap`). Gaps: false friends surface-only; tense patterns miss "I'd finished", "would've".
 - Project agents only load when the session starts in the repo; otherwise run their prompt via general-purpose.

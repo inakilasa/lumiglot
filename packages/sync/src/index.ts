@@ -9,6 +9,12 @@ export {
   type EnvelopeCandidates,
   envelopeCandidates,
 } from "./align";
+export {
+  ASR_MANIFEST,
+  type AsrFile,
+  type AsrManifest,
+  totalBytes,
+} from "./asr-manifest";
 export { ChunkQueue } from "./chunk-queue";
 export { correlateAtLags } from "./correlate";
 export { cueActivity, downsample } from "./cue-activity";
@@ -63,6 +69,15 @@ export {
   nextCheckpointMs,
 } from "./lock-policy";
 export { MediaClock } from "./media-clock";
+export {
+  type DownloadProgress,
+  type ModelCachePort,
+  type ModelStatus,
+  ModelStore,
+  type ModelStoreDeps,
+  ModelStoreError,
+  type ModelStoreErrorCode,
+} from "./model-store";
 export {
   DEFAULT_PAUSE_OPTIONS,
   type PauseEvidence,

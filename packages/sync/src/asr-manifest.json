@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "model": {
+    "id": "whisper-tiny-fp32enc-q8dec",
+    "repo": "Xenova/whisper-tiny",
+    "revision": "5332fcc35e32a33b86612b9a57a89be7906102b1",
+    "files": [
+      {
+        "path": "config.json",
+        "url": "https://huggingface.co/Xenova/whisper-tiny/resolve/5332fcc35e32a33b86612b9a57a89be7906102b1/config.json",
+        "sha256": "2b2e4e519084e0ea028b19b153f95202735a971870d6844aa26e559edd292e94",
+        "bytes": 2248
+      },
+      {
+        "path": "generation_config.json",
+        "url": "https://huggingface.co/Xenova/whisper-tiny/resolve/5332fcc35e32a33b86612b9a57a89be7906102b1/generation_config.json",
+        "sha256": "68ac791fcb4999461a313472125042934656240ba1cba7d1c2627fcbb19ac24c",
+        "bytes": 3716
+      },
+      {
+        "path": "preprocessor_config.json",
+        "url": "https://huggingface.co/Xenova/whisper-tiny/resolve/5332fcc35e32a33b86612b9a57a89be7906102b1/preprocessor_config.json",
+        "sha256": "a6a76d28c93edb273669eb9e0b0636a2bddbb1272c3261e47b7ca6dfdbac1b8d",
+        "bytes": 339
+      },
+      {
+        "path": "tokenizer.json",
+        "url": "https://huggingface.co/Xenova/whisper-tiny/resolve/5332fcc35e32a33b86612b9a57a89be7906102b1/tokenizer.json",
+        "sha256": "27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566",
+        "bytes": 2480466
+      },
+      {
+        "path": "tokenizer_config.json",
+        "url": "https://huggingface.co/Xenova/whisper-tiny/resolve/5332fcc35e32a33b86612b9a57a89be7906102b1/tokenizer_config.json",
+        "sha256": "2a4c4281cf9f51ac6ccc406fdc711a087afe6530f671fa7b80953edc498275ce",
+        "bytes": 282683
+      },
+      {
+        "path": "onnx/encoder_model.onnx",
+        "url": "https://huggingface.co/Xenova/whisper-tiny/resolve/5332fcc35e32a33b86612b9a57a89be7906102b1/onnx/encoder_model.onnx",
+        "sha256": "39e81b6c86a5b2b4beda1bb3145486a769d594801f780a66cad1ae72c7ad2c5e",
+        "bytes": 32909539
+      },
+      {
+        "path": "onnx/decoder_model_merged_quantized.onnx",
+        "url": "https://huggingface.co/Xenova/whisper-tiny/resolve/5332fcc35e32a33b86612b9a57a89be7906102b1/onnx/decoder_model_merged_quantized.onnx",
+        "sha256": "6c0c125986b007d2e3734bec84c18bda0152071b90b87fadac6d7764499927a0",
+        "bytes": 30727765
+      }
+    ]
+  },
+  "runtime": {
+    "package": "onnxruntime-web@1.31.0-dev.20260914-8d85527a0",
+    "tarball": "https://registry.npmjs.org/onnxruntime-web/-/onnxruntime-web-1.31.0-dev.20260914-8d85527a0.tgz",
+    "tarballSha256": "0de27582f3e3189dec4a2082513a0af1ea79ae7fd3039bbfe634a526e173cbe0",
+    "files": [
+      {
+        "path": "ort-wasm-simd-threaded.asyncify.mjs",
+        "from": "ort-tarball",
+        "member": "package/dist/ort-wasm-simd-threaded.asyncify.mjs",
+        "sha256": "0966b6105cd936744498aa60df7a22cbd47af3374dbc64a9ab561c08a71e3611",
+        "bytes": 53057
+      },
+      {
+        "path": "ort-wasm-simd-threaded.asyncify.wasm",
+        "from": "ort-tarball",
+        "member": "package/dist/ort-wasm-simd-threaded.asyncify.wasm",
+        "sha256": "49871f5a4409519797e127440868a6d1923339d9185907f301a5b2a1d90af082",
+        "bytes": 26861777
+      },
+      {
+        "path": "ort-wasm-simd-threaded.mjs",
+        "from": "ort-tarball",
+        "member": "package/dist/ort-wasm-simd-threaded.mjs",
+        "sha256": "c57ca56328877353a575e51bbca6f18450027d6c9bf2307a2cb2c41363b4de9f",
+        "bytes": 24381
+      },
+      {
+        "path": "ort-wasm-simd-threaded.wasm",
+        "from": "ort-tarball",
+        "member": "package/dist/ort-wasm-simd-threaded.wasm",
+        "sha256": "06ba057753da3847e4c24f02d91ab133455b0817c69a44993a9a53a2146df9e3",
+        "bytes": 14264838
+      }
+    ]
+  },
+  "notices": [
+    {
+      "path": "onnxruntime-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/microsoft/onnxruntime/8d85527a010e294a26b274749f74294b2a32cec5/LICENSE",
+      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c",
+      "bytes": 1073
+    },
+    {
+      "path": "onnxruntime-ThirdPartyNotices.txt",
+      "url": "https://raw.githubusercontent.com/microsoft/onnxruntime/8d85527a010e294a26b274749f74294b2a32cec5/ThirdPartyNotices.txt",
+      "sha256": "143764b952fdb1a7c69ce653bfba74a7744d6a8a573bfb73e235fba356c83de3",
+      "bytes": 338088
+    },
+    {
+      "path": "whisper-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/openai/whisper/86098128c0b4f24f0e2aa2994de830614b474227/LICENSE",
+      "sha256": "b5d65a59060e68c4ff940e1eddfa6f94b2d68fdf58ed7f4dd57721c997e35e9d",
+      "bytes": 1063
+    },
+    {
+      "path": "transformers.js-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/huggingface/transformers.js/028721487d55aac3c7f6bad8d87d1b3511a1027c/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    }
+  ]
+}
