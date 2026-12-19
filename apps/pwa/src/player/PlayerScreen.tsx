@@ -4,6 +4,7 @@ import { useCallback, useMemo } from "react";
 import { studyDb } from "../data/db";
 import type { ProfilePatch } from "../data/profile";
 import type { Translate } from "../i18n/i18n";
+import { ListenPanel } from "../mic/ListenPanel";
 import { saveItem } from "../saved/store";
 import { DifficultyBadge } from "./DifficultyBadge";
 import { DisplayPrefs, displayWithDefaults } from "./DisplayPrefs";
@@ -103,6 +104,7 @@ export function PlayerScreen({
           {t("player.later")}
         </button>
       </div>
+      <ListenPanel cues={track.cues} language={track.lang} onClock={clock.follow} t={t} />
       <SyncControls
         cues={track.cues}
         timeMs={clock.timeMs}

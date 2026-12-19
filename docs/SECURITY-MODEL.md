@@ -28,6 +28,13 @@ See SECURITY.md (GitHub private vulnerability reporting).
 - `style-src 'self'`: no inline `style=` attributes or injected `<style>`; use CSS classes. Never add `unsafe-inline`/`unsafe-eval`.
 - `connect-src 'self'`: each external provider/LLM host is added explicitly, with an ADR.
 
+## Microphone (M5-T5)
+- The mic is requested only after a tap on "Start listening" and, the first time, after the on-device privacy notice ("processed on this phone, never sent anywhere"). Consent is kept in `localStorage` (`lumiglot.mic`, validated on read; anything unexpected = not consented).
+- A visible "Listening" indicator and a Stop button show while the mic is open. All tracks are stopped and the AudioContext closed on stop, unmount, `visibilitychange` to hidden (screen lock, tab switch), when the audio track ends, when locating gives up (3 min) and after 10 min of film pause.
+- Capture runs in an AudioWorklet loaded from the same-origin file `mic-worklet.js` (public/): the strict CSP is unchanged (`script-src 'self'`; no `blob:`, no `unsafe-*`). getUserMedia needs no CSP directive.
+- Permissions-Policy: a `<meta>` cannot set it and GitHub Pages sends no such header, so the default policy applies (microphone allowed for the top-level page, denied to cross-origin iframes). If the app moves to a host that allows headers, send `Permissions-Policy: microphone=(self)`.
+- The audio never leaves the page: no network in `@lumiglot/sync` (lint + dependency rule) and the worklet only posts to its own page.
+
 ## Backups (M1-T4)
 - Backup files are untrusted: apps refuse files over `MAX_BACKUP_BYTES` (50 MB) before `JSON.parse`; `importBackup` validates with zod (row caps, total cue budget, unique ids, references, bounded JSON without `__proto__`/`constructor`/`prototype` keys) and writes in one transaction.
 - `BackupError` carries paths and messages only, never the invalid values.
