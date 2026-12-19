@@ -161,5 +161,21 @@
   "listen.note.idle": "Se dejó de escuchar: la película estuvo en pausa 10 minutos.",
   "listen.note.hidden": "Se dejó de escuchar porque se bloqueó la pantalla o se ocultó la página.",
   "listen.note.audio-ended": "El micrófono se detuvo. Empieza a escuchar de nuevo, o sincroniza a mano abajo.",
-  "listen.note.lost": "Se perdió el punto de la película; lo estoy buscando. También puedes sincronizar a mano abajo."
+  "listen.note.lost": "Se perdió el punto de la película; lo estoy buscando. También puedes sincronizar a mano abajo.",
+  "asr.title": "Reconocimiento de voz (opcional)",
+  "asr.help": "Ayuda a encontrar la posición de la película en escenas tranquilas o repetitivas entendiendo las palabras. Sin él, el móvil sigue solo el patrón del sonido.",
+  "asr.download": "Descargar modelo de voz",
+  "asr.confirm.title": "¿Descargar el modelo de voz?",
+  "asr.confirm.body": "Se descargará un modelo de voz en este móvil, de unos",
+  "asr.confirm.wifi": "Usa Wi-Fi si puedes. Se guarda solo en este dispositivo y puedes borrarlo cuando quieras. El audio nunca se envía a ningún sitio.",
+  "asr.confirm.accept": "Descargar",
+  "asr.confirm.cancel": "Ahora no",
+  "asr.progress": "Descargando el modelo de voz",
+  "asr.cancel": "Cancelar descarga",
+  "asr.ready": "Modelo de voz listo en este dispositivo. Cuando la app lo haya cargado, funciona sin conexión.",
+  "asr.delete": "Borrar modelo de voz",
+  "asr.error.network": "La descarga falló o llegó dañada. Revisa la conexión e inténtalo de nuevo.",
+  "asr.error.storage": "No hay espacio libre suficiente en este dispositivo para guardar el modelo.",
+  "asr.error.unavailable": "El reconocimiento de voz no está disponible en este navegador.",
+  "listen.note.asr-failed": "El modelo de voz no pudo arrancar; se sigue solo por el patrón del sonido."
 }

@@ -1,6 +1,8 @@
 import type { Cue } from "@lumiglot/core";
 import { useState } from "react";
+import { useAsrModel } from "../asr/useAsrModel";
 import type { Translate } from "../i18n/i18n";
+import { AsrModelPanel } from "./AsrModelPanel";
 import { loadMicPrefs, type MicPrefs, saveMicPrefs } from "./prefs";
 import { useListening } from "./useListening";
 
@@ -15,10 +17,12 @@ interface Props {
 export function ListenPanel({ cues, language, onClock, t }: Props) {
   const [prefs, setPrefs] = useState<MicPrefs>(loadMicPrefs);
   const [reading, setReading] = useState(false);
-  const { phase, note, start, stop } = useListening({
+  const asr = useAsrModel();
+  const { phase, note, asrFailed, start, stop } = useListening({
     cues,
     language,
     batterySaver: prefs.batterySaver,
+    createTranscriber: asr.createTranscriber,
     onClock,
   });
   const change = (next: MicPrefs) => {
@@ -67,6 +71,11 @@ export function ListenPanel({ cues, language, onClock, t }: Props) {
           </button>
         </>
       )}
+      {asrFailed && phase !== "idle" && (
+        <p className="listen-note" role="alert">
+          {t("listen.note.asr-failed")}
+        </p>
+      )}
       {note && (
         <p className="listen-note" role="alert">
           {t(`listen.note.${note}`)}
@@ -82,6 +91,7 @@ export function ListenPanel({ cues, language, onClock, t }: Props) {
         {t("listen.saver")}
       </label>
       <p className="hint">{t("listen.saverHint")}</p>
+      <AsrModelPanel model={asr} busy={phase !== "idle"} t={t} />
     </section>
   );
 }

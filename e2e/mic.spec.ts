@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { mockApis, saveKey } from "./helpers";
+import { openPlayer } from "./helpers";
 
 // M5-T5: mic UX. Chromium's fake device (a beep, never real audio) stands in for the microphone.
 test.use({
@@ -13,23 +13,6 @@ declare global {
   interface Window {
     __streams: MediaStream[];
   }
-}
-
-async function openPlayer(page: Page) {
-  await mockApis(page);
-  await page.goto("/");
-  await page.getByRole("button", { name: "Settings" }).click();
-  await saveKey(page, "TMDB API read access token", "tmdb-e2e", 0);
-  await page.getByRole("button", { name: "Watch" }).click();
-  await page.getByLabel("Film or series title").fill("matrix");
-  await page.getByRole("button", { name: "Search" }).click();
-  await page.getByRole("button", { name: /The Matrix \(1999\)/ }).click();
-  await page.getByLabel("Or upload a .srt / .vtt file from this device").setInputFiles({
-    name: "matrix.en.srt",
-    mimeType: "text/plain",
-    buffer: Buffer.from("1\n00:01:00,000 --> 00:01:02,000\nWake up, Neo.\n"),
-  });
-  await page.getByRole("button", { name: "Start watching" }).click();
 }
 
 const liveTracks = (page: Page) =>

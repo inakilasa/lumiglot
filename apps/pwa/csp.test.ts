@@ -12,3 +12,18 @@ describe("CSP connect-src", () => {
     );
   });
 });
+
+describe("CSP script-src", () => {
+  const directive = (name: string) =>
+    CONTENT_SECURITY_POLICY.split("; ").find((d) => d.startsWith(`${name} `)) ?? "";
+
+  it("adds only 'wasm-unsafe-eval' (onnxruntime) to same-origin scripts", () => {
+    expect(directive("script-src")).toBe("script-src 'self' 'wasm-unsafe-eval'");
+  });
+
+  it("still has no blob:, data:, eval or inline allowances anywhere", () => {
+    expect(CONTENT_SECURITY_POLICY).not.toMatch(/blob:|'unsafe-eval'|'unsafe-inline'/);
+    expect(directive("script-src")).not.toContain("data:");
+    expect(directive("worker-src")).toBe("worker-src 'self'");
+  });
+});

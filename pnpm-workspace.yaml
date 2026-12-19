@@ -12,3 +12,9 @@ packageExtensions:
 # workerd only matters for local `cf dev`; deploys bundle with Vite and need no install script.
 allowBuilds:
   workerd: false
+  protobufjs: false # postinstall only prints a notice (as in the ASR spike)
+
+# transformers.js (ADR-0004): browser build only. Drop the Node runtime and sharp (its libvips is LGPL).
+overrides:
+  onnxruntime-node: "-"
+  sharp: "-"

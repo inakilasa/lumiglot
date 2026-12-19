@@ -129,7 +129,7 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
   Split 2026-12-19 (hosting + verifying cache is a task of its own; the runtime and UI need the CSP and the listening flow).
   - [x] M5-T6a · Same-origin hosting + verifying cache · S · sonnet · T2
     `asr-manifest.json` (pinned SHA-256 + sizes of the 7 model files, 4 onnxruntime-web files, 4 licence texts), `scripts/fetch-asr-model.mjs` run by the Pages build after `vite build` (aborts on any mismatch; never in the precache), `ModelStore` (pure, injected fetch/cache/sha256: verify before use, re-verify on read, partial/tampered/quota errors). Tests with fakes only.
-  - [ ] M5-T6b · transformers.js `Transcriber` + download UI · M · sonnet · T6a
+  - [x] M5-T6b · transformers.js `Transcriber` + download UI · M · sonnet · T6a
     Lazy `import()` of transformers.js (new dep, Apache-2.0), Cache Storage `ModelCachePort` + custom `env.fetch` serving verified bytes, `allowRemoteModels = false`, `localModelPath`/`wasmPaths` on our origin, `useWasmCache = false`, CSP `'wasm-unsafe-eval'` only (verify no `blob:`), 1 thread; UI: size (~66 MB) + Wi-Fi hint + progress + delete + offline reuse; plug into the M5-T5 listening flow (envelope-only fallback). e2e with a fake transcriber.
 - [ ] M5-T7 · HUMAN · Real-world test (TV, laptop, noisy room) + release v0.2
 

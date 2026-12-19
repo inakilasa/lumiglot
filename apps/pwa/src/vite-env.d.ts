@@ -1,2 +1,7 @@
 /// <reference types="vite/client" />
 /// <reference types="vite-plugin-pwa/client" />
+
+interface ImportMetaEnv {
+  /** "1" only in the e2e build: swaps the on-device speech model for a fake. */
+  readonly VITE_FAKE_ASR?: string;
+}
