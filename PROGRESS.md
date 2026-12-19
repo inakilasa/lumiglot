@@ -12,6 +12,7 @@
 - Plain ORT WASM build (14 MB) instead of asyncify; real download is 80.7 MB, not 66 MB.
 
 ## Blockers (needs human)
+- MILESTONE_DONE: M5 (maintainer review + M5-T7 real-world test before M6)
 
 ## Decisions taken (link ADR)
 - ADR-0001 stack
