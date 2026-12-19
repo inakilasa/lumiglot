@@ -2,15 +2,14 @@
 
 ## Current
 - Milestone: M5 (M0–M4 done except M3-T8 HUMAN; see docs/CHANGELOG-MILESTONES.md)
-- Next task: M5-T5 (mic UX & privacy)
-- Branch: m5/t4f-follow-narrowed-locate (PR open)
+- Next task: M5-T6 (model download, cache, hash check)
+- Branch: m5/t5-mic-ux-privacy (PR open)
 
 ## Last session (max 5 bullets)
-- M5-T4f: `LocatingFollower` (follower-locate.ts) on top of `AsrFollower`: on `lost`, a `Relocator` (relocator.ts, the `Listener` of `locate`) listens to new audio; a lock within clock ± `relocateRangeMs` (5 min) replaces the clock (`relocated`, `via: "locate"`), nothing within `relocateBudgetMs` (2 min of audio) keeps it (`searched: budget`; a later run of mismatches may search again). Events `searching` / `searched`; `FollowEnd.searches`.
-- The search aligns against the whole film and only *accepts* in-range locks: a truly narrowed range let chance peaks pass the 0.05 margin gate when the film was outside it (lock +8 min: wrong jumps up to 705 s off). Now 0 of 90.
-- Cancelled only by a narrow confirm, a correction or a pause; jumps and rate changes do not cancel it (it fixes wrong T4c envelope jumps on chance peaks, seen in the new 300 s rows with the search off too).
-- `AsrSlot` (asr-slot.ts) extracted from `AsrFollower`: one transcription at a time shared by suspect, resume and search questions. `Listener` now schedules its next checkpoint after a lock too (a search may decline one).
-- Bench (ADR-0003 "Search on lost"): search rows lock +3/−4/+8 min (300 s) and seek +2 min (70 + 250 s); 0 worse relocations by the search in every row and transcriber.
+- M5-T5: `runSyncSession` (packages/sync/sync-session.ts): locate → follow as one stoppable session; events `locating/locked/clock/lost/stopped`; stop reasons incl. `idle` (film paused 10 min) and `error`; battery saver = re-check 90 s (`listenIntervals`). Pure `StreamResampler` + `ChunkQueue`.
+- PWA `src/mic/`: `browserAudioSource` (getUserMedia → AudioWorklet `public/mic-worklet.js` → resample 16 kHz), `useListening` (aborts on hidden/pagehide/unmount), `ListenPanel` (privacy notice first, indicator, stop, saver, errors), prefs in localStorage. Envelope-only: no Transcriber yet (M5-T6). Manual sync kept.
+- CSP unchanged (same-origin worklet file). Permissions-Policy documented in SECURITY-MODEL. e2e with Chromium fake mic (3 tests).
+- Not done: real-phone check (iOS AudioContext/worklet, battery) and hidden-page e2e; human to-do below.
 
 ## Blockers (needs human)
 

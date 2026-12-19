@@ -9,6 +9,7 @@ export {
   type EnvelopeCandidates,
   envelopeCandidates,
 } from "./align";
+export { ChunkQueue } from "./chunk-queue";
 export { correlateAtLags } from "./correlate";
 export { cueActivity, downsample } from "./cue-activity";
 export {
@@ -78,7 +79,18 @@ export {
   RateTracker,
   stretchActivity,
 } from "./rate-drift";
+export { StreamResampler } from "./resampler";
 export { SyncEngine } from "./sync-engine";
+export {
+  type ListenIntervals,
+  listenIntervals,
+  NORMAL_INTERVALS,
+  runSyncSession,
+  SAVER_INTERVALS,
+  type SyncSessionEvent,
+  type SyncSessionOptions,
+  type SyncStopReason,
+} from "./sync-session";
 export {
   type CandidateScore,
   matchTranscript,

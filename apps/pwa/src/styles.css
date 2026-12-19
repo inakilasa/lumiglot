@@ -411,3 +411,61 @@ button.primary {
   gap: 0.75rem;
   flex-wrap: wrap;
 }
+
+.listen {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.listening-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-weight: 600;
+}
+
+.listening-dot {
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: #e5484d;
+  animation: listening-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes listening-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .listening-dot {
+    animation: none;
+  }
+}
+
+.listen-notice {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+}
+
+.listen-notice legend,
+.listen-notice p {
+  margin: 0;
+}
+
+.listen-note {
+  margin: 0;
+}
+
+.listen-saver {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+}

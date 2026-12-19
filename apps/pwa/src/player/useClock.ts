@@ -47,6 +47,15 @@ export function useClock(trackId: string | null) {
     ),
     nudge: useCallback((deltaMs: number) => setClock((c) => nudgeClock(c, deltaMs, now())), []),
     seek: useCallback((mediaMs: number) => setClock((c) => seekClock(c, mediaMs, now())), []),
+    /** The sync engine's verdict: the film is at `mediaMs` and playing (or frozen on a pause). */
+    follow: useCallback(
+      (mediaMs: number, running: boolean) =>
+        setClock((c) => {
+          const at = seekClock(c, mediaMs, now());
+          return running ? startClock(at, now()) : pauseClock(at, now());
+        }),
+      [],
+    ),
     syncTo: useCallback(
       (lineStartMs: number) => setClock((c) => syncToLine(c, lineStartMs, now())),
       [],
