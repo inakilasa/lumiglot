@@ -76,6 +76,7 @@ export function ListenPanel({ cues, language, onClock, t }: Props) {
         <input
           type="checkbox"
           checked={prefs.batterySaver}
+          disabled={phase !== "idle"}
           onChange={(e) => change({ ...prefs, batterySaver: e.target.checked })}
         />
         {t("listen.saver")}

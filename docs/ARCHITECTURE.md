@@ -10,6 +10,7 @@
 ```
 apps/
   pwa/          React + Vite + vite-plugin-pwa (mobile-first second screen)
+                (src/mic: browser AudioSource via getUserMedia + AudioWorklet, listen panel; envelope-only until M5-T6)
   extension/    WXT (MV3, Chrome + Firefox)
   relay/        Cloudflare Worker: stateless OpenSubtitles relay, no keys/logs (ADR-0002)
 packages/

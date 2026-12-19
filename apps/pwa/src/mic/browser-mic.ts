@@ -46,18 +46,21 @@ export const browserAudioSource: AudioSource = {
   sampleRate: ENGINE_SAMPLE_RATE,
   async *stream(signal: AbortSignal) {
     signal.throwIfAborted();
-    const media = await openStream();
+    // Created first, still inside the tap's user-gesture window (iOS keeps it suspended otherwise).
+    const context = new AudioContext({ latencyHint: "balanced" });
+    const media = await openStream().catch((error) => {
+      void context.close().catch(() => undefined);
+      throw error;
+    });
     const queue = new ChunkQueue<Float32Array>();
-    let context: AudioContext | undefined;
     const release = () => {
       for (const track of media.getTracks()) track.stop();
-      void context?.close().catch(() => undefined);
+      void context.close().catch(() => undefined);
       queue.close();
     };
     signal.addEventListener("abort", release, { once: true });
     try {
       if (signal.aborted) return;
-      context = new AudioContext({ latencyHint: "balanced" });
       await context.audioWorklet.addModule(WORKLET_URL);
       const node = new AudioWorkletNode(context, "mic-capture", { channelCount: 1 });
       const resampler = new StreamResampler(context.sampleRate, ENGINE_SAMPLE_RATE);
@@ -70,6 +73,7 @@ export const browserAudioSource: AudioSource = {
       context.createMediaStreamSource(media).connect(node);
       node.connect(silent).connect(context.destination); // pulls the graph; outputs nothing
       await context.resume();
+      if (context.state !== "running") throw new MicError("unavailable"); // e.g. iOS refused
       yield* queue;
     } catch (error) {
       if (!signal.aborted)

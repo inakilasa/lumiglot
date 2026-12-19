@@ -31,7 +31,7 @@ export function useListening({ cues, language, batterySaver, onClock }: Options)
   const stop = useCallback(() => controller.current?.abort(), []);
 
   const start = useCallback(() => {
-    if (controller.current) return;
+    if (controller.current || document.visibilityState === "hidden") return;
     const own = new AbortController();
     controller.current = own;
     hidden.current = false;
@@ -39,8 +39,10 @@ export function useListening({ cues, language, batterySaver, onClock }: Options)
     const apply = (event: SyncSessionEvent) => {
       if (controller.current !== own) return;
       if (event.kind === "locating") setPhase("locating");
-      else if (event.kind === "locked") setPhase("following");
-      else if (event.kind === "lost") setNote("lost");
+      else if (event.kind === "locked") {
+        setNote(null);
+        setPhase("following");
+      } else if (event.kind === "lost") setNote("lost");
       else if (event.kind === "clock") {
         setNote(null);
         setPhase(event.running ? "following" : "film-paused");
@@ -63,15 +65,20 @@ export function useListening({ cues, language, batterySaver, onClock }: Options)
   }, [cues, language, batterySaver]);
 
   useEffect(() => {
-    const onVisibility = () => {
-      if (document.visibilityState !== "hidden") return;
+    const onVisibility = (event?: Event) => {
+      const pageHiding = event?.type === "pagehide";
+      if (document.visibilityState !== "hidden" && !pageHiding) return;
       hidden.current = true;
       controller.current?.abort();
     };
     document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", onVisibility);
     return () => {
       document.removeEventListener("visibilitychange", onVisibility);
-      controller.current?.abort();
+      window.removeEventListener("pagehide", onVisibility);
+      const own = controller.current;
+      controller.current = null; // late events of this session are ignored
+      own?.abort();
     };
   }, []);
 

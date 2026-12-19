@@ -138,7 +138,8 @@ function relay(
   }
 }
 
-class IdleStop {
+/** Stops the session once the film has been paused for `afterMs`. */
+export class IdleStop {
   fired = false;
   private timer: ReturnType<typeof setTimeout> | undefined;
 

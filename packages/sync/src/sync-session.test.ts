@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { SyncEngine } from "./sync-engine";
 import {
+  IdleStop,
   listenIntervals,
   NORMAL_INTERVALS,
   runSyncSession,
@@ -93,5 +94,26 @@ describe("runSyncSession", () => {
     const { events, done } = run(engine);
     expect(await done).toBe("error");
     expect(events.at(-1)).toEqual({ kind: "stopped", reason: "error", error: denied });
+  });
+});
+
+describe("IdleStop", () => {
+  it("fires after the delay, unless cancelled by a resume", () => {
+    vi.useFakeTimers();
+    try {
+      const stop = vi.fn();
+      const idle = new IdleStop(1_000, stop);
+      idle.start();
+      vi.advanceTimersByTime(999);
+      idle.cancel();
+      vi.advanceTimersByTime(5_000);
+      expect(stop).not.toHaveBeenCalled();
+      idle.start();
+      vi.advanceTimersByTime(1_000);
+      expect(stop).toHaveBeenCalledOnce();
+      expect(idle.fired).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
