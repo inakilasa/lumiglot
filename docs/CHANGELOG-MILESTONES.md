@@ -34,3 +34,10 @@
 - Known-word model per lemma (placement, marks, reviews, exposure) + 3-minute placement test screen.
 - FSRS review screen (ts-fsrs, MIT) and Anki export: import text + `.apkg` built by a small own SQLite/zip writer (no WASM, CSP unchanged).
 - Difficulty badge per track (unknown-word ratio, words/min, slang density). Tasks run as separate sessions per roadmap model (Sonnet/Opus).
+
+## M5 · Auto-sync by listening — 2026-12-19 (release v0.2 pending, M5-T7 human)
+- Spikes + ADRs: VAD/envelope alignment (ADR-0003, 30 s blind lock, 0 wrong in 180) and on-device Whisper tiny via transformers.js (ADR-0004, provisional until the phone benchmark).
+- `SyncEngine.locate`: envelope lock policy + ASR confirmation with decoys/persistence safeguards (0 wrong locks in 840 bench trials).
+- `SyncEngine.follow`: media clock, 30 s re-checks with dead-band, freeze/resume on pauses, fps rate drift, ASR on suspects, narrowed relocate on `lost`; benches show no correction worse than none.
+- Phone player: mic at 16 kHz with privacy notice, indicator, stop/auto-stop, battery-saver interval; manual sync stays as fallback.
+- Model hosted on our origin (fetched + SHA-256 verified at Pages build), verifying cache, opt-in ~81 MB download; CSP adds only `'wasm-unsafe-eval'`. Not yet tested on real phones.
