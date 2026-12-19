@@ -469,3 +469,18 @@ button.primary {
   gap: 0.5rem;
   min-height: 44px;
 }
+
+.asr-model {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.asr-model h4,
+.asr-model p {
+  margin: 0;
+}
+
+.asr-model progress {
+  width: 100%;
+}

@@ -2,15 +2,14 @@
 
 ## Current
 - Milestone: M5 (M0–M4 done except M3-T8 HUMAN; see docs/CHANGELOG-MILESTONES.md)
-- Next task: M5-T6b (transformers.js Transcriber + download UI + CSP)
-- Branch: m5/t6a-model-hosting-cache (PR open)
+- Next task: M5-T7 is HUMAN; check ROADMAP for remaining M5 code tasks
+- Branch: m5/t6b-transformers-transcriber (PR open)
 
 ## Last session (max 5 bullets)
-- M5-T6 split in ROADMAP: T6a done (this PR), T6b next.
-- `asr-manifest.json` pins hashes/sizes (model 66.4 MB, ORT WASM from the npm tarball, licence texts); `scripts/fetch-asr-model.mjs` mirrors them into `dist/asr/{model,ort,licenses}` in the Pages build (verified run locally: 64 MB model + 40 MB ort).
-- `ModelStore` (packages/sync): verify-before-store, re-hash on read, errors `http|network|size|hash|quota|aborted`; 8 fake-based tests.
-- Licences re-verified (see ADR-0004 M5-T6a note). No new dependency.
-- Not done: Cache Storage adapter, transformers.js, CSP, UI (T6b).
+- M5-T6b: `apps/pwa/src/asr/` (AsrBundle over two ModelStores, Cache Storage port, transformers.js Whisper `Transcriber` + lazy wrapper, service, `useAsrModel`), `AsrModelPanel` UI (size, Wi-Fi hint, progress, cancel, delete, offline), plugged into `useListening` (envelope-only fallback + note when the model cannot start).
+- CSP `script-src 'self' 'wasm-unsafe-eval'`; transformers chunk out of precache (runtime CacheFirst); bundled 27 MB wasm dropped from `dist`.
+- e2e build uses `VITE_FAKE_ASR=1` (fake model); real run done by hand under the production CSP (ADR-0004 M5-T6b note).
+- Plain ORT WASM build (14 MB) instead of asyncify; real download is 80.7 MB, not 66 MB.
 
 ## Blockers (needs human)
 
@@ -32,8 +31,8 @@
 - At the end of development: rotate the TMDB token and OpenSubtitles API key (pasted in chat).
 
 ## Notes for next session (max 5 bullets)
-- `lost` comes late (3 mismatches, 95–300 s after a far seek); ASR `refuted` on suspect questions (seen often on far-off locks) could raise it sooner: not done, keep "never worse" in mind.
-- The search aligns at rate 1: with a PAL rate already applied, a lock may be ~1–2 s off (later re-checks correct it); not benchmarked separately.
-- M5-T6b CSP: `'wasm-unsafe-eval'`, `env.useWasmCache = false` (avoid blob: scripts), self-host pinned model files + ort WASM (no huggingface.co in connect-src), lazy `import()`, keep out of Workbox precache. GitHub Pages has no COOP/COEP → 1 thread (~2× slower).
-- Lemmatizer bug: "changed" → "chang"; fix with failing test first. Review uses the surface form as lemma (switch to `isLikelyUnknown` + `lexemeMap`). Gaps: false friends surface-only; tense patterns miss "I'd finished", "would've".
-- Project agents only load when the session starts in the repo; otherwise run their prompt via general-purpose.
+- Transcription runs on the main thread (~1.3–5 s per window, 1 thread): consider a module Worker if the phone UI stutters.
+- The ORT factory `.mjs` is not hash-checked (loaded by URL, same trust as app JS); model + WASM are.
+- Try the real download + listening on a phone (M5-T2 human run).
+- `lost` comes late; ASR `refuted` could raise it sooner (keep "never worse" in mind).
+- Lemmatizer bug: "changed" → "chang" (failing test first). Project agents only load when the session starts in the repo.

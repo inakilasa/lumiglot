@@ -1,6 +1,7 @@
 import type { Cue } from "@lumiglot/core";
 import { runSyncSession, SyncEngine, type SyncSessionEvent } from "@lumiglot/sync";
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { WhisperTranscriber } from "../asr/whisper";
 import { browserAudioSource, micProblem } from "./browser-mic";
 
 export type ListenPhase = "idle" | "locating" | "following" | "film-paused";
@@ -12,6 +13,8 @@ interface Options {
   cues: readonly Cue[];
   language: string;
   batterySaver: boolean;
+  /** Speech model, when downloaded; without it only the sound pattern is used. */
+  createTranscriber: (onLoadError: () => void) => WhisperTranscriber | undefined;
   /** Film time the player's clock should take (and whether it runs). */
   onClock: (mediaMs: number, running: boolean) => void;
 }
@@ -20,9 +23,17 @@ interface Options {
  * Starts/stops the sync session on this phone's microphone (opened only after the user taps
  * start, released on stop, unmount, or when the page is hidden, i.e. the phone locks).
  */
-export function useListening({ cues, language, batterySaver, onClock }: Options) {
+export function useListening({
+  cues,
+  language,
+  batterySaver,
+  createTranscriber,
+  onClock,
+}: Options) {
   const [phase, setPhase] = useState<ListenPhase>("idle");
   const [note, setNote] = useState<ListenNote | null>(null);
+  /** The speech model could not start: listening goes on without it (kept apart from `note`). */
+  const [asrFailed, setAsrFailed] = useState(false);
   const controller = useRef<AbortController | null>(null);
   const hidden = useRef(false);
   const latest = useRef(onClock);
@@ -36,6 +47,7 @@ export function useListening({ cues, language, batterySaver, onClock }: Options)
     controller.current = own;
     hidden.current = false;
     setNote(null);
+    setAsrFailed(false);
     const apply = (event: SyncSessionEvent) => {
       if (controller.current !== own) return;
       if (event.kind === "locating") setPhase("locating");
@@ -53,7 +65,12 @@ export function useListening({ cues, language, batterySaver, onClock }: Options)
         setNote(stopNote(event, hidden.current));
       }
     };
-    const engine = new SyncEngine({ audio: browserAudioSource });
+    const transcriber = createTranscriber(() => {
+      if (controller.current === own) setAsrFailed(true);
+    });
+    const engine = new SyncEngine(
+      transcriber ? { audio: browserAudioSource, transcriber } : { audio: browserAudioSource },
+    );
     void runSyncSession({
       engine,
       cues,
@@ -61,8 +78,10 @@ export function useListening({ cues, language, batterySaver, onClock }: Options)
       signal: own.signal,
       batterySaver,
       onEvent: apply,
+    }).finally(() => {
+      transcriber?.dispose().catch(() => undefined);
     });
-  }, [cues, language, batterySaver]);
+  }, [cues, language, batterySaver, createTranscriber]);
 
   useEffect(() => {
     const onVisibility = (event?: Event) => {
@@ -82,7 +101,7 @@ export function useListening({ cues, language, batterySaver, onClock }: Options)
     };
   }, []);
 
-  return { phase, note, start, stop, listening: phase !== "idle" };
+  return { phase, note, asrFailed, start, stop, listening: phase !== "idle" };
 }
 
 function stopNote(

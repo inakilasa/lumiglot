@@ -3,12 +3,18 @@ import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { resolveBase } from "./base.ts";
 import { cspMetaTag } from "./csp.ts";
+import { dropBundledWasm } from "./drop-wasm.ts";
+
+const ASR_CODE_GLOB = "**/transformers*.js";
+/** transformers.js chunk and onnxruntime's factory script (the model and WASM live in Cache Storage). */
+const ASR_CODE_PATH = /\/(?:assets\/transformers[^/]*\.js|asr\/ort\/[^/]+\.mjs)$/;
 
 export default defineConfig({
   base: resolveBase(process.env.PWA_BASE),
   plugins: [
     react(),
     cspMetaTag(),
+    dropBundledWasm(),
     VitePWA({
       registerType: "autoUpdate",
       injectRegister: null,
@@ -27,7 +33,19 @@ export default defineConfig({
           { src: "maskable-512x512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
         ],
       },
-      workbox: { globPatterns: ["**/*.{js,css,html,svg,png,webmanifest}"] },
+      workbox: {
+        globPatterns: ["**/*.{js,css,html,svg,png,webmanifest}"],
+        // The speech runtime is optional and big: never precached (ADR-0004). It is cached the
+        // first time it is used, after the user downloaded the model, so offline listening works.
+        globIgnores: [ASR_CODE_GLOB],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => ASR_CODE_PATH.test(url.pathname),
+            handler: "CacheFirst",
+            options: { cacheName: "lumiglot-asr-code", cacheableResponse: { statuses: [200] } },
+          },
+        ],
+      },
     }),
   ],
   server: { port: 5173, strictPort: true },

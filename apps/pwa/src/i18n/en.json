@@ -161,5 +161,21 @@
   "listen.note.idle": "Stopped listening: the film stayed paused for 10 minutes.",
   "listen.note.hidden": "Stopped listening because the screen was locked or the page was hidden.",
   "listen.note.audio-ended": "The microphone stopped. Start listening again, or sync by hand below.",
-  "listen.note.lost": "Lost the film position; searching for it. You can also sync by hand below."
+  "listen.note.lost": "Lost the film position; searching for it. You can also sync by hand below.",
+  "asr.title": "Speech recognition (optional)",
+  "asr.help": "Helps find the film position in quiet or repetitive scenes by understanding the words. Without it, the phone follows the sound pattern only.",
+  "asr.download": "Download speech model",
+  "asr.confirm.title": "Download the speech model?",
+  "asr.confirm.body": "This downloads a speech model to this phone, about",
+  "asr.confirm.wifi": "Use Wi-Fi if you can. It is stored on this device only and you can delete it any time. The audio itself is never sent anywhere.",
+  "asr.confirm.accept": "Download",
+  "asr.confirm.cancel": "Not now",
+  "asr.progress": "Downloading the speech model",
+  "asr.cancel": "Cancel download",
+  "asr.ready": "Speech model ready on this device. Once the app has loaded it, it works offline.",
+  "asr.delete": "Delete speech model",
+  "asr.error.network": "The download failed or was corrupted. Check your connection and try again.",
+  "asr.error.storage": "There is not enough free space on this device to store the model.",
+  "asr.error.unavailable": "Speech recognition is not available in this browser.",
+  "listen.note.asr-failed": "The speech model could not start; following by the sound pattern only."
 }

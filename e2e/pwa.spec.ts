@@ -31,7 +31,7 @@ test.describe("PWA shell", () => {
       .getAttribute("content");
     expect(csp).toContain("script-src 'self'");
     expect(csp).not.toContain("unsafe-inline");
-    expect(csp).not.toContain("unsafe-eval");
+    expect(csp).not.toContain("'unsafe-eval'"); // WebAssembly compile only: 'wasm-unsafe-eval'
   });
 
   test("switches the interface language", async ({ page }) => {
