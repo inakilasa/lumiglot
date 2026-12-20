@@ -41,3 +41,9 @@
 - `SyncEngine.follow`: media clock, 30 s re-checks with dead-band, freeze/resume on pauses, fps rate drift, ASR on suspects, narrowed relocate on `lost`; benches show no correction worse than none.
 - Phone player: mic at 16 kHz with privacy notice, indicator, stop/auto-stop, battery-saver interval; manual sync stays as fallback.
 - Model hosted on our origin (fetched + SHA-256 verified at Pages build), verifying cache, opt-in ~81 MB download; CSP adds only `'wasm-unsafe-eval'`. Not yet tested on real phones.
+
+## M6 · Dual & progressive subtitles — 2026-12-20
+- Native-language track: fetched (OpenSubtitles via relay or upload) for the profile's native language and aligned to the target track with the M1 bilingual aligner; stored with the track (backward-compatible schema).
+- Player dual view: native line under the target line, modes always / blur / tap to reveal / off; hidden text stays out of screen readers until revealed, keyboard-operable.
+- Auto-progression (`autoNativeMode`): A1–A2 always, B1–B2 blur, C1–C2 hidden, one step stricter on lines with nothing above your level; "auto" is the default, a manual choice persists.
+- Works with word tap/save, highlighting and listening sync; e2e 18/18.
