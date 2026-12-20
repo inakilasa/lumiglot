@@ -75,6 +75,26 @@ export const cueSchema = z.object({
   text: text(1_000),
 });
 
+/** One group of primary cues shown with the aligned native-language lines (either may be empty). */
+export const pairedLineSchema = z.object({
+  /** Ids of the primary cues of this track, in order. */
+  primaryIds: z.array(id).max(3),
+  /** Text of the matching native-language cues, in order. */
+  native: z.array(text(1_000)).max(3),
+  /** Time overlap of the two groups (0–1); 0 for unmatched cues. */
+  confidence: z.number().min(0).max(1),
+});
+
+/** The learner's-language track aligned to a primary track (M6-T1); read by the dual view (M6-T2). */
+export const nativeTrackSchema = z.object({
+  lang,
+  source: z.object({ provider: text(64), ref: text(512) }),
+  /** Offset that was added to native cue times before matching. */
+  offsetMs: z.number().int().min(-86_400_000).max(86_400_000),
+  lines: z.array(pairedLineSchema).max(10_000),
+  createdAt: timestamp,
+});
+
 export const trackSchema = z.object({
   id, // content hash
   lang,
@@ -83,6 +103,8 @@ export const trackSchema = z.object({
   title: text(500).optional(),
   cues: z.array(cueSchema).max(10_000),
   createdAt: timestamp,
+  /** Optional so tracks and backups from before M6 stay valid; absent = no native-language track. */
+  native: nativeTrackSchema.optional(),
 });
 
 /** Cached LLM output (stop markers etc.). `data` is re-validated by its consumer before use. */
@@ -100,5 +122,7 @@ export type Lexeme = z.infer<typeof lexemeSchema>;
 export type TitleRef = z.infer<typeof titleRefSchema>;
 export type SavedItem = z.infer<typeof savedItemSchema>;
 export type Card = z.infer<typeof cardSchema>;
+export type PairedLine = z.infer<typeof pairedLineSchema>;
+export type NativeTrack = z.infer<typeof nativeTrackSchema>;
 export type StoredTrack = z.infer<typeof trackSchema>;
 export type Analysis = z.infer<typeof analysisSchema>;

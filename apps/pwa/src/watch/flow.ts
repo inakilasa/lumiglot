@@ -27,6 +27,14 @@ export const SUBTITLE_LANGS = ["en", "es", "fr", "de", "it", "pt"] as const;
 const MAX_CANDIDATES = 15;
 const MAX_TITLE_CHARS = 500;
 
+/** The provider answered but has no subtitles for this title and language. */
+export class NoTrackFound extends Error {
+  constructor() {
+    super("no subtitle track found");
+    this.name = "NoTrackFound";
+  }
+}
+
 export async function searchTitles(query: string): Promise<CatalogItem[]> {
   return tmdbProvider.search(query, await contextFor(tmdbProvider));
 }
@@ -77,8 +85,11 @@ async function saveTrack(lang: string, source: StoredTrack["source"], title: str
     cues,
     createdAt: Date.now(),
   });
-  await studyDb().tracks.put(track);
-  return track;
+  // Same content hash = same track: keep the native-language track already aligned to it.
+  const existing = await studyDb().tracks.get(id);
+  const kept = existing?.native ? { ...track, native: existing.native } : track;
+  await studyDb().tracks.put(kept);
+  return kept;
 }
 
 export async function downloadTrack(selection: Selection, candidate: SubtitleCandidate) {
@@ -109,6 +120,7 @@ export function flowErrorDetail(error: unknown): string | null {
 }
 
 export function flowError(error: unknown): MessageKey {
+  if (error instanceof NoTrackFound) return "watch.track.none";
   if (error instanceof UploadError) {
     return error.code === "too-large" ? "watch.error.tooLarge" : "watch.error.fileType";
   }

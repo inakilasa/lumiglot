@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Translate } from "../i18n/i18n";
 import { EpisodePicker } from "./EpisodePicker";
 import { loadDetails, type Selection, selectionTitle } from "./flow";
+import { NativeStep } from "./NativeStep";
 import { TaskStatus } from "./TaskStatus";
 import { TitleSearch } from "./TitleSearch";
 import { TrackPicker } from "./TrackPicker";
@@ -10,12 +11,13 @@ import { useTask } from "./useTask";
 
 interface Props {
   locale: string;
+  nativeLang: string;
   t: Translate;
   onOpenPlayer: (track: StoredTrack) => void;
 }
 
 /** Search → title → (season/episode) → subtitle track. Each step can go back one level. */
-export function WatchScreen({ locale, t, onOpenPlayer }: Props) {
+export function WatchScreen({ locale, nativeLang, t, onOpenPlayer }: Props) {
   const [details, setDetails] = useState<Selection["details"] | null>(null);
   const [selection, setSelection] = useState<Selection | null>(null);
   const [track, setTrack] = useState<StoredTrack | null>(null);
@@ -72,6 +74,16 @@ export function WatchScreen({ locale, t, onOpenPlayer }: Props) {
           <p role="status" className="feedback ok">
             {t("watch.ready")} {track.cues.length} {t("watch.lines")}
           </p>
+          {selection && track.lang.split("-")[0] !== nativeLang.split("-")[0] && (
+            <NativeStep
+              track={track}
+              selection={selection}
+              nativeLang={nativeLang}
+              locale={locale}
+              t={t}
+              onChange={setTrack}
+            />
+          )}
           <button type="button" className="primary" onClick={() => onOpenPlayer(track)}>
             {t("watch.openPlayer")}
           </button>

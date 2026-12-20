@@ -47,7 +47,12 @@ export function App() {
           <p className="status">{t("app.status")}</p>
         </>
       ) : screen === "watch" ? (
-        <WatchScreen locale={locale} t={t} onOpenPlayer={openPlayer} />
+        <WatchScreen
+          locale={locale}
+          nativeLang={profile.nativeLang}
+          t={t}
+          onOpenPlayer={openPlayer}
+        />
       ) : screen === "player" && track ? (
         <PlayerScreen track={track} clock={clock} profile={profile} onProfile={update} t={t} />
       ) : screen === "saved" ? (
