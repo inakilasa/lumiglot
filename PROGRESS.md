@@ -2,7 +2,7 @@
 
 ## Current
 - Milestone: M5 (M0–M4 done except M3-T8 HUMAN; see docs/CHANGELOG-MILESTONES.md)
-- Next task: M5-T7 is HUMAN; check ROADMAP for remaining M5 code tasks
+- Next task: M6-T1 (fetch native-language track + align); M5-T7 (human real-world test) pending, M6 does not depend on it
 - Branch: m5/t6b-transformers-transcriber (PR open)
 
 ## Last session (max 5 bullets)
@@ -12,7 +12,6 @@
 - Plain ORT WASM build (14 MB) instead of asyncify; real download is 80.7 MB, not 66 MB.
 
 ## Blockers (needs human)
-- MILESTONE_DONE: M5 (maintainer review + M5-T7 real-world test before M6)
 
 ## Decisions taken (link ADR)
 - ADR-0001 stack
