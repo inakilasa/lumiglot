@@ -9,6 +9,7 @@ import { saveItem } from "../saved/store";
 import { DifficultyBadge } from "./DifficultyBadge";
 import { DisplayPrefs, displayWithDefaults } from "./DisplayPrefs";
 import { LevelPicker } from "./LevelPicker";
+import { nativeByCue } from "./nativeLines";
 import { SubtitleView } from "./SubtitleView";
 import { SyncControls } from "./SyncControls";
 import type { PlayerClock } from "./useClock";
@@ -33,6 +34,7 @@ export function PlayerScreen({
   useWakeLock(clock.running);
   const level = profile.cefr;
   const display = displayWithDefaults(profile.display);
+  const nativeLines = useMemo(() => nativeByCue(track.native), [track.native]);
   const frequency = useFrequencyList(track.lang);
   const pack = useMemo(() => (frequency === null ? null : englishPack(frequency)), [frequency]);
   const isHard = useCallback(
@@ -72,6 +74,9 @@ export function PlayerScreen({
         isHard={frequency && display.highlight ? isHard : undefined}
         showPrevious={display.previousLine}
         fontScale={display.fontScale}
+        native={nativeLines}
+        nativeLang={track.native?.lang ?? "und"}
+        nativeMode={display.nativeMode}
         onSave={save}
       />
       {frequency && display.highlight && (
@@ -80,6 +85,7 @@ export function PlayerScreen({
       <DisplayPrefs
         display={profile.display}
         canHighlight={frequency !== null}
+        hasNative={nativeLines.size > 0}
         onChange={(changed) => onProfile({ display: changed })}
         t={t}
       />

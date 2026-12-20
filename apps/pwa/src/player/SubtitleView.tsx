@@ -4,6 +4,8 @@ import { linesAround, visibleLines } from "@lumiglot/subtitles";
 import { type CSSProperties, useRef, useState } from "react";
 import type { Translate } from "../i18n/i18n";
 import { CueLine } from "./CueLine";
+import type { NativeMode } from "./DisplayPrefs";
+import { NativeLine } from "./NativeLine";
 import { type FrozenSelection, WordPanel } from "./WordPanel";
 
 interface Props {
@@ -15,6 +17,11 @@ interface Props {
   showPrevious?: boolean;
   /** Multiplies the subtitle text size (1 = default). */
   fontScale?: number;
+  /** Aligned native-language line for each cue id (see `nativeByCue`); empty = none. */
+  native?: ReadonlyMap<string, string>;
+  /** Language of the native text, for screen readers. */
+  nativeLang?: string;
+  nativeMode?: NativeMode;
   onSave: (picked: Selection, cue: Cue) => Promise<void>;
 }
 
@@ -42,6 +49,9 @@ export function SubtitleView({
   isHard,
   showPrevious = true,
   fontScale = 1,
+  native,
+  nativeLang = "und",
+  nativeMode = "always",
   onSave,
 }: Props) {
   const [frozen, setFrozen] = useState<FrozenSelection | null>(null);
@@ -49,6 +59,7 @@ export function SubtitleView({
   const shown = frozen ? linesAround(cues, frozen.cueIndex, timeMs) : visibleLines(cues, timeMs);
   const current = cues[shown.current];
   const previous = cues[shown.previous];
+  const nativeText = current ? native?.get(current.id) : undefined;
 
   const resume = () => {
     setFrozen(null);
@@ -73,6 +84,15 @@ export function SubtitleView({
           isHard={isHard}
           onWord={(offset) => setFrozen((now) => nextSelection(now, shown.current, offset))}
         />
+        {current && nativeText && nativeMode !== "off" && (
+          <NativeLine
+            key={current.id}
+            text={nativeText}
+            lang={nativeLang}
+            mode={nativeMode}
+            t={t}
+          />
+        )}
       </div>
       {frozen && current && (
         <WordPanel

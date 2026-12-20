@@ -12,6 +12,7 @@ describe("display settings", () => {
       fontScale: 1.5,
       highlight: true,
       previousLine: true,
+      nativeMode: "always",
     });
   });
 
@@ -22,7 +23,23 @@ describe("display settings", () => {
   });
 
   it("keeps choices the learner made", () => {
-    const display = { bilingual: false, fontScale: 1, highlight: false, previousLine: false };
+    const display = {
+      bilingual: false,
+      fontScale: 1,
+      highlight: false,
+      previousLine: false,
+      nativeMode: "blur" as const,
+    };
     expect(displayWithDefaults(display)).toEqual(display);
+  });
+
+  it("accepts only known native-line modes", () => {
+    const base = defaultProfile("es");
+    const withMode = (nativeMode: string) => ({
+      ...base,
+      display: { ...base.display, nativeMode },
+    });
+    expect(profileSchema.safeParse(withMode("hidden")).success).toBe(true);
+    expect(profileSchema.safeParse(withMode("sideways")).success).toBe(false);
   });
 });
