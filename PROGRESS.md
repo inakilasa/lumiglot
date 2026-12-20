@@ -11,6 +11,7 @@
 - SubtitleView resolves the mode per cue via `autoMode` from PlayerScreen.
 
 ## Blockers (needs human)
+- MILESTONE_DONE: M6 (maintainer review before M7)
 
 ## Decisions taken (link ADR)
 - ADR-0001 stack
