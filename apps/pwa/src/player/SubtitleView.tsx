@@ -1,5 +1,5 @@
 import type { Cue } from "@lumiglot/core";
-import type { Selection } from "@lumiglot/nlp";
+import type { AutoNativeMode, Selection } from "@lumiglot/nlp";
 import { linesAround, visibleLines } from "@lumiglot/subtitles";
 import { type CSSProperties, useRef, useState } from "react";
 import type { Translate } from "../i18n/i18n";
@@ -22,6 +22,8 @@ interface Props {
   /** Language of the native text, for screen readers. */
   nativeLang?: string;
   nativeMode?: NativeMode;
+  /** Mode for a cue when `nativeMode` is "auto" (see `autoNativeMode`); absent = always shown. */
+  autoMode?: (cue: Cue) => AutoNativeMode;
   onSave: (picked: Selection, cue: Cue) => Promise<void>;
 }
 
@@ -52,6 +54,7 @@ export function SubtitleView({
   native,
   nativeLang = "und",
   nativeMode = "always",
+  autoMode,
   onSave,
 }: Props) {
   const [frozen, setFrozen] = useState<FrozenSelection | null>(null);
@@ -60,6 +63,8 @@ export function SubtitleView({
   const current = cues[shown.current];
   const previous = cues[shown.previous];
   const nativeText = current ? native?.get(current.id) : undefined;
+  const lineMode =
+    nativeMode === "auto" ? (current && autoMode ? autoMode(current) : "always") : nativeMode;
 
   const resume = () => {
     setFrozen(null);
@@ -84,14 +89,8 @@ export function SubtitleView({
           isHard={isHard}
           onWord={(offset) => setFrozen((now) => nextSelection(now, shown.current, offset))}
         />
-        {current && nativeText && nativeMode !== "off" && (
-          <NativeLine
-            key={current.id}
-            text={nativeText}
-            lang={nativeLang}
-            mode={nativeMode}
-            t={t}
-          />
+        {current && nativeText && lineMode !== "off" && (
+          <NativeLine key={current.id} text={nativeText} lang={nativeLang} mode={lineMode} t={t} />
         )}
       </div>
       {frozen && current && (

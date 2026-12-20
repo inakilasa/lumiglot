@@ -2,13 +2,13 @@
 
 ## Current
 - Milestone: M6 (M0–M5 done except human tasks M3-T8, M5-T7)
-- Next task: M6-T3 (auto-progression rule tied to level)
-- Branch: m6/t2-dual-view-modes (PR open)
+- Next task: M6 complete after T3 PR merges (orchestrator adds MILESTONE_DONE)
+- Branch: m6/t3-auto-progression (PR open)
 
 ## Last session (max 5 bullets)
-- M6-T2: optional `display.nativeMode` (always|blur|hidden|off, absent = always) in the profile schema; select in DisplayPrefs when the track has a native line.
-- `nativeByCue` (player/nativeLines.ts) maps first primary cue id → native text; `NativeLine` renders under the current line (text only).
-- blur: text aria-hidden + reveal button; hidden: text not rendered until the button is pressed; resets per cue (re-mounted by cue id).
+- M6-T3: pure `autoNativeMode(level, hasHardWords?)` + `lineHasHardWords` in packages/nlp (A1–A2 always, B1–B2 blur, C1+ hidden; one step stricter when the line has no word above level).
+- `display.nativeMode` gains "auto" (default when absent); manual choices override and persist; DisplayPrefs explains the rule.
+- SubtitleView resolves the mode per cue via `autoMode` from PlayerScreen.
 
 ## Blockers (needs human)
 

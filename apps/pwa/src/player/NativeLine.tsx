@@ -1,12 +1,12 @@
+import type { AutoNativeMode } from "@lumiglot/nlp";
 import { useState } from "react";
 import type { Translate } from "../i18n/i18n";
-import type { NativeMode } from "./DisplayPrefs";
 import { nativeView } from "./nativeLines";
 
 interface Props {
   text: string;
   lang: string;
-  mode: Exclude<NativeMode, "off">;
+  mode: AutoNativeMode;
   t: Translate;
 }
 
