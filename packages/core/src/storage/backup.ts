@@ -32,7 +32,10 @@ function checkConsistency(tables: Tables, ctx: z.RefinementCtx): void {
     if (new Set(ids).size !== ids.length)
       ctx.addIssue({ code: "custom", path: [name], message: "Duplicate ids" });
   }
-  const cues = tables.tracks.reduce((total, track) => total + track.cues.length, 0);
+  const cues = tables.tracks.reduce(
+    (total, track) => total + track.cues.length + (track.native?.lines.length ?? 0),
+    0,
+  );
   if (cues > MAX_TOTAL_CUES)
     ctx.addIssue({ code: "custom", path: ["tracks"], message: "Too many cues" });
   const saved = new Set(tables.saved.map((s) => s.id));

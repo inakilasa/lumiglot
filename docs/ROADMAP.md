@@ -134,7 +134,7 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
 - [ ] M5-T7 · HUMAN · Real-world test (TV, laptop, noisy room) + release v0.2
 
 ## M6 · Dual & progressive subtitles
-- [ ] M6-T1 · Fetch native-language track + align (uses M1-T3) · S · sonnet · M2, M1
+- [x] M6-T1 · Fetch native-language track + align (uses M1-T3) · S · sonnet · M2, M1
 - [ ] M6-T2 · Dual view + progressive modes (hide/blur/tap) · M · sonnet · T1
 - [ ] M6-T3 · Auto-progression rule tied to level · S · sonnet · M4
 
