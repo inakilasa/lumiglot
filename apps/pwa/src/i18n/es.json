@@ -122,6 +122,8 @@
   "display.size": "Tamaño de los subtítulos",
   "display.highlight": "Resaltar palabras por encima de mi nivel",
   "display.nativeMode": "Línea en tu idioma",
+  "display.native.auto": "Automático (según tu nivel)",
+  "display.native.autoWhy": "Automático: la traducción se muestra siempre en A1–A2, borrosa en B1–B2 y oculta desde C1. Una línea sin palabras por encima de tu nivel se oculta un paso antes. Puedes revelarla tocando cuando quieras.",
   "display.native.always": "Siempre visible",
   "display.native.blur": "Borrosa hasta tocarla",
   "display.native.hidden": "Oculta hasta tocarla",

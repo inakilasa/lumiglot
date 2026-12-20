@@ -136,7 +136,8 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
 ## M6 · Dual & progressive subtitles
 - [x] M6-T1 · Fetch native-language track + align (uses M1-T3) · S · sonnet · M2, M1
 - [x] M6-T2 · Dual view + progressive modes (hide/blur/tap) · M · sonnet · T1
-- [ ] M6-T3 · Auto-progression rule tied to level · S · sonnet · M4
+- [x] M6-T3 · Auto-progression rule tied to level · S · sonnet · M4
+  Rule (`autoNativeMode`, nlp): A1–A2 always, B1–B2 blur, C1–C2 hidden; one step stricter for a line with no word above the level. `nativeMode: "auto"` is the default; any other choice overrides it and persists.
 
 ## M7 · LLM layer (bring your own model)
 - [ ] M7-T1 · LlmAdapter: OpenAI-compatible, Anthropic, Ollama · M · sonnet · M0

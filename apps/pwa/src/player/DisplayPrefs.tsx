@@ -3,7 +3,7 @@ import type { Translate } from "../i18n/i18n";
 
 type Display = Profile["display"];
 
-export const NATIVE_MODES = ["always", "blur", "hidden", "off"] as const;
+export const NATIVE_MODES = ["auto", "always", "blur", "hidden", "off"] as const;
 export type NativeMode = (typeof NATIVE_MODES)[number];
 
 export const FONT_SCALE = { min: 0.75, max: 2, step: 0.25 } as const;
@@ -22,7 +22,7 @@ export function displayWithDefaults(display: Display): DisplaySettings {
     fontScale: Math.min(FONT_SCALE.max, Math.max(FONT_SCALE.min, display.fontScale)),
     highlight: display.highlight ?? true,
     previousLine: display.previousLine ?? true,
-    nativeMode: display.nativeMode ?? "always",
+    nativeMode: display.nativeMode ?? "auto",
   };
 }
 
@@ -79,6 +79,7 @@ export function DisplayPrefs({ display, canHighlight, hasNative = false, onChang
         <label>
           {t("display.nativeMode")}{" "}
           <select
+            aria-describedby={prefs.nativeMode === "auto" ? "native-auto-why" : undefined}
             value={prefs.nativeMode}
             onChange={(event) => set({ nativeMode: event.target.value as NativeMode })}
           >
@@ -89,6 +90,11 @@ export function DisplayPrefs({ display, canHighlight, hasNative = false, onChang
             ))}
           </select>
         </label>
+      )}
+      {hasNative && prefs.nativeMode === "auto" && (
+        <p className="hint" id="native-auto-why">
+          {t("display.native.autoWhy")}
+        </p>
       )}
     </details>
   );

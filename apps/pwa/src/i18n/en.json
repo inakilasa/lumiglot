@@ -122,6 +122,8 @@
   "display.size": "Subtitle size",
   "display.highlight": "Highlight words above my level",
   "display.nativeMode": "Native-language line",
+  "display.native.auto": "Automatic (by your level)",
+  "display.native.autoWhy": "Automatic: the translation is always shown at A1–A2, blurred at B1–B2 and hidden from C1. A line with no word above your level is hidden one step sooner. Tap to reveal it any time.",
   "display.native.always": "Always shown",
   "display.native.blur": "Blurred until tapped",
   "display.native.hidden": "Hidden until tapped",

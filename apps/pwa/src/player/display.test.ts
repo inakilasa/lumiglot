@@ -12,7 +12,7 @@ describe("display settings", () => {
       fontScale: 1.5,
       highlight: true,
       previousLine: true,
-      nativeMode: "always",
+      nativeMode: "auto",
     });
   });
 

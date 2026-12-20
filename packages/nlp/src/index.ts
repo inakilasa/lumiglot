@@ -34,6 +34,7 @@ export {
   type WordEvidence,
 } from "./known-words";
 export { isAboveLevelByLemma } from "./level";
+export { type AutoNativeMode, autoNativeMode, lineHasHardWords } from "./native-mode";
 export {
   enabledCategories,
   keepEnabled,

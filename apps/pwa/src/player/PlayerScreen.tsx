@@ -1,5 +1,12 @@
 import { type Cue, formatClock, type Profile, type StoredTrack } from "@lumiglot/core";
-import { englishPack, isAboveLevelByLemma, type Selection, trackDifficulty } from "@lumiglot/nlp";
+import {
+  autoNativeMode,
+  englishPack,
+  isAboveLevelByLemma,
+  lineHasHardWords,
+  type Selection,
+  trackDifficulty,
+} from "@lumiglot/nlp";
 import { useCallback, useMemo } from "react";
 import { studyDb } from "../data/db";
 import type { ProfilePatch } from "../data/profile";
@@ -45,6 +52,10 @@ export function PlayerScreen({
     () => (pack === null ? undefined : trackDifficulty(track.cues, pack, isHard)),
     [track.cues, pack, isHard],
   );
+  const autoMode = useCallback(
+    (cue: Cue) => autoNativeMode(level, pack ? lineHasHardWords(cue.text, pack, level) : undefined),
+    [pack, level],
+  );
   const save = async (picked: Selection, cue: Cue) => {
     await saveItem(studyDb(), {
       lang: track.lang,
@@ -77,6 +88,7 @@ export function PlayerScreen({
         native={nativeLines}
         nativeLang={track.native?.lang ?? "und"}
         nativeMode={display.nativeMode}
+        autoMode={autoMode}
         onSave={save}
       />
       {frequency && display.highlight && (
