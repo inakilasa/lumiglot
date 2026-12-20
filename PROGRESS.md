@@ -2,13 +2,13 @@
 
 ## Current
 - Milestone: M6 (M0–M5 done except human tasks M3-T8, M5-T7)
-- Next task: M6-T2 (dual view + progressive modes)
-- Branch: m6/t1-native-track-align (PR open)
+- Next task: M6-T3 (auto-progression rule tied to level)
+- Branch: m6/t2-dual-view-modes (PR open)
 
 ## Last session (max 5 bullets)
-- M6-T1: optional `native` field on StoredTrack (core schema; no Dexie version bump, old tracks/backups valid): `{lang, source, offsetMs, lines: [{primaryIds, native: string[], confidence}]}`.
-- `pairNativeTrack` in packages/subtitles (wraps M1-T3 `alignTracks`); PWA `watch/native.ts` + `NativeStep` (best OpenSubtitles match via relay, or upload) shown after the main track when languages differ.
-- Re-saving the same primary track keeps its `native`; backup cue cap counts native lines.
+- M6-T2: optional `display.nativeMode` (always|blur|hidden|off, absent = always) in the profile schema; select in DisplayPrefs when the track has a native line.
+- `nativeByCue` (player/nativeLines.ts) maps first primary cue id → native text; `NativeLine` renders under the current line (text only).
+- blur: text aria-hidden + reveal button; hidden: text not rendered until the button is pressed; resets per cue (re-mounted by cue id).
 
 ## Blockers (needs human)
 
@@ -30,7 +30,7 @@
 - At the end of development: rotate the TMDB token and OpenSubtitles API key (pasted in chat).
 
 ## Notes for next session (max 5 bullets)
-- M6-T2: read `track.native.lines` by `primaryIds`; tolerate dangling ids and unmatched (empty primaryIds) lines; no UI yet to replace/remove a native track.
+- M6-T3: `nativeMode` is the lever for auto-progression (always → blur → hidden → off); no UI yet to replace/remove a native track.
 - Transcription runs on the main thread (~1.3–5 s per window, 1 thread): consider a module Worker if the phone UI stutters.
 - The ORT factory `.mjs` is not hash-checked (loaded by URL, same trust as app JS); model + WASM are.
 - Try the real download + listening on a phone (M5-T2 human run).

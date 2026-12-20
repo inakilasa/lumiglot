@@ -22,6 +22,8 @@ export const profileSchema = z.object({
     /** Optional so profiles and backups from before M3-T6 stay valid; absent = on. */
     highlight: z.boolean().optional(),
     previousLine: z.boolean().optional(),
+    /** How the native-language line is shown (M6-T2); optional so older profiles stay valid; absent = always. */
+    nativeMode: z.enum(["always", "blur", "hidden", "off"]).optional(),
   }),
 });
 

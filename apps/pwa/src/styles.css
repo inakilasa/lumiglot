@@ -484,3 +484,21 @@ button.primary {
 .asr-model progress {
   width: 100%;
 }
+
+.native-line {
+  margin: 0;
+  color: var(--muted);
+  font-size: calc(1.1rem * var(--subtitle-scale, 1));
+  line-height: 1.4;
+  white-space: pre-line;
+}
+
+.native-line .blurred {
+  filter: blur(0.35em);
+  user-select: none;
+}
+
+.native-line button {
+  min-height: 0;
+  margin-inline-start: 0.5em;
+}
