@@ -1,0 +1,47 @@
+import { englishPack, parseDictionary, parseFrequencyList } from "@lumiglot/nlp";
+import { describe, expect, it } from "vitest";
+import { lookupSelection } from "./entries";
+
+const pack = englishPack(parseFrequencyList("the\nrun\nturn\noff\nlight\nrabbit\nwhite\n"));
+const dictionary = parseDictionary(
+  JSON.stringify({
+    format: 1,
+    entries: {
+      run: [["v", ["correr"], []]],
+      turn: [["v", ["girar"], []]],
+      "turn off": [["v", ["apagar"], []]],
+      light: [["n", ["luz"], ["brightness"]]],
+    },
+  }),
+);
+
+describe("lookupSelection", () => {
+  const line = "Turn it off, he ran.";
+
+  it("finds the lemma of a tapped word", () => {
+    const [first] = lookupSelection(dictionary, pack, line, 16, 16);
+    expect(first?.term).toBe("run");
+    expect(first?.senses[0]?.[1]).toEqual(["correr"]);
+  });
+
+  it("adds the expression of the line that contains the tapped word", () => {
+    const results = lookupSelection(dictionary, pack, line, 0, 0);
+    expect(results.map((r) => [r.term, r.kind])).toEqual([
+      ["turn", "word"],
+      ["turn off", "expression"],
+    ]);
+  });
+
+  it("returns nothing for unknown words", () => {
+    expect(lookupSelection(dictionary, pack, "Neo sleeps.", 0, 0)).toEqual([]);
+  });
+
+  it("accepts the offsets in either order", () => {
+    expect(lookupSelection(dictionary, pack, line, 8, 0).length).toBe(2);
+  });
+
+  it("does not add an expression that excludes the selected words", () => {
+    const results = lookupSelection(dictionary, pack, "Turn it off, he ran.", 16, 16);
+    expect(results.map((r) => r.term)).toEqual(["run"]);
+  });
+});

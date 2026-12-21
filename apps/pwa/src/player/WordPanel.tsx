@@ -1,6 +1,7 @@
-import { type Selection, selectionText } from "@lumiglot/nlp";
+import { type LanguagePack, type Selection, selectionText } from "@lumiglot/nlp";
 import { useEffect, useRef, useState } from "react";
 import type { Translate } from "../i18n/i18n";
+import { DictionaryEntries } from "./DictionaryEntries";
 
 export interface FrozenSelection {
   cueIndex: number;
@@ -13,6 +14,9 @@ interface Props {
   line: string;
   lang: string;
   selection: FrozenSelection;
+  /** Language pack for lemmas and expressions; null until its frequency list has loaded. */
+  pack: LanguagePack | null;
+  nativeLang: string;
   onSave: (picked: Selection) => Promise<void>;
   onResume: () => void;
   t: Translate;
@@ -21,7 +25,7 @@ interface Props {
 type SaveState = "idle" | "saving" | "saved" | "failed";
 
 /** The frozen word or phrase: save it with its line, or go back to the live subtitles. */
-export function WordPanel({ line, lang, selection, onSave, onResume, t }: Props) {
+export function WordPanel({ line, lang, selection, pack, nativeLang, onSave, onResume, t }: Props) {
   const picked = selectionText(line, lang, selection.anchor, selection.focus);
   const [state, setState] = useState<SaveState>("idle");
   const saveButton = useRef<HTMLButtonElement>(null);
@@ -48,7 +52,15 @@ export function WordPanel({ line, lang, selection, onSave, onResume, t }: Props)
         {picked.text}
       </p>
       <p className="hint">{t("player.phraseHint")}</p>
-      <p className="hint">{t("player.dictionarySoon")}</p>
+      <DictionaryEntries
+        line={line}
+        lang={lang}
+        pack={pack}
+        from={selection.anchor}
+        to={selection.focus}
+        nativeLang={nativeLang}
+        t={t}
+      />
       <div className="actions">
         <button
           type="button"

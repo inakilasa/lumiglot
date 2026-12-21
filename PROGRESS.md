@@ -2,13 +2,13 @@
 
 ## Current
 - Milestone: M7 (M0–M6 done except human tasks M3-T8, M5-T7)
-- Next task: M7-T3 (word panel: dictionary lookup, uses `loadEnEsDictionary` + `lookupDictionary`).
-- Branch: m7/t2-dictionary-pipeline (PR open)
+- Next task: M7-T4 (see ROADMAP; M7-T3 done, PR open).
+- Branch: m7/t3-word-panel-dictionary
 
 ## Last session (max 5 bullets)
-- M7-T2: `scripts/build-en-es-dictionary.mjs` (pinned FreeDict 2026.12.07, SHA-512 + TEI SHA-256 both enforced, temp download deleted) → `data/en-es/dictionary.json` (1.23 MB raw, 438 KB gzip, 11,766 headwords) + LICENSE/SOURCE.md; README licence updated.
-- Coverage of lemmas: top 5k 85 %, 10k 77 %, 25k 63 %; expressions 65 % (names `pn` dropped, hence below the ADR estimate).
-- `packages/nlp/src/dictionary/` (zod format with caps, TEI line reader, builder; tests on a hand-made fixture), `apps/pwa/src/dictionary/loadDictionary.ts` (lazy `?url` asset, size cap). Workbox globs now include `json`.
+- M7-T3: word panel shows dictionary entries (lemma via the English pack, POS + Spanish glosses + English definition, known MWEs of the line containing a selected word, "not found" state, visible CC BY-SA attribution with links). Lazy-loaded on first tap, offline (e2e checks cache + offline tap).
+- New: `apps/pwa/src/dictionary/{entries,useDictionary}.ts`, `player/DictionaryEntries.tsx`; strings in en/es.json.
+- Deviation: non-Spanish native languages get a notice plus the Spanish glosses (no other language data yet); no English-only fallback.
 
 ## Blockers (needs human)
 
@@ -32,10 +32,6 @@
 - At the end of development: rotate the TMDB token and OpenSubtitles API key (pasted in chat).
 
 ## Notes for next session (max 5 bullets)
-- The dictionary asset is emitted/precached only once something imports `loadDictionary` (T3); checked with a temporary import: separate hashed .json, precached.
-- Attribution text lives in data/en-es/SOURCE.md; show it in the word panel (T3).
-- Transcription runs on the main thread (~1.3–5 s per window, 1 thread): consider a module Worker if the phone UI stutters.
-- The ORT factory `.mjs` is not hash-checked (loaded by URL, same trust as app JS); model + WASM are.
-- Try the real download + listening on a phone (M5-T2 human run).
-- `lost` comes late; ASR `refuted` could raise it sooner (keep "never worse" in mind).
+- Follow-ups: show the gloss in the Saved list and the Anki "translation" field (not done, T3 scope); `PlayerScreen` builds `englishPack` for any track language, fix when adding other languages.
+- Transcription runs on the main thread (~1.3–5 s per window): consider a module Worker if the phone UI stutters.
 - Lemmatizer bug: "changed" → "chang" (failing test first). Project agents only load when the session starts in the repo.

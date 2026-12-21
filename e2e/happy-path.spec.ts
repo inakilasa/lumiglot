@@ -26,7 +26,23 @@ test("happy path: film → subtitles → sync → save a word → review it", as
   await expect(page.locator(".current-line")).toHaveText("Wake up, Neo...");
 
   // Tap a word: the line freezes while the film goes on, and the word is saved with its line.
+  // The dictionary is precached by the service worker: the gloss must appear with no network.
+  await expect
+    .poll(() =>
+      page.evaluate(async () =>
+        (await Promise.all((await caches.keys()).map(async (k) => (await caches.open(k)).keys())))
+          .flat()
+          .some((request) => /dictionary-.*\.json$/.test(request.url)),
+      ),
+    )
+    .toBe(true);
+  await page.context().setOffline(true);
   await page.getByRole("button", { name: "Wake", exact: true }).click();
+  const panel = page.getByRole("region", { name: "Selected word" });
+  await expect(panel).toContainText("despertar");
+  await expect(panel.getByRole("link", { name: "FreeDict" })).toBeVisible();
+  await expect(panel.getByText("CC BY-SA 4.0").first()).toBeVisible();
+  await page.context().setOffline(false);
   await page.clock.runFor(5000);
   await expect(page.locator(".current-line")).toHaveText("Wake up, Neo...");
   await page.getByRole("button", { name: "Save word" }).click();

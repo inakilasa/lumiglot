@@ -20,7 +20,7 @@ Put your phone next to the TV and follow the film's subtitles at your level. Tod
 - **Your level**: highlights what you probably don't know, plus what matters for the plot.
 - **Recap modes** *(planned, future version)*: plot and language recaps with your own AI model.
 - **Your priorities**: phrasal verbs, irregular verbs, idioms, slang, false friends…
-- **Private by design**: no account, no telemetry, audio processed on your device; an offline dictionary is on the way, no keys needed.
+- **Private by design**: no account, no telemetry, audio processed on your device; tap a word for an offline dictionary entry, no keys needed.
 - **Keeps what you learn**: spaced repetition (FSRS) and Anki export.
 
 ## Status

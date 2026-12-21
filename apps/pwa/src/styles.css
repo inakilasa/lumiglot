@@ -502,3 +502,23 @@ button.primary {
   min-height: 0;
   margin-inline-start: 0.5em;
 }
+
+.dictionary {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.dictionary-entry h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.dictionary-entry ul {
+  margin: 0.25rem 0 0;
+  padding-left: 1.25rem;
+}
+
+.pos {
+  color: var(--muted);
+  font-style: italic;
+}

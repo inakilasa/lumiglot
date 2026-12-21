@@ -89,6 +89,8 @@ export function PlayerScreen({
         nativeLang={track.native?.lang ?? "und"}
         nativeMode={display.nativeMode}
         autoMode={autoMode}
+        pack={pack}
+        learnerLang={profile.nativeLang}
         onSave={save}
       />
       {frequency && display.highlight && (
