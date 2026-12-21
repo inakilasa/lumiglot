@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   lookupDictionary,
-  MAX_DICTIONARY_BYTES,
+  MAX_DICTIONARY_CHARS,
   parseDictionary,
   serializeDictionary,
 } from "./format";
@@ -54,6 +54,13 @@ describe("DictionaryBuilder", () => {
     expect(result.get("march")).toEqual([["v", ["marchar"], []]]);
   });
 
+  it("fills a missing English definition when merging the same part of speech", () => {
+    const builder = new DictionaryBuilder(new Set(["x"]));
+    builder.add({ orth: "x", pos: "n", translations: [["a"]], definition: undefined });
+    builder.add({ orth: "x", pos: "n", translations: [["b"]], definition: "def" });
+    expect(builder.result().get("x")).toEqual([["n", ["a", "b"], ["def"]]]);
+  });
+
   it("drops proper names and names parts of speech", () => {
     expect(result.has("abel")).toBe(false);
     expect(result.get("turn off")?.[0]?.[0]).toBe("phrase");
@@ -77,7 +84,7 @@ describe("dictionary file", () => {
       entries: { a: [["n", ["1", "2", "3", "4", "5", "6", "7"], []]] },
     });
     expect(() => parseDictionary(tooMany)).toThrow();
-    expect(() => parseDictionary("x".repeat(MAX_DICTIONARY_BYTES + 1))).toThrow("too large");
+    expect(() => parseDictionary("x".repeat(MAX_DICTIONARY_CHARS + 1))).toThrow("too large");
   });
 
   it("does not let a __proto__ key reach prototypes", () => {

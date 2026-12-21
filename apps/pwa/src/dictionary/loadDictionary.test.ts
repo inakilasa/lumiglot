@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { loadEnEsDictionary, resetDictionaryCache } from "./loadDictionary";
+import { fetchCapped, loadEnEsDictionary, resetDictionaryCache } from "./loadDictionary";
 
 const FILE = '{"format":1,"entries":{"run":[["v",["correr"],[]]]}}';
 
@@ -20,5 +20,15 @@ describe("loadEnEsDictionary", () => {
     );
     await expect(loadEnEsDictionary(() => Promise.resolve("{}"))).rejects.toThrow();
     await expect(loadEnEsDictionary(() => Promise.resolve(FILE))).resolves.toBeDefined();
+  });
+});
+
+describe("fetchCapped", () => {
+  it("rejects HTTP errors and oversized bodies", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("", { status: 500 })));
+    await expect(fetchCapped("/d.json")).rejects.toThrow("HTTP 500");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response("x".repeat(7_000_000))));
+    await expect(fetchCapped("/d.json")).rejects.toThrow("too large");
+    vi.unstubAllGlobals();
   });
 });

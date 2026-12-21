@@ -1,4 +1,4 @@
-import { type Dictionary, MAX_DICTIONARY_BYTES, parseDictionary } from "@lumiglot/nlp";
+import { type Dictionary, MAX_DICTIONARY_CHARS, parseDictionary } from "@lumiglot/nlp";
 
 let english: Promise<Dictionary> | undefined;
 
@@ -19,12 +19,15 @@ export function loadEnEsDictionary(
   return english;
 }
 
-async function fetchCapped(url: string): Promise<string> {
+/** Exported for tests. */
+export async function fetchCapped(url: string): Promise<string> {
   const response = await fetch(url);
   if (!response.ok) throw new Error(`dictionary download failed: HTTP ${response.status}`);
   const length = Number(response.headers.get("content-length") ?? 0);
-  if (length > MAX_DICTIONARY_BYTES) throw new Error("dictionary file too large");
-  return response.text();
+  if (length > MAX_DICTIONARY_CHARS) throw new Error("dictionary file too large");
+  const body = await response.text();
+  if (body.length > MAX_DICTIONARY_CHARS) throw new Error("dictionary file too large");
+  return body;
 }
 
 /** For tests. */

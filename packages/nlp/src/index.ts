@@ -4,7 +4,7 @@ export {
   type Dictionary,
   type DictionarySense,
   lookupDictionary,
-  MAX_DICTIONARY_BYTES,
+  MAX_DICTIONARY_CHARS,
   parseDictionary,
 } from "./dictionary/format";
 export {

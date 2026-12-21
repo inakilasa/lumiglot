@@ -6,7 +6,7 @@
 - Branch: m7/t2-dictionary-pipeline (PR open)
 
 ## Last session (max 5 bullets)
-- M7-T2: `scripts/build-en-es-dictionary.mjs` (pinned FreeDict 2026.12.07, SHA-512 + TEI SHA-256 checked, temp download deleted) → `data/en-es/dictionary.json` (1.23 MB raw, 438 KB gzip, 11,766 headwords) + LICENSE/SOURCE.md; README licence updated.
+- M7-T2: `scripts/build-en-es-dictionary.mjs` (pinned FreeDict 2026.12.07, SHA-512 + TEI SHA-256 both enforced, temp download deleted) → `data/en-es/dictionary.json` (1.23 MB raw, 438 KB gzip, 11,766 headwords) + LICENSE/SOURCE.md; README licence updated.
 - Coverage of lemmas: top 5k 85 %, 10k 77 %, 25k 63 %; expressions 65 % (names `pn` dropped, hence below the ADR estimate).
 - `packages/nlp/src/dictionary/` (zod format with caps, TEI line reader, builder; tests on a hand-made fixture), `apps/pwa/src/dictionary/loadDictionary.ts` (lazy `?url` asset, size cap). Workbox globs now include `json`.
 

@@ -1,5 +1,6 @@
 // Builds data/en-es/dictionary.json from the pinned FreeDict eng-spa release (ADR-0005, data/en-es/SOURCE.md).
 // Usage: node scripts/build-en-es-dictionary.mjs
+// Needs Node >= 22.18 (type stripping, registerHooks).
 // Downloads the archive to a temp dir, checks its SHA-512, extracts the TEI, streams it through the
 // filter (our lemmas + expressions), writes the compact file and deletes the temp dir. Needs `tar` with xz.
 import { execFileSync } from "node:child_process";
@@ -14,6 +15,7 @@ const RELEASE = "2026.12.07";
 const URL_ARCHIVE = `https://download.freedict.org/dictionaries/eng-spa/${RELEASE}/freedict-eng-spa-${RELEASE}.src.tar.xz`;
 const SHA512 =
   "f8667d03b6d2ab414dbd2e31927c3c99d44972b2183859eb8b469c5004c5122ae238263b475718f11baa614359182d3419e3067c5823a99093f1f0208a7e3897";
+const TEI_SHA256 = "1623c7285b00b3deb96c8154808558ba57b5f9203fed7058a6efb2153e73c580";
 const MAX_ARCHIVE_BYTES = 20_000_000;
 
 // The sources use extensionless TypeScript imports: resolve them to .ts (Node strips the types).
@@ -55,7 +57,7 @@ const wanted = new Set([...lemmaRank.keys(), ...expressions]);
 const dir = mkdtempSync(join(tmpdir(), "lumiglot-dict-"));
 try {
   const archive = join(dir, "dictionary.tar.xz");
-  const response = await fetch(URL_ARCHIVE);
+  const response = await fetch(URL_ARCHIVE, { signal: AbortSignal.timeout(120_000) });
   if (!response.ok) throw new Error(`download failed: HTTP ${response.status}`);
   const bytes = Buffer.from(await response.arrayBuffer());
   if (bytes.length > MAX_ARCHIVE_BYTES) throw new Error("archive larger than expected");
@@ -64,9 +66,9 @@ try {
   writeFileSync(archive, bytes);
   execFileSync("tar", ["-xf", archive, "-C", dir, "eng-spa/eng-spa.tei"]);
   const tei = join(dir, "eng-spa", "eng-spa.tei");
-  console.log(
-    `archive SHA-512 ok; TEI SHA-256 ${createHash("sha256").update(readFileSync(tei)).digest("hex")}`,
-  );
+  const teiSha256 = createHash("sha256").update(readFileSync(tei)).digest("hex");
+  if (teiSha256 !== TEI_SHA256) throw new Error(`TEI SHA-256 mismatch: got ${teiSha256}`);
+  console.log("archive SHA-512 and TEI SHA-256 ok");
 
   const builder = new DictionaryBuilder(wanted);
   let entries = 0;

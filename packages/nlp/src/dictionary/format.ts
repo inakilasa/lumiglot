@@ -2,8 +2,8 @@
 // The file is untrusted input at runtime (fetched asset), so everything is validated and capped.
 import { z } from "zod";
 
-/** Largest dictionary file the loader accepts, in bytes (the shipped file is ~1.3 MB). */
-export const MAX_DICTIONARY_BYTES = 6_000_000;
+/** Largest dictionary file the loader accepts, in characters (the shipped file is ~1.3 MB). */
+export const MAX_DICTIONARY_CHARS = 6_000_000;
 const MAX_LEMMAS = 60_000;
 const MAX_ENTRIES_PER_LEMMA = 6;
 const MAX_GLOSSES = 6;
@@ -37,7 +37,7 @@ export type Dictionary = ReadonlyMap<string, readonly DictionarySense[]>;
 
 /** Parses the JSON text of a dictionary file; throws on any violation. */
 export function parseDictionary(json: string): Dictionary {
-  if (json.length > MAX_DICTIONARY_BYTES) throw new Error("dictionary file too large");
+  if (json.length > MAX_DICTIONARY_CHARS) throw new Error("dictionary file too large");
   const file = fileSchema.parse(JSON.parse(json));
   const keys = Object.keys(file.entries);
   if (keys.length > MAX_LEMMAS) throw new Error("dictionary has too many entries");

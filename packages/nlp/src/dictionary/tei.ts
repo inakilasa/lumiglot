@@ -123,10 +123,12 @@ export class DictionaryBuilder {
     const known = senses.findIndex((s) => s[0] === pos);
     if (known >= 0) {
       const old = senses[known];
-      if (old) senses[known] = [pos, dedupe([...old[1], ...glosses]).slice(0, MAX_GLOSSES), old[2]];
+      if (old) {
+        const merged = dedupe([...old[1], ...glosses]).slice(0, MAX_GLOSSES);
+        senses[known] = [pos, merged, old[2].length > 0 ? old[2] : defOf(entry)];
+      }
     } else if (senses.length < MAX_SENSES) {
-      const def = entry.definition ? [shorten(entry.definition)] : [];
-      senses.push([pos, glosses.slice(0, MAX_GLOSSES), def]);
+      senses.push([pos, glosses.slice(0, MAX_GLOSSES), defOf(entry)]);
     }
     this.byTerm.set(term, senses);
   }
@@ -134,6 +136,10 @@ export class DictionaryBuilder {
   result(): ReadonlyMap<string, readonly DictionarySense[]> {
     return this.byTerm;
   }
+}
+
+function defOf(entry: TeiEntry): string[] {
+  return entry.definition ? [shorten(entry.definition)] : [];
 }
 
 function dedupe(values: readonly string[]): string[] {
