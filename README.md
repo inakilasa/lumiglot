@@ -40,3 +40,4 @@ Please report vulnerabilities privately — see [SECURITY.md](SECURITY.md).
 
 ## License
 Code: MIT. Bundled data keeps its own licence: `data/en/` is CC BY-SA 4.0 (derived from FrequencyWords by Hermit Dave, OpenSubtitles 2018), see `data/en/SOURCE.md`.
+`data/en-es/` (offline English→Spanish dictionary) is CC BY-SA 4.0 too, derived from FreeDict eng-spa, i.e. Wiktionary contributors and WikDict, see `data/en-es/SOURCE.md`.

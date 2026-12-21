@@ -2,11 +2,13 @@
 
 ## Current
 - Milestone: M7 (M0–M6 done except human tasks M3-T8, M5-T7)
-- Next task: M7-T2 (dictionary data pipeline, ADR-0005). LLM layer deferred.
-- Branch: m7/t1-offline-dictionary-adr (PR open)
+- Next task: M7-T3 (word panel: dictionary lookup, uses `loadEnEsDictionary` + `lookupDictionary`).
+- Branch: m7/t2-dictionary-pipeline (PR open)
 
 ## Last session (max 5 bullets)
-- M7-T1: ADR-0005 picks FreeDict eng-spa 2026.12.07 (WikDict/Wiktionary, CC BY-SA 4.0, pinned SHA-512); ~90 % of top-5k lemmas covered, 69 % at 25k; prototype 460 KB gzip. Kaikki rejected (rolling 3.4 GB).
+- M7-T2: `scripts/build-en-es-dictionary.mjs` (pinned FreeDict 2026.12.07, SHA-512 + TEI SHA-256 checked, temp download deleted) → `data/en-es/dictionary.json` (1.23 MB raw, 438 KB gzip, 11,766 headwords) + LICENSE/SOURCE.md; README licence updated.
+- Coverage of lemmas: top 5k 85 %, 10k 77 %, 25k 63 %; expressions 65 % (names `pn` dropped, hence below the ADR estimate).
+- `packages/nlp/src/dictionary/` (zod format with caps, TEI line reader, builder; tests on a hand-made fixture), `apps/pwa/src/dictionary/loadDictionary.ts` (lazy `?url` asset, size cap). Workbox globs now include `json`.
 
 ## Blockers (needs human)
 
@@ -30,6 +32,8 @@
 - At the end of development: rotate the TMDB token and OpenSubtitles API key (pasted in chat).
 
 ## Notes for next session (max 5 bullets)
+- The dictionary asset is emitted/precached only once something imports `loadDictionary` (T3); checked with a temporary import: separate hashed .json, precached.
+- Attribution text lives in data/en-es/SOURCE.md; show it in the word panel (T3).
 - Transcription runs on the main thread (~1.3–5 s per window, 1 thread): consider a module Worker if the phone UI stutters.
 - The ORT factory `.mjs` is not hash-checked (loaded by URL, same trust as app JS); model + WASM are.
 - Try the real download + listening on a phone (M5-T2 human run).
