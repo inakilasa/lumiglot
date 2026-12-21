@@ -1,0 +1,12 @@
+The files in this directory (data/en-es/) are licensed under the
+Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0).
+Full text: https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+Attribution: derived from the FreeDict English-Spanish dictionary, release 2026.12.07
+(https://freedict.org/, CC BY-SA 4.0), which is built from Wiktionary
+(https://en.wiktionary.org/, Copyright 2002-2026 Wiktionary contributors) via WikDict
+(Copyright 2014-2026 Karl Bartel) and DBnary. Modified by the Lumiglot contributors:
+filtered to the lemmas and expressions Lumiglot uses, names and pronunciations removed,
+glosses capped and deduplicated, reformatted as JSON. See SOURCE.md.
+
+This licence applies only to data/en-es/. The rest of the Lumiglot repository is MIT-licensed.

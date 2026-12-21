@@ -30,3 +30,6 @@ See [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md) and [docs/ROADMAP.md](../
   `KNOWN_THRESHOLD` points make a word known. `isLikelyUnknown(lemma, profile)` answers from the
   stored status, else from the frequency rank vs the CEFR level; build `profile.lexemes` with
   `lexemeMap(lang, rows)` (newest row wins). `lemmaKey`/`lexemeId` give the NFC, lower-case key.
+
+## Dictionary (offline, ADR-0005)
+`parseDictionary(json)` validates (zod, size caps) the file built by `scripts/build-en-es-dictionary.mjs` into a `Dictionary` (lemma → `[pos, glosses, defs]` senses); `lookupDictionary(dictionary, term)` finds a lemma or expression. File format: `{ "format": 1, "entries": { lemma: [[pos, [es glosses], [en definition]]] } }`. `MAX_DICTIONARY_CHARS` caps the file size. The TEI reader and builder live in `src/dictionary/tei.ts` (build time only).

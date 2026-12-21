@@ -1,6 +1,13 @@
 // Public API of @lumiglot/nlp. Export only from this file.
 
 export {
+  type Dictionary,
+  type DictionarySense,
+  lookupDictionary,
+  MAX_DICTIONARY_CHARS,
+  parseDictionary,
+} from "./dictionary/format";
+export {
   DIFFICULTY_LABELS,
   type DifficultyLabel,
   type TrackDifficulty,

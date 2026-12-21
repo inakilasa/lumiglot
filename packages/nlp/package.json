@@ -7,6 +7,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@lumiglot/core": "workspace:*"
+    "@lumiglot/core": "workspace:*",
+    "zod": "4.6.7"
   }
 }
