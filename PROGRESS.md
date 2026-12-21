@@ -1,15 +1,12 @@
 # PROGRESS (agent handoff — keep under 40 lines, overwrite, don't append forever)
 
 ## Current
-- Milestone: M6 (M0–M5 done except human tasks M3-T8, M5-T7)
-- Next task: M7-T1 (offline dictionary: research + ADR). LLM layer deferred to a future version (2026-12-21).
-- Branch: m6/t3-auto-progression (PR open)
+- Milestone: M7 (M0–M6 done except human tasks M3-T8, M5-T7)
+- Next task: M7-T2 (dictionary data pipeline, ADR-0005). LLM layer deferred.
+- Branch: m7/t1-offline-dictionary-adr (PR open)
 
 ## Last session (max 5 bullets)
-- M6-T3: pure `autoNativeMode(level, hasHardWords?)` + `lineHasHardWords` in packages/nlp (A1–A2 always, B1–B2 blur, C1+ hidden; one step stricter when the line has no word above level).
-- `display.nativeMode` gains "auto" (default when absent); manual choices override and persist; DisplayPrefs explains the rule.
-- SubtitleView resolves the mode per cue via `autoMode` from PlayerScreen.
-- Fix: expired OpenSubtitles login (401 with Bearer) → `session-expired` error, token skipped when JWT exp passed and dropped from key store, Settings shows validity (branch fix/opensubtitles-expired-login).
+- M7-T1: ADR-0005 picks FreeDict eng-spa 2026.12.07 (WikDict/Wiktionary, CC BY-SA 4.0, pinned SHA-512); ~90 % of top-5k lemmas covered, 69 % at 25k; prototype 460 KB gzip. Kaikki rejected (rolling 3.4 GB).
 
 ## Blockers (needs human)
 
@@ -18,6 +15,7 @@
 - ADR-0002 subtitle API access: TMDB direct, OpenSubtitles via project relay (Cloudflare Worker, no keys/logs)
 - ADR-0003 sync: VAD + envelope alignment; lock rule 30 s + margin ≥ 0.05 (revised M5-T3a), else 45 s / sliding, else ASR; follow loop: dead-band + two agreeing, suspects, `lost`, rate fit (M5-T4d)
 - ADR-0004 ASR confirm (provisional until phone run): Whisper tiny multilingual fp32 enc + q8 dec via transformers.js, Xenova weights (Apache-2.0 / MIT)
+- ADR-0005 offline dictionary: FreeDict eng-spa (CC BY-SA 4.0), data/en-es/ standalone asset
 - data/en frequency list: FrequencyWords (CC BY-SA 4.0, kept separate from MIT code), approved by maintainer 2026-12-16
 - English lemmatizer: own rule-based, no dependency (2026-12-16, see ROADMAP M4-T1)
 - MWE lists: hand-written in code, not in data/ (2026-12-16, M4-T2)
@@ -28,10 +26,10 @@
 - Import an exported `.apkg` into real Anki (desktop or AnkiDroid) and report if it fails (M4-T7b, only tested with SQLite/unzip).
 - M5-T1: record 3 real clips with a phone next to a TV (quiet room, noisy room, music scene; 30–60 s each, own film copy, NOT committed if copyrighted) + note the true start time and subtitle file; rerun the bench on them, calibrate the ~+90 ms bias; measure battery over 30 min of listening (mid-range Android + iPhone). Include one 25 fps copy with 23.976 fps subtitles (rate drift, M5-T4d).
 - M5-T2: run the Whisper benchmark page on a mid-range Android (Chrome, `adb reverse`) and an iPhone (Safari, HTTPS) for `tiny-fp32enc-wasm`, `base-fp32enc-wasm`, `tiny-fp32enc-webgpu`, `tiny-webgpu`, `base-webgpu`; paste the JSON results into ADR-0004 (how: scripts/asr-spike/README.md; what to confirm: ADR-0004 "Device run must confirm").
+- Before v1.0: re-read the Wikimedia Terms of Use attribution wording for the dictionary data (ADR-0005).
 - At the end of development: rotate the TMDB token and OpenSubtitles API key (pasted in chat).
 
 ## Notes for next session (max 5 bullets)
-- M6-T3: `nativeMode` is the lever for auto-progression (always → blur → hidden → off); no UI yet to replace/remove a native track.
 - Transcription runs on the main thread (~1.3–5 s per window, 1 thread): consider a module Worker if the phone UI stutters.
 - The ORT factory `.mjs` is not hash-checked (loaded by URL, same trust as app JS); model + WASM are.
 - Try the real download + listening on a phone (M5-T2 human run).
