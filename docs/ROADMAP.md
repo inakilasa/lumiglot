@@ -141,10 +141,10 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
 
 ## M7 · Offline dictionary (no keys, no network)
 Replaces the LLM layer for v1 (maintainer decision 2026-12-21): tapping a word shows its meaning from bundled, openly licensed data.
-- [ ] M7-T1 · Research + ADR: openly licensed dictionary data · S · sonnet · M4
+- [x] M7-T1 · Research + ADR: openly licensed dictionary data · S · sonnet · M4
   Candidates: Wiktionary via Kaikki/wiktextract (CC BY-SA), FreeDict, others. Check the licence of the data AND of any extraction, attribution needs, coverage of our top-25k lemmas + MWEs, quality of Spanish glosses (en→es) with English definitions as fallback, size. Legal doubt → Blocker in PROGRESS.md and stop.
 - [ ] M7-T2 · Dictionary data pipeline · M · sonnet · T1
-  Reproducible build script from a pinned source dump (SHA-256), filtered to bundled lemmas + MWEs, compact format in `data/<lang>/` with LICENSE/SOURCE notice, size budget (≈ ≤ 1.5 MB gzip), lazy-loaded chunk, precached for offline.
+  Reproducible build script from a pinned source dump (SHA-256), filtered to bundled lemmas + MWEs, compact format in `data/<lang>/` with LICENSE/SOURCE notice, size budget (≈ ≤ 1.5 MB gzip), lazy-loaded chunk, precached for offline. Follow ADR-0005 (FreeDict eng-spa, `data/en-es/`); also update README licence section; record SHA-512 of the archive and SHA-256 of the TEI.
 - [ ] M7-T3 · Word panel: dictionary lookup · M · sonnet · T2
   Tapped word → lemma → entry (part of speech, short glosses in the native language, English fallback); phrasal verbs/MWEs from M4-T2; attribution visible; offline; replaces "dictionary coming soon". e2e.
 
