@@ -18,6 +18,7 @@ export {
   DEFAULT_RELAY_URL,
   type OpenSubtitlesProvider,
 } from "./opensubtitles";
+export { tokenExpiry } from "./opensubtitles/jwt";
 export { tmdbProvider };
 
 export const subtitleProviders: readonly SubtitleProvider[] = [createOpenSubtitlesProvider()];

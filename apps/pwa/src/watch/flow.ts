@@ -16,7 +16,13 @@ import { readSubtitleUpload, UploadError, type UploadLike } from "@lumiglot/prov
 import { parseSubtitles, SubtitleParseError } from "@lumiglot/subtitles";
 import { sha256Hex, studyDb } from "../data/db";
 import type { MessageKey } from "../i18n/i18n";
-import { contextFor, errorMessage, openSubtitles, tmdbProvider } from "../settings/access";
+import {
+  contextFor,
+  dropTokenIfExpired,
+  errorMessage,
+  openSubtitles,
+  tmdbProvider,
+} from "../settings/access";
 
 export interface Selection {
   details: CatalogDetails;
@@ -65,9 +71,8 @@ export function trackQuery({ details, episode }: Selection, lang: string): Subti
 }
 
 export async function findTracks(selection: Selection, lang: string): Promise<RankedCandidate[]> {
-  const candidates = await openSubtitles.search(
-    trackQuery(selection, lang),
-    await contextFor(openSubtitles),
+  const candidates = await dropTokenIfExpired(async () =>
+    openSubtitles.search(trackQuery(selection, lang), await contextFor(openSubtitles)),
   );
   return rankCandidates(candidates).slice(0, MAX_CANDIDATES);
 }
@@ -93,7 +98,9 @@ async function saveTrack(lang: string, source: StoredTrack["source"], title: str
 }
 
 export async function downloadTrack(selection: Selection, candidate: SubtitleCandidate) {
-  const text = await openSubtitles.download(candidate, await contextFor(openSubtitles));
+  const text = await dropTokenIfExpired(async () =>
+    openSubtitles.download(candidate, await contextFor(openSubtitles)),
+  );
   const { cues } = parseSubtitles(text);
   const source = { provider: candidate.providerId, ref: candidate.id };
   return saveTrack(candidate.lang, source, selectionTitle(selection), cues);

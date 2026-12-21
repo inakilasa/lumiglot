@@ -27,6 +27,8 @@
   "settings.os.password": "Password",
   "settings.os.login": "Log in",
   "settings.os.logout": "Log out",
+  "settings.os.validUntil": "Valid until",
+  "settings.error.sessionExpired": "Your OpenSubtitles session expired. Log in again in Settings.",
   "settings.os.loggedIn": "Logged in to OpenSubtitles.",
   "settings.clearAll": "Delete all keys from this device",
   "settings.clearAllConfirm": "Delete all saved keys from this device?",

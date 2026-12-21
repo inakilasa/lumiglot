@@ -7,7 +7,7 @@ import {
   ProviderError,
   type ProviderInfo,
 } from "@lumiglot/core";
-import { createOpenSubtitlesProvider, tmdbProvider } from "@lumiglot/providers";
+import { createOpenSubtitlesProvider, tmdbProvider, tokenExpiry } from "@lumiglot/providers";
 import type { MessageKey } from "../i18n/i18n";
 
 export const openSubtitles = createOpenSubtitlesProvider();
@@ -41,6 +41,33 @@ export async function loginOpenSubtitles(username: string, password: string): Pr
   await keyStore().save(openSubtitles.id, "loginToken", token);
 }
 
+export interface OpenSubtitlesSession {
+  loggedIn: boolean;
+  /** Epoch ms from the token's own `exp`, when readable. */
+  expiresAt?: number;
+}
+
+export async function openSubtitlesSession(): Promise<OpenSubtitlesSession> {
+  const token = (await keyStore().load(openSubtitles.id)).loginToken;
+  if (token === undefined) return { loggedIn: false };
+  const expiresAt = tokenExpiry(token);
+  return expiresAt === undefined ? { loggedIn: true } : { loggedIn: true, expiresAt };
+}
+
+/** Runs a provider call; if OpenSubtitles says the login expired, forgets the token so it is not sent again. */
+export async function dropTokenIfExpired<T>(call: () => Promise<T>): Promise<T> {
+  try {
+    return await call();
+  } catch (error) {
+    if (error instanceof ProviderError && error.code === "session-expired") {
+      await keyStore()
+        .remove(openSubtitles.id, "loginToken")
+        .catch(() => undefined);
+    }
+    throw error;
+  }
+}
+
 /** User-facing message for any failure; never includes the error's own text. */
 export function errorMessage(error: unknown): MessageKey {
   if (error instanceof KeyStoreError) return "settings.error.invalidKey";
@@ -50,6 +77,8 @@ export function errorMessage(error: unknown): MessageKey {
       return "settings.error.missingKey";
     case "unauthorized":
       return "settings.error.unauthorized";
+    case "session-expired":
+      return "settings.error.sessionExpired";
     case "rate-limited":
       return "settings.error.rateLimited";
     case "timeout":

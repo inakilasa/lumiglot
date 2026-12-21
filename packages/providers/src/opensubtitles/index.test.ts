@@ -187,3 +187,61 @@ describe("opensubtitles provider: failure paths", () => {
     await expect(provider.download(candidate, ctx)).rejects.toMatchObject({ code: "http" });
   });
 });
+
+describe("opensubtitles expired login", () => {
+  const candidate = {
+    providerId: "opensubtitles",
+    id: "1954677",
+    lang: "en",
+    release: "x",
+    format: "srt" as const,
+  };
+  const b64url = (v: unknown) => Buffer.from(JSON.stringify(v)).toString("base64url");
+  const jwtWithExp = (exp: number) => `${b64url({ alg: "HS256" })}.${b64url({ exp })}.sig`;
+
+  it("401 on download while a login token was sent means the session expired", async () => {
+    const { ctx, calls } = setup(
+      { [`${API}/download`]: { status: 401, body: "{}" } },
+      { apiKey: "k", loginToken: "jwt" },
+    );
+    await expect(provider.download(candidate, ctx)).rejects.toMatchObject({
+      code: "session-expired",
+    });
+    expect(calls).toHaveLength(1);
+  });
+
+  it("403 with a token stays a rejected key, not an expired session", async () => {
+    const { ctx } = setup(
+      { [`${API}/download`]: { status: 403, body: "{}" } },
+      { apiKey: "k", loginToken: "jwt" },
+    );
+    await expect(provider.download(candidate, ctx)).rejects.toMatchObject({
+      code: "unauthorized",
+    });
+  });
+
+  it("401 without a login token still means a rejected key", async () => {
+    const { ctx } = setup({ [`${API}/download`]: { status: 401, body: "{}" } });
+    await expect(provider.download(candidate, ctx)).rejects.toMatchObject({
+      code: "unauthorized",
+    });
+  });
+
+  it("does not send a token whose exp has passed", async () => {
+    const { ctx, calls } = setup(
+      { [`${API}/download`]: { status: 406, body: "{}" } },
+      { apiKey: "k", loginToken: jwtWithExp(1) },
+    );
+    await expect(provider.download(candidate, ctx)).rejects.toMatchObject({ status: 406 });
+    expect(calls[0]?.headers.Authorization).toBeUndefined();
+  });
+
+  it("sends a token that has not expired", async () => {
+    const { ctx, calls } = setup(
+      { [`${API}/download`]: { status: 406, body: "{}" } },
+      { apiKey: "k", loginToken: jwtWithExp(Math.floor(Date.now() / 1000) + 3600) },
+    );
+    await provider.download(candidate, ctx).catch(() => undefined);
+    expect(calls[0]?.headers.Authorization).toMatch(/^Bearer /);
+  });
+});

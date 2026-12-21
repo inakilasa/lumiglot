@@ -4,6 +4,7 @@ export type ProviderErrorCode =
   | "timeout"
   | "too-large"
   | "unauthorized"
+  | "session-expired"
   | "rate-limited"
   | "http"
   | "network"

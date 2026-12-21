@@ -27,6 +27,8 @@
   "settings.os.password": "Contraseña",
   "settings.os.login": "Iniciar sesión",
   "settings.os.logout": "Cerrar sesión",
+  "settings.os.validUntil": "Válida hasta",
+  "settings.error.sessionExpired": "Tu sesión de OpenSubtitles ha caducado. Vuelve a iniciar sesión en Ajustes.",
   "settings.os.loggedIn": "Sesión iniciada en OpenSubtitles.",
   "settings.clearAll": "Borrar todas las claves de este dispositivo",
   "settings.clearAllConfirm": "¿Borrar todas las claves guardadas en este dispositivo?",
