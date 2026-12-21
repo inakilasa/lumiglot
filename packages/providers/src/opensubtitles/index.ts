@@ -21,9 +21,13 @@ function fail(message: string): never {
   throw new ProviderError("invalid-request", PROVIDER_ID, message);
 }
 
-function authHeaders(ctx: ProviderCtx): Record<string, string> {
+/** The stored login token unless its own `exp` says it is already expired. */
+function usableToken(ctx: ProviderCtx): string | undefined {
   const stored = ctx.getOptionalSecret("loginToken");
-  const token = stored !== undefined && isExpired(stored) ? undefined : stored;
+  return stored !== undefined && isExpired(stored) ? undefined : stored;
+}
+
+function authHeaders(ctx: ProviderCtx, token: string | undefined): Record<string, string> {
   return {
     "Api-Key": ctx.getSecret("apiKey"),
     Accept: "application/json",
@@ -31,13 +35,12 @@ function authHeaders(ctx: ProviderCtx): Record<string, string> {
   };
 }
 
-/** A 401 while a login token went along is the session, not the API key (which search proves). */
-async function asSession<T>(ctx: ProviderCtx, call: () => Promise<T>): Promise<T> {
-  const sentToken = authHeaders(ctx).Authorization !== undefined;
+/** A 401 while a login token went along is taken as the session (search proves the API key). */
+async function asSession<T>(sentToken: boolean, call: () => Promise<T>): Promise<T> {
   try {
     return await call();
   } catch (error) {
-    if (sentToken && error instanceof ProviderError && error.code === "unauthorized") {
+    if (sentToken && error instanceof ProviderError && error.status === 401) {
       throw new ProviderError(
         "session-expired",
         PROVIDER_ID,
@@ -153,17 +156,18 @@ export function createOpenSubtitlesProvider(
 
     async search(query: SubtitleQuery, ctx: ProviderCtx) {
       const url = `${api}/subtitles?${searchParams(query)}`;
-      const response = await asSession(ctx, () =>
-        ctx.requestJson({ url, headers: authHeaders(ctx), maxBytes: 1024 * 1024 }, searchSchema),
-      );
+      const headers = authHeaders(ctx, usableToken(ctx));
+      const response = await ctx.requestJson({ url, headers, maxBytes: 1024 * 1024 }, searchSchema);
       return response.data.map((item) => toCandidate(item, query.lang)).filter((c) => c !== null);
     },
 
     async download(candidate: SubtitleCandidate, ctx: ProviderCtx) {
       if (!/^[1-9]\d{0,11}$/.test(candidate.id)) fail("invalid file id");
       const body = JSON.stringify({ file_id: Number(candidate.id) });
-      const { link } = await asSession(ctx, () =>
-        ctx.requestJson(post("download", authHeaders(ctx), body), downloadSchema),
+      const token = usableToken(ctx);
+      const request = post("download", authHeaders(ctx, token), body);
+      const { link } = await asSession(token !== undefined, () =>
+        ctx.requestJson(request, downloadSchema),
       );
       return ctx.requestText({
         url: `${relay.origin}/opensubtitles/file?url=${encodeURIComponent(link)}`,

@@ -210,6 +210,16 @@ describe("opensubtitles expired login", () => {
     expect(calls).toHaveLength(1);
   });
 
+  it("403 with a token stays a rejected key, not an expired session", async () => {
+    const { ctx } = setup(
+      { [`${API}/download`]: { status: 403, body: "{}" } },
+      { apiKey: "k", loginToken: "jwt" },
+    );
+    await expect(provider.download(candidate, ctx)).rejects.toMatchObject({
+      code: "unauthorized",
+    });
+  });
+
   it("401 without a login token still means a rejected key", async () => {
     const { ctx } = setup({ [`${API}/download`]: { status: 401, body: "{}" } });
     await expect(provider.download(candidate, ctx)).rejects.toMatchObject({
