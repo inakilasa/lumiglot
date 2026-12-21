@@ -18,7 +18,7 @@ Run `/plugin` → Discover (official Anthropic marketplace) and install:
 - `commit-commands` — clean conventional commits/PRs.
 - TypeScript LSP plugin — jump to symbols instead of reading whole files (big token saver). Check exact name in Discover.
 - `claude-code-setup` — run once ("recommend automations for this project"), then uninstall if you don't need it.
-Optional: `feature-dev` for larger milestones (M5, M7).
+Optional: `feature-dev` for larger milestones (M5, M8).
 
 GitHub: run `/install-github-app` in Claude Code for @claude on issues/PRs (maintainers only, see `.github/workflows/claude.yml`).
 
