@@ -18,9 +18,9 @@ Put your phone next to the TV and follow the film's subtitles at your level. Tod
 ## Why
 - **Any screen**: TV, cinema, laptop, tablet. No streaming integration needed.
 - **Your level**: highlights what you probably don't know, plus what matters for the plot.
-- **Recap modes**: plot recaps and language recaps at the right moments.
+- **Recap modes** *(planned, future version)*: plot and language recaps with your own AI model.
 - **Your priorities**: phrasal verbs, irregular verbs, idioms, slang, false friends…
-- **Private by design**: no account, no telemetry, audio processed on your device. Bring your own LLM (API key or Ollama).
+- **Private by design**: no account, no telemetry, audio processed on your device; an offline dictionary is on the way, no keys needed.
 - **Keeps what you learn**: spaced repetition (FSRS) and Anki export.
 
 ## Status

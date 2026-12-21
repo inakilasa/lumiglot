@@ -139,16 +139,14 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
 - [x] M6-T3 · Auto-progression rule tied to level · S · sonnet · M4
   Rule (`autoNativeMode`, nlp): A1–A2 always, B1–B2 blur, C1–C2 hidden; one step stricter for a line with no word above the level. `nativeMode: "auto"` is the default; any other choice overrides it and persists.
 
-## M7 · LLM layer (bring your own model)
-- [ ] M7-T1 · LlmAdapter: OpenAI-compatible, Anthropic, Ollama · M · sonnet · M0
-  zod-validated JSON output, timeouts, token caps, cost estimate shown to user.
-- [ ] M7-T2 · Prompt-injection hardening · S · opus · T1
-  Delimited data blocks, schema-only output, no tools, red-team fixtures (subtitles containing instructions). security-auditor required.
-- [ ] M7-T3 · Explain word/phrase in context · M · sonnet · T2
-- [ ] M7-T4 · "What just happened?" · S · sonnet · T2
-- [ ] M7-T5 · Stop markers (plot + language) per track, cached & exportable · M · opus · T2, M4
-- [ ] M7-T6 · Plot recap & language recap modes · M · sonnet · T5
-- [ ] M7-T7 · Pre-watch words & post-watch quiz · M · sonnet · T5
+## M7 · Offline dictionary (no keys, no network)
+Replaces the LLM layer for v1 (maintainer decision 2026-12-21): tapping a word shows its meaning from bundled, openly licensed data.
+- [ ] M7-T1 · Research + ADR: openly licensed dictionary data · S · sonnet · M4
+  Candidates: Wiktionary via Kaikki/wiktextract (CC BY-SA), FreeDict, others. Check the licence of the data AND of any extraction, attribution needs, coverage of our top-25k lemmas + MWEs, quality of Spanish glosses (en→es) with English definitions as fallback, size. Legal doubt → Blocker in PROGRESS.md and stop.
+- [ ] M7-T2 · Dictionary data pipeline · M · sonnet · T1
+  Reproducible build script from a pinned source dump (SHA-256), filtered to bundled lemmas + MWEs, compact format in `data/<lang>/` with LICENSE/SOURCE notice, size budget (≈ ≤ 1.5 MB gzip), lazy-loaded chunk, precached for offline.
+- [ ] M7-T3 · Word panel: dictionary lookup · M · sonnet · T2
+  Tapped word → lemma → entry (part of speech, short glosses in the native language, English fallback); phrasal verbs/MWEs from M4-T2; attribution visible; offline; replaces "dictionary coming soon". e2e.
 
 ## M8 · Browser extension
 - [ ] M8-T1 · WXT skeleton + overlay in shadow DOM · M · sonnet · M3
@@ -172,3 +170,15 @@ Milestone end = human review gate (merge PRs, try the build, adjust roadmap).
 - [ ] M10-T3 · Publish `@lumiglot/subtitles` and `@lumiglot/sync` to npm with provenance · S · sonnet · HUMAN publish
 - [ ] M10-T4 · release-please automation · S · sonnet
 - [ ] M10-T5 · HUMAN · Launch: Show HN, r/languagelearning, r/Anki, r/selfhosted, Product Hunt
+
+## Later · LLM layer (bring your own model) — deferred
+Deferred to a future version (maintainer decision 2026-12-21): the core stays local, free and key-less. Task ids renamed `LLM-T*`.
+- [ ] LLM-T1 · LlmAdapter: OpenAI-compatible, Anthropic, Ollama · M · sonnet · M0
+  zod-validated JSON output, timeouts, token caps, cost estimate shown to user.
+- [ ] LLM-T2 · Prompt-injection hardening · S · opus · T1
+  Delimited data blocks, schema-only output, no tools, red-team fixtures (subtitles containing instructions). security-auditor required.
+- [ ] LLM-T3 · Explain word/phrase in context · M · sonnet · T2
+- [ ] LLM-T4 · "What just happened?" · S · sonnet · T2
+- [ ] LLM-T5 · Stop markers (plot + language) per track, cached & exportable · M · opus · T2, M4
+- [ ] LLM-T6 · Plot recap & language recap modes · M · sonnet · T5
+- [ ] LLM-T7 · Pre-watch words & post-watch quiz · M · sonnet · T5

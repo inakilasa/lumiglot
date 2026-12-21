@@ -2,7 +2,7 @@
 
 ## Current
 - Milestone: M6 (M0–M5 done except human tasks M3-T8, M5-T7)
-- Next task: M6 complete after T3 PR merges (orchestrator adds MILESTONE_DONE)
+- Next task: M7-T1 (offline dictionary: research + ADR). LLM layer deferred to a future version (2026-12-21).
 - Branch: m6/t3-auto-progression (PR open)
 
 ## Last session (max 5 bullets)
@@ -12,7 +12,6 @@
 - Fix: expired OpenSubtitles login (401 with Bearer) → `session-expired` error, token skipped when JWT exp passed and dropped from key store, Settings shows validity (branch fix/opensubtitles-expired-login).
 
 ## Blockers (needs human)
-- MILESTONE_DONE: M6 (maintainer review before M7)
 
 ## Decisions taken (link ADR)
 - ADR-0001 stack
