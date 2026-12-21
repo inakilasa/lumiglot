@@ -73,12 +73,12 @@ export function DictionaryEntries({ line, lang, pack, from, to, nativeLang, t }:
             )}
           </h3>
           <ul>
-            {result.senses.map(([pos, glosses, defs], position) => (
-              <li key={`${position}:${pos}`}>
+            {result.senses.map(([pos, glosses, defs]) => (
+              <li key={`${pos}:${glosses.join("|")}:${defs.join("|")}`}>
                 <span className="pos">{posLabel(pos, t)}</span>{" "}
                 <span lang={GLOSS_LANG}>{glosses.join(", ")}</span>
-                {defs.map((definition, defIndex) => (
-                  <span key={`${defIndex}:${definition}`} className="hint" lang={lang}>
+                {defs.map((definition) => (
+                  <span key={definition} className="hint" lang={lang}>
                     {glosses.length > 0 ? " — " : ""}
                     {definition}
                   </span>
