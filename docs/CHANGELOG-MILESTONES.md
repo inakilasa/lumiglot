@@ -47,3 +47,10 @@
 - Player dual view: native line under the target line, modes always / blur / tap to reveal / off; hidden text stays out of screen readers until revealed, keyboard-operable.
 - Auto-progression (`autoNativeMode`): A1–A2 always, B1–B2 blur, C1–C2 hidden, one step stricter on lines with nothing above your level; "auto" is the default, a manual choice persists.
 - Works with word tap/save, highlighting and listening sync; e2e 18/18.
+
+## M7 · Offline dictionary — 2026-12-21
+- Maintainer decision: the LLM layer is deferred to a future version (ROADMAP "Later", ids LLM-T*); v1 stays local, free and key-less.
+- ADR-0005: FreeDict eng-spa 2026.12.07 (WikDict/Wiktionary, CC BY-SA 4.0), pinned by SHA-512; Kaikki rejected (rolling, unpinnable).
+- `data/en-es/dictionary.json` (11,766 headwords, 438 KB gzip) built by a reproducible script; zod-validated loader; covers 85 % of the top-5k lemmas and 65 % of our expressions.
+- Word panel shows part of speech + Spanish glosses and known expressions, offline, with visible CC BY-SA attribution (replaces "dictionary coming soon").
+- Follow-ups: gloss in Saved list / Anki export; other native languages show a notice for now.

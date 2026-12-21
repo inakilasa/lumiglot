@@ -11,6 +11,7 @@
 - Deviation: non-Spanish native languages get a notice plus the Spanish glosses (no other language data yet); no English-only fallback.
 
 ## Blockers (needs human)
+- MILESTONE_DONE: M7 (maintainer review before M8)
 
 ## Decisions taken (link ADR)
 - ADR-0001 stack
