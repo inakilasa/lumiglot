@@ -1,5 +1,5 @@
 import type { Cue } from "@lumiglot/core";
-import type { AutoNativeMode, Selection } from "@lumiglot/nlp";
+import type { AutoNativeMode, LanguagePack, Selection } from "@lumiglot/nlp";
 import { linesAround, visibleLines } from "@lumiglot/subtitles";
 import { type CSSProperties, useRef, useState } from "react";
 import type { Translate } from "../i18n/i18n";
@@ -24,6 +24,10 @@ interface Props {
   nativeMode?: NativeMode;
   /** Mode for a cue when `nativeMode` is "auto" (see `autoNativeMode`); absent = always shown. */
   autoMode?: (cue: Cue) => AutoNativeMode;
+  /** Language pack for dictionary lookups; null while loading. */
+  pack?: LanguagePack | null;
+  /** Learner's native language (dictionary glosses). */
+  learnerLang?: string;
   onSave: (picked: Selection, cue: Cue) => Promise<void>;
 }
 
@@ -55,6 +59,8 @@ export function SubtitleView({
   nativeLang = "und",
   nativeMode = "always",
   autoMode,
+  pack = null,
+  learnerLang = "und",
   onSave,
 }: Props) {
   const [frozen, setFrozen] = useState<FrozenSelection | null>(null);
@@ -99,6 +105,8 @@ export function SubtitleView({
           lang={lang}
           key={`${frozen.anchor}:${frozen.focus}`}
           selection={frozen}
+          pack={pack}
+          nativeLang={learnerLang}
           onSave={(picked) => onSave(picked, current)}
           onResume={resume}
           t={t}
