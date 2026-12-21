@@ -6,6 +6,7 @@ import type {
   SubtitleQuery,
 } from "@lumiglot/core";
 import { ProviderError } from "@lumiglot/core";
+import { isExpired } from "./jwt";
 import { downloadSchema, loginSchema, type SearchItem, searchSchema } from "./schema";
 
 export const DEFAULT_RELAY_URL = "https://lumiglot-relay.porton-7k2q.workers.dev";
@@ -21,12 +22,31 @@ function fail(message: string): never {
 }
 
 function authHeaders(ctx: ProviderCtx): Record<string, string> {
-  const token = ctx.getOptionalSecret("loginToken");
+  const stored = ctx.getOptionalSecret("loginToken");
+  const token = stored !== undefined && isExpired(stored) ? undefined : stored;
   return {
     "Api-Key": ctx.getSecret("apiKey"),
     Accept: "application/json",
     ...(token === undefined ? {} : { Authorization: `Bearer ${token}` }),
   };
+}
+
+/** A 401 while a login token went along is the session, not the API key (which search proves). */
+async function asSession<T>(ctx: ProviderCtx, call: () => Promise<T>): Promise<T> {
+  const sentToken = authHeaders(ctx).Authorization !== undefined;
+  try {
+    return await call();
+  } catch (error) {
+    if (sentToken && error instanceof ProviderError && error.code === "unauthorized") {
+      throw new ProviderError(
+        "session-expired",
+        PROVIDER_ID,
+        "Login session expired or rejected",
+        error.status,
+      );
+    }
+    throw error;
+  }
 }
 
 function wholeNumber(value: number | undefined, name: string, min = 0): string | undefined {
@@ -133,9 +153,8 @@ export function createOpenSubtitlesProvider(
 
     async search(query: SubtitleQuery, ctx: ProviderCtx) {
       const url = `${api}/subtitles?${searchParams(query)}`;
-      const response = await ctx.requestJson(
-        { url, headers: authHeaders(ctx), maxBytes: 1024 * 1024 },
-        searchSchema,
+      const response = await asSession(ctx, () =>
+        ctx.requestJson({ url, headers: authHeaders(ctx), maxBytes: 1024 * 1024 }, searchSchema),
       );
       return response.data.map((item) => toCandidate(item, query.lang)).filter((c) => c !== null);
     },
@@ -143,9 +162,8 @@ export function createOpenSubtitlesProvider(
     async download(candidate: SubtitleCandidate, ctx: ProviderCtx) {
       if (!/^[1-9]\d{0,11}$/.test(candidate.id)) fail("invalid file id");
       const body = JSON.stringify({ file_id: Number(candidate.id) });
-      const { link } = await ctx.requestJson(
-        post("download", authHeaders(ctx), body),
-        downloadSchema,
+      const { link } = await asSession(ctx, () =>
+        ctx.requestJson(post("download", authHeaders(ctx), body), downloadSchema),
       );
       return ctx.requestText({
         url: `${relay.origin}/opensubtitles/file?url=${encodeURIComponent(link)}`,

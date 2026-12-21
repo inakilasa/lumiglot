@@ -9,6 +9,7 @@
 - M6-T3: pure `autoNativeMode(level, hasHardWords?)` + `lineHasHardWords` in packages/nlp (A1–A2 always, B1–B2 blur, C1+ hidden; one step stricter when the line has no word above level).
 - `display.nativeMode` gains "auto" (default when absent); manual choices override and persist; DisplayPrefs explains the rule.
 - SubtitleView resolves the mode per cue via `autoMode` from PlayerScreen.
+- Fix: expired OpenSubtitles login (401 with Bearer) → `session-expired` error, token skipped when JWT exp passed and dropped from key store, Settings shows validity (branch fix/opensubtitles-expired-login).
 
 ## Blockers (needs human)
 - MILESTONE_DONE: M6 (maintainer review before M7)

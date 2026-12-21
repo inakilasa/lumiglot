@@ -3,7 +3,9 @@ import type { Translate } from "../i18n/i18n";
 import {
   errorMessage,
   keyStore,
+  type OpenSubtitlesSession,
   openSubtitles,
+  openSubtitlesSession,
   testOpenSubtitles,
   testTmdb,
   tmdbProvider,
@@ -16,6 +18,7 @@ const TMDB_KEY = "readAccessToken";
 export function SettingsScreen({ t }: { t: Translate }) {
   const [tmdbSet, setTmdbSet] = useState<string[]>([]);
   const [osSet, setOsSet] = useState<string[]>([]);
+  const [session, setSession] = useState<OpenSubtitlesSession>({ loggedIn: false });
   const [storageError, setStorageError] = useState(false);
   const titleRef = useRef<HTMLHeadingElement>(null);
 
@@ -23,6 +26,7 @@ export function SettingsScreen({ t }: { t: Translate }) {
     try {
       setTmdbSet(await keyStore().status(tmdbProvider.id));
       setOsSet(await keyStore().status(openSubtitles.id));
+      setSession(await openSubtitlesSession());
       setStorageError(false);
     } catch {
       setStorageError(true);
@@ -89,7 +93,7 @@ export function SettingsScreen({ t }: { t: Translate }) {
         errorOf={errorMessage}
       />
       <OpenSubtitlesLogin
-        loggedIn={osSet.includes("loginToken")}
+        session={session}
         canLogIn={osSet.includes("apiKey")}
         t={t}
         onChange={() => void refresh()}

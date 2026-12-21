@@ -1,9 +1,9 @@
 import { useState } from "react";
 import type { MessageKey, Translate } from "../i18n/i18n";
-import { errorMessage, loginOpenSubtitles } from "./access";
+import { errorMessage, loginOpenSubtitles, type OpenSubtitlesSession } from "./access";
 
 interface Props {
-  loggedIn: boolean;
+  session: OpenSubtitlesSession;
   canLogIn: boolean;
   t: Translate;
   onChange: () => void;
@@ -11,7 +11,7 @@ interface Props {
 }
 
 /** The password is sent once (through the relay) for a token and never stored. */
-export function OpenSubtitlesLogin({ loggedIn, canLogIn, t, onChange, onLogout }: Props) {
+export function OpenSubtitlesLogin({ session, canLogIn, t, onChange, onLogout }: Props) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -56,10 +56,15 @@ export function OpenSubtitlesLogin({ loggedIn, canLogIn, t, onChange, onLogout }
     </p>
   );
 
-  if (loggedIn) {
+  const expired = session.expiresAt !== undefined && session.expiresAt <= Date.now();
+  if (session.loggedIn && !expired) {
     return (
       <div className="actions">
-        <p className="key-status">{t("settings.os.loggedIn")}</p>
+        <p className="key-status">
+          {t("settings.os.loggedIn")}
+          {session.expiresAt !== undefined &&
+            ` ${t("settings.os.validUntil")} ${new Date(session.expiresAt).toLocaleString()}`}
+        </p>
         <button type="button" disabled={busy} onClick={logout}>
           {t("settings.os.logout")}
         </button>
@@ -70,6 +75,11 @@ export function OpenSubtitlesLogin({ loggedIn, canLogIn, t, onChange, onLogout }
 
   return (
     <form className="login" onSubmit={submit}>
+      {session.loggedIn && (
+        <p role="alert" className="feedback error">
+          {t("settings.error.sessionExpired")}
+        </p>
+      )}
       <p className="hint">{t("settings.os.loginHelp")}</p>
       <label>
         {t("settings.os.username")}
