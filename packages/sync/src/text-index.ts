@@ -44,6 +44,8 @@ const MAX_WORD_CHARS = 40;
  * parser's limits still allow ~1.6M, which would cost ~250 MB here (ADR-0006).
  */
 export const MAX_TRACK_TOKENS = 200_000;
+/** Characters read per cue, before tokenizing (the parser keeps 1,000; real cues ~100). */
+export const MAX_CUE_CHARS = 2_000;
 
 /**
  * Evidence a match on a word gives that the window sits here and not at a random place:
@@ -63,7 +65,10 @@ interface Draft {
 
 /** Words of one cue spread over its duration by character position (speech is not uniform). */
 function addCue(draft: Draft, cue: Cue, index: number): void {
-  const words = transcriptWords(cue.text).map((w) => w.slice(0, MAX_WORD_CHARS));
+  const budget = MAX_TRACK_TOKENS - draft.words.length;
+  const words = transcriptWords(cue.text.slice(0, MAX_CUE_CHARS))
+    .slice(0, budget)
+    .map((w) => w.slice(0, MAX_WORD_CHARS));
   const chars = words.reduce((sum, w) => sum + w.length + 1, 0);
   const span = Math.max(0, cue.endMs - cue.startMs);
   let before = 0;
@@ -106,8 +111,6 @@ function timeOrdered(cues: readonly Cue[]): Draft {
     if (raw.words.length >= MAX_TRACK_TOKENS) break;
     addCue(raw, cue, i);
   }
-  for (const list of [raw.words, raw.times, raw.cues])
-    list.length = Math.min(list.length, MAX_TRACK_TOKENS);
   const order = raw.times
     .map((_, k) => k)
     .sort((a, b) => (raw.times[a] ?? 0) - (raw.times[b] ?? 0));
