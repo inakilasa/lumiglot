@@ -2,7 +2,7 @@
 
 ## Current
 - Milestone: M7b (M0–M7 done except human tasks M3-T8, M5-T7)
-- Next task: wait for the maintainer's sync report (M7b-T3) before M8. Listening locked at a WRONG point in real use.
+- Next task: M7b-T6, then T7, T8 (maintainer 2026-12-22: recognition much faster and more reliable, with an animation of the search). Sync report still pending.
 - Branch: m7b/t5-identify-again
 
 ## Last session (max 5 bullets)
@@ -12,7 +12,6 @@
 - Bench found a pre-existing wrong lock (music bed 1:06:26, margin 0.069, scene 25 min away): `it.fails` in `sync-engine-reject.test.ts`. Candidate cause, not fixed.
 
 ## Blockers (needs human)
-- MILESTONE_DONE: M7b (maintainer review before M8)
 
 ## Decisions taken (link ADR)
 - ADR-0001 stack
