@@ -1,4 +1,4 @@
-import type { LocateResult } from "../engine-types";
+import type { LocateOptions, LocateResult } from "../engine-types";
 import { SyncEngine } from "../sync-engine";
 import { WRONG_LOCK_MS } from "./bench";
 import { CLIPS, type ClipSpec, renderClip, syntheticFilm } from "./clips";
@@ -26,6 +26,7 @@ export async function runTrial(
   trial: Trial,
   answer: Answer | undefined,
   policy: Record<string, number> = {},
+  extra: Partial<LocateOptions> = {},
 ): Promise<{ result: LocateResult; calls: number }> {
   const audio = renderTrial(trial);
   const transcriber = answer && fakeTranscriber(audio, trial.startMs, answer);
@@ -33,7 +34,12 @@ export async function runTrial(
     audio: fakeAudioSource(audio),
     ...(transcriber && { transcriber }),
   });
-  const result = await engine.locate(film.cues, { language: "en", budgetMs: 600_000, policy });
+  const result = await engine.locate(film.cues, {
+    language: "en",
+    budgetMs: 600_000,
+    policy,
+    ...extra,
+  });
   return { result, calls: transcriber?.calls.length ?? 0 };
 }
 

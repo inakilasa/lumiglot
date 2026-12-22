@@ -1,14 +1,15 @@
 # PROGRESS (agent handoff — keep under 40 lines, overwrite, don't append forever)
 
 ## Current
-- Milestone: M7b reopened (M0–M7 done except human tasks M3-T8, M5-T7)
-- Next task: M7b-T5 (identify again). Listening locked at a WRONG point (report not received yet).
-- Branch: m7b/t4-manual-focus-view
+- Milestone: M7b (M0–M7 done except human tasks M3-T8, M5-T7)
+- Next task: wait for the maintainer's sync report (M7b-T3) before M8. Listening locked at a WRONG point in real use.
+- Branch: m7b/t5-identify-again
 
 ## Last session (max 5 bullets)
-- M7b-T4: the black view is manual. `focus` is local state in `PlayerScreen` (always off on open, not stored); `displayWithDefaults` drops any stored `focus` so old profiles/backups still load but never turn it on.
-- The display checkbox is replaced by one button (`.focus-toggle`, "Black view" / "Leave black view"), reachable by keyboard and screen reader; inside the black view it shows with the controls (tap empty area).
-- Schema field `focus` stays optional/legacy. e2e updated (focus, helpers, happy-path, watch); 21 e2e green in Docker.
+- M7b-T5 "Identify again" (also in the black view): clock holds at once, a fresh search runs over the whole film, only its lock restarts the clock; stop/not-found keep the hold with retry; a manual sync during the search wins (search stops, note shown).
+- Rule `packages/sync/src/rejection.ts`: within 2 s of the rejected position (projected; range if tapped while paused) envelope needs margin ≥ 0.2 and ASR two agreeing windows. Bench in ADR-0003 addendum: no new wrong locks, normal locks unchanged.
+- Diagnostics keep a bounded timeline (locks, rejections, relocations, manual syncs) and 2 earlier sessions; privacy text updated (en/es).
+- Bench found a pre-existing wrong lock (music bed 1:06:26, margin 0.069, scene 25 min away): `it.fails` in `sync-engine-reject.test.ts`. Candidate cause, not fixed.
 
 ## Blockers (needs human)
 
@@ -33,7 +34,6 @@
 - At the end of development: rotate the TMDB token and OpenSubtitles API key (pasted in chat).
 
 ## Notes for next session (max 5 bullets)
-- With the maintainer's report: fix only what it proves, with a bench case (candidate causes listed in the M7b-T3 PR). `sync-engine.ts` is at ~298 lines: split before adding more.
-- Follow-ups: show the gloss in the Saved list and the Anki "translation" field (not done, T3 scope); `PlayerScreen` builds `englishPack` for any track language, fix when adding other languages.
-- Transcription runs on the main thread (~1.3–5 s per window): consider a module Worker if the phone UI stutters.
-- Lemmatizer bug: "changed" → "chang" (failing test first). Project agents only load when the session starts in the repo.
+- With the maintainer's report: fix only what it proves, with a bench case. Candidate: single 30 s window locks with margin just over 0.05 under music (the `it.fails` case).
+- T5 limits (ADR-0003 addendum): projection anchored at locate start, not first mic sample; follow relocations ignore the rejection; manual sync does not stop the very first locate.
+- Follow-ups: gloss in Saved list / Anki field; `englishPack` built for any track language; transcription on the main thread (Worker if the phone stutters); lemmatizer "changed" → "chang" (failing test first). Project agents only load when the session starts in the repo.

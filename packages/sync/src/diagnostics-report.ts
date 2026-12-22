@@ -1,4 +1,4 @@
-import type { DiagnosticsSnapshot } from "./diagnostics";
+import type { DiagnosticsSnapshot, SessionSnapshot, TimelineEntry } from "./diagnostics";
 import type { AsrReason } from "./engine-types";
 
 /** Rules of thumb for `diagnosticFindings` (dBFS and shares). */
@@ -80,9 +80,9 @@ const pct = (share: number) => `${Math.round(share * 100)}%`;
 const num = (value: number, digits = 2) => value.toFixed(digits);
 const secs = (ms: number) => `${Math.round(ms / 1000)}s`;
 
-function resultLine(s: DiagnosticsSnapshot): string {
+function resultLine(s: SessionSnapshot): string {
   const r = s.result;
-  if (!r) return "result: still listening (or stopped by the user)";
+  if (!r) return "result: still listening (or stopped)";
   if (r.kind === "undecided") return `result: undecided (${r.reason}) after ${secs(r.heardMs)}`;
   const { score, margin } = r.confidence;
   return `result: locked via ${r.via} at ${clockText(r.mediaTimeMs)} after ${secs(r.heardMs)} (score ${num(score)}, margin ${num(margin)})`;
@@ -99,18 +99,19 @@ function levelLines(s: DiagnosticsSnapshot): string[] {
   ];
 }
 
-function checkpointLines(s: DiagnosticsSnapshot): string[] {
+function checkpointLines(s: SessionSnapshot): string[] {
   return s.checkpoints.map((c) => {
     const peaks = c.candidates
       .slice(0, 4)
       .map((p) => `${clockText(p.mediaEndMs)}(${num(p.score)})`)
       .join(" ");
     const margin = c.margin === null ? "none" : num(c.margin, 3);
-    return `  @${secs(c.heardMs)} win ${secs(c.windowMs)} speech ${pct(c.speechShare)} margin ${margin}/${c.minMargin} → ${c.decision}; peaks ${peaks || "-"}`;
+    const held = c.held ? " (held: rejected position)" : "";
+    return `  @${secs(c.heardMs)} win ${secs(c.windowMs)} speech ${pct(c.speechShare)} margin ${margin}/${c.minMargin} → ${c.decision}${held}; peaks ${peaks || "-"}`;
   });
 }
 
-function asrLines(s: DiagnosticsSnapshot): string[] {
+function asrLines(s: SessionSnapshot): string[] {
   const skips = Object.entries(s.asrSkips).map(([k, v]) => `${k}×${v}`);
   const head = `asr: ${s.asrStarted} started; skipped ${skips.join(" ") || "none"}`;
   const rows = s.asr.map((a) =>
@@ -119,6 +120,26 @@ function asrLines(s: DiagnosticsSnapshot): string[] {
       : `  @${secs(a.heardMs)} ${a.reason}${a.locked ? " (locked)" : ""} score ${num(a.score)} margin ${num(a.margin)} words ${a.words} "${a.snippet}"`,
   );
   return [head, ...rows];
+}
+
+function timelineLine(e: TimelineEntry): string {
+  const head = `  #${e.session} `;
+  if (e.kind === "lock")
+    return `${head}lock via ${e.via} at ${clockText(e.mediaTimeMs)} after ${secs(e.heardMs)} (score ${num(e.score)}, margin ${num(e.margin, 3)})`;
+  if (e.kind === "undecided") return `${head}undecided (${e.reason}) after ${secs(e.heardMs)}`;
+  if (e.kind === "relocated")
+    return `${head}relocated via ${e.via} to ${clockText(e.mediaTimeMs)} (${e.offsetMs > 0 ? "+" : ""}${secs(e.offsetMs)})`;
+  if (e.kind === "reject") return `${head}rejected by the learner at ${clockText(e.mediaTimeMs)}`;
+  return `${head}manual sync ended the search`;
+}
+
+/** The sessions before "Identify again": the wrong lock and the checkpoints that led to it. */
+function earlierLines(s: DiagnosticsSnapshot): string[] {
+  return s.earlier.flatMap((e) => [
+    `earlier session #${e.session}: ${resultLine(e)}; checkpoints ${e.checkpointCount} (last ${e.checkpoints.length})`,
+    ...checkpointLines(e),
+    ...asrLines(e),
+  ]);
 }
 
 /** Plain-text report for the maintainer (no audio; transcript snippets are capped). */
@@ -135,5 +156,8 @@ export function formatReport(s: DiagnosticsSnapshot, header: readonly string[] =
     `checkpoints: ${s.checkpointCount} (last ${s.checkpoints.length}); best margin ${s.bestMargin === null ? "none" : num(s.bestMargin, 3)}`,
     ...checkpointLines(s),
     ...asrLines(s),
+    `timeline (session #${s.session} now):`,
+    ...(s.timeline.length ? s.timeline.map(timelineLine) : ["  none"]),
+    ...earlierLines(s),
   ].join("\n");
 }

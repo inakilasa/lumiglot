@@ -1,6 +1,7 @@
 import type { Cue } from "@lumiglot/core";
 import type { SyncProbe } from "./engine-types";
 import type { FollowEvent } from "./follow-types";
+import type { RejectedPosition } from "./rejection";
 import type { SyncEngine } from "./sync-engine";
 
 /** How often the mic is used while following: normal, or battery saver (fewer, later re-checks). */
@@ -59,8 +60,10 @@ export interface SyncSessionOptions {
   idleStopMs?: number;
   /** Must be the same clock as the engine's `SyncPorts.clock`. Default `performance.now`. */
   now?: () => number;
-  /** Diagnostics observer of the locate phase (M7b-T3). */
+  /** Diagnostics observer of the locate phase, plus follow relocations (M7b-T3, T5). */
   probe?: SyncProbe;
+  /** "Identify again" (M7b-T5): the position the learner rejected, on the `now` clock. */
+  rejected?: RejectedPosition;
 }
 
 const CLOCK_EVENTS = new Set(["corrected", "relocated", "rate", "unpaused", "resumed"]);
@@ -103,6 +106,7 @@ async function locateThenFollow(
     signal: inner.signal,
     budgetMs: o.locateBudgetMs ?? 180_000,
     ...(o.probe ? { probe: o.probe } : {}),
+    ...(o.rejected ? { rejected: o.rejected } : {}),
   });
   if (found.kind === "undecided") return found.reason === "ended" ? "audio-ended" : "not-found";
   o.onEvent({ kind: "locked", via: found.via, mediaTimeMs: found.mediaTimeMs });
@@ -115,7 +119,13 @@ async function locateThenFollow(
     signal: inner.signal,
     language: o.language,
     ...intervals,
-    onEvent: (event) => relay(event, o.onEvent, idle),
+    onEvent: (event) => {
+      if (event.kind === "relocated") {
+        const { via, offsetMs, mediaTimeMs } = event;
+        o.probe?.({ kind: "relocated", via, offsetMs, mediaTimeMs });
+      }
+      relay(event, o.onEvent, idle);
+    },
   });
   try {
     const end = await session.done;
