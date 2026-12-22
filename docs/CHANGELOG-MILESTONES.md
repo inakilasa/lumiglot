@@ -61,4 +61,6 @@
 - Focus view: pure black, only subtitles + glossary; tap a word for details, tap empty space to show the controls for a while. Manual on/off, never on by itself (T4).
 - On-device sync diagnostics (mic level, speech %, envelope margins, ASR reasons, findings) + plain-text "copy report"; no audio stored or sent.
 - "Identify again" (T5): rejects a wrong lock, holds the subtitles until a new lock over the whole film; the rejected position needs stronger evidence; the report keeps every lock and rejection.
-- Wrong locks in real use are not fixed yet: one bench case is known (music bed, margin 0.069, 25 min off, kept as an expected-fail test); the maintainer's report is pending (hypotheses in PRs #80 and #84).
+- Text-first locate (T6, ADR-0006): words are searched over the whole subtitle track from the first seconds. Bench on real Whisper tiny output: clean speech locks at a median 8 s (was 45 s), 0 wrong scenes in 1,152 trials with the model (was 264). Without the model it is still slow and sometimes wrong.
+- Speech model in a worker (T7): longest frame gap 2,250 ms -> 17 ms on a desktop; WebGPU only when measured correct and faster on the device. Search view (T8): words heard, ranked moments on the film's timeline, the winner stays.
+- Still unmeasured: a real phone next to a real TV. The maintainer's report decides what comes next.

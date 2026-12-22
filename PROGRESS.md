@@ -12,6 +12,7 @@
 - Not done: relocation after `lost` has no search view (no result event, phase flips back to following).
 
 ## Blockers (needs human)
+- MILESTONE_DONE: M7b (maintainer review before M8)
 
 ## Decisions taken (link ADR)
 - ADR-0001 stack
