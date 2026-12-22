@@ -54,6 +54,8 @@ export class ScriptedWorker implements WorkerLike {
     if (this.terminated || message.type === "cancel") return;
     if (message.type === "load") {
       if (this.script[message.backend].load === "never") return;
+      this.send({ type: "stage", stage: "read-files" });
+      this.send({ type: "stage", stage: "create-session" });
       const ok = this.script[message.backend].load !== "fail";
       const { backend } = message;
       this.send(
@@ -85,6 +87,8 @@ export function setup(opts: {
   script?: Partial<Record<AsrBackend, Behaviour>>;
   idleMs?: number;
   probeAfterMs?: number;
+  /** Free-up inside a session (default long: most tests are not about it). */
+  sessionIdleMs?: number;
   /** The user asked for WebGPU and this is not an iPhone/iPad (default true: probe tests). */
   webgpuAllowed?: boolean;
   /** The n-th `new Worker` throws (1-based). */
@@ -123,6 +127,7 @@ export function setup(opts: {
     },
     idleMs: opts.idleMs ?? 600_000,
     probeAfterMs: opts.probeAfterMs ?? 20_000,
+    sessionIdleMs: opts.sessionIdleMs ?? 600_000,
   };
   const runtime = new AsrRuntime(deps);
   const facts: Record<string, string | number> = {};

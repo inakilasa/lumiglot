@@ -18,3 +18,8 @@ Options: `ASR_WINDOWS` (transcriptions to wait for, default 2), `ASR_WAIT_MS`, a
 `ASR_WEBGPU=1` (SwiftShader's CPU-emulated WebGPU adapter, with the user's WebGPU opt-in set: the
 probe then runs only at an idle moment after the session; its timings say nothing about real GPUs). Delete `apps/pwa/dist/asr` and the test data
 afterwards.
+
+`memory.spec.ts` (iPhone hotfix) runs the same setup and logs the renderer's RSS per step (blank
+page, open player, first load + window, session, stop) plus the worker's JS heap and buffers over
+CDP. `ASR_SESSION_MS` (default 5 min), `ASR_OPEN_WAIT_MS` (30 s), `ASR_JS_FLAGS` (V8 flags). Not iOS
+Safari: compare versions with it, not budgets.

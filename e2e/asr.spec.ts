@@ -4,7 +4,7 @@ import { openPlayer } from "./helpers";
 // M5-T6b: optional speech model. The e2e build uses a fake model (VITE_FAKE_ASR): the real
 // download, hashing and runtime are covered by unit tests and a manual run under the real CSP.
 test.use({
-  permissions: ["microphone"],
+  permissions: ["microphone", "clipboard-read", "clipboard-write"],
   launchOptions: {
     args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"],
   },
@@ -139,6 +139,11 @@ test("after a page died with the model in memory: sound only, says so, try again
   await page.getByRole("button", { name: "Start listening" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Listening" })).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.getItem("fake-asr-created"))).toBeNull();
+  // The report says where the previous page stopped (stage only, nothing personal).
+  await page.getByText("Sync diagnostics").click();
+  await page.locator(".sync-diagnostics").getByRole("button", { name: "Copy report" }).click();
+  const report = await page.evaluate(() => navigator.clipboard.readText());
+  expect(report).toContain("asr.previousCrash: session");
   await page.getByRole("button", { name: "Stop listening" }).click();
 
   // Still there on the next visit: one crash must not become a crash on every other visit.

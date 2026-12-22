@@ -18,6 +18,8 @@ export interface AsrRuntimeDeps {
   idleMs?: number;
   /** Measure WebGPU (if untested) only after this long warm and without a session. */
   probeAfterMs?: number;
+  /** Free the model this long after a session's last window (it reloads for the next one). */
+  sessionIdleMs?: number;
 }
 
 export interface TranscriberHooks {
@@ -27,5 +29,12 @@ export interface TranscriberHooks {
   onFacts?(facts: AsrFacts): void;
 }
 
-export const ASR_IDLE_MS = 120_000;
+/** After the last session (iPhone hotfix: was 2 min; Stop then Start within it skips a reload). */
+export const ASR_IDLE_MS = 30_000;
 export const ASR_PROBE_AFTER_MS = 20_000;
+/**
+ * During a session, the model is freed this long after its last window (iPhone hotfix): after the
+ * lock the follow loop asks rarely, and its questions keep 20 s of audio, so a reload (a few s)
+ * still answers them. Less time with ~0.7–1 GB in memory, the peak itself is unchanged.
+ */
+export const ASR_SESSION_IDLE_MS = 30_000;

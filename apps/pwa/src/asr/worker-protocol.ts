@@ -28,7 +28,12 @@ export type ToWorker = z.infer<typeof toWorker>;
 /** Transcripts are capped again by the engine (`MAX_TRANSCRIPT_CHARS`); this bounds the message. */
 const MAX_TEXT = 4_000;
 
+/** Where a load is (crash guard: the stage a killed page reached). */
+export const loadStage = z.enum(["read-files", "create-session"]);
+export type LoadStage = z.infer<typeof loadStage>;
+
 export const fromWorker = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("stage"), stage: loadStage }),
   z.object({ type: z.literal("loaded"), backend, ms }),
   z.object({ type: z.literal("load-failed"), backend, error: failure }),
   z.object({ type: z.literal("result"), id, text: z.string().max(MAX_TEXT), ms }),

@@ -36,6 +36,7 @@ export function ListenPanel(props: Props) {
     language,
     batterySaver: prefs.batterySaver,
     createTranscriber: asr.createTranscriber,
+    asrCrash: asr.crashed,
     onClock,
     clockNow: props.clockNow,
     hasModel: asr.state.phase === "ready",

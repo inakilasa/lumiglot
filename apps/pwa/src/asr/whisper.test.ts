@@ -54,12 +54,66 @@ describe("createWhisperTranscriber", () => {
         wasm: "https://app.test/lumiglot/asr/ort/ort-wasm-simd-threaded.wasm",
       },
     });
-    expect(env.backends.onnx.wasm.wasmBinary).toEqual(new Uint8Array([9, 9]));
     expect(pipeline).toHaveBeenCalledWith(
       "automatic-speech-recognition",
       repo,
       expect.objectContaining({ device: "wasm", revision }),
     );
+  });
+
+  it("hands the WASM binary over for the load only, then lets it go (iPhone memory)", async () => {
+    const { env, files, load, pipeline } = setup();
+    let during: unknown;
+    pipeline.mockImplementationOnce(async () => {
+      during = env.backends.onnx.wasm.wasmBinary;
+      return Object.assign(async () => ({ text: "" }), { dispose: vi.fn(async () => undefined) });
+    });
+    await createWhisperTranscriber(files, "https://app.test/", undefined, load);
+    expect(during).toEqual(new Uint8Array([9, 9]));
+    expect(env.backends.onnx.wasm.wasmBinary).toBeUndefined();
+  });
+
+  it("asks onnxruntime not to keep its memory arena and pattern (lower peak per window)", async () => {
+    const { files, load, pipeline } = setup();
+    await createWhisperTranscriber(files, "https://app.test/", undefined, load);
+    expect(pipeline).toHaveBeenCalledWith(
+      "automatic-speech-recognition",
+      repo,
+      expect.objectContaining({
+        session_options: { enableCpuMemArena: false, enableMemPattern: false },
+      }),
+    );
+  });
+
+  it("serves the verified bytes as a stream, without a copy per file", async () => {
+    const { env, files, load } = setup();
+    const bytes = new Uint8Array([1, 2, 3]);
+    files.model.read = async () => bytes;
+    await createWhisperTranscriber(files, "https://app.test/", undefined, load);
+    const hit = await (env.customCache as FakeCache).match(
+      `https://huggingface.co/${repo}/resolve/${revision}/onnx/encoder_model.onnx`,
+    );
+    const chunk = await hit?.body?.getReader().read();
+    expect(chunk?.value).toBe(bytes); // the same buffer: no third copy of 30 MB
+    expect(hit?.headers.get("content-length")).toBe("3");
+  });
+
+  it("says when the files are read and when the ONNX sessions are being built", async () => {
+    const { env, files, load, pipeline } = setup();
+    const stages: string[] = [];
+    pipeline.mockImplementationOnce(async () => {
+      const cache = env.customCache as FakeCache;
+      const base = `https://huggingface.co/${repo}/resolve/${revision}/`;
+      await cache.match(`${base}config.json`);
+      await cache.match(`${base}onnx/encoder_model.onnx`);
+      stages.push("encoder read");
+      await cache.match(`${base}onnx/decoder_model_merged_quantized.onnx`);
+      return Object.assign(async () => ({ text: "" }), { dispose: vi.fn(async () => undefined) });
+    });
+    await createWhisperTranscriber(files, "https://app.test/", undefined, load, (stage) =>
+      stages.push(stage),
+    );
+    expect(stages).toEqual(["read-files", "encoder read", "create-session"]);
   });
 
   it("serves model files from the verifying store and nothing else", async () => {
