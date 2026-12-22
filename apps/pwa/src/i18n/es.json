@@ -258,5 +258,18 @@
   "listen.identifyAgain": "Identificar de nuevo",
   "listen.note.search-not-found": "No se ha vuelto a encontrar el punto de la película. Los subtítulos siguen en espera: pulsa Identificar de nuevo o sincroniza a mano abajo.",
   "listen.note.search-stopped": "Búsqueda detenida. Los subtítulos siguen en espera: pulsa Identificar de nuevo o sincroniza a mano abajo.",
-  "listen.note.manual-won": "Has sincronizado a mano, así que la búsqueda se ha detenido y se mantiene tu posición. Vuelve a empezar a escuchar para seguir la película."
+  "listen.note.manual-won": "Has sincronizado a mano, así que la búsqueda se ha detenido y se mantiene tu posición. Vuelve a empezar a escuchar para seguir la película.",
+  "search.listening": "Oyendo la película…",
+  "search.searching": "Buscando en la película…",
+  "search.level": "Nivel del micrófono",
+  "search.heard": "Palabras oídas",
+  "search.timeline": "La película de principio a fin, con los momentos más probables marcados",
+  "search.noModel": "Sin el modelo de voz, encontrar la película es más lento y menos fiable: solo escucha el patrón del sonido.",
+  "search.failing": "El modelo de voz dejó de funcionar; se usa solo el patrón del sonido.",
+  "search.locked": "Encontrada",
+  "search.notFound": "No se pudo encontrar la posición de la película.",
+  "search.notFoundHint": "Inténtalo de nuevo o sincroniza a mano: toca la pantalla para ver los controles.",
+  "search.retry": "Reintentar",
+  "search.sr.leader": "Momento más probable hasta ahora:",
+  "listen.noModelOffer": "Sin el modelo de voz, encontrar la película es más lento y menos fiable. Puedes descargarlo antes de la primera búsqueda."
 }

@@ -8,6 +8,16 @@ const GPU = "lumiglot.fake-asr-gpu";
 const count = (key: string) =>
   sessionStorage.setItem(key, String(Number(sessionStorage.getItem(key) ?? "0") + 1));
 
+/** E2E: what the fake model "hears" on each window, in order (the last line repeats). */
+function fakeScript(): string[] {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem("lumiglot.fake-asr-script") ?? "[]");
+    return Array.isArray(parsed) ? parsed.filter((l): l is string => typeof l === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
 /** E2E only (`VITE_FAKE_ASR=1` builds): fake download and transcriber, no model, no network. */
 export function createFakeAsrService(): AsrService {
   return {
@@ -49,9 +59,13 @@ export function createFakeAsrService(): AsrService {
       }
       count("fake-asr-created");
       hooks.onFacts?.({ "asr.backend": "wasm (fake)", "asr.loadMs": 1 });
+      const script = fakeScript();
+      let call = 0;
       return {
         async transcribe() {
-          return "fake transcript";
+          const line = script[Math.min(call, script.length - 1)];
+          call += 1;
+          return line ?? "fake transcript";
         },
         async dispose() {
           sessionStorage.setItem("fake-asr-disposed", "1");

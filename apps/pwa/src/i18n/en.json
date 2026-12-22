@@ -258,5 +258,18 @@
   "listen.identifyAgain": "Identify again",
   "listen.note.search-not-found": "Could not find the film position again. Subtitles stay on hold: tap Identify again, or sync by hand below.",
   "listen.note.search-stopped": "Search stopped. Subtitles stay on hold: tap Identify again, or sync by hand below.",
-  "listen.note.manual-won": "You synced by hand, so the search stopped and your position is kept. Start listening again to follow the film."
+  "listen.note.manual-won": "You synced by hand, so the search stopped and your position is kept. Start listening again to follow the film.",
+  "search.listening": "Hearing the film…",
+  "search.searching": "Searching the film…",
+  "search.level": "Microphone level",
+  "search.heard": "Words heard",
+  "search.timeline": "The film from start to end, with the likeliest moments marked",
+  "search.noModel": "Without the speech model, finding the film is slower and less reliable: it only listens to the sound pattern.",
+  "search.failing": "The speech model stopped working; using the sound pattern only.",
+  "search.locked": "Found it",
+  "search.notFound": "Could not find the film position.",
+  "search.notFoundHint": "Try again, or sync by hand: tap the screen to show the controls.",
+  "search.retry": "Try again",
+  "search.sr.leader": "Likeliest moment so far:",
+  "listen.noModelOffer": "Without the speech model, finding the film is slower and less reliable. You can download it before the first search."
 }

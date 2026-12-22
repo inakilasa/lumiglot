@@ -1,7 +1,9 @@
 import type { Cue } from "@lumiglot/core";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useAsrModel } from "../asr/useAsrModel";
 import type { Translate } from "../i18n/i18n";
+import { SearchView } from "../search/SearchView";
 import { AsrModelPanel } from "./AsrModelPanel";
 import { DiagnosticsPanel } from "./DiagnosticsPanel";
 import { loadMicPrefs, type MicPrefs, saveMicPrefs } from "./prefs";
@@ -17,6 +19,8 @@ interface Props {
   manualSyncs: number;
   /** The diagnostics view opened/closed (focus view keeps the controls shown meanwhile). */
   onDiagnosticsOpen?: (open: boolean) => void;
+  /** Where the search view takes the subtitles' place (the player's stage). */
+  searchSlot?: HTMLElement | null;
   t: Translate;
 }
 
@@ -33,6 +37,7 @@ export function ListenPanel(props: Props) {
     createTranscriber: asr.createTranscriber,
     onClock,
     clockNow: props.clockNow,
+    hasModel: asr.state.phase === "ready",
   });
   const { phase, note, asrFailed, diagnostics, start, stop, canIdentify } = listening;
   useManualSyncs(props.manualSyncs, listening.manualSync);
@@ -51,6 +56,9 @@ export function ListenPanel(props: Props) {
     start();
   };
   const begin = () => (prefs.noticeAccepted ? start() : setReading(true));
+  // Before the first search the download is offered above Start (never automatic).
+  const offer = phase === "idle" && !reading && asr.state.phase === "absent";
+  const modelPanel = <AsrModelPanel model={asr} busy={phase !== "idle"} t={t} />;
 
   return (
     <section className="listen" aria-labelledby="listen-title">
@@ -83,6 +91,12 @@ export function ListenPanel(props: Props) {
       ) : (
         <>
           <p className="hint">{t("listen.help")}</p>
+          {offer && (
+            <>
+              <p className="listen-note">{t("listen.noModelOffer")}</p>
+              {modelPanel}
+            </>
+          )}
           {identify}
           <button type="button" className={canIdentify ? undefined : "primary"} onClick={begin}>
             {t("listen.start")}
@@ -109,7 +123,19 @@ export function ListenPanel(props: Props) {
         {t("listen.saver")}
       </label>
       <p className="hint">{t("listen.saverHint")}</p>
-      <AsrModelPanel model={asr} busy={phase !== "idle"} t={t} />
+      {!offer && modelPanel}
+      {props.searchSlot &&
+        listening.searchVisible &&
+        createPortal(
+          <SearchView
+            state={listening.search}
+            cues={cues}
+            lang={language}
+            onRetry={canIdentify ? listening.identifyAgain : start}
+            t={t}
+          />,
+          props.searchSlot,
+        )}
       <DiagnosticsPanel
         diagnostics={diagnostics}
         t={t}
