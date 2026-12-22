@@ -4,9 +4,9 @@ import { openPlayer } from "../e2e/helpers";
 import { watchWorkerHeap } from "./worker-heap";
 
 // iPhone hotfix: peak memory of the page + its speech worker in each step of a real session
-// (real model and runtime, fake mic playing a speech file). Not iOS Safari: desktop Chromium (or
-// WebKitGTK) on Linux, where the page and its dedicated worker share one renderer process. The
-// numbers compare versions of the app; they are not an iPhone's budget.
+// (real model and runtime, fake mic playing a speech file). Not iOS Safari: desktop Chromium on
+// Linux, where the page and its dedicated worker share one renderer process. The numbers compare
+// versions of the app; they are not an iPhone's budget.
 const wav = process.env.ASR_SPEECH_WAV ?? "";
 const srt = process.env.ASR_SPEECH_SRT ?? "";
 const SESSION_MS = Number(process.env.ASR_SESSION_MS ?? "300000");
@@ -20,7 +20,7 @@ test.use({
       "--use-fake-ui-for-media-stream",
       "--use-fake-device-for-media-stream",
       `--use-file-for-fake-audio-capture=${wav}`,
-      // e.g. "--no-wasm-tier-up": tells V8's WebAssembly compilation memory apart from the app's.
+      // e.g. "--no-wasm-tier-up": tells V8's WebAssembly compilation memory apart.
       ...(process.env.ASR_JS_FLAGS ? [`--js-flags=${process.env.ASR_JS_FLAGS}`] : []),
     ],
   },
@@ -28,14 +28,14 @@ test.use({
 
 const MB = 1024 * 1024;
 
-/** Renderer processes of the browser under test (Chromium renderers, WebKit web processes). */
+/** Chromium renderer processes (the page and its dedicated worker share one). */
 function renderers(): number[] {
   const pids: number[] = [];
   for (const entry of readdirSync("/proc")) {
     if (!/^\d+$/.test(entry)) continue;
     try {
       const cmd = readFileSync(`/proc/${entry}/cmdline`, "utf8");
-      if (cmd.includes("--type=renderer") || cmd.includes("WebKitWebProcess")) {
+      if (cmd.includes("--type=renderer")) {
         pids.push(Number(entry));
       }
     } catch {
