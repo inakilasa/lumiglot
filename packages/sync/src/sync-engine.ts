@@ -1,5 +1,4 @@
 import type { Cue } from "@lumiglot/core";
-import { ALIGN_LIMITS } from "./align";
 import {
   type AsrPick,
   type AsrQuestion,
@@ -9,7 +8,6 @@ import {
 } from "./asr-confirm";
 import {
   type AsrSkip,
-  DEFAULT_LOCATE_OPTIONS,
   ENGINE_SAMPLE_RATE,
   type LocateOptions,
   type LocateResult,
@@ -18,11 +16,15 @@ import {
 import { startFollow } from "./follow-run";
 import type { FollowOptions, FollowSession } from "./follow-types";
 import { type Checkpoint, Listener } from "./listener";
+import { type ResolvedLocate, resolveLocateOptions } from "./locate-options";
 import { emit, PROBE_TEXT_CHARS } from "./probe";
+import {
+  DEFAULT_REJECTION_RULE,
+  type NearRejected,
+  nearRejected,
+  requiredAsrScore,
+} from "./rejection";
 import { chunkEvent, type StopEvent, stopEvents } from "./run-events";
-
-type Optional = "signal" | "policy" | "match" | "probe";
-type Resolved = Required<Omit<LocateOptions, Optional>> & Pick<LocateOptions, Optional>;
 
 type AsrOutcome = { text: string } | { error: unknown };
 
@@ -36,29 +38,8 @@ type RunEvent =
   | { kind: "asr"; outcome: AsrOutcome; question: AsrQuestion }
   | StopEvent;
 
-/** Longest listening budget (also keeps `setTimeout` far below its 2^31 ms limit). */
-const MAX_BUDGET_MS = 3_600_000;
 /** Shortest ASR window worth sending (shorter = too few words to judge). */
 const MIN_ASR_MS = 2_000;
-
-function resolveOptions(cues: readonly Cue[], options: LocateOptions): Resolved {
-  const lastEnd = cues.reduce((end, cue) => Math.max(end, cue.endMs), 0);
-  const o = {
-    ...DEFAULT_LOCATE_OPTIONS,
-    searchFromMs: 0,
-    searchToMs: lastEnd,
-    ...options,
-  };
-  const range = o.searchToMs - o.searchFromMs;
-  if (cues.length === 0) throw new RangeError("SyncEngine: no cues to align against");
-  if (!(o.searchFromMs >= 0 && range >= 0 && range <= ALIGN_LIMITS.maxSearchMs))
-    throw new RangeError("SyncEngine: search range must be ≥ 0, ascending and ≤ 6 h");
-  if (!(o.budgetMs > 0 && o.budgetMs <= MAX_BUDGET_MS))
-    throw new RangeError("SyncEngine: budgetMs must be > 0 and ≤ 1 h");
-  if (!(o.asrWindowsMs.length > 0 && o.asrWindowsMs.every((w) => w > 0)))
-    throw new RangeError("SyncEngine: asrWindowsMs must be > 0");
-  return o;
-}
 
 /**
  * Finds the film position by listening (docs/ARCHITECTURE.md "Sync design (M5)"): streaming
@@ -74,7 +55,7 @@ export class SyncEngine {
 
   /** Listens until a lock, the end of the audio or the budget. Rejects on `signal` abort. */
   locate(cues: readonly Cue[], options: LocateOptions): Promise<LocateResult> {
-    const o = resolveOptions(cues, options);
+    const o = resolveLocateOptions(cues, options);
     return new LocateRun(this.ports, cues, o).run();
   }
 
@@ -102,14 +83,17 @@ class LocateRun {
   private asrErrors = 0;
   private errorsInRow = 0;
   private weakPick: AsrPick | undefined;
+  private readonly near: NearRejected | undefined;
 
   constructor(
     private readonly ports: SyncPorts,
     private readonly cues: readonly Cue[],
-    private readonly o: Resolved,
+    private readonly o: ResolvedLocate,
   ) {
     this.clock = ports.clock ?? (() => performance.now());
     this.startedAt = this.clock();
+    const rule = { ...DEFAULT_REJECTION_RULE, ...o.rejectionRule };
+    this.near = o.rejected && nearRejected(o.rejected, this.startedAt, rule.radiusMs);
     this.listener = new Listener({
       sampleRate: ports.audio.sampleRate,
       cues,
@@ -118,6 +102,7 @@ class LocateRun {
       policy: o.policy ?? {},
       maxAsrMs: Math.max(...o.asrWindowsMs),
       ...(o.probe ? { probe: o.probe } : {}),
+      ...(this.near ? { rejection: { near: this.near, rule } } : {}),
     });
   }
 
@@ -238,7 +223,9 @@ class LocateRun {
         heardMs: question.heardMs,
         score: answer.score,
       };
-      const corroborated = corroborate(pick, this.weakPick, this.o.strongAsrScore);
+      const near = this.near?.(pick.mediaEndMs, pick.heardMs) === true;
+      const strong = requiredAsrScore(near, this.o.strongAsrScore);
+      const corroborated = corroborate(pick, this.weakPick, strong);
       this.weakPick = corroborated.pending;
       lock = corroborated.lock;
     }

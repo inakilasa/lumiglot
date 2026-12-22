@@ -23,7 +23,9 @@ export {
   DIAGNOSTICS_LIMITS,
   type DiagnosticsSnapshot,
   type LevelSummary,
+  type SessionSnapshot,
   SyncDiagnostics,
+  type TimelineEntry,
 } from "./diagnostics";
 export {
   clockText,
@@ -116,6 +118,15 @@ export {
   RateTracker,
   stretchActivity,
 } from "./rate-drift";
+export {
+  DEFAULT_REJECTION_RULE,
+  type NearRejected,
+  nearRejected,
+  type RejectedPosition,
+  type RejectionRule,
+  requiredAsrScore,
+  requiredMargin,
+} from "./rejection";
 export { StreamResampler } from "./resampler";
 export { SyncEngine } from "./sync-engine";
 export {

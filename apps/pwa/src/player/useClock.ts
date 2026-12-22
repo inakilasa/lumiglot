@@ -8,7 +8,7 @@ import {
   startClock,
   syncToLine,
 } from "@lumiglot/core";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const TICK_MS = 200;
 // Wall time, not performance.now(): the monotonic timer can pause while the phone is locked,
@@ -24,6 +24,8 @@ export type PlayerClock = ReturnType<typeof useClock>;
 export function useClock(trackId: string | null) {
   const [clock, setClock] = useState<ClockState>(STOPPED_CLOCK);
   const [, setTick] = useState(0);
+  const current = useRef(clock);
+  current.current = clock;
 
   // New track → fresh clock (state adjusted during render, React's pattern for derived resets).
   const [clockTrack, setClockTrack] = useState(trackId);
@@ -41,6 +43,11 @@ export function useClock(trackId: string | null) {
   return {
     running: clock.running,
     timeMs: mediaTime(clock, now()),
+    /** Exact film time now (not the last 200 ms tick), for "Identify again". */
+    now: useCallback(
+      () => ({ timeMs: mediaTime(current.current, now()), running: current.current.running }),
+      [],
+    ),
     toggle: useCallback(
       () => setClock((c) => (c.running ? pauseClock(c, now()) : startClock(c, now()))),
       [],

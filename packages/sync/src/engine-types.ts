@@ -1,4 +1,6 @@
+import type { RelocatedVia } from "./follow-types";
 import type { LockPolicyOptions } from "./lock-policy";
+import type { RejectedPosition, RejectionRule } from "./rejection";
 import type { TranscriptMatchOptions } from "./transcript-match";
 
 /** Sample rate every port speaks: the VAD and Whisper both work on 16 kHz mono. */
@@ -52,6 +54,12 @@ export interface LocateOptions {
   strongAsrScore?: number;
   /** On-device diagnostics observer (M7b-T3): levels, checkpoints, ASR answers, result. */
   probe?: SyncProbe;
+  /**
+   * "Identify again" (M7b-T5): the position the learner rejected. Near it (projected to now)
+   * a lock needs stronger evidence (`rejectionRule`, default `DEFAULT_REJECTION_RULE`).
+   */
+  rejected?: RejectedPosition;
+  rejectionRule?: Partial<RejectionRule>;
 }
 
 export const DEFAULT_LOCATE_OPTIONS = {
@@ -102,7 +110,9 @@ export type ProbeEvent =
   | { kind: "asr-skipped"; heardMs: number; why: AsrSkip }
   | ProbeAsr
   | { kind: "asr-error"; heardMs: number; message: string }
-  | { kind: "result"; result: LocateResult };
+  | { kind: "result"; result: LocateResult }
+  /** While following: the follow loop moved the clock to another scene (`FollowEvent`). */
+  | { kind: "relocated"; via: RelocatedVia; offsetMs: number; mediaTimeMs: number };
 
 /** Why a checkpoint that wanted ASR did not get it. */
 export type AsrSkip = "no-model" | "busy" | "failing" | "short-window";
@@ -121,6 +131,8 @@ export interface ProbeCheckpoint {
   margin: number | null;
   minMargin: number;
   decision: "lock" | "listen" | "confirm";
+  /** The best peak passed the normal gate but sits on the rejected position (M7b-T5). */
+  held?: boolean;
 }
 
 export interface ProbeAsr {

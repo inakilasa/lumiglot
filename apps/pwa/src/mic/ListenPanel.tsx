@@ -1,5 +1,5 @@
 import type { Cue } from "@lumiglot/core";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAsrModel } from "../asr/useAsrModel";
 import type { Translate } from "../i18n/i18n";
 import { AsrModelPanel } from "./AsrModelPanel";
@@ -11,23 +11,36 @@ interface Props {
   cues: readonly Cue[];
   language: string;
   onClock: (mediaMs: number, running: boolean) => void;
+  /** Film time on the player's clock right now, and whether it runs. */
+  clockNow: () => { timeMs: number; running: boolean };
+  /** Bumped on every manual sync (line, jump, nudge, play/pause): it wins over a search. */
+  manualSyncs: number;
   /** The diagnostics view opened/closed (focus view keeps the controls shown meanwhile). */
   onDiagnosticsOpen?: (open: boolean) => void;
   t: Translate;
 }
 
 /** Listen to the TV to find and follow the film position. Manual sync below stays available. */
-export function ListenPanel({ cues, language, onClock, onDiagnosticsOpen, t }: Props) {
+export function ListenPanel(props: Props) {
+  const { cues, language, onClock, onDiagnosticsOpen, t } = props;
   const [prefs, setPrefs] = useState<MicPrefs>(loadMicPrefs);
   const [reading, setReading] = useState(false);
   const asr = useAsrModel();
-  const { phase, note, asrFailed, diagnostics, start, stop } = useListening({
+  const listening = useListening({
     cues,
     language,
     batterySaver: prefs.batterySaver,
     createTranscriber: asr.createTranscriber,
     onClock,
+    clockNow: props.clockNow,
   });
+  const { phase, note, asrFailed, diagnostics, start, stop, canIdentify } = listening;
+  useManualSyncs(props.manualSyncs, listening.manualSync);
+  const identify = canIdentify && (
+    <button type="button" className="primary identify-again" onClick={listening.identifyAgain}>
+      {t("listen.identifyAgain")}
+    </button>
+  );
   const change = (next: MicPrefs) => {
     setPrefs(next);
     saveMicPrefs(next);
@@ -49,7 +62,8 @@ export function ListenPanel({ cues, language, onClock, onDiagnosticsOpen, t }: P
             {t(`listen.phase.${phase}`)}
           </p>
           <p className="hint">{t("listen.onDevice")}</p>
-          <button type="button" className="primary" onClick={stop}>
+          {identify}
+          <button type="button" className={canIdentify ? undefined : "primary"} onClick={stop}>
             {t("listen.stop")}
           </button>
         </>
@@ -69,7 +83,8 @@ export function ListenPanel({ cues, language, onClock, onDiagnosticsOpen, t }: P
       ) : (
         <>
           <p className="hint">{t("listen.help")}</p>
-          <button type="button" className="primary" onClick={begin}>
+          {identify}
+          <button type="button" className={canIdentify ? undefined : "primary"} onClick={begin}>
             {t("listen.start")}
           </button>
         </>
@@ -102,4 +117,16 @@ export function ListenPanel({ cues, language, onClock, onDiagnosticsOpen, t }: P
       />
     </section>
   );
+}
+
+/** Calls `onManual` whenever `count` changes after the first render. */
+function useManualSyncs(count: number, onManual: () => void) {
+  const seen = useRef(count);
+  const handler = useRef(onManual);
+  handler.current = onManual;
+  useEffect(() => {
+    if (seen.current === count) return;
+    seen.current = count;
+    handler.current();
+  }, [count]);
 }

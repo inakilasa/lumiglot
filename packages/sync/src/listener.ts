@@ -17,6 +17,7 @@ import {
   nextCheckpointMs,
 } from "./lock-policy";
 import { emit, LevelMeter } from "./probe";
+import { type NearRejected, type RejectionRule, requiredMargin } from "./rejection";
 import { TailBuffer } from "./tail-buffer";
 import { DEFAULT_VAD_OPTIONS, SpeechDetector, smoothActivity } from "./vad";
 
@@ -33,6 +34,8 @@ export interface ListenerSetup {
   maxAsrMs: number;
   /** Diagnostics observer (levels and checkpoints). */
   probe?: SyncProbe;
+  /** M7b-T5: peaks on the rejected position need the rule's stronger margin to lock. */
+  rejection?: { near: NearRejected; rule: RejectionRule };
 }
 
 /** What a checkpoint found: an envelope lock, or a question for ASR (ambiguous peaks). */
@@ -107,7 +110,7 @@ export class Listener {
         distanceMs: this.policy.candidateDistanceMs,
       },
     );
-    const decision = decideLock(heard, found, this.policy);
+    const decision = this.decide(heard, alignedMs, found);
     if (this.setup.probe)
       emit(this.setup.probe, this.describe(heard, windowFrames, found, decision));
     const peaks = {
@@ -131,6 +134,24 @@ export class Listener {
     return { kind: "confirm", decision, alignedMs, persistentEnds };
   }
 
+  /** The ADR-0003 decision, with the stronger margin on a rejected position (M7b-T5). */
+  private decide(
+    heard: number,
+    alignedMs: number,
+    found: EnvelopeCandidates | undefined,
+  ): LockDecision & { held?: boolean } {
+    const rejection = this.setup.rejection;
+    if (!rejection) return decideLock(heard, found, this.policy);
+    const near = (start: number) => rejection.near(start + alignedMs, heard);
+    const marginFor = (start: number, margin: number) =>
+      requiredMargin(near(start), margin, rejection.rule);
+    const decision = decideLock(heard, found, this.policy, marginFor);
+    const plain = decideLock(heard, found, this.policy);
+    return plain.kind === "lock" && decision.kind !== "lock"
+      ? { ...decision, held: true }
+      : decision;
+  }
+
   /** The last `asrMs` of PCM up to the newest VAD frame, with the candidates shifted to it. */
   question(checkpoint: Extract<Checkpoint, { kind: "confirm" }>, asrMs: number): AsrQuestion {
     const partial = this.samples - this.frames.total * this.frameSamples;
@@ -152,7 +173,7 @@ export class Listener {
     heardMs: number,
     windowFrames: number,
     found: EnvelopeCandidates | undefined,
-    decision: LockDecision,
+    decision: LockDecision & { held?: boolean },
   ): ProbeCheckpoint {
     const window = this.frames.tail(windowFrames);
     const speech = window.reduce((n, p) => (p > 0.5 ? n + 1 : n), 0);
@@ -169,6 +190,7 @@ export class Listener {
       margin: found ? found.margin : null,
       minMargin: this.policy.minMargin,
       decision: decision.kind,
+      ...(decision.held ? { held: true } : {}),
     };
   }
 

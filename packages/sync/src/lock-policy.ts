@@ -81,19 +81,22 @@ export function alignWindowMs(heardMs: number, options: Partial<LockPolicyOption
 /**
  * Pure decision after aligning the trailing `alignWindowMs(heardMs)` of audio. `found` is
  * `envelopeCandidates(…, { count: maxCandidates, distanceMs: candidateDistanceMs })`, or
- * undefined when the aligner gave up (silence, no cues): then keep listening.
+ * undefined when the aligner gave up (silence, no cues): then keep listening. `marginFor`
+ * raises the margin a best peak needs (near a rejected position, M7b-T5); below it the peak
+ * is treated as ambiguous (listen, then ASR).
  */
 export function decideLock(
   heardMs: number,
   found: EnvelopeCandidates | undefined,
   options: Partial<LockPolicyOptions> = {},
+  marginFor: (mediaStartMs: number, policyMargin: number) => number = (_, m) => m,
 ): LockDecision {
   const o = resolve(options);
   const nextCheckMs = nextCheckpointMs(heardMs, o);
   const best = found?.candidates[0];
   if (!found || !best || heardMs < (o.listenStepsMs[0] ?? 0))
     return { kind: "listen", nextCheckMs };
-  if (found.margin >= o.minMargin)
+  if (found.margin >= marginFor(best.mediaStartMs, o.minMargin))
     return {
       kind: "lock",
       mediaStartMs: best.mediaStartMs,

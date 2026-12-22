@@ -117,3 +117,28 @@ describe("IdleStop", () => {
     }
   });
 });
+
+describe("runSyncSession after 'Identify again' (M7b-T5)", () => {
+  it("hands the rejected position to locate: a normal-margin lock there waits for more", async () => {
+    const trial = { clip: CLIPS[0] as ClipSpec, startMs: 387_754, durationMs: 130_000 };
+    const clock = new FakeClock();
+    const engine = new SyncEngine({
+      audio: fakeAudioSource(renderTrial(trial), { clock }),
+      clock: clock.now,
+    });
+    const heard: number[] = [];
+    await runSyncSession({
+      engine,
+      cues: film.cues,
+      language: "en",
+      signal: new AbortController().signal,
+      onEvent: () => undefined,
+      rejected: { mediaTimeMs: trial.startMs, atMs: clock.now() },
+      probe: (e) => {
+        if (e.kind === "result") heard.push(e.result.heardMs);
+      },
+    });
+    expect(heard).toHaveLength(1);
+    expect(heard[0]).toBeGreaterThan(30_000); // without the rejection: 30 s
+  }, 60_000);
+});

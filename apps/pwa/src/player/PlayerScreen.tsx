@@ -13,6 +13,7 @@ import type { ProfilePatch } from "../data/profile";
 import type { Translate } from "../i18n/i18n";
 import { ListenPanel } from "../mic/ListenPanel";
 import { saveItem } from "../saved/store";
+import { ClockButtons } from "./ClockButtons";
 import { DifficultyBadge } from "./DifficultyBadge";
 import { DisplayPrefs, displayWithDefaults } from "./DisplayPrefs";
 import { GlossaryStrip } from "./GlossaryStrip";
@@ -23,9 +24,8 @@ import { SyncControls } from "./SyncControls";
 import type { PlayerClock } from "./useClock";
 import { useFocusControls } from "./useFocusControls";
 import { useFrequencyList } from "./useFrequencyList";
+import { useManualSyncs } from "./useManualSyncs";
 import { useWakeLock } from "./useWakeLock";
-
-const NUDGE_MS = 500;
 
 export function PlayerScreen({
   track,
@@ -75,6 +75,7 @@ export function PlayerScreen({
     setFocus((on) => !on);
   };
   const seconds = Math.floor(clock.timeMs / 1000);
+  const { manualSyncs, manual } = useManualSyncs();
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: tapping empty space is a pointer shortcut; the controls are always reachable by keyboard and screen reader.
@@ -136,31 +137,18 @@ export function PlayerScreen({
           onChange={(changed) => onProfile({ display: changed })}
           t={t}
         />
-        <div className="actions">
-          <button
-            type="button"
-            aria-label={t("player.subsLater")}
-            title={t("player.subsLater")}
-            onClick={() => clock.nudge(-NUDGE_MS)}
-          >
-            {t("player.earlier")}
-          </button>
-          <button type="button" className="primary" onClick={clock.toggle}>
-            {t(clock.running ? "player.pause" : "player.play")}
-          </button>
-          <button
-            type="button"
-            aria-label={t("player.subsEarlier")}
-            title={t("player.subsEarlier")}
-            onClick={() => clock.nudge(NUDGE_MS)}
-          >
-            {t("player.later")}
-          </button>
-        </div>
+        <ClockButtons
+          running={clock.running}
+          onNudge={manual(clock.nudge)}
+          onToggle={manual(clock.toggle)}
+          t={t}
+        />
         <ListenPanel
           cues={track.cues}
           language={track.lang}
           onClock={clock.follow}
+          clockNow={clock.now}
+          manualSyncs={manualSyncs}
           onDiagnosticsOpen={pin}
           t={t}
         />
@@ -168,8 +156,8 @@ export function PlayerScreen({
           cues={track.cues}
           timeMs={clock.timeMs}
           t={t}
-          onSync={clock.syncTo}
-          onSeek={clock.seek}
+          onSync={manual(clock.syncTo)}
+          onSeek={manual(clock.seek)}
         />
         {focus && (
           <button type="button" onClick={hide}>

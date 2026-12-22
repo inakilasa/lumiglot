@@ -44,7 +44,9 @@ export async function saveKey(page: Page, label: string, value: string, index: n
   await expect(page.getByText("Saved on this device.").nth(index)).toBeVisible();
 }
 
-export async function openPlayer(page: Page, { focus = false } = {}) {
+const WAKE_UP_SRT = "1\n00:01:00,000 --> 00:01:02,000\nWake up, Neo.\n";
+
+export async function openPlayer(page: Page, { focus = false, srt = WAKE_UP_SRT } = {}) {
   await mockApis(page);
   await page.goto("/");
   await page.getByRole("button", { name: "Settings" }).click();
@@ -56,7 +58,7 @@ export async function openPlayer(page: Page, { focus = false } = {}) {
   await page.getByLabel("Or upload a .srt / .vtt file from this device").setInputFiles({
     name: "matrix.en.srt",
     mimeType: "text/plain",
-    buffer: Buffer.from("1\n00:01:00,000 --> 00:01:02,000\nWake up, Neo.\n"),
+    buffer: Buffer.from(srt),
   });
   await page.getByRole("button", { name: "Start watching" }).click();
   if (focus) await page.getByRole("button", { name: "Black view (hide the controls)" }).click();

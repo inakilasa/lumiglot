@@ -215,7 +215,7 @@
   "asr.error.unavailable": "Speech recognition is not available in this browser.",
   "listen.note.asr-failed": "The speech model could not start; following by the sound pattern only.",
   "diag.title": "Sync diagnostics",
-  "diag.private": "What the phone hears, as numbers, on this phone only. No audio is recorded or sent. The report has no audio: it holds numbers, the time, your browser and system version (often the phone model), the microphone settings, the film language and the last words the phone recognised (which may include people talking nearby). It is copied only if you tap Copy report.",
+  "diag.private": "What the phone hears, as numbers, on this phone only. No audio is recorded or sent. The report has no audio: it holds numbers, the time, your browser and system version (often the phone model), the microphone settings, the film language, the film positions found, rejected with Identify again or set by hand (with how sure the phone was), and the last words the phone recognised in this search and up to two earlier ones (which may include people talking nearby). It is copied only if you tap Copy report.",
   "diag.empty": "Start listening to see what the phone hears.",
   "diag.level": "Microphone level",
   "diag.speech": "Speech heard",
@@ -249,5 +249,10 @@
   "diag.decision.listen": "keep listening",
   "diag.decision.confirm": "ask speech recognition",
   "diag.asrRuns": "transcriptions",
-  "diag.model.failed": "model could not start"
+  "diag.model.failed": "model could not start",
+  "listen.phase.searching": "Identifying again… subtitles are on hold until the film is found",
+  "listen.identifyAgain": "Identify again",
+  "listen.note.search-not-found": "Could not find the film position again. Subtitles stay on hold: tap Identify again, or sync by hand below.",
+  "listen.note.search-stopped": "Search stopped. Subtitles stay on hold: tap Identify again, or sync by hand below.",
+  "listen.note.manual-won": "You synced by hand, so the search stopped and your position is kept. Start listening again to follow the film."
 }

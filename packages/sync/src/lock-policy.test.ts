@@ -70,3 +70,19 @@ describe("decideLock", () => {
     });
   });
 });
+
+describe("decideLock with a raised margin (M7b-T5)", () => {
+  const near = (start: number, m: number) => (start === 61_000 ? Math.max(m, 0.2) : m);
+
+  it("does not lock a raised peak on the normal margin: listens, then asks ASR", () => {
+    expect(decideLock(30_000, found(0.08), {}, near).kind).toBe("listen");
+    const late = decideLock(45_000, found(0.08), {}, near);
+    expect(late.kind).toBe("confirm");
+    if (late.kind === "confirm") expect(late.candidates[0]?.mediaStartMs).toBe(61_000);
+  });
+
+  it("still locks it with the stronger margin, and others on the normal one", () => {
+    expect(decideLock(30_000, found(0.25), {}, near).kind).toBe("lock");
+    expect(decideLock(30_000, found(0.08, [900_000, 61_000]), {}, near).kind).toBe("lock");
+  });
+});

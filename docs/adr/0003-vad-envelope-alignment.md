@@ -403,6 +403,31 @@ is not found by the search (`searched: budget`): the app may run a full `locate`
   music scene) with their film + subtitle file, rerun the benchmark on them, calibrate the bias,
   and measure battery drain over 30 min of listening on a mid-range Android and an iPhone.
 
+## Addendum M7b-T5 (2026-12-22): "Identify again"
+The learner can reject the current lock. The clock holds, a fresh locate (new audio only)
+searches the whole film, and near the rejected position (projected forward: the film kept
+playing) a lock needs stronger evidence (`packages/sync/src/rejection.ts`):
+- "near" = within **2 s**: covers lock imprecision (`WRONG_LOCK_MS` 500 ms) and mic start-up
+  latency, but a truth 3–5 s away is judged by the normal rules (tested).
+- envelope margin **≥ 0.2** instead of 0.05 (worst wrong locks seen: 0.07, 0.108, 0.069), else
+  the peak counts as ambiguous (listen, then ASR); an ASR pick there needs **two agreeing
+  windows** even when strong. Never excluded: if the rejected lock was right, it comes back.
+- Bench (`LUMIGLOT_BENCH=1`, `sync-engine-reject.test.ts`, 3 profiles × 40 positions × 120 s,
+  envelope only / perfect ASR): rejection 5 s or 20 min from the truth changes nothing (same
+  locks, same median 30 s); rejection *at* the truth still relocks it, median 45 s (max 75–115 s
+  envelope only, 65–85 s with ASR), 2/40 music-bed runs undecided within 120 s without ASR. No
+  new wrong locks.
+- The same bench found a pre-existing wrong lock with no rejection: music bed at 1:06:26, one
+  30 s window, a scene 25 min earlier wins by margin 0.069 (truth runner-up). Kept as an
+  `it.fails` case; a candidate cause of the real-world wrong lock, not fixed until the
+  maintainer's report says which failure it was.
+- Tapped while the film seemed paused: when it resumed is unknown, so the guarded range runs
+  from the paused position to the full projection. The UI keeps the tap in wall time (a locked
+  phone can stop `performance.now()`), converted to the engine clock at each (re)try.
+- Known limits: the projection starts when the locate starts, not at the first mic sample
+  (start-up latency eats part of the 2 s); after the new lock, the follow loop's relocations do
+  not know the rejection; a manual sync wins over a search, not over the very first locate.
+
 ## Alternatives considered
 - **WebRTC VAD (GMM, BSD)**: would need a WASM build; energy + adaptive floor is enough for an
   envelope (we need timing, not per-frame truth). Revisit if real clips show many false speech

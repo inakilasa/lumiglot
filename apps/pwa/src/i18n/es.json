@@ -215,7 +215,7 @@
   "asr.error.unavailable": "El reconocimiento de voz no está disponible en este navegador.",
   "listen.note.asr-failed": "El modelo de voz no pudo arrancar; se sigue solo por el patrón del sonido.",
   "diag.title": "Diagnóstico de la sincronización",
-  "diag.private": "Lo que oye el móvil, en números y solo en este móvil. No se graba ni se envía audio. El informe no lleva audio: contiene números, la hora, la versión de tu navegador y sistema (a menudo el modelo del móvil), los ajustes del micrófono, el idioma de la película y las últimas palabras que ha reconocido el móvil (pueden incluir a gente hablando cerca). Solo se copia si pulsas Copiar informe.",
+  "diag.private": "Lo que oye el móvil, en números y solo en este móvil. No se graba ni se envía audio. El informe no lleva audio: contiene números, la hora, la versión de tu navegador y sistema (a menudo el modelo del móvil), los ajustes del micrófono, el idioma de la película, los puntos de la película encontrados, rechazados con Identificar de nuevo o puestos a mano (con lo seguro que estaba el móvil), y las últimas palabras que ha reconocido el móvil en esta búsqueda y hasta dos anteriores (pueden incluir a gente hablando cerca). Solo se copia si pulsas Copiar informe.",
   "diag.empty": "Empieza a escuchar para ver lo que oye el móvil.",
   "diag.level": "Nivel del micrófono",
   "diag.speech": "Voz oída",
@@ -249,5 +249,10 @@
   "diag.decision.listen": "sigue escuchando",
   "diag.decision.confirm": "pregunta al reconocimiento de voz",
   "diag.asrRuns": "transcripciones",
-  "diag.model.failed": "el modelo no ha podido arrancar"
+  "diag.model.failed": "el modelo no ha podido arrancar",
+  "listen.phase.searching": "Identificando de nuevo… los subtítulos esperan hasta encontrar la película",
+  "listen.identifyAgain": "Identificar de nuevo",
+  "listen.note.search-not-found": "No se ha vuelto a encontrar el punto de la película. Los subtítulos siguen en espera: pulsa Identificar de nuevo o sincroniza a mano abajo.",
+  "listen.note.search-stopped": "Búsqueda detenida. Los subtítulos siguen en espera: pulsa Identificar de nuevo o sincroniza a mano abajo.",
+  "listen.note.manual-won": "Has sincronizado a mano, así que la búsqueda se ha detenido y se mantiene tu posición. Vuelve a empezar a escuchar para seguir la película."
 }
