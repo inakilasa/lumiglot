@@ -8,7 +8,7 @@
 ## Last session (max 5 bullets)
 - M7b-T7: Whisper runs in a same-origin module worker (`whisper-worker.ts`), zod messages both ways, PCM copied + transferred, worker locks down fetch/XHR/WebSocket/blob:/nested workers/Cache writes (no CSP covers a URL worker). Crash, time-out (90 s without progress), OOM: WASM → envelope only + note; WebGPU → WASM for good.
 - Warm-up when the listen panel shows with a downloaded model (no mic): load + one dummy window. Freed 2 min after the last session, at once on hide/close/delete.
-- WebGPU: adapter → download the asyncify ORT build instead of plain (+12.6 MB on those devices only); first warm-up per browser version measures WASM vs WebGPU on a 5.9 s LibriSpeech clip (`public/asr/probe-en.pcm`), WebGPU kept only if correct and ≥ 1.25× faster.
+- WebGPU: adapter → asyncify ORT build (+12.6 MB, accepted); plain-build devices are offered it (never automatic). Sessions start on WASM at once; WebGPU is measured only when idle 20 s (cap 20 s, cut at wasmMs/1.25), kept if correct and ≥ 1.25× faster.
 - Measured (headless desktop, no GPU): longest frame gap while transcribing 2,250 ms before → 17 ms after; 2.2 s/window WASM. Shorter encoder input impossible with these files (ADR-0004). Real-model check: `e2e-asr/` (not CI). Report adds `asr.backend`, `asr.loadMs`, `asr.windowMs`.
 
 ## Blockers (needs human)
@@ -29,7 +29,7 @@
 - M3-T8 release v0.1: try the demo with a real film (sync drift, highlighting, saving), record the GIF (phone next to TV) as docs/screenshots/demo.gif, then tag v0.1.0.
 - Import an exported `.apkg` into real Anki (desktop or AnkiDroid) and report if it fails (M4-T7b, only tested with SQLite/unzip).
 - M5-T1: record 3 real clips with a phone next to a TV (quiet room, noisy room, music scene; 30–60 s each, own film copy, NOT committed if copyrighted) + note the true start time and subtitle file; rerun the bench on them, calibrate the ~+90 ms bias; measure battery over 30 min of listening (mid-range Android + iPhone). Include one 25 fps copy with 23.976 fps subtitles (rate drift, M5-T4d).
-- M7b-T7: on a phone, open listening with the model downloaded, then the report: check `asr.backend` (which backend, why, probe times) and `asr.windowMs`; WebGPU phones download 93 MB instead of 81 MB (maintainer may veto: one constant).
+- M7b-T7: on a phone, open listening with the model downloaded, then the report: check `asr.backend` (which backend, why, probe times) and `asr.windowMs`; if WebGPU is offered, try "Try graphics acceleration", wait 1 min idle, then check `asr.backend`.
 - M5-T2: run the Whisper benchmark page on a mid-range Android (Chrome, `adb reverse`) and an iPhone (Safari, HTTPS) for `tiny-fp32enc-wasm`, `base-fp32enc-wasm`, `tiny-fp32enc-webgpu`, `tiny-webgpu`, `base-webgpu`; paste the JSON results into ADR-0004 (how: scripts/asr-spike/README.md; what to confirm: ADR-0004 "Device run must confirm").
 - Before v1.0: re-read the Wikimedia Terms of Use attribution wording for the dictionary data (ADR-0005).
 - At the end of development: rotate the TMDB token and OpenSubtitles API key (pasted in chat).

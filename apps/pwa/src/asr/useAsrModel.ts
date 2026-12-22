@@ -1,6 +1,6 @@
 import { ModelStoreError } from "@lumiglot/sync";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { TranscriberHooks } from "./asr-runtime";
+import type { TranscriberHooks } from "./asr-runtime-types";
 import { getAsrService } from "./asr-service";
 import type { AsrService } from "./asr-types";
 
@@ -80,6 +80,7 @@ export function useAsrModel() {
 
   return {
     state,
+    service,
     totalBytes: service?.totalBytes ?? 0,
     download,
     cancel,

@@ -114,4 +114,24 @@ describe("AsrBundle", () => {
     await later.download(() => undefined);
     expect(fetched).toEqual([]);
   });
+
+  it("switches plain → asyncify only after the new binary verified; a failure keeps plain", async () => {
+    const { deps, store } = fakeDeps();
+    const bundle = new AsrBundle(deps, "https://x.test/", "asyncify", manifest);
+    await new AsrBundle(deps, "https://x.test/", "plain", manifest).download(() => undefined);
+    const good = data[ASYNCIFY];
+    data[ASYNCIFY] = new Uint8Array([7, 7, 8]); // tampered
+    try {
+      await expect(bundle.switchRuntime("asyncify", () => undefined)).rejects.toMatchObject({
+        code: "hash",
+      });
+      expect(await bundle.installedBuild()).toBe("plain");
+    } finally {
+      data[ASYNCIFY] = good;
+    }
+    await bundle.switchRuntime("asyncify", () => undefined);
+    expect(await bundle.installedBuild()).toBe("asyncify");
+    expect(store.has(`https://x.test/asr/ort/${ORT_BINARY}`)).toBe(false);
+    expect(bundle.runtimeBytes("asyncify")).toBe(3);
+  });
 });

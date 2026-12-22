@@ -157,3 +157,7 @@ export class WorkerEngine {
     return true;
   }
 }
+
+/** The code of a worker error, undefined for anything else. */
+export const workerErrorCode = (error: unknown): AsrWorkerErrorCode | undefined =>
+  error instanceof AsrWorkerError ? error.code : undefined;

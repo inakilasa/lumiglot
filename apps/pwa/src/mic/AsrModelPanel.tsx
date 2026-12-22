@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { useAsrModel } from "../asr/useAsrModel";
 import type { Translate } from "../i18n/i18n";
+import { GpuUpgrade } from "./GpuUpgrade";
 
 type Model = ReturnType<typeof useAsrModel>;
 
@@ -36,6 +37,7 @@ export function AsrModelPanel({ model, busy, t }: Props) {
       ) : state.phase === "ready" ? (
         <>
           <p className="hint">{t("asr.ready")}</p>
+          <GpuUpgrade service={model.service} busy={busy} t={t} />
           <button type="button" disabled={busy} onClick={() => void model.remove()}>
             {t("asr.delete")}
           </button>

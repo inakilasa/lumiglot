@@ -1,7 +1,7 @@
 import type { Cue } from "@lumiglot/core";
 import type { SyncDiagnostics, SyncProbe, SyncSessionEvent } from "@lumiglot/sync";
 import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
-import type { TranscriberHooks } from "../asr/asr-runtime";
+import type { TranscriberHooks } from "../asr/asr-runtime-types";
 import type { WhisperTranscriber } from "../asr/whisper";
 import {
   type ListenNote,

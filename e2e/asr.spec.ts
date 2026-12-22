@@ -88,6 +88,36 @@ test("without the model, or when it cannot start, listening still works (envelop
   await expect(page.getByRole("status").filter({ hasText: "Listening" })).toBeVisible();
 });
 
+test("WebGPU runtime: offered on a device with the CPU-only one, never automatic", async ({
+  page,
+}) => {
+  await page.addInitScript((value) => {
+    localStorage.setItem("lumiglot.mic", value);
+    localStorage.setItem("lumiglot.fake-asr", "1");
+    if (!sessionStorage.getItem("gpu-seeded")) {
+      localStorage.setItem("lumiglot.fake-asr-gpu", "offer");
+      localStorage.setItem("lumiglot.fake-asr-gpu-broken", "1");
+      sessionStorage.setItem("gpu-seeded", "1");
+    }
+  }, prefs);
+  await openPlayer(page);
+  const offer = page.getByRole("button", { name: "Try graphics acceleration (27 MB)" });
+  await expect(offer).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("lumiglot.fake-asr-gpu"))).toBe("offer");
+
+  await offer.click(); // the download fails: nothing changes, the model keeps working
+  await expect(page.getByRole("alert").filter({ hasText: "The download failed" })).toBeVisible();
+  await expect(page.getByText("Speech model ready on this device")).toBeVisible();
+
+  await page.evaluate(() => localStorage.removeItem("lumiglot.fake-asr-gpu-broken"));
+  await offer.click();
+  await expect(page.getByText("Graphics acceleration installed")).toBeVisible();
+  await page.reload();
+  await openPlayer(page);
+  await expect(page.getByText("Speech model ready on this device")).toBeVisible();
+  await expect(offer).toHaveCount(0);
+});
+
 test("the production CSP still blocks blob:/inline scripts and unknown hosts", async ({ page }) => {
   await page.goto("/");
   const csp = await page

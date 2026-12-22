@@ -1,17 +1,62 @@
 import type { OrtBuild } from "./asr-bundle";
-import { type BackendChoice, type ChoiceStore, decideBackend } from "./backend-choice";
+import {
+  type BackendChoice,
+  type ChoiceStore,
+  decideBackend,
+  WEBGPU_MIN_SPEEDUP,
+} from "./backend-choice";
 import { matchesProbe, PROBE_CLIP } from "./probe-clip";
-import type { AsrBackend } from "./whisper";
 import { AsrWorkerError, type WorkerEngine } from "./worker-engine";
 
-export interface ProbeContext {
+/** Most a WebGPU load + shader warm-up may take in the probe (WASM loads in ~1–4 s). */
+export const PROBE_CAP_MS = 20_000;
+
+export interface ChoiceContext {
   installedBuild(): Promise<OrtBuild | undefined>;
   hasWebGpuAdapter(): Promise<boolean>;
   loadClip(): Promise<Float32Array | undefined>;
   choices: ChoiceStore;
-  spawnLoaded(backend: AsrBackend): Promise<WorkerEngine>;
-  /** False once the runtime was released: stop, free, remember nothing. */
+}
+
+/**
+ * The backend to start on. A device that could use WebGPU but has not measured it yet starts on
+ * WASM (`webgpu-untested`): no session ever waits for the measurement, done later when idle.
+ */
+export async function initialChoice(ctx: ChoiceContext): Promise<BackendChoice> {
+  const build = await ctx.installedBuild();
+  if (build !== "asyncify") return { backend: "wasm", why: "no-webgpu-runtime" };
+  const saved = ctx.choices.load();
+  if (saved) return saved;
+  if (!(await ctx.hasWebGpuAdapter())) return { backend: "wasm", why: "no-webgpu" };
+  if (!(await ctx.loadClip())) return { backend: "wasm", why: "probe-unavailable" };
+  return { backend: "wasm", why: "webgpu-untested" };
+}
+
+export interface ProbeContext {
+  /** A new WebGPU worker, tracked by the runtime (a release terminates it). */
+  spawnWebGpu(): WorkerEngine;
+  /** False once a session or a release interrupted the probe: stop, remember nothing. */
   stillWanted(): boolean;
+}
+
+const LATE = Symbol("late");
+
+/** The timed window can no longer win; the margin covers message overhead (wall vs worker ms). */
+const CUT_MARGIN_MS = 250;
+const cutAfter = (wasmMs: number) => wasmMs / WEBGPU_MIN_SPEEDUP + CUT_MARGIN_MS;
+
+/** `promise`, or `LATE` once `ms` passed (the promise's later rejection is swallowed). */
+async function within<T>(promise: Promise<T>, ms: number): Promise<T | typeof LATE> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<typeof LATE>((resolve) => {
+    timer = setTimeout(() => resolve(LATE), ms);
+  });
+  try {
+    return await Promise.race([promise, late]);
+  } finally {
+    clearTimeout(timer);
+    promise.catch(() => undefined);
+  }
 }
 
 const check = (ctx: ProbeContext) => {
@@ -19,44 +64,43 @@ const check = (ctx: ProbeContext) => {
 };
 
 /**
- * Where the model runs on this device. WebGPU is measured only with the asyncify build and an
- * adapter: WASM first, then WebGPU, one worker at a time (never two models in memory). Only a
- * completed measurement is remembered (per browser version, `ChoiceStore`).
+ * Measures WebGPU against the WASM time already measured (`wasmMs`), on the probe clip: load +
+ * warm-up within `PROBE_CAP_MS`, then one timed window that is cut as soon as it can no longer
+ * win (`wasmMs / WEBGPU_MIN_SPEEDUP`). Returns the WebGPU engine only when it won.
+ * Throws `closed` when interrupted: that is not a result and must not be remembered.
  */
-export async function chooseBackend(ctx: ProbeContext): Promise<BackendChoice> {
-  const build = await ctx.installedBuild();
-  if (build !== "asyncify") return { backend: "wasm", why: "no-webgpu-runtime" };
-  const saved = ctx.choices.load();
-  if (saved) return saved;
-  if (!(await ctx.hasWebGpuAdapter())) return { backend: "wasm", why: "no-webgpu" };
-  const clip = await ctx.loadClip();
-  if (!clip) return { backend: "wasm", why: "probe-unavailable" };
-  check(ctx);
-  const wasm = await measure(ctx, "wasm", clip);
-  if (!wasm) throw new AsrWorkerError("failed");
-  const webgpu = await measure(ctx, "webgpu", clip);
-  const choice = decideBackend({
-    wasmMs: wasm.ms,
-    webgpuMs: webgpu?.ms,
-    webgpuCorrect: webgpu?.correct ?? false,
-  });
-  ctx.choices.save(choice);
-  return choice;
-}
-
-/** Load, one warm-up window, then the timed one; the worker is freed before the next probe. */
-async function measure(ctx: ProbeContext, backend: AsrBackend, clip: Float32Array) {
+export async function probeWebGpu(
+  ctx: ProbeContext,
+  wasmMs: number,
+  clip: Float32Array,
+): Promise<{ choice: BackendChoice; engine?: WorkerEngine; loadMs?: number }> {
+  const slower: BackendChoice = { backend: "wasm", why: "webgpu-slower", wasmMs };
   let engine: WorkerEngine | undefined;
+  let keep = false;
+  const started = performance.now();
   try {
-    engine = await ctx.spawnLoaded(backend);
-    await engine.transcribe(clip, PROBE_CLIP.language);
-    const timed = await engine.transcribe(clip, PROBE_CLIP.language);
-    return { ms: timed.ms, correct: matchesProbe(timed.text) };
-  } catch {
-    check(ctx); // released mid-probe: not a WebGPU failure
-    return undefined;
-  } finally {
-    engine?.terminate();
+    const own = ctx.spawnWebGpu();
+    engine = own;
+    const warm = async () => {
+      await own.load();
+      await own.transcribe(clip, PROBE_CLIP.language);
+    };
+    const ready = await within(warm(), PROBE_CAP_MS);
     check(ctx);
+    if (ready === LATE) return { choice: slower };
+    const loadMs = Math.round(performance.now() - started);
+    const timed = await within(own.transcribe(clip, PROBE_CLIP.language), cutAfter(wasmMs));
+    check(ctx);
+    if (timed === LATE) return { choice: slower };
+    const webgpuCorrect = matchesProbe(timed.text);
+    const choice = decideBackend({ wasmMs, webgpuMs: timed.ms, webgpuCorrect });
+    keep = choice.backend === "webgpu";
+    return keep ? { choice, engine: own, loadMs } : { choice };
+  } catch (error) {
+    check(ctx);
+    if (error instanceof AsrWorkerError && error.code === "closed") throw error;
+    return { choice: { backend: "wasm", why: "webgpu-failed", wasmMs } };
+  } finally {
+    if (!keep) engine?.terminate();
   }
 }

@@ -14,6 +14,8 @@ export const backendReason = z.enum([
   "no-webgpu",
   "no-webgpu-runtime",
   "probe-unavailable",
+  /** WebGPU could help but is not measured yet: WASM until an idle moment measures it. */
+  "webgpu-untested",
 ]);
 export type BackendReason = z.infer<typeof backendReason>;
 

@@ -2,6 +2,8 @@ import type { AsrService } from "./asr-types";
 
 const KEY = "lumiglot.fake-asr";
 const TOTAL = 80_000_000;
+/** "offer": the fake device has a WebGPU adapter and the CPU-only runtime. */
+const GPU = "lumiglot.fake-asr-gpu";
 
 const count = (key: string) =>
   sessionStorage.setItem(key, String(Number(sessionStorage.getItem(key) ?? "0") + 1));
@@ -24,6 +26,16 @@ export function createFakeAsrService(): AsrService {
     },
     async remove() {
       localStorage.removeItem(KEY);
+    },
+    async gpuUpgrade() {
+      return localStorage.getItem(GPU) === "offer" ? { bytes: 27_000_000 } : null;
+    },
+    async downloadGpuUpgrade(onProgress, signal) {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      if (signal.aborted) throw new DOMException("aborted", "AbortError");
+      if (localStorage.getItem("lumiglot.fake-asr-gpu-broken") === "1") throw new Error("hash");
+      onProgress(27_000_000, 27_000_000);
+      localStorage.setItem(GPU, "done");
     },
     warm: () => count("fake-asr-warmed"),
     release: () => count("fake-asr-released"),

@@ -49,6 +49,7 @@ export class AsrBundle {
   readonly runtimes: Readonly<Record<OrtBuild, ModelStore>>;
   readonly totalBytes: number;
   private readonly modelBytes: number;
+  private readonly runtimeSizes: Record<OrtBuild, number>;
 
   constructor(
     deps: ModelStoreDeps,
@@ -64,6 +65,8 @@ export class AsrBundle {
     this.model = new ModelStore(deps, `${siteBase}asr/model/`, modelFiles);
     this.runtimes = { plain: store("plain"), asyncify: store("asyncify") };
     this.modelBytes = totalBytes(modelFiles);
+    const sizeOf = (build: OrtBuild) => pick(manifest.runtimeFiles, ORT_BUILDS[build].binary).bytes;
+    this.runtimeSizes = { plain: sizeOf("plain"), asyncify: sizeOf("asyncify") };
     const runtimeFile = pick(manifest.runtimeFiles, ORT_BUILDS[preferred].binary);
     this.totalBytes = this.modelBytes + runtimeFile.bytes;
   }
@@ -102,6 +105,27 @@ export class AsrBundle {
     const build = (await this.installedBuild()) ?? this.preferred;
     await this.runtimes[build].download(report(this.modelBytes), signal);
     onProgress(this.totalBytes, this.totalBytes);
+  }
+
+  /**
+   * Swaps the runtime for `build` (WebGPU needs asyncify): the new binary is downloaded and
+   * verified first, the old one is removed only after that; a failure leaves the old one working.
+   */
+  async switchRuntime(
+    build: OrtBuild,
+    onProgress: (done: number, total: number) => void,
+    signal?: AbortSignal,
+  ): Promise<void> {
+    const store = this.runtimes[build];
+    await store.download((p: DownloadProgress) => onProgress(p.doneBytes, p.totalBytes), signal);
+    if (!(await store.status()).complete) throw new Error("runtime download incomplete");
+    const other: OrtBuild = build === "plain" ? "asyncify" : "plain";
+    await this.runtimes[other].remove();
+  }
+
+  /** Bytes of `build`'s binary. */
+  runtimeBytes(build: OrtBuild): number {
+    return this.runtimeSizes[build];
   }
 
   async remove(): Promise<void> {

@@ -73,6 +73,18 @@ export function createAsrService(siteBase: string, preferred: OrtBuild): AsrServ
       wanted = Math.max(0, wanted - 1);
       if (wanted === 0) runtime.release();
     },
+    async gpuUpgrade() {
+      if (preferred !== "asyncify") return null; // no WebGPU adapter in this browser
+      const [status, build] = await Promise.all([bundle.status(), bundle.installedBuild()]);
+      return status.complete && build === "plain"
+        ? { bytes: bundle.runtimeBytes("asyncify") }
+        : null;
+    },
+    async downloadGpuUpgrade(onProgress, signal) {
+      await bundle.switchRuntime("asyncify", onProgress, signal);
+      runtime.runtimeChanged(); // measure WebGPU at an idle moment, never during a session
+      if (wanted > 0) runtime.warm();
+    },
     createTranscriber: (hooks) => runtime.createTranscriber(hooks),
   };
 }
