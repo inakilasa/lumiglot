@@ -148,6 +148,15 @@ Replaces the LLM layer for v1 (maintainer decision 2026-12-21): tapping a word s
 - [x] M7-T3 · Word panel: dictionary lookup · M · sonnet · T2
   Tapped word → lemma → entry (part of speech, short glosses in the native language, English fallback); phrasal verbs/MWEs from M4-T2; attribution visible; offline; replaces "dictionary coming soon". e2e.
 
+## M7b · Watch view from real use (maintainer feedback 2026-12-22)
+Before the extension: make the phone view work the way it is actually used next to the TV.
+- [ ] M7b-T1 · Glossary strip: last two highlighted words, translated · M · sonnet · M7
+  Two areas in the player: subtitles, and below them a glossary strip. Every word highlighted as above the learner's level (the underlined ones) gets its dictionary gloss in the strip automatically, no tap needed. The strip keeps the two most recent highlighted words (word + short gloss) and they stay visible after their line has gone, until newer highlighted words replace them (oldest out first). Pure, tested logic (which words enter, order, de-duplication, phrases/MWEs count as one item, words without a gloss skipped) in packages; UI thin. Text only.
+- [ ] M7b-T2 · Focus view: pure black, nothing but subtitles + glossary · S · sonnet · T1
+  Player background #000 (true black for OLED), no chrome: clock, sync buttons, level and display controls are hidden. Tapping a word opens its detail panel (as today); tapping an empty area shows the controls for a few seconds (or until closed), then they hide again. Keep a11y: controls reachable by keyboard/screen reader, visible focus. Remembered per profile.
+- [ ] M7b-T3 · Auto-sync diagnostics (listening did not lock in real use) · M · opus · M5
+  Not critical: manual jump to the exact minute works. Add an on-device diagnostics view (nothing leaves the phone): mic level, VAD speech %, envelope candidates and margins, ASR status/transcript snippets, why it abstained; a "copy report" button (text, no audio) so the maintainer can paste it. Use it to find the real-world failure; fix only what the report proves, with a bench case.
+
 ## M8 · Browser extension
 - [ ] M8-T1 · WXT skeleton + overlay in shadow DOM · M · sonnet · M3
 - [ ] M8-T2 · YouTube adapter (caption track read, title detect, play/pause) · M · sonnet · T1

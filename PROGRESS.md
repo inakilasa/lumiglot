@@ -2,7 +2,7 @@
 
 ## Current
 - Milestone: M7 (M0–M6 done except human tasks M3-T8, M5-T7)
-- Next task: M7-T4 (see ROADMAP; M7-T3 done, PR open).
+- Next task: M7b-T1 (glossary strip). Maintainer feedback 2026-12-22: listening auto-sync did not lock in real use (manual jump works) → M7b-T3.
 - Branch: m7/t3-word-panel-dictionary
 
 ## Last session (max 5 bullets)
@@ -11,7 +11,6 @@
 - Deviation: non-Spanish native languages get a notice plus the Spanish glosses (no other language data yet); no English-only fallback.
 
 ## Blockers (needs human)
-- MILESTONE_DONE: M7 (maintainer review before M8)
 
 ## Decisions taken (link ADR)
 - ADR-0001 stack
