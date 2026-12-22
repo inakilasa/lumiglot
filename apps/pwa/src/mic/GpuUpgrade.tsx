@@ -35,7 +35,8 @@ export function GpuUpgrade({ service, busy, t }: Props) {
         </p>
       )}
       <button type="button" disabled={busy} onClick={() => void download()}>
-        {t("asr.gpu.download")} ({megabytes(state.bytes)})
+        {t("asr.gpu.download")}
+        {state.bytes > 0 && ` (${megabytes(state.bytes)})`}
       </button>
     </>
   );

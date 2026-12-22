@@ -15,6 +15,6 @@ docker run --rm --network host -v "$PWD":/work -v /tmp/testdata:/data:ro -w /wor
 ```
 
 Options: `ASR_WINDOWS` (transcriptions to wait for, default 2), `ASR_WAIT_MS`, and
-`ASR_WEBGPU=1` (SwiftShader's CPU-emulated WebGPU adapter: exercises the WebGPU probe and its
-fallback; its timings say nothing about real GPUs). Delete `apps/pwa/dist/asr` and the test data
+`ASR_WEBGPU=1` (SwiftShader's CPU-emulated WebGPU adapter, with the user's WebGPU opt-in set: the
+probe then runs only at an idle moment after the session; its timings say nothing about real GPUs). Delete `apps/pwa/dist/asr` and the test data
 afterwards.

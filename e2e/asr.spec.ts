@@ -53,8 +53,6 @@ test("listening uses the model when present and frees it on stop", async ({ page
     localStorage.setItem("lumiglot.fake-asr", "1");
   }, prefs);
   await openPlayer(page);
-  // M7b-T7: the model warms up as soon as listening is on screen, before the mic is opened.
-  await expect.poll(() => page.evaluate(() => sessionStorage.getItem("fake-asr-warmed"))).toBe("1");
   await page.getByRole("button", { name: "Start listening" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Listening" })).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.getItem("fake-asr-created"))).toBe("1");
@@ -72,7 +70,6 @@ test("without the model, or when it cannot start, listening still works (envelop
   await page.getByRole("button", { name: "Start listening" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Listening" })).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.getItem("fake-asr-created"))).toBeNull();
-  expect(await page.evaluate(() => sessionStorage.getItem("fake-asr-warmed"))).toBeNull();
   await page.getByRole("button", { name: "Stop listening" }).click();
 
   await page.evaluate(() => {
@@ -86,6 +83,84 @@ test("without the model, or when it cannot start, listening still works (envelop
     page.getByRole("alert").filter({ hasText: "speech model could not start" }),
   ).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: "Listening" })).toBeVisible();
+});
+
+test("opening the player with a downloaded model loads nothing until Start", async ({ page }) => {
+  // iPhone hotfix: the model (66 MB) used to load as soon as the player opened.
+  await page.addInitScript((value) => {
+    localStorage.setItem("lumiglot.mic", value);
+    localStorage.setItem("lumiglot.fake-asr", "1");
+    const spawned = { count: 0 };
+    Object.assign(window, { __workers: spawned });
+    const Native = window.Worker;
+    window.Worker = class extends Native {
+      constructor(url: string | URL, options?: WorkerOptions) {
+        super(url, options);
+        spawned.count += 1;
+      }
+    };
+  }, prefs);
+  await openPlayer(page);
+  await expect(page.getByText("Speech model ready on this device")).toBeVisible();
+  await page.waitForTimeout(1_500);
+  const loaded = await page.evaluate(() => ({
+    warmed: sessionStorage.getItem("fake-asr-warmed"),
+    created: sessionStorage.getItem("fake-asr-created"),
+    workers: (window as unknown as { __workers: { count: number } }).__workers.count,
+    mark: localStorage.getItem("lumiglot.asr-active"),
+  }));
+  expect(loaded).toEqual({ warmed: null, created: null, workers: 0, mark: null });
+  await page.getByRole("button", { name: "Start listening" }).click();
+  await expect
+    .poll(() => page.evaluate(() => sessionStorage.getItem("fake-asr-created")))
+    .toBe("1");
+  expect(await page.evaluate(() => localStorage.getItem("lumiglot.asr-active"))).toBe("session");
+  // A normal reload while listening is a clean end: no crash note afterwards.
+  await page.reload();
+  await openPlayer(page);
+  await expect(page.getByText("Speech model ready on this device")).toBeVisible();
+  await expect(page.getByText(/sound pattern only/)).toHaveCount(0);
+});
+
+test("after a page died with the model in memory: sound only, says so, try again or delete", async ({
+  page,
+}) => {
+  await page.addInitScript((value) => {
+    localStorage.setItem("lumiglot.mic", value);
+    if (!sessionStorage.getItem("crash-seeded")) {
+      localStorage.setItem("lumiglot.fake-asr", "1");
+      localStorage.setItem("lumiglot.asr-active", "session"); // left by a page iOS killed
+      sessionStorage.setItem("crash-seeded", "1");
+    }
+  }, prefs);
+  await openPlayer(page);
+  const note = page.getByRole("alert").filter({ hasText: "listening uses the sound pattern only" });
+  await expect(note).toBeVisible();
+  await page.getByRole("button", { name: "Start listening" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Listening" })).toBeVisible();
+  expect(await page.evaluate(() => sessionStorage.getItem("fake-asr-created"))).toBeNull();
+  await page.getByRole("button", { name: "Stop listening" }).click();
+
+  // Still there on the next visit: one crash must not become a crash on every other visit.
+  await page.reload();
+  await openPlayer(page);
+  await expect(note).toBeVisible();
+  await page.getByRole("button", { name: "Try the speech model again" }).click();
+  await expect(note).toHaveCount(0);
+  await page.getByRole("button", { name: "Start listening" }).click();
+  await expect
+    .poll(() => page.evaluate(() => sessionStorage.getItem("fake-asr-created")))
+    .toBe("1");
+  await page.getByRole("button", { name: "Stop listening" }).click();
+
+  await page.evaluate(() => localStorage.setItem("lumiglot.asr-active", "load"));
+  await page.reload();
+  await openPlayer(page);
+  await expect(note).toBeVisible();
+  await note.getByRole("button", { name: "Delete speech model" }).click();
+  await expect(page.getByRole("button", { name: /Download speech model/ })).toBeVisible();
+  await expect(note).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem("lumiglot.asr-active"))).toBeNull();
 });
 
 test("WebGPU runtime: offered on a device with the CPU-only one, never automatic", async ({

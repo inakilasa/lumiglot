@@ -4,6 +4,8 @@ import { totalBytes } from "./asr-manifest";
 /** Where verified bytes live (Cache Storage in the browser, a Map in tests). */
 export interface ModelCachePort {
   get(key: string): Promise<Uint8Array | undefined>;
+  /** Whether an entry exists, without reading its body (the model is ~66 MB). */
+  has(key: string): Promise<boolean>;
   /** Rejects with a `QuotaExceededError`-like error when storage is full. */
   put(key: string, bytes: Uint8Array): Promise<void>;
   delete(key: string): Promise<boolean>;
@@ -104,7 +106,11 @@ export class ModelStore {
 
   private async verified(file: AsrFile): Promise<Uint8Array | undefined> {
     const bytes = await this.deps.cache.get(this.keyOf(file));
-    if (!bytes) return undefined;
+    return bytes && this.check(file, bytes);
+  }
+
+  /** `bytes` if they match the manifest, else the entry is dropped. */
+  private async check(file: AsrFile, bytes: Uint8Array): Promise<Uint8Array | undefined> {
     if (bytes.length === file.bytes && (await this.deps.sha256(bytes)) === file.sha256) {
       return bytes;
     }
@@ -112,12 +118,15 @@ export class ModelStore {
     return undefined;
   }
 
-  /** Cheap: counts entries of the pinned size without hashing; `read` does the full check. */
+  /**
+   * Cheap: counts present entries without reading them (entries are only stored after
+   * verification; `read` checks again). Reading bodies here cost ~80 MB on every player open.
+   */
   async status(): Promise<ModelStatus> {
     let cachedFiles = 0;
     let missingBytes = 0;
     for (const file of this.files) {
-      if ((await this.deps.cache.get(this.keyOf(file)))?.length === file.bytes) cachedFiles += 1;
+      if (await this.deps.cache.has(this.keyOf(file))) cachedFiles += 1;
       else missingBytes += file.bytes;
     }
     return {
@@ -134,7 +143,7 @@ export class ModelStore {
     if (!file) throw new ModelStoreError("missing", path, `${path}: not in the manifest`);
     const stored = await this.deps.cache.get(this.keyOf(file));
     if (!stored) throw new ModelStoreError("missing", path, `${path}: not downloaded`);
-    const bytes = await this.verified(file);
+    const bytes = await this.check(file, stored); // one read: a second copy would double the peak
     if (!bytes) throw new ModelStoreError("hash", path, `${path}: failed verification, removed`);
     return bytes;
   }

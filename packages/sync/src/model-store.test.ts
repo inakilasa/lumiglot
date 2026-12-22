@@ -15,8 +15,15 @@ const fileFor = (path: string, content: Uint8Array): AsrFile => ({
 class MemoryCache implements ModelCachePort {
   readonly map = new Map<string, Uint8Array>();
   failPut: Error | undefined;
+  /** Bodies handed out: a phone pays ~66 MB of memory for each full read of the model. */
+  bodyReads = 0;
   async get(key: string) {
-    return this.map.get(key);
+    const bytes = this.map.get(key);
+    if (bytes) this.bodyReads += 1;
+    return bytes;
+  }
+  async has(key: string) {
+    return this.map.has(key);
   }
   async put(key: string, bytes: Uint8Array) {
     if (this.failPut) throw this.failPut;
@@ -110,6 +117,28 @@ describe("ModelStore", () => {
     expect(cache.map.has(`${BASE}a.bin`)).toBe(false);
     expect(await codeOf(store.read("a.bin"))).toBe("missing");
     expect((await store.status()).missingBytes).toBe(A.length);
+    // An entry altered in place is reported present until read() checks it (status is cheap).
+    cache.map.set(`${BASE}b.bin`, bytesOf("BETA-file-longer"));
+    expect((await store.status()).missingBytes).toBe(A.length);
+    expect(await codeOf(store.read("b.bin"))).toBe("hash");
+  });
+
+  it("status() never reads a body (iPhone crash, presence of the verified entry only)", async () => {
+    const { store, cache } = setup({ "a.bin": A, "b.bin": B });
+    await store.download();
+    cache.bodyReads = 0;
+    expect((await store.status()).complete).toBe(true);
+    cache.map.delete(`${BASE}b.bin`);
+    expect((await store.status()).missingBytes).toBe(B.length);
+    expect(cache.bodyReads).toBe(0);
+  });
+
+  it("read() reads the body once and still verifies it", async () => {
+    const { store, cache } = setup({ "a.bin": A, "b.bin": B });
+    await store.download();
+    cache.bodyReads = 0;
+    expect(await store.read("a.bin")).toEqual(A);
+    expect(cache.bodyReads).toBe(1);
   });
 
   it("rejects a declared or streamed oversize body and a cross-origin redirect", async () => {

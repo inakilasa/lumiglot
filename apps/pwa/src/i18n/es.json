@@ -219,6 +219,8 @@
   "asr.error.storage": "No hay espacio libre suficiente en este dispositivo para guardar el modelo.",
   "asr.error.unavailable": "El reconocimiento de voz no está disponible en este navegador.",
   "listen.note.asr-failed": "El modelo de voz no pudo arrancar o dejó de funcionar; se sigue solo por el patrón del sonido.",
+  "listen.crash.note": "La última vez esta página parece haberse cerrado mientras el modelo de voz cargaba o funcionaba (puede que al móvil le faltara memoria). Para que la app siga funcionando, la escucha usa solo el patrón del sonido.",
+  "listen.crash.retry": "Probar otra vez el modelo de voz",
   "diag.title": "Diagnóstico de la sincronización",
   "diag.private": "Lo que oye el móvil, en números y solo en este móvil. No se graba ni se envía audio. El informe no lleva audio: contiene números, la hora, la versión de tu navegador y sistema (a menudo el modelo del móvil), los ajustes del micrófono, el idioma de la película, los puntos de la película encontrados, rechazados con Identificar de nuevo o puestos a mano (con lo seguro que estaba el móvil), y las últimas palabras que ha reconocido el móvil en esta búsqueda y hasta dos anteriores (pueden incluir a gente hablando cerca). Solo se copia si pulsas Copiar informe.",
   "diag.empty": "Empieza a escuchar para ver lo que oye el móvil.",

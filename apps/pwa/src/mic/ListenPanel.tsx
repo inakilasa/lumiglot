@@ -5,6 +5,7 @@ import { useAsrModel } from "../asr/useAsrModel";
 import type { Translate } from "../i18n/i18n";
 import { SearchView } from "../search/SearchView";
 import { AsrModelPanel } from "./AsrModelPanel";
+import { CrashNote } from "./CrashNote";
 import { DiagnosticsPanel } from "./DiagnosticsPanel";
 import { loadMicPrefs, type MicPrefs, saveMicPrefs } from "./prefs";
 import { useListening } from "./useListening";
@@ -63,6 +64,7 @@ export function ListenPanel(props: Props) {
   return (
     <section className="listen" aria-labelledby="listen-title">
       <h3 id="listen-title">{t("listen.title")}</h3>
+      <CrashNote model={asr} busy={phase !== "idle"} t={t} />
       {phase !== "idle" ? (
         <>
           <p className="listening-indicator" role="status">

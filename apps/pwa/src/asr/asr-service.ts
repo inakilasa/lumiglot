@@ -3,8 +3,10 @@ import { AsrRuntime } from "./asr-runtime";
 import type { AsrService } from "./asr-types";
 import { localChoiceStore } from "./backend-choice";
 import { cacheStoragePort } from "./cache-storage";
+import { browserCrashGuard } from "./crash-guard";
 import { loadProbeClip } from "./probe-clip";
 import { sha256Hex } from "./sha256";
+import { isAppleMobile, webGpuOptIn } from "./webgpu-policy";
 
 /** Runtime-cached script chunks (service worker), cleared with the model. */
 export const ASR_CODE_CACHE = "lumiglot-asr-code";
@@ -13,8 +15,12 @@ interface GpuNavigator {
   gpu?: { requestAdapter(): Promise<unknown> };
 }
 
-/** A WebGPU adapter exists (the page may still find WebGPU slower: the runtime measures). */
+/**
+ * A WebGPU adapter exists (the page may still find WebGPU slower: the runtime measures).
+ * Always false on iPhone/iPad for now: WebGPU is neither used nor offered there (iOS hotfix).
+ */
 export async function hasWebGpuAdapter(): Promise<boolean> {
+  if (isAppleMobile()) return false;
   try {
     const gpu = (navigator as GpuNavigator).gpu;
     return gpu !== undefined && (await gpu.requestAdapter()) != null;
@@ -30,7 +36,11 @@ const spawnWorker = () =>
     name: "lumiglot-asr",
   });
 
-export function createAsrService(siteBase: string, preferred: OrtBuild): AsrService {
+/**
+ * `preferred`: the ORT build downloaded with the model. Always `plain` (CPU, 14 MB) since the
+ * iPhone hotfix; the WebGPU build comes only from the user's "Try graphics acceleration" tap.
+ */
+export function createAsrService(siteBase: string, preferred: OrtBuild = "plain"): AsrService {
   const plainFetch = (url: string) =>
     fetch(url, { credentials: "omit", referrerPolicy: "no-referrer" });
   const bundle = new AsrBundle(
@@ -43,47 +53,45 @@ export function createAsrService(siteBase: string, preferred: OrtBuild): AsrServ
     siteBase,
     preferred,
   );
+  const optIn = webGpuOptIn();
+  const guard = browserCrashGuard();
   const runtime = new AsrRuntime({
     spawn: spawnWorker,
     installedBuild: () => bundle.installedBuild(),
     hasWebGpuAdapter,
+    webgpuAllowed: () => optIn.asked() && !isAppleMobile(),
     loadClip: () => loadProbeClip(siteBase, { fetch: plainFetch, sha256: sha256Hex }),
     choices: localChoiceStore(),
+    guard,
   });
-  let wanted = 0;
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden")
-      runtime.release(); // phones: free memory at once
-    else if (wanted > 0) runtime.warm();
-  });
+  // Phones: free memory at once. Nothing reloads the model when the page comes back.
+  const releaseIfHidden = () => document.visibilityState === "hidden" && runtime.release();
+  document.addEventListener("visibilitychange", releaseIfHidden);
+  window.addEventListener("pagehide", () => runtime.release());
   return {
     totalBytes: bundle.totalBytes,
     status: () => bundle.status(),
     download: (onProgress, signal) => bundle.download(onProgress, signal),
     async remove() {
       runtime.reset();
+      guard.clear();
+      optIn.forget();
       await bundle.remove();
       await caches.delete(ASR_CODE_CACHE);
     },
-    warm() {
-      wanted += 1;
-      runtime.warm();
-    },
-    release() {
-      wanted = Math.max(0, wanted - 1);
-      if (wanted === 0) runtime.release();
-    },
+    release: () => runtime.release(),
+    previousCrash: () => guard.tripped(),
+    clearCrash: () => guard.clear(),
     async gpuUpgrade() {
-      if (preferred !== "asyncify") return null; // no WebGPU adapter in this browser
+      if (optIn.asked() || !(await hasWebGpuAdapter())) return null;
       const [status, build] = await Promise.all([bundle.status(), bundle.installedBuild()]);
-      return status.complete && build === "plain"
-        ? { bytes: bundle.runtimeBytes("asyncify") }
-        : null;
+      if (!status.complete) return null;
+      return { bytes: build === "asyncify" ? 0 : bundle.runtimeBytes("asyncify") };
     },
     async downloadGpuUpgrade(onProgress, signal) {
       await bundle.switchRuntime("asyncify", onProgress, signal);
+      optIn.ask();
       runtime.runtimeChanged(); // measure WebGPU at an idle moment, never during a session
-      if (wanted > 0) runtime.warm();
     },
     createTranscriber: (hooks) => runtime.createTranscriber(hooks),
   };
@@ -98,7 +106,7 @@ export function getAsrService(): Promise<AsrService> {
       return (await import("./fake-asr")).createFakeAsrService();
     }
     const siteBase = new URL(import.meta.env.BASE_URL, location.href).href;
-    return createAsrService(siteBase, (await hasWebGpuAdapter()) ? "asyncify" : "plain");
+    return createAsrService(siteBase);
   })();
   return service;
 }

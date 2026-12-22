@@ -14,17 +14,20 @@ export const PROBE_CAP_MS = 20_000;
 export interface ChoiceContext {
   installedBuild(): Promise<OrtBuild | undefined>;
   hasWebGpuAdapter(): Promise<boolean>;
+  webgpuAllowed(): boolean;
   loadClip(): Promise<Float32Array | undefined>;
   choices: ChoiceStore;
 }
 
 /**
- * The backend to start on. A device that could use WebGPU but has not measured it yet starts on
- * WASM (`webgpu-untested`): no session ever waits for the measurement, done later when idle.
+ * The backend to start on. WASM unless the user asked for WebGPU (never on iPhone/iPad; a saved
+ * WebGPU choice is ignored otherwise). A device that could use WebGPU but has not measured it yet
+ * starts on WASM (`webgpu-untested`): no session ever waits for the measurement, done when idle.
  */
 export async function initialChoice(ctx: ChoiceContext): Promise<BackendChoice> {
   const build = await ctx.installedBuild();
   if (build !== "asyncify") return { backend: "wasm", why: "no-webgpu-runtime" };
+  if (!ctx.webgpuAllowed()) return { backend: "wasm", why: "webgpu-off" };
   const saved = ctx.choices.load();
   if (saved) return saved;
   if (!(await ctx.hasWebGpuAdapter())) return { backend: "wasm", why: "no-webgpu" };

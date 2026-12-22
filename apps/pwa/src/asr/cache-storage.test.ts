@@ -24,8 +24,11 @@ describe("cacheStoragePort", () => {
     const port = cacheStoragePort(storage);
     await port.put("https://x.test/f", new Uint8Array([1, 2, 3]));
     expect([...((await port.get("https://x.test/f")) ?? [])]).toEqual([1, 2, 3]);
+    expect(await port.has("https://x.test/f")).toBe(true);
+    expect(await port.has("https://x.test/other")).toBe(false);
     expect(await port.delete("https://x.test/f")).toBe(true);
     expect(await port.get("https://x.test/f")).toBeUndefined();
+    expect(await port.has("https://x.test/f")).toBe(false);
     expect(new Set(names)).toEqual(new Set([ASR_CACHE_NAME]));
   });
 });

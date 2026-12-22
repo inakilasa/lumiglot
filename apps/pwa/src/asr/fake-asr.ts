@@ -1,4 +1,5 @@
 import type { AsrService } from "./asr-types";
+import { browserCrashGuard } from "./crash-guard";
 
 const KEY = "lumiglot.fake-asr";
 const TOTAL = 80_000_000;
@@ -20,6 +21,7 @@ function fakeScript(): string[] {
 
 /** E2E only (`VITE_FAKE_ASR=1` builds): fake download and transcriber, no model, no network. */
 export function createFakeAsrService(): AsrService {
+  const guard = browserCrashGuard(); // the real guard: e2e covers it end to end
   return {
     totalBytes: TOTAL,
     async status() {
@@ -35,6 +37,7 @@ export function createFakeAsrService(): AsrService {
       localStorage.setItem(KEY, "1");
     },
     async remove() {
+      guard.clear();
       localStorage.removeItem(KEY);
     },
     async gpuUpgrade() {
@@ -47,8 +50,9 @@ export function createFakeAsrService(): AsrService {
       onProgress(27_000_000, 27_000_000);
       localStorage.setItem(GPU, "done");
     },
-    warm: () => count("fake-asr-warmed"),
     release: () => count("fake-asr-released"),
+    previousCrash: () => guard.tripped(),
+    clearCrash: () => guard.clear(),
     createTranscriber(hooks) {
       if (localStorage.getItem("lumiglot.fake-asr-broken") === "1") {
         queueMicrotask(() => hooks.onUnavailable());
@@ -57,6 +61,7 @@ export function createFakeAsrService(): AsrService {
           dispose: async () => undefined,
         };
       }
+      guard.arm("session");
       count("fake-asr-created");
       hooks.onFacts?.({ "asr.backend": "wasm (fake)", "asr.loadMs": 1 });
       const script = fakeScript();
@@ -68,6 +73,7 @@ export function createFakeAsrService(): AsrService {
           return line ?? "fake transcript";
         },
         async dispose() {
+          guard.disarm();
           sessionStorage.setItem("fake-asr-disposed", "1");
         },
       };

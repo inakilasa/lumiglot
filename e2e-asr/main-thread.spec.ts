@@ -62,9 +62,12 @@ async function report(page: Page): Promise<string> {
 }
 
 test("the main thread keeps drawing while the speech model transcribes", async ({ page }) => {
-  await page.addInitScript(() =>
-    localStorage.setItem("lumiglot.mic", '{"noticeAccepted":true,"batterySaver":false}'),
-  );
+  await page.addInitScript((webgpu) => {
+    localStorage.setItem("lumiglot.mic", '{"noticeAccepted":true,"batterySaver":false}');
+    // Since the iPhone hotfix WebGPU is measured only after the user asked for it, and only at
+    // an idle moment after a session: this run listens on WASM; `asr.backend` says why.
+    if (webgpu) localStorage.setItem("lumiglot.asr-webgpu", "1");
+  }, process.env.ASR_WEBGPU === "1");
   await openPlayer(page, { srt: readFileSync(srt, "utf8") });
   const download = page.getByRole("button", { name: /Download speech model/ });
   const ready = page.getByText("Speech model ready on this device");
@@ -76,12 +79,6 @@ test("the main thread keeps drawing while the speech model transcribes", async (
   await expect(ready).toBeVisible({
     timeout: 120_000,
   });
-  if (process.env.ASR_WEBGPU === "1") {
-    // The warm-up measures WASM and WebGPU once (emulated WebGPU is very slow) and remembers it.
-    const choice = () => page.evaluate(() => localStorage.getItem("lumiglot.asr-backend"));
-    await expect.poll(choice, { timeout: 900_000, intervals: [10_000] }).not.toBeNull();
-    console.log(`backend choice: ${await choice()}`);
-  }
   const frames = await watchFrames(page);
   await page.getByText("Sync diagnostics").click();
   await page.getByRole("button", { name: "Start listening" }).click();
