@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildTextIndex,
   lookupWord,
+  MAX_CUE_CHARS,
   MAX_TRACK_TOKENS,
   MAX_WORD_BITS,
   wordBits,
@@ -73,5 +74,12 @@ describe("buildTextIndex", () => {
       Array.from({ length: 1_000 }, (_, i) => cue(i * 1_000, i * 1_000 + 900, text)),
     );
     expect(crammed.wordOf.length).toBe(MAX_TRACK_TOKENS);
+  });
+
+  it("reads at most MAX_CUE_CHARS of one cue (an untrusted cue may be huge)", () => {
+    const huge = `${"word ".repeat(MAX_CUE_CHARS / 5)}zebra`;
+    const index = buildTextIndex([cue(0, 1_000, huge), cue(2_000, 3_000, "okapi")]);
+    expect(lookupWord(index, "zebra")).toEqual([]);
+    expect(lookupWord(index, "okapi").length).toBe(1);
   });
 });
