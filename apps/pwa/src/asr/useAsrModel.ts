@@ -1,5 +1,6 @@
 import { ModelStoreError } from "@lumiglot/sync";
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { TranscriberHooks } from "./asr-runtime-types";
 import { getAsrService } from "./asr-service";
 import type { AsrService } from "./asr-types";
 
@@ -61,6 +62,8 @@ export function useAsrModel() {
     }
   }, [service]);
 
+  useWarmModel(state.phase === "ready" ? service : null);
+
   const cancel = useCallback(() => downloading.current?.abort(), []);
 
   const remove = useCallback(async () => {
@@ -70,17 +73,30 @@ export function useAsrModel() {
   }, [service]);
 
   const createTranscriber = useCallback(
-    (onLoadError: () => void) =>
-      state.phase === "ready" ? service?.createTranscriber(onLoadError) : undefined,
+    (hooks: TranscriberHooks) =>
+      state.phase === "ready" ? service?.createTranscriber(hooks) : undefined,
     [state.phase, service],
   );
 
   return {
     state,
+    service,
     totalBytes: service?.totalBytes ?? 0,
     download,
     cancel,
     remove,
     createTranscriber,
   };
+}
+
+/**
+ * While listening is on screen with a downloaded model, the model loads in its worker and runs
+ * one dummy window, so the first real window is not slowed by loading (the mic stays closed).
+ */
+function useWarmModel(service: AsrService | null) {
+  useEffect(() => {
+    if (!service) return;
+    service.warm();
+    return () => service.release();
+  }, [service]);
 }

@@ -1,5 +1,5 @@
 import { ASR_MANIFEST, type Transcriber } from "@lumiglot/sync";
-import { ORT_BINARY, ORT_FACTORY } from "./asr-bundle";
+import { ORT_BUILDS, type OrtBuild } from "./asr-bundle";
 
 /** transformers.js, loaded on demand: its chunk is fetched only when listening with ASR starts. */
 export type Runtime = typeof import("@huggingface/transformers");
@@ -18,6 +18,14 @@ export interface WhisperTranscriber extends Transcriber {
   dispose(): Promise<void>;
 }
 
+/** Where the model runs: onnxruntime's CPU WASM, or WebGPU (needs the asyncify build). */
+export type AsrBackend = "wasm" | "webgpu";
+
+export interface RuntimeChoice {
+  readonly backend: AsrBackend;
+  readonly build: OrtBuild;
+}
+
 /**
  * Wires transformers.js to our own files and nothing else (ADR-0004 decision 5):
  * - model files come only from the verifying store, through a custom cache whose `match` re-hashes;
@@ -25,7 +33,12 @@ export interface WhisperTranscriber extends Transcriber {
  * - the WASM binary is handed over as verified bytes, its factory script is loaded by URL from our
  *   origin (`useWasmCache = false`: no `blob:` script, so the CSP needs only `'wasm-unsafe-eval'`).
  */
-async function configure(runtime: Runtime, bundle: VerifiedFiles, siteBase: string): Promise<void> {
+async function configure(
+  runtime: Runtime,
+  bundle: VerifiedFiles,
+  siteBase: string,
+  build: OrtBuild,
+): Promise<void> {
   const { env } = runtime;
   const { repo, revision } = ASR_MANIFEST.model;
   const prefixes = [
@@ -63,11 +76,9 @@ async function configure(runtime: Runtime, bundle: VerifiedFiles, siteBase: stri
   if (!wasm) throw new Error("onnxruntime-web WASM backend missing");
   wasm.numThreads = 1; // GitHub Pages cannot send COOP/COEP, so no SharedArrayBuffer
   wasm.proxy = false; // the proxy worker would need a blob: worker
-  wasm.wasmPaths = {
-    mjs: `${siteBase}asr/ort/${ORT_FACTORY}`,
-    wasm: `${siteBase}asr/ort/${ORT_BINARY}`,
-  };
-  wasm.wasmBinary = await bundle.runtime.read(ORT_BINARY);
+  const { factory, binary } = ORT_BUILDS[build];
+  wasm.wasmPaths = { mjs: `${siteBase}asr/ort/${factory}`, wasm: `${siteBase}asr/ort/${binary}` };
+  wasm.wasmBinary = await bundle.runtime.read(binary);
 }
 
 function textOf(output: unknown): string {
@@ -81,16 +92,23 @@ function textOf(output: unknown): string {
 /** Whisper takes the language of the film; BCP 47 "en-US" → "en". */
 const whisperLanguage = (tag: string): string => (tag.split("-")[0] ?? tag).toLowerCase();
 
-/** `siteBase`: absolute URL of the app root, ending in "/". */
+/**
+ * `siteBase`: absolute URL of the app root, ending in "/". WebGPU only runs on the asyncify build
+ * (the plain one is CPU only); the same 66 MB model files serve both backends.
+ */
 export async function createWhisperTranscriber(
   bundle: VerifiedFiles,
   siteBase: string,
+  choice: RuntimeChoice = { backend: "wasm", build: "plain" },
   loadRuntime: () => Promise<Runtime> = importRuntime,
 ): Promise<WhisperTranscriber> {
+  if (choice.backend === "webgpu" && choice.build !== "asyncify") {
+    throw new Error("WebGPU needs the asyncify onnxruntime build");
+  }
   const runtime = await loadRuntime();
-  await configure(runtime, bundle, siteBase);
+  await configure(runtime, bundle, siteBase, choice.build);
   const asr = await runtime.pipeline("automatic-speech-recognition", ASR_MANIFEST.model.repo, {
-    device: "wasm",
+    device: choice.backend,
     dtype: { encoder_model: "fp32", decoder_model_merged: "q8" },
     revision: ASR_MANIFEST.model.revision,
   });
@@ -107,32 +125,6 @@ export async function createWhisperTranscriber(
     },
     async dispose() {
       await asr.dispose();
-    },
-  };
-}
-
-/**
- * A transcriber that loads the model in the background on first use. Listening starts at once on
- * the envelope; if the model cannot load, each question fails and the engine stops asking
- * (envelope-only fallback). `dispose` frees the model when listening stops.
- */
-export function lazyTranscriber(
-  create: () => Promise<WhisperTranscriber>,
-  onLoadError: () => void = () => undefined,
-): WhisperTranscriber {
-  let loading: Promise<WhisperTranscriber> | undefined;
-  const load = () => {
-    loading ??= create();
-    return loading;
-  };
-  load().catch(onLoadError);
-  return {
-    async transcribe(pcm, language, signal) {
-      return (await load()).transcribe(pcm, language, signal);
-    },
-    async dispose() {
-      const loaded = await loading?.catch(() => undefined);
-      await loaded?.dispose();
     },
   };
 }

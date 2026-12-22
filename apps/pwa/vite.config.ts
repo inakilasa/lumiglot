@@ -6,8 +6,12 @@ import { cspMetaTag } from "./csp.ts";
 import { dropBundledWasm } from "./drop-wasm.ts";
 
 const ASR_CODE_GLOB = "**/transformers*.js";
-/** transformers.js chunk and onnxruntime's factory script (the model and WASM live in Cache Storage). */
-const ASR_CODE_PATH = /\/(?:assets\/transformers[^/]*\.js|asr\/ort\/[^/]+\.mjs)$/;
+/**
+ * transformers.js chunk (loaded by the speech worker), onnxruntime's factory scripts and the
+ * warm-up clip (the model and WASM live in Cache Storage, verified).
+ */
+const ASR_CODE_PATH =
+  /\/(?:assets\/transformers[^/]*\.js|asr\/ort\/[^/]+\.mjs|asr\/probe-en\.pcm)$/;
 
 export default defineConfig({
   base: resolveBase(process.env.PWA_BASE),
@@ -48,6 +52,8 @@ export default defineConfig({
       },
     }),
   ],
+  // The speech worker (src/asr/whisper-worker.ts) is an ES module so it can load transformers.js lazily.
+  worker: { format: "es", plugins: () => [dropBundledWasm()] },
   server: { port: 5173, strictPort: true },
   preview: { port: 4173, strictPort: true },
 });
