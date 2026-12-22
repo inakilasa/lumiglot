@@ -12,9 +12,15 @@ describe("display settings", () => {
       fontScale: 1.5,
       highlight: true,
       previousLine: true,
-      focus: true,
       nativeMode: "auto",
     });
+  });
+
+  it("never turns the black view on from a stored profile", () => {
+    const stored = { ...defaultProfile("es").display, focus: true };
+    const parsed = profileSchema.parse({ ...defaultProfile("es"), display: stored });
+    expect(parsed.display.focus).toBe(true); // old profiles and backups still load
+    expect(displayWithDefaults(parsed.display)).not.toHaveProperty("focus");
   });
 
   it("keeps the size within the slider's range", () => {
@@ -29,7 +35,6 @@ describe("display settings", () => {
       fontScale: 1,
       highlight: false,
       previousLine: false,
-      focus: false,
       nativeMode: "blur" as const,
     };
     expect(displayWithDefaults(display)).toEqual(display);
