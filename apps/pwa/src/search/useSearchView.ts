@@ -14,12 +14,15 @@ export const LOCK_HOLD_MS = 1_700;
 export function useSearchView(cues: readonly Cue[], hasModel: boolean) {
   const [state, dispatch] = useReducer(searchReducer, undefined, () => initialSearchState());
   const token = useRef(0);
+  /** `tee` just reset the state: the phase change it causes must not reset it again. */
+  const justStarted = useRef(false);
   const filmMs = cues.reduce((end, cue) => Math.max(end, cue.endMs), 0);
   const latest = useRef({ filmMs, hasModel });
   latest.current = { filmMs, hasModel };
 
   const tee = useCallback((probe: SyncProbe): SyncProbe => {
     const own = ++token.current;
+    justStarted.current = true;
     dispatch({ type: "start", filmMs: latest.current.filmMs, model: latest.current.hasModel });
     return (event) => {
       probe(event);
@@ -27,12 +30,18 @@ export function useSearchView(cues: readonly Cue[], hasModel: boolean) {
     };
   }, []);
 
-  /** A relocation after a lock starts a fresh search on the same session. */
-  const restart = useCallback(
-    () =>
-      dispatch({ type: "start", filmMs: latest.current.filmMs, model: latest.current.hasModel }),
-    [],
-  );
+  /**
+   * Call on every phase change. A relocation after a lock (same session, no `tee`) starts a
+   * fresh search; the phase change of a session `tee` just started does not, or events that
+   * arrived in between would be wiped.
+   */
+  const settle = useCallback((relocating: boolean) => {
+    const fresh = justStarted.current;
+    justStarted.current = false;
+    if (relocating && !fresh) {
+      dispatch({ type: "start", filmMs: latest.current.filmMs, model: latest.current.hasModel });
+    }
+  }, []);
 
   /** The session ended (stop, manual sync): nothing it reports later is applied. */
   const invalidate = useCallback(() => {
@@ -40,7 +49,7 @@ export function useSearchView(cues: readonly Cue[], hasModel: boolean) {
   }, []);
 
   const lockHeld = useLockHold(state.status === "locked");
-  return { state, tee, restart, invalidate, lockHeld };
+  return { state, tee, settle, invalidate, lockHeld };
 }
 
 /** True from the lock for `LOCK_HOLD_MS`: the view lingers while the subtitles already run. */

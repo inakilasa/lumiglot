@@ -59,6 +59,26 @@ async function setup(page: Page, model: boolean) {
   await openPlayer(page, { srt });
 }
 
+/** Visible text outside the search view and the subtitle stage (must be none in the black view). */
+const strayText = (page: Page) =>
+  page.evaluate(() => {
+    const visible = (el: Element) => {
+      for (let node: Element | null = el; node; node = node.parentElement) {
+        const style = getComputedStyle(node);
+        if (style.visibility !== "visible" || style.clipPath !== "none") return false;
+      }
+      const box = el.getBoundingClientRect();
+      return box.width > 2 && box.height > 2;
+    };
+    return [...document.querySelectorAll("#root *")]
+      .filter((el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent?.trim()))
+      .filter((el) => visible(el) && !el.closest(".search-view, .stage, [aria-hidden=true]"))
+      .map((el) => el.textContent?.trim().slice(0, 40));
+  });
+
+const noSideScroll = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth);
+
 async function shot(page: Page, name: string) {
   if (!shots) return;
   mkdirSync(shots, { recursive: true });
@@ -86,12 +106,21 @@ test("search: words and places appear, it locks, subtitles follow; identify agai
   await shot(page, "360-normal-locked");
   await expect(page.locator(".current-line")).not.toBeEmpty();
   await expect(view).toBeHidden({ timeout: 5_000 });
+  expect(await noSideScroll(page)).toBe(true); // 360 px: the top nav wraps, the page does not scroll sideways
+
+  // Black view while following: only subtitles + glossary are rendered.
+  await page.getByRole("button", { name: "Black view (hide the controls)" }).click();
+  await expect(page.locator("html[data-focus=hidden]")).toBeAttached({ timeout: 12_000 });
+  expect(await strayText(page)).toEqual([]);
+  await page.locator(".player").click({ position: { x: 2, y: 2 } });
 
   await page.getByRole("button", { name: "Identify again" }).click();
   await expect(view).toBeVisible();
   await expect(page.locator(".stage")).toBeHidden();
   await expect(page.locator(".search-word").first()).toBeVisible({ timeout: 60_000 });
-  await page.getByRole("button", { name: "Black view (hide the controls)" }).click();
+  // Still in the black view: the controls hide again by themselves.
+  await expect(page.locator("html[data-focus=hidden]")).toBeAttached({ timeout: 12_000 });
+  expect(await strayText(page)).toEqual([]);
   await shot(page, "360-black-searching");
   await page.setViewportSize({ width: 1024, height: 800 });
   await shot(page, "1024-black-searching");

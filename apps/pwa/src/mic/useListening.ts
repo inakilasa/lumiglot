@@ -64,13 +64,13 @@ export function useListening(options: Options) {
   }, [search.invalidate, session.stop]);
   const canIdentify = phase === "following" || phase === "film-paused" || retry !== null;
   const searching = phase === "locating" || phase === "searching";
-  const { restart } = search;
+  const { settle } = search;
   const before = useRef(phase);
   useEffect(() => {
     const was = before.current;
     before.current = phase;
-    if (searching && (was === "following" || was === "film-paused")) restart();
-  }, [phase, searching, restart]);
+    settle(searching && (was === "following" || was === "film-paused"));
+  }, [phase, searching, settle]);
   const notFound =
     search.state.status === "not-found" && (note === "not-found" || note === "search-not-found");
   const searchVisible = searching || search.lockHeld || notFound;
