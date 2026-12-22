@@ -7,7 +7,7 @@ import {
   type Selection,
   trackDifficulty,
 } from "@lumiglot/nlp";
-import { useCallback, useMemo } from "react";
+import { type ReactNode, useCallback, useMemo } from "react";
 import { studyDb } from "../data/db";
 import type { ProfilePatch } from "../data/profile";
 import type { Translate } from "../i18n/i18n";
@@ -21,6 +21,7 @@ import { nativeByCue } from "./nativeLines";
 import { SubtitleView } from "./SubtitleView";
 import { SyncControls } from "./SyncControls";
 import type { PlayerClock } from "./useClock";
+import { useFocusControls } from "./useFocusControls";
 import { useFrequencyList } from "./useFrequencyList";
 import { useWakeLock } from "./useWakeLock";
 
@@ -67,16 +68,29 @@ export function PlayerScreen({
       timestampMs: cue.startMs,
     });
   };
+  const { hidden, reveal, hide } = useFocusControls(display.focus);
   const seconds = Math.floor(clock.timeMs / 1000);
 
   return (
-    <section className="player" aria-labelledby="player-title">
-      <h2 id="player-title">{track.title ?? t("player.title")}</h2>
-      <p className="clock">
-        <span className="visually-hidden">{t("player.time")}: </span>
-        <time dateTime={`PT${seconds}S`}>{formatClock(clock.timeMs)}</time>
-      </p>
-      {difficulty && <DifficultyBadge difficulty={difficulty} t={t} />}
+    // biome-ignore lint/a11y/noStaticElementInteractions: tapping empty space is a pointer shortcut; the controls are always reachable by keyboard and screen reader.
+    <section
+      className={display.focus ? "player focus" : "player"}
+      aria-labelledby="player-title"
+      onClick={(event) => {
+        if (display.focus && !isInteractive(event.target)) reveal();
+      }}
+      onKeyDown={(event) => {
+        if (display.focus && event.key === "Escape") hide();
+      }}
+    >
+      <FocusControls enabled={display.focus} hidden={hidden} reveal={reveal}>
+        <h2 id="player-title">{track.title ?? t("player.title")}</h2>
+        <p className="clock">
+          <span className="visually-hidden">{t("player.time")}: </span>
+          <time dateTime={`PT${seconds}S`}>{formatClock(clock.timeMs)}</time>
+        </p>
+        {difficulty && <DifficultyBadge difficulty={difficulty} t={t} />}
+      </FocusControls>
       <SubtitleView
         key={track.id}
         cues={track.cues}
@@ -103,45 +117,86 @@ export function PlayerScreen({
         isHard={frequency && display.highlight ? isHard : undefined}
         t={t}
       />
-      {frequency && display.highlight && (
-        <LevelPicker level={level} onChange={(cefr) => onProfile({ cefr })} t={t} />
-      )}
-      <DisplayPrefs
-        display={profile.display}
-        canHighlight={frequency !== null}
-        hasNative={nativeLines.size > 0}
-        onChange={(changed) => onProfile({ display: changed })}
-        t={t}
-      />
-      <div className="actions">
-        <button
-          type="button"
-          aria-label={t("player.subsLater")}
-          title={t("player.subsLater")}
-          onClick={() => clock.nudge(-NUDGE_MS)}
-        >
-          {t("player.earlier")}
-        </button>
-        <button type="button" className="primary" onClick={clock.toggle}>
-          {t(clock.running ? "player.pause" : "player.play")}
-        </button>
-        <button
-          type="button"
-          aria-label={t("player.subsEarlier")}
-          title={t("player.subsEarlier")}
-          onClick={() => clock.nudge(NUDGE_MS)}
-        >
-          {t("player.later")}
-        </button>
-      </div>
-      <ListenPanel cues={track.cues} language={track.lang} onClock={clock.follow} t={t} />
-      <SyncControls
-        cues={track.cues}
-        timeMs={clock.timeMs}
-        t={t}
-        onSync={clock.syncTo}
-        onSeek={clock.seek}
-      />
+      <FocusControls enabled={display.focus} hidden={hidden} reveal={reveal}>
+        {frequency && display.highlight && (
+          <LevelPicker level={level} onChange={(cefr) => onProfile({ cefr })} t={t} />
+        )}
+        <DisplayPrefs
+          display={profile.display}
+          canHighlight={frequency !== null}
+          hasNative={nativeLines.size > 0}
+          onChange={(changed) => onProfile({ display: changed })}
+          t={t}
+        />
+        <div className="actions">
+          <button
+            type="button"
+            aria-label={t("player.subsLater")}
+            title={t("player.subsLater")}
+            onClick={() => clock.nudge(-NUDGE_MS)}
+          >
+            {t("player.earlier")}
+          </button>
+          <button type="button" className="primary" onClick={clock.toggle}>
+            {t(clock.running ? "player.pause" : "player.play")}
+          </button>
+          <button
+            type="button"
+            aria-label={t("player.subsEarlier")}
+            title={t("player.subsEarlier")}
+            onClick={() => clock.nudge(NUDGE_MS)}
+          >
+            {t("player.later")}
+          </button>
+        </div>
+        <ListenPanel cues={track.cues} language={track.lang} onClock={clock.follow} t={t} />
+        <SyncControls
+          cues={track.cues}
+          timeMs={clock.timeMs}
+          t={t}
+          onSync={clock.syncTo}
+          onSeek={clock.seek}
+        />
+        {display.focus && (
+          <button type="button" onClick={hide}>
+            {t("player.hideControls")}
+          </button>
+        )}
+      </FocusControls>
     </section>
+  );
+}
+
+/** Taps on these keep their own meaning; anything else counts as "empty area". */
+function isInteractive(target: EventTarget): boolean {
+  return (
+    target instanceof Element &&
+    target.closest("button, a, input, select, summary, label, details, .controls, .word-panel") !==
+      null
+  );
+}
+
+/** Controls group: visually hidden in focus view, revealed by focus or interaction. */
+function FocusControls({
+  enabled,
+  hidden,
+  reveal,
+  children,
+}: {
+  enabled: boolean;
+  hidden: boolean;
+  reveal: () => void;
+  children: ReactNode;
+}) {
+  return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: capture handlers only extend the auto-hide timer; the controls inside are the real widgets.
+    <div
+      className={hidden ? "controls controls-hidden" : "controls"}
+      onFocusCapture={() => enabled && reveal()}
+      onPointerDownCapture={() => enabled && !hidden && reveal()}
+      onKeyDownCapture={() => enabled && !hidden && reveal()}
+    >
+      {children}
+    </div>
   );
 }

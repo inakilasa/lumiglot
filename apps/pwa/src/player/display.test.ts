@@ -12,6 +12,7 @@ describe("display settings", () => {
       fontScale: 1.5,
       highlight: true,
       previousLine: true,
+      focus: true,
       nativeMode: "auto",
     });
   });
@@ -28,6 +29,7 @@ describe("display settings", () => {
       fontScale: 1,
       highlight: false,
       previousLine: false,
+      focus: false,
       nativeMode: "blur" as const,
     };
     expect(displayWithDefaults(display)).toEqual(display);

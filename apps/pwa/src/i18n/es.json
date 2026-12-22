@@ -150,6 +150,8 @@
   "native.reveal": "Mostrar traducción",
   "native.hide": "Ocultar traducción",
   "display.previousLine": "Mostrar la línea anterior",
+  "display.focus": "Vista de enfoque (pantalla negra, controles ocultos)",
+  "player.hideControls": "Ocultar controles",
   "nav.placement": "Test de nivel",
   "placement.title": "Test de nivel",
   "placement.intro": "Unas 40 palabras en inglés, tres minutos. Di si conoces cada una; algunas están inventadas para que el resultado sea fiable. Tus respuestas se quedan en este dispositivo.",

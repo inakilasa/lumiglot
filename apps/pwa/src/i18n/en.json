@@ -150,6 +150,8 @@
   "native.reveal": "Show translation",
   "native.hide": "Hide translation",
   "display.previousLine": "Show the previous line",
+  "display.focus": "Focus view (black screen, controls hidden)",
+  "player.hideControls": "Hide controls",
   "nav.placement": "Level test",
   "placement.title": "Level test",
   "placement.intro": "About 40 English words, three minutes. Say whether you know each one; a few are made up to keep the result honest. Your answers stay on this device.",
