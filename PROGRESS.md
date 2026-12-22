@@ -12,6 +12,7 @@
 - Bench found a pre-existing wrong lock (music bed 1:06:26, margin 0.069, scene 25 min away): `it.fails` in `sync-engine-reject.test.ts`. Candidate cause, not fixed.
 
 ## Blockers (needs human)
+- MILESTONE_DONE: M7b (maintainer review before M8)
 
 ## Decisions taken (link ADR)
 - ADR-0001 stack
