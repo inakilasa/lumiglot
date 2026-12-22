@@ -58,6 +58,7 @@
 ## M7b · Watch view from real use — 2026-12-22
 - Maintainer feedback after watching with the phone next to the TV: manual jump to the minute works, listening did not lock.
 - Glossary strip under the subtitles: the last two highlighted (above-level) words with their offline gloss, kept after the line goes, oldest out first.
-- Focus view: pure black, only subtitles + glossary; tap a word for details, tap empty space to show the controls for a while; remembered per profile.
+- Focus view: pure black, only subtitles + glossary; tap a word for details, tap empty space to show the controls for a while. Manual on/off, never on by itself (T4).
 - On-device sync diagnostics (mic level, speech %, envelope margins, ASR reasons, findings) + plain-text "copy report"; no audio stored or sent.
-- No sync fix yet: harsher synthetic benches still lock 8–10/10, so the real-world cause awaits the maintainer's report (hypotheses in PR #80).
+- "Identify again" (T5): rejects a wrong lock, holds the subtitles until a new lock over the whole film; the rejected position needs stronger evidence; the report keeps every lock and rejection.
+- Wrong locks in real use are not fixed yet: one bench case is known (music bed, margin 0.069, 25 min off, kept as an expected-fail test); the maintainer's report is pending (hypotheses in PRs #80 and #84).
