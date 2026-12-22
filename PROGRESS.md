@@ -2,13 +2,13 @@
 
 ## Current
 - Milestone: M7 (M0–M6 done except human tasks M3-T8, M5-T7)
-- Next task: M7b-T1 (glossary strip). Maintainer feedback 2026-12-22: listening auto-sync did not lock in real use (manual jump works) → M7b-T3.
-- Branch: m7/t3-word-panel-dictionary
+- Next task: M7b-T2 (focus view). Maintainer feedback 2026-12-22: listening auto-sync did not lock in real use (manual jump works) → M7b-T3.
+- Branch: m7b/t1-glossary-strip
 
 ## Last session (max 5 bullets)
-- M7-T3: word panel shows dictionary entries (lemma via the English pack, POS + Spanish glosses + English definition, known MWEs of the line containing a selected word, "not found" state, visible CC BY-SA attribution with links). Lazy-loaded on first tap, offline (e2e checks cache + offline tap).
-- New: `apps/pwa/src/dictionary/{entries,useDictionary}.ts`, `player/DictionaryEntries.tsx`; strings in en/es.json.
-- Deviation: non-Spanish native languages get a notice plus the Spanish glosses (no other language data yet); no English-only fallback.
+- M7b-T1: glossary strip under the subtitles: last 2 highlighted words/expressions with offline gloss, kept after their line goes, oldest out first, reset when level/highlight changes.
+- New: `packages/nlp/src/glossary.ts` (+tests: glossaryItems, pushGlossary, shortGloss), `player/GlossaryStrip.tsx`; strings glossary.* in en/es.
+- Not done: gloss is Spanish only (same as word panel); no native-language notice in the strip.
 
 ## Blockers (needs human)
 

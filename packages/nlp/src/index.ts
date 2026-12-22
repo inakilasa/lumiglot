@@ -26,6 +26,13 @@ export {
   wordRank,
 } from "./frequency";
 export {
+  GLOSSARY_SIZE,
+  type GlossaryItem,
+  glossaryItems,
+  pushGlossary,
+  shortGloss,
+} from "./glossary";
+export {
   applyEvidence,
   EXPOSURE_CAP,
   isLikelyUnknown,

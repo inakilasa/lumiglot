@@ -522,3 +522,21 @@ button.primary {
   color: var(--muted);
   font-style: italic;
 }
+
+.glossary {
+  min-height: 4.5rem;
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-top: 1px solid currentColor;
+}
+
+.glossary ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.glossary-empty {
+  margin: 0;
+  opacity: 0.6;
+}

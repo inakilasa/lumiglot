@@ -15,6 +15,7 @@ import { ListenPanel } from "../mic/ListenPanel";
 import { saveItem } from "../saved/store";
 import { DifficultyBadge } from "./DifficultyBadge";
 import { DisplayPrefs, displayWithDefaults } from "./DisplayPrefs";
+import { GlossaryStrip } from "./GlossaryStrip";
 import { LevelPicker } from "./LevelPicker";
 import { nativeByCue } from "./nativeLines";
 import { SubtitleView } from "./SubtitleView";
@@ -92,6 +93,15 @@ export function PlayerScreen({
         pack={pack}
         learnerLang={profile.nativeLang}
         onSave={save}
+      />
+      <GlossaryStrip
+        key={`glossary-${track.id}`}
+        cues={track.cues}
+        lang={track.lang}
+        timeMs={clock.timeMs}
+        pack={pack}
+        isHard={frequency && display.highlight ? isHard : undefined}
+        t={t}
       />
       {frequency && display.highlight && (
         <LevelPicker level={level} onChange={(cefr) => onProfile({ cefr })} t={t} />

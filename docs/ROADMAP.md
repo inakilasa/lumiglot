@@ -150,7 +150,7 @@ Replaces the LLM layer for v1 (maintainer decision 2026-12-21): tapping a word s
 
 ## M7b · Watch view from real use (maintainer feedback 2026-12-22)
 Before the extension: make the phone view work the way it is actually used next to the TV.
-- [ ] M7b-T1 · Glossary strip: last two highlighted words, translated · M · sonnet · M7
+- [x] M7b-T1 · Glossary strip: last two highlighted words, translated · M · sonnet · M7
   Two areas in the player: subtitles, and below them a glossary strip. Every word highlighted as above the learner's level (the underlined ones) gets its dictionary gloss in the strip automatically, no tap needed. The strip keeps the two most recent highlighted words (word + short gloss) and they stay visible after their line has gone, until newer highlighted words replace them (oldest out first). Pure, tested logic (which words enter, order, de-duplication, phrases/MWEs count as one item, words without a gloss skipped) in packages; UI thin. Text only.
 - [ ] M7b-T2 · Focus view: pure black, nothing but subtitles + glossary · S · sonnet · T1
   Player background #000 (true black for OLED), no chrome: clock, sync buttons, level and display controls are hidden. Tapping a word opens its detail panel (as today); tapping an empty area shows the controls for a few seconds (or until closed), then they hide again. Keep a11y: controls reachable by keyboard/screen reader, visible focus. Remembered per profile.
