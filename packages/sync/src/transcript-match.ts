@@ -39,9 +39,11 @@ export interface TranscriptMatch {
   margin: number;
   /** One entry per candidate, in the order given. */
   scores: CandidateScore[];
+  /** Different words heard (what `minWords` is compared with). */
+  distinctWords: number;
 }
 
-const DEFAULTS: Omit<TranscriptMatchOptions, "windowMs"> = {
+export const DEFAULT_MATCH_OPTIONS: Omit<TranscriptMatchOptions, "windowMs"> = {
   slackMs: 2000,
   minWords: 3,
   minScore: 0.5,
@@ -139,7 +141,7 @@ export function matchTranscript(
   candidates: readonly number[],
   options: Partial<TranscriptMatchOptions> & Pick<TranscriptMatchOptions, "windowMs">,
 ): TranscriptMatch {
-  const opts = { ...DEFAULTS, ...options };
+  const opts = { ...DEFAULT_MATCH_OPTIONS, ...options };
   if (!(opts.windowMs > 0)) throw new RangeError("matchTranscript: windowMs must be > 0");
   const heard = transcriptWords(transcript);
   const scores = candidates.map((mediaStartMs) => {
@@ -153,12 +155,14 @@ export function matchTranscript(
   const [best, second] = [...scores].sort((a, b) => b.score - a.score);
   if (!best) throw new RangeError("matchTranscript: no candidates");
   const margin = best.score - (second?.score ?? 0);
+  const distinctWords = new Set(heard).size;
   const confident =
-    new Set(heard).size >= opts.minWords && best.score >= opts.minScore && margin >= opts.minMargin;
+    distinctWords >= opts.minWords && best.score >= opts.minScore && margin >= opts.minMargin;
   return {
     mediaStartMs: confident ? best.mediaStartMs : null,
     score: best.score,
     margin,
     scores,
+    distinctWords,
   };
 }

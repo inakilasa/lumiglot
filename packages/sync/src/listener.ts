@@ -1,5 +1,5 @@
 import type { Cue } from "@lumiglot/core";
-import { envelopeCandidates } from "./align";
+import { type EnvelopeCandidates, envelopeCandidates } from "./align";
 import {
   type AsrQuestion,
   asrStarts,
@@ -7,6 +7,7 @@ import {
   type PeakSnapshot,
   persistentPeaks,
 } from "./asr-confirm";
+import type { ProbeCheckpoint, SyncProbe } from "./engine-types";
 import {
   alignWindowMs,
   DEFAULT_LOCK_POLICY,
@@ -15,6 +16,7 @@ import {
   type LockPolicyOptions,
   nextCheckpointMs,
 } from "./lock-policy";
+import { emit, LevelMeter } from "./probe";
 import { TailBuffer } from "./tail-buffer";
 import { DEFAULT_VAD_OPTIONS, SpeechDetector, smoothActivity } from "./vad";
 
@@ -29,6 +31,8 @@ export interface ListenerSetup {
   policy: Partial<LockPolicyOptions>;
   /** Longest ASR window: how much PCM to keep. */
   maxAsrMs: number;
+  /** Diagnostics observer (levels and checkpoints). */
+  probe?: SyncProbe;
 }
 
 /** What a checkpoint found: an envelope lock, or a question for ASR (ambiguous peaks). */
@@ -52,6 +56,7 @@ export class Listener {
   private readonly pcm: TailBuffer;
   private readonly policy: LockPolicyOptions;
   private readonly frameSamples: number;
+  private readonly meter: LevelMeter | undefined;
   private samples = 0;
   private nextCheckMs: number;
   private previousPeaks: PeakSnapshot | undefined;
@@ -64,6 +69,7 @@ export class Listener {
     const windowMs = alignWindowMs(Number.MAX_SAFE_INTEGER, this.policy);
     this.frames = new TailBuffer(Math.ceil(windowMs / FRAME_MS) + 1);
     this.pcm = new TailBuffer(this.toSamples(setup.maxAsrMs) + this.frameSamples);
+    this.meter = setup.probe ? new LevelMeter(setup.sampleRate) : undefined;
   }
 
   /** Audio heard so far (ms), including a partial VAD frame. */
@@ -79,7 +85,10 @@ export class Listener {
   push(chunk: Float32Array): void {
     this.samples += chunk.length;
     this.pcm.push(chunk);
-    this.frames.push(this.vad.push(chunk));
+    const frames = this.vad.push(chunk);
+    this.frames.push(frames);
+    const reading = this.meter?.push(chunk, frames, this.heardMs);
+    if (reading) emit(this.setup.probe, reading);
   }
 
   /** Runs the lock policy when a checkpoint was reached; undefined = keep listening. */
@@ -99,6 +108,8 @@ export class Listener {
       },
     );
     const decision = decideLock(heard, found, this.policy);
+    if (this.setup.probe)
+      emit(this.setup.probe, this.describe(heard, windowFrames, found, decision));
     const peaks = {
       heardMs: heard,
       endsMs: (found?.candidates ?? []).map((c) => c.mediaStartMs + alignedMs),
@@ -135,6 +146,30 @@ export class Listener {
       checkpoint.persistentEnds.some((end) => Math.abs(start + windowMs - end) < 1),
     );
     return { pcm, windowMs, starts, persistent, heardMs: this.frameEndMs, decoys };
+  }
+
+  private describe(
+    heardMs: number,
+    windowFrames: number,
+    found: EnvelopeCandidates | undefined,
+    decision: LockDecision,
+  ): ProbeCheckpoint {
+    const window = this.frames.tail(windowFrames);
+    const speech = window.reduce((n, p) => (p > 0.5 ? n + 1 : n), 0);
+    const alignedMs = windowFrames * FRAME_MS;
+    return {
+      kind: "checkpoint",
+      heardMs,
+      windowMs: alignedMs,
+      speechShare: window.length ? speech / window.length : 0,
+      candidates: (found?.candidates ?? []).map((c) => ({
+        mediaEndMs: c.mediaStartMs + alignedMs,
+        score: c.score,
+      })),
+      margin: found ? found.margin : null,
+      minMargin: this.policy.minMargin,
+      decision: decision.kind,
+    };
   }
 
   private toSamples(ms: number): number {

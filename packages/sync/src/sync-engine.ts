@@ -8,6 +8,7 @@ import {
   transcribeCapped,
 } from "./asr-confirm";
 import {
+  type AsrSkip,
   DEFAULT_LOCATE_OPTIONS,
   ENGINE_SAMPLE_RATE,
   type LocateOptions,
@@ -17,9 +18,11 @@ import {
 import { startFollow } from "./follow-run";
 import type { FollowOptions, FollowSession } from "./follow-types";
 import { type Checkpoint, Listener } from "./listener";
+import { emit, PROBE_TEXT_CHARS } from "./probe";
+import { chunkEvent, type StopEvent, stopEvents } from "./run-events";
 
-type Resolved = Required<Omit<LocateOptions, "signal" | "policy" | "match">> &
-  Pick<LocateOptions, "signal" | "policy" | "match">;
+type Optional = "signal" | "policy" | "match" | "probe";
+type Resolved = Required<Omit<LocateOptions, Optional>> & Pick<LocateOptions, Optional>;
 
 type AsrOutcome = { text: string } | { error: unknown };
 
@@ -28,7 +31,6 @@ interface PendingAsr {
   outcome: Promise<AsrOutcome>;
 }
 
-type StopEvent = { kind: "abort" } | { kind: "budget" };
 type RunEvent =
   | { kind: "chunk"; chunk: IteratorResult<Float32Array> }
   | { kind: "asr"; outcome: AsrOutcome; question: AsrQuestion }
@@ -115,6 +117,7 @@ class LocateRun {
       searchToMs: o.searchToMs,
       policy: o.policy ?? {},
       maxAsrMs: Math.max(...o.asrWindowsMs),
+      ...(o.probe ? { probe: o.probe } : {}),
     });
   }
 
@@ -184,14 +187,36 @@ class LocateRun {
   /** Starts a transcription unless one is running or the transcriber keeps failing. */
   private ask(checkpoint: Extract<Checkpoint, { kind: "confirm" }>): void {
     const transcriber = this.ports.transcriber;
-    if (!transcriber || this.pending || this.errorsInRow >= this.o.maxAsrErrors) return;
+    const skip = this.skipReason();
+    if (!transcriber || skip) {
+      this.skipped(skip ?? "no-model");
+      return;
+    }
     const windows = this.o.asrWindowsMs;
     const asrMs = windows[Math.min(this.asrCalls, windows.length - 1)] ?? 0;
     const question = this.listener.question(checkpoint, asrMs);
-    if (question.windowMs < MIN_ASR_MS) return;
+    if (question.windowMs < MIN_ASR_MS) {
+      this.skipped("short-window");
+      return;
+    }
     this.asrCalls++;
+    emit(this.o.probe, {
+      kind: "asr-start",
+      heardMs: question.heardMs,
+      windowMs: question.windowMs,
+    });
     const outcome = transcribeCapped(transcriber, question.pcm, this.o.language, this.stop.signal);
     this.pending = { question, outcome };
+  }
+
+  private skipReason(): AsrSkip | undefined {
+    if (!this.ports.transcriber) return "no-model";
+    if (this.pending) return "busy";
+    return this.errorsInRow >= this.o.maxAsrErrors ? "failing" : undefined;
+  }
+
+  private skipped(why: AsrSkip): void {
+    emit(this.o.probe, { kind: "asr-skipped", heardMs: this.listener.heardMs, why });
   }
 
   private onAsr(outcome: AsrOutcome, question: AsrQuestion): LocateResult | undefined {
@@ -199,15 +224,39 @@ class LocateRun {
     if ("error" in outcome) {
       this.asrErrors++;
       this.errorsInRow++;
+      const message = String(outcome.error).replace(/\s+/g, " ").slice(0, PROBE_TEXT_CHARS);
+      emit(this.o.probe, { kind: "asr-error", heardMs: question.heardMs, message });
       return undefined;
     }
     this.errorsInRow = 0;
     const answer = answerAsr(question, outcome.text, this.cues, this.o.match);
-    if (answer.mediaEndMs === null) return undefined; // abstain ≠ mismatch: keep listening
-    const pick = { mediaEndMs: answer.mediaEndMs, heardMs: question.heardMs, score: answer.score };
-    const { lock, pending } = corroborate(pick, this.weakPick, this.o.strongAsrScore);
-    this.weakPick = pending;
-    if (!lock) return undefined;
+    let lock = false;
+    if (answer.mediaEndMs !== null) {
+      // abstain ≠ mismatch: keep listening
+      const pick = {
+        mediaEndMs: answer.mediaEndMs,
+        heardMs: question.heardMs,
+        score: answer.score,
+      };
+      const corroborated = corroborate(pick, this.weakPick, this.o.strongAsrScore);
+      this.weakPick = corroborated.pending;
+      lock = corroborated.lock;
+    }
+    const { score, margin, reason, words } = answer;
+    const snippet = outcome.text.replace(/\s+/g, " ").trim().slice(0, PROBE_TEXT_CHARS);
+    const { heardMs, windowMs } = question;
+    emit(this.o.probe, {
+      kind: "asr",
+      heardMs,
+      windowMs,
+      snippet,
+      words,
+      score,
+      margin,
+      reason,
+      locked: lock,
+    });
+    if (!lock || answer.mediaEndMs === null) return undefined;
     return this.locked(answer.mediaEndMs, question.heardMs, "asr", answer.score, answer.margin);
   }
 
@@ -221,11 +270,22 @@ class LocateRun {
   ): LocateResult {
     const heardMs = this.listener.heardMs;
     const mediaTimeMs = mediaEndMs + (heardMs - atHeardMs);
-    return { kind: "locked", mediaTimeMs, via, confidence: { score, margin }, ...this.stats() };
+    return this.report({
+      kind: "locked",
+      mediaTimeMs,
+      via,
+      confidence: { score, margin },
+      ...this.stats(),
+    });
   }
 
   private undecided(reason: "ended" | "budget"): LocateResult {
-    return { kind: "undecided", reason, ...this.stats() };
+    return this.report({ kind: "undecided", reason, ...this.stats() });
+  }
+
+  private report(result: LocateResult): LocateResult {
+    emit(this.o.probe, { kind: "result", result });
+    return result;
   }
 
   private stats() {
@@ -235,30 +295,4 @@ class LocateRun {
       asrErrors: this.asrErrors,
     };
   }
-}
-
-function chunkEvent(next: Promise<IteratorResult<Float32Array>>): Promise<RunEvent> {
-  return next.then((chunk) => ({ kind: "chunk", chunk }));
-}
-
-/**
- * Settles (never rejects) when `signal` aborts or the wall-clock budget runs out, even if no
- * audio arrives (a stalled mic, a hung transcriber). `dispose` clears the timer and listener.
- */
-function stopEvents(
-  signal: AbortSignal | undefined,
-  budgetMs: number,
-): { event: Promise<StopEvent>; dispose: () => void } {
-  let onAbort: () => void = () => undefined;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const event = new Promise<StopEvent>((resolve) => {
-    onAbort = () => resolve({ kind: "abort" });
-    signal?.addEventListener("abort", onAbort, { once: true });
-    timer = setTimeout(() => resolve({ kind: "budget" }), budgetMs);
-  });
-  const dispose = () => {
-    clearTimeout(timer);
-    signal?.removeEventListener("abort", onAbort);
-  };
-  return { event, dispose };
 }

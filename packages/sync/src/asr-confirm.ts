@@ -1,7 +1,12 @@
 import type { Cue } from "@lumiglot/core";
 import type { EnvelopeCandidate } from "./align";
-import type { Transcriber } from "./engine-types";
-import { matchTranscript, type TranscriptMatchOptions } from "./transcript-match";
+import type { AsrReason, Transcriber } from "./engine-types";
+import {
+  DEFAULT_MATCH_OPTIONS,
+  matchTranscript,
+  type TranscriptMatch,
+  type TranscriptMatchOptions,
+} from "./transcript-match";
 
 /** A window of heard audio sent to ASR, with the envelope's guesses for where it sits. */
 export interface AsrQuestion {
@@ -85,6 +90,9 @@ export interface AsrAnswer {
   mediaEndMs: number | null;
   score: number;
   margin: number;
+  reason: AsrReason;
+  /** Different words heard in the transcript. */
+  words: number;
 }
 
 /**
@@ -108,7 +116,23 @@ export function answerAsr(
     mediaEndMs: chosen ? start + question.windowMs : null,
     score: match.score,
     margin: match.margin,
+    reason: chosen ? "chosen" : abstainReason(question, match, options),
+    words: match.distinctWords,
   };
+}
+
+function abstainReason(
+  question: AsrQuestion,
+  match: TranscriptMatch,
+  options: Partial<TranscriptMatchOptions>,
+): Exclude<AsrReason, "chosen"> {
+  const o = { ...DEFAULT_MATCH_OPTIONS, ...options };
+  const start = match.mediaStartMs;
+  if (start === null) {
+    if (match.distinctWords < o.minWords) return "few-words";
+    return match.score < o.minScore ? "low-score" : "low-margin";
+  }
+  return question.decoys.some((d) => Math.abs(d - start) < 1) ? "decoy" : "not-persistent";
 }
 
 /** A transcript match at least this good locks at once; weaker ones must repeat. */

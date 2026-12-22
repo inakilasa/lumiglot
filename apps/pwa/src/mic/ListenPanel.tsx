@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useAsrModel } from "../asr/useAsrModel";
 import type { Translate } from "../i18n/i18n";
 import { AsrModelPanel } from "./AsrModelPanel";
+import { DiagnosticsPanel } from "./DiagnosticsPanel";
 import { loadMicPrefs, type MicPrefs, saveMicPrefs } from "./prefs";
 import { useListening } from "./useListening";
 
@@ -10,15 +11,17 @@ interface Props {
   cues: readonly Cue[];
   language: string;
   onClock: (mediaMs: number, running: boolean) => void;
+  /** The diagnostics view opened/closed (focus view keeps the controls shown meanwhile). */
+  onDiagnosticsOpen?: (open: boolean) => void;
   t: Translate;
 }
 
 /** Listen to the TV to find and follow the film position. Manual sync below stays available. */
-export function ListenPanel({ cues, language, onClock, t }: Props) {
+export function ListenPanel({ cues, language, onClock, onDiagnosticsOpen, t }: Props) {
   const [prefs, setPrefs] = useState<MicPrefs>(loadMicPrefs);
   const [reading, setReading] = useState(false);
   const asr = useAsrModel();
-  const { phase, note, asrFailed, start, stop } = useListening({
+  const { phase, note, asrFailed, diagnostics, start, stop } = useListening({
     cues,
     language,
     batterySaver: prefs.batterySaver,
@@ -92,6 +95,11 @@ export function ListenPanel({ cues, language, onClock, t }: Props) {
       </label>
       <p className="hint">{t("listen.saverHint")}</p>
       <AsrModelPanel model={asr} busy={phase !== "idle"} t={t} />
+      <DiagnosticsPanel
+        diagnostics={diagnostics}
+        t={t}
+        {...(onDiagnosticsOpen ? { onOpenChange: onDiagnosticsOpen } : {})}
+      />
     </section>
   );
 }

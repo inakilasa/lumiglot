@@ -1,8 +1,8 @@
 import type { Cue } from "@lumiglot/core";
-import { runSyncSession, SyncEngine, type SyncSessionEvent } from "@lumiglot/sync";
+import { runSyncSession, SyncDiagnostics, SyncEngine, type SyncSessionEvent } from "@lumiglot/sync";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { WhisperTranscriber } from "../asr/whisper";
-import { browserAudioSource, micProblem } from "./browser-mic";
+import { createBrowserAudioSource, micProblem } from "./browser-mic";
 
 export type ListenPhase = "idle" | "locating" | "following" | "film-paused";
 /** Why listening is off (or a warning while it is on): shown next to the controls. */
@@ -34,6 +34,8 @@ export function useListening({
   const [note, setNote] = useState<ListenNote | null>(null);
   /** The speech model could not start: listening goes on without it (kept apart from `note`). */
   const [asrFailed, setAsrFailed] = useState(false);
+  /** On-device diagnostics of the latest session (kept after it stops, for the report). */
+  const [diagnostics, setDiagnostics] = useState<SyncDiagnostics | null>(null);
   const controller = useRef<AbortController | null>(null);
   const hidden = useRef(false);
   const latest = useRef(onClock);
@@ -48,6 +50,8 @@ export function useListening({
     hidden.current = false;
     setNote(null);
     setAsrFailed(false);
+    const diag = new SyncDiagnostics();
+    setDiagnostics(diag);
     const apply = (event: SyncSessionEvent) => {
       if (controller.current !== own) return;
       if (event.kind === "locating") setPhase("locating");
@@ -60,27 +64,17 @@ export function useListening({
         setPhase(event.running ? "following" : "film-paused");
         latest.current(event.mediaTimeMs, event.running);
       } else {
+        diag.setEnvironment({ "session.stop": event.reason });
         controller.current = null;
         setPhase("idle");
         setNote(stopNote(event, hidden.current));
       }
     };
     const transcriber = createTranscriber(() => {
+      diag.setEnvironment({ "asr.load": "failed" });
       if (controller.current === own) setAsrFailed(true);
     });
-    const engine = new SyncEngine(
-      transcriber ? { audio: browserAudioSource, transcriber } : { audio: browserAudioSource },
-    );
-    void runSyncSession({
-      engine,
-      cues,
-      language,
-      signal: own.signal,
-      batterySaver,
-      onEvent: apply,
-    }).finally(() => {
-      transcriber?.dispose().catch(() => undefined);
-    });
+    void runOnMic({ cues, language, batterySaver, transcriber, diag, signal: own.signal, apply });
   }, [cues, language, batterySaver, createTranscriber]);
 
   useEffect(() => {
@@ -101,7 +95,40 @@ export function useListening({
     };
   }, []);
 
-  return { phase, note, asrFailed, start, stop, listening: phase !== "idle" };
+  return { phase, note, asrFailed, diagnostics, start, stop, listening: phase !== "idle" };
+}
+
+interface MicRun {
+  cues: readonly Cue[];
+  language: string;
+  batterySaver: boolean;
+  transcriber: WhisperTranscriber | undefined;
+  diag: SyncDiagnostics;
+  signal: AbortSignal;
+  apply: (event: SyncSessionEvent) => void;
+}
+
+/** One sync session on the browser mic, reporting to `diag`; disposes the transcriber after. */
+function runOnMic({ cues, language, batterySaver, transcriber, diag, signal, apply }: MicRun) {
+  diag.setEnvironment({
+    language,
+    cues: cues.length,
+    batterySaver,
+    "asr.model": transcriber ? "ready" : "not downloaded",
+  });
+  const audio = createBrowserAudioSource((facts) => diag.setEnvironment(facts));
+  const engine = new SyncEngine(transcriber ? { audio, transcriber } : { audio });
+  return runSyncSession({
+    engine,
+    cues,
+    language,
+    signal,
+    batterySaver,
+    onEvent: apply,
+    probe: diag.probe,
+  }).finally(() => {
+    transcriber?.dispose().catch(() => undefined);
+  });
 }
 
 function stopNote(

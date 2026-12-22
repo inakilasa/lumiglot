@@ -68,7 +68,7 @@ export function PlayerScreen({
       timestampMs: cue.startMs,
     });
   };
-  const { hidden, reveal, hide } = useFocusControls(display.focus);
+  const { hidden, reveal, hide, pin } = useFocusControls(display.focus);
   const seconds = Math.floor(clock.timeMs / 1000);
 
   return (
@@ -149,7 +149,13 @@ export function PlayerScreen({
             {t("player.later")}
           </button>
         </div>
-        <ListenPanel cues={track.cues} language={track.lang} onClock={clock.follow} t={t} />
+        <ListenPanel
+          cues={track.cues}
+          language={track.lang}
+          onClock={clock.follow}
+          onDiagnosticsOpen={pin}
+          t={t}
+        />
         <SyncControls
           cues={track.cues}
           timeMs={clock.timeMs}

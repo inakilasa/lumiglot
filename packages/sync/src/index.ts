@@ -19,13 +19,34 @@ export { ChunkQueue } from "./chunk-queue";
 export { correlateAtLags } from "./correlate";
 export { cueActivity, downsample } from "./cue-activity";
 export {
+  type AsrLogEntry,
+  DIAGNOSTICS_LIMITS,
+  type DiagnosticsSnapshot,
+  type LevelSummary,
+  SyncDiagnostics,
+} from "./diagnostics";
+export {
+  clockText,
+  diagnosticFindings,
+  FINDING_THRESHOLDS,
+  type Finding,
+  type FindingCode,
+  formatReport,
+} from "./diagnostics-report";
+export {
+  type AsrReason,
+  type AsrSkip,
   type AudioSource,
   DEFAULT_LOCATE_OPTIONS,
   ENGINE_SAMPLE_RATE,
   type LocateOptions,
   type LocateResult,
   type LocateStats,
+  type ProbeAsr,
+  type ProbeCheckpoint,
+  type ProbeEvent,
   type SyncPorts,
+  type SyncProbe,
   type Transcriber,
 } from "./engine-types";
 export {
@@ -84,6 +105,7 @@ export {
   type PauseOptions,
   pauseEvidence,
 } from "./pause";
+export { LevelMeter, PROBE_TEXT_CHARS } from "./probe";
 export {
   DEFAULT_RATE_OPTIONS,
   fitRate,
