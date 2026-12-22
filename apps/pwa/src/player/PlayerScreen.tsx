@@ -95,7 +95,7 @@ export function PlayerScreen({
         onSave={save}
       />
       <GlossaryStrip
-        key={track.id}
+        key={`glossary-${track.id}`}
         cues={track.cues}
         lang={track.lang}
         timeMs={clock.timeMs}
