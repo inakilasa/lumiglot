@@ -1,8 +1,8 @@
 # PROGRESS (agent handoff — keep under 40 lines, overwrite, don't append forever)
 
 ## Current
-- Milestone: M7b done (M0–M7b done except human tasks M3-T8, M5-T7)
-- Next task: M8-T1 (WXT skeleton + overlay). Maintainer: run listening next to the TV with the new diagnostics and paste the report (see Human to-do).
+- Milestone: M7b reopened (M0–M7 done except human tasks M3-T8, M5-T7)
+- Next task: M7b-T4, then M7b-T5. Maintainer feedback after trying M7b: the black view must be manual, and listening locked at a WRONG point (report not received yet).
 - Branch: m7b/t3-sync-diagnostics
 
 ## Last session (max 5 bullets)
@@ -12,7 +12,6 @@
 - Locate phase only: the follow loop does not report to the probe yet.
 
 ## Blockers (needs human)
-- MILESTONE_DONE: M7b (maintainer review before M8)
 
 ## Decisions taken (link ADR)
 - ADR-0001 stack
