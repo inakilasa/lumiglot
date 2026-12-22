@@ -2,13 +2,14 @@
 
 ## Current
 - Milestone: M7 (M0–M6 done except human tasks M3-T8, M5-T7)
-- Next task: M7b-T2 (focus view). Maintainer feedback 2026-12-22: listening auto-sync did not lock in real use (manual jump works) → M7b-T3.
-- Branch: m7b/t1-glossary-strip
+- Next task: M7b-T3 (auto-sync diagnostics). Maintainer feedback 2026-12-22: listening auto-sync did not lock in real use (manual jump works) → M7b-T3.
+- Branch: m7b/t2-focus-view
 
 ## Last session (max 5 bullets)
-- M7b-T1: glossary strip under the subtitles: last 2 highlighted words/expressions with offline gloss, kept after their line goes, oldest out first, reset when level/highlight changes.
-- New: `packages/nlp/src/glossary.ts` (+tests: glossaryItems, pushGlossary, shortGloss), `player/GlossaryStrip.tsx`; strings glossary.* in en/es.
-- Not done: gloss is Spanish only (same as word panel); no native-language notice in the strip.
+- M7b-T2: focus view. Player on #000 (`html[data-focus]`), only subtitles + glossary visible; title/clock/level/display/sync/listen/nav are visually hidden but stay in the DOM (keyboard + screen reader reach them; focusing one reveals them).
+- Tap empty area → controls for 8 s (`useFocusControls`), "Hide controls" button / Escape hide them; tapping a word opens its panel as before.
+- Remembered per profile: `display.focus` (optional, absent = on), checkbox in display prefs. Existing e2e call `leaveFocusView` after opening the player; new `e2e/focus.spec.ts`.
+- Not done: no visible mic indicator while listening in focus view (OS indicator only).
 
 ## Blockers (needs human)
 

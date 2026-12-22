@@ -44,7 +44,7 @@ export async function saveKey(page: Page, label: string, value: string, index: n
   await expect(page.getByText("Saved on this device.").nth(index)).toBeVisible();
 }
 
-export async function openPlayer(page: Page) {
+export async function openPlayer(page: Page, { focus = false } = {}) {
   await mockApis(page);
   await page.goto("/");
   await page.getByRole("button", { name: "Settings" }).click();
@@ -59,4 +59,13 @@ export async function openPlayer(page: Page) {
     buffer: Buffer.from("1\n00:01:00,000 --> 00:01:02,000\nWake up, Neo.\n"),
   });
   await page.getByRole("button", { name: "Start watching" }).click();
+  if (!focus) await leaveFocusView(page);
+}
+
+/** The player opens in focus view; most flows need the controls, so turn the view off. */
+export async function leaveFocusView(page: Page) {
+  await page.locator(".player").click({ position: { x: 2, y: 2 } });
+  await page.locator(".display-prefs summary").click();
+  await page.getByLabel("Focus view (black screen, controls hidden)").uncheck();
+  await page.locator(".display-prefs summary").click();
 }

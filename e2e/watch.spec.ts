@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { mockApis, saveKey } from "./helpers";
+import { leaveFocusView, mockApis, saveKey } from "./helpers";
 
 test("search → film → best subtitle track is saved", async ({ page }) => {
   await mockApis(page);
@@ -69,6 +69,7 @@ test("player: sync to a line, follow time, nudge and pause", async ({ page }) =>
     ),
   });
   await page.getByRole("button", { name: "Start watching" }).click();
+  await leaveFocusView(page);
 
   const clock = page.locator(".clock time");
   const line = page.locator(".current-line");

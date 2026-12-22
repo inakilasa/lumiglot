@@ -1,0 +1,36 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+
+export const CONTROLS_SHOWN_MS = 8000;
+
+/**
+ * Focus view: controls stay in the page (screen readers and keyboard reach them) but are
+ * visually hidden; revealing them starts a timer that hides them again unless the learner
+ * keeps interacting. Also marks the document so the app chrome (nav) follows.
+ */
+export function useFocusControls(focus: boolean) {
+  const [open, setOpen] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  const hide = useCallback(() => {
+    clearTimeout(timer.current);
+    setOpen(false);
+  }, []);
+  const reveal = useCallback(() => {
+    clearTimeout(timer.current);
+    setOpen(true);
+    timer.current = setTimeout(() => setOpen(false), CONTROLS_SHOWN_MS);
+  }, []);
+
+  const hidden = focus && !open;
+  useEffect(() => {
+    const root = document.documentElement;
+    if (focus) root.dataset.focus = hidden ? "hidden" : "open";
+    else delete root.dataset.focus;
+    return () => {
+      delete root.dataset.focus;
+    };
+  }, [focus, hidden]);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  return { hidden, reveal, hide };
+}
