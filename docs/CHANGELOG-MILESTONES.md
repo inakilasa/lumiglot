@@ -54,3 +54,10 @@
 - `data/en-es/dictionary.json` (11,766 headwords, 438 KB gzip) built by a reproducible script; zod-validated loader; covers 85 % of the top-5k lemmas and 65 % of our expressions.
 - Word panel shows part of speech + Spanish glosses and known expressions, offline, with visible CC BY-SA attribution (replaces "dictionary coming soon").
 - Follow-ups: gloss in Saved list / Anki export; other native languages show a notice for now.
+
+## M7b · Watch view from real use — 2026-12-22
+- Maintainer feedback after watching with the phone next to the TV: manual jump to the minute works, listening did not lock.
+- Glossary strip under the subtitles: the last two highlighted (above-level) words with their offline gloss, kept after the line goes, oldest out first.
+- Focus view: pure black, only subtitles + glossary; tap a word for details, tap empty space to show the controls for a while; remembered per profile.
+- On-device sync diagnostics (mic level, speech %, envelope margins, ASR reasons, findings) + plain-text "copy report"; no audio stored or sent.
+- No sync fix yet: harsher synthetic benches still lock 8–10/10, so the real-world cause awaits the maintainer's report (hypotheses in PR #80).
