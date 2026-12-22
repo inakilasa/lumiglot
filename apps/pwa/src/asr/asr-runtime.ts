@@ -54,6 +54,7 @@ export class AsrRuntime {
 
   /** Frees the worker and its memory now (page hidden, player closed, model deleted). */
   release(): void {
+    this.deps.guard?.disarm();
     clearTimeout(this.idleTimer);
     clearTimeout(this.probeTimer);
     this.probing = false;
@@ -82,6 +83,7 @@ export class AsrRuntime {
 
   /** A session's transcriber: uses the shared model, `dispose` lets it go idle. */
   createTranscriber(hooks: TranscriberHooks): WhisperTranscriber {
+    this.deps.guard?.arm("session"); // before any worker starts: survives the page being killed
     this.hooks.add(hooks);
     this.brokenBy = undefined;
     clearTimeout(this.idleTimer);
@@ -96,6 +98,7 @@ export class AsrRuntime {
       dispose: async () => {
         if (!this.hooks.delete(hooks)) return;
         if (this.hooks.size > 0) return;
+        this.deps.guard?.disarm();
         if (this.resetPending) this.reset();
         this.scheduleIdle();
         this.scheduleProbe();
@@ -132,6 +135,7 @@ export class AsrRuntime {
   }
 
   private unavailable(): void {
+    this.deps.guard?.disarm(); // handled: the sessions go on without the model
     for (const hooks of this.hooks) hooks.onUnavailable();
   }
 
@@ -173,6 +177,7 @@ export class AsrRuntime {
       throw new AsrWorkerError("closed");
     }
     this.current = engine;
+    if (this.hooks.size > 0) this.deps.guard?.arm("session");
     this.loadFacts = { "asr.loadMs": loadMs };
     this.emit();
     if (this.hooks.size === 0) this.scheduleProbe();
@@ -249,9 +254,13 @@ export class AsrRuntime {
 
   /** A new worker on `backend`, tracked so that `release` ends it whatever it is doing. */
   private spawn(backend: AsrBackend): WorkerEngine {
+    this.deps.guard?.arm(this.probing ? "probe" : "load"); // written before the worker exists
     const engine = new WorkerEngine(this.deps.spawn, backend, () => this.onCrash(engine));
     this.live.add(engine);
-    engine.onEnd(() => this.live.delete(engine));
+    engine.onEnd(() => {
+      this.live.delete(engine);
+      if (this.live.size === 0) this.deps.guard?.disarm(); // no model in memory any more
+    });
     return engine;
   }
 

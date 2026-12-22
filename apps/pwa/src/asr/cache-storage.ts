@@ -11,6 +11,9 @@ export function cacheStoragePort(storage: CacheStorage = caches): ModelCachePort
       const response = await (await open()).match(key);
       return response ? new Uint8Array(await response.arrayBuffer()) : undefined;
     },
+    async has(key) {
+      return (await (await open()).match(key)) !== undefined; // body left unread
+    },
     async put(key, bytes) {
       await (await open()).put(key, new Response(bytes as Uint8Array<ArrayBuffer>));
     },

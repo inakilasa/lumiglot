@@ -34,6 +34,7 @@ function fakeDeps(): { deps: ModelStoreDeps; fetched: string[]; store: Map<strin
   const fetched: string[] = [];
   const cache: ModelCachePort = {
     get: async (key) => store.get(key),
+    has: async (key) => store.has(key),
     put: async (key, bytes) => void store.set(key, bytes),
     delete: async (key) => store.delete(key),
   };

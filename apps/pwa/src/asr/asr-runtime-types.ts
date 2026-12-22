@@ -1,12 +1,17 @@
 import type { OrtBuild } from "./asr-bundle";
 import type { AsrFacts } from "./asr-facts";
 import type { ChoiceStore } from "./backend-choice";
+import type { CrashGuard } from "./crash-guard";
 import type { WorkerLike } from "./worker-engine";
 
 export interface AsrRuntimeDeps {
   spawn(): WorkerLike;
   installedBuild(): Promise<OrtBuild | undefined>;
   hasWebGpuAdapter(): Promise<boolean>;
+  /** The user asked for WebGPU ("Try graphics acceleration") and this is not an iPhone/iPad. */
+  webgpuAllowed(): boolean;
+  /** The "model loading or running" mark that survives the page being killed (iOS). */
+  guard?: Pick<CrashGuard, "arm" | "disarm">;
   loadClip(): Promise<Float32Array | undefined>;
   choices: ChoiceStore;
   /** Free the model this long after the last session ended (or after an unused warm-up). */

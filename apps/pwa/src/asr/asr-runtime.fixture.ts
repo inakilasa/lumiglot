@@ -85,10 +85,13 @@ export function setup(opts: {
   script?: Partial<Record<AsrBackend, Behaviour>>;
   idleMs?: number;
   probeAfterMs?: number;
+  /** The user asked for WebGPU and this is not an iPhone/iPad (default true: probe tests). */
+  webgpuAllowed?: boolean;
   /** The n-th `new Worker` throws (1-based). */
   failSpawnAt?: number;
 }) {
   const log: string[] = [];
+  const marks: string[] = [];
   const workers: ScriptedWorker[] = [];
   const script = { wasm: { ms: 2_000 }, webgpu: { ms: 400 }, ...opts.script };
   let saved = opts.saved;
@@ -104,6 +107,13 @@ export function setup(opts: {
     },
     installedBuild: async () => opts.build ?? "asyncify",
     hasWebGpuAdapter: async () => opts.adapter ?? true,
+    webgpuAllowed: () => opts.webgpuAllowed ?? true,
+    guard: {
+      arm: (stage) => marks.push(`arm ${stage}`),
+      disarm: () => {
+        if (marks.at(-1) !== "disarm") marks.push("disarm");
+      },
+    },
     loadClip: async () => new Float32Array(8),
     choices: {
       load: () => saved,
@@ -129,7 +139,7 @@ export function setup(opts: {
     clearInterval(watch);
     return maxAlive;
   };
-  return { runtime, log, workers, hooks, facts, alive, peak, saved: () => saved };
+  return { runtime, log, marks, workers, hooks, facts, alive, peak, saved: () => saved };
 }
 
 export const signal = () => new AbortController().signal;

@@ -14,6 +14,8 @@ export const backendReason = z.enum([
   "no-webgpu",
   "no-webgpu-runtime",
   "probe-unavailable",
+  /** WebGPU not requested by the user, or an iPhone/iPad (iOS hotfix): WASM, no probe. */
+  "webgpu-off",
   /** WebGPU could help but is not measured yet: WASM until an idle moment measures it. */
   "webgpu-untested",
 ]);

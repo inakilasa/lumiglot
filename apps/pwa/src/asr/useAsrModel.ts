@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { TranscriberHooks } from "./asr-runtime-types";
 import { getAsrService } from "./asr-service";
 import type { AsrService } from "./asr-types";
+import type { CrashStage } from "./crash-guard";
 
 export type AsrErrorCode = "network" | "storage" | "unavailable";
 
@@ -24,6 +25,8 @@ function errorCode(error: unknown): AsrErrorCode {
 export function useAsrModel() {
   const [state, setState] = useState<AsrState>({ phase: "checking" });
   const [service, setService] = useState<AsrService | null>(null);
+  /** The previous page died with the model in memory: sessions go without it until retried. */
+  const [crashed, setCrashed] = useState<CrashStage | undefined>(undefined);
   const downloading = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -33,6 +36,7 @@ export function useAsrModel() {
         const status = await loaded.status();
         if (!current) return;
         setService(loaded);
+        setCrashed(loaded.previousCrash());
         setState({ phase: status.complete ? "ready" : "absent" });
       })
       .catch(() => current && setState({ phase: "error", error: "unavailable" }));
@@ -62,20 +66,26 @@ export function useAsrModel() {
     }
   }, [service]);
 
-  useWarmModel(state.phase === "ready" ? service : null);
+  useReleaseOnClose(service);
 
   const cancel = useCallback(() => downloading.current?.abort(), []);
 
   const remove = useCallback(async () => {
     if (!service) return;
     await service.remove().catch(() => undefined);
+    setCrashed(undefined);
     setState({ phase: "absent" });
+  }, [service]);
+
+  const retry = useCallback(() => {
+    service?.clearCrash();
+    setCrashed(undefined);
   }, [service]);
 
   const createTranscriber = useCallback(
     (hooks: TranscriberHooks) =>
-      state.phase === "ready" ? service?.createTranscriber(hooks) : undefined,
-    [state.phase, service],
+      state.phase === "ready" && !crashed ? service?.createTranscriber(hooks) : undefined,
+    [state.phase, service, crashed],
   );
 
   return {
@@ -85,18 +95,19 @@ export function useAsrModel() {
     download,
     cancel,
     remove,
+    crashed,
+    retry,
     createTranscriber,
   };
 }
 
 /**
- * While listening is on screen with a downloaded model, the model loads in its worker and runs
- * one dummy window, so the first real window is not slowed by loading (the mic stays closed).
+ * Nothing loads the model before the user starts listening (iPhone hotfix: loading it when the
+ * player opened made iOS kill the page). Closing the player frees whatever a session loaded.
  */
-function useWarmModel(service: AsrService | null) {
+function useReleaseOnClose(service: AsrService | null) {
   useEffect(() => {
     if (!service) return;
-    service.warm();
     return () => service.release();
   }, [service]);
 }
