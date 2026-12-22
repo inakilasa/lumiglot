@@ -10,6 +10,7 @@ export const CONTROLS_SHOWN_MS = 8000;
 export function useFocusControls(focus: boolean) {
   const [open, setOpen] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const pinned = useRef(false);
 
   const hide = useCallback(() => {
     clearTimeout(timer.current);
@@ -18,8 +19,17 @@ export function useFocusControls(focus: boolean) {
   const reveal = useCallback(() => {
     clearTimeout(timer.current);
     setOpen(true);
-    timer.current = setTimeout(() => setOpen(false), CONTROLS_SHOWN_MS);
+    if (!pinned.current) timer.current = setTimeout(() => setOpen(false), CONTROLS_SHOWN_MS);
   }, []);
+  /** While pinned (e.g. diagnostics being read) the controls do not hide on their own. */
+  const pin = useCallback(
+    (on: boolean) => {
+      pinned.current = on;
+      if (on) clearTimeout(timer.current);
+      else reveal();
+    },
+    [reveal],
+  );
 
   const hidden = focus && !open;
   useEffect(() => {
@@ -32,5 +42,5 @@ export function useFocusControls(focus: boolean) {
   }, [focus, hidden]);
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  return { hidden, reveal, hide };
+  return { hidden, reveal, hide, pin };
 }

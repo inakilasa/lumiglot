@@ -31,11 +31,19 @@ describe("answerAsr", () => {
     const answer = answerAsr(question, "the train leaves at nine", cues);
     expect(answer.mediaEndMs).toBe(105_000);
     expect(answer.score).toBe(1);
+    expect(answer.reason).toBe("chosen");
+    expect(answer.words).toBe(5);
   });
 
   it("abstains (null) on too few words or unrelated text", () => {
-    expect(answerAsr(question, "you", cues).mediaEndMs).toBeNull();
-    expect(answerAsr(question, "completely unrelated sentence here", cues).mediaEndMs).toBeNull();
+    expect(answerAsr(question, "you", cues)).toMatchObject({
+      mediaEndMs: null,
+      reason: "few-words",
+    });
+    expect(answerAsr(question, "completely unrelated sentence here", cues)).toMatchObject({
+      mediaEndMs: null,
+      reason: "low-score",
+    });
   });
 });
 
@@ -56,12 +64,18 @@ describe("decoys", () => {
       ...cues,
       { id: "3", startMs: 40_000, endMs: 44_000, text: "The train leaves at nine." },
     ];
-    expect(answerAsr(withDecoy, "the train leaves at nine", both).mediaEndMs).toBeNull();
+    expect(answerAsr(withDecoy, "the train leaves at nine", both)).toMatchObject({
+      mediaEndMs: null,
+      reason: "low-margin",
+    });
   });
 
   it("abstains when a decoy wins", () => {
     const decoyWins = { ...question, starts: [37_000], persistent: [37_000], decoys: [97_000] };
-    expect(answerAsr(decoyWins, "the train leaves at nine", cues).mediaEndMs).toBeNull();
+    expect(answerAsr(decoyWins, "the train leaves at nine", cues)).toMatchObject({
+      mediaEndMs: null,
+      reason: "decoy",
+    });
   });
 });
 
@@ -75,7 +89,10 @@ describe("persistence", () => {
 
   it("never confirms a candidate that is not persistent, even when the words match", () => {
     const fresh = { ...question, persistent: [37_000] };
-    expect(answerAsr(fresh, "the train leaves at nine", cues).mediaEndMs).toBeNull();
+    expect(answerAsr(fresh, "the train leaves at nine", cues)).toMatchObject({
+      mediaEndMs: null,
+      reason: "not-persistent",
+    });
   });
 });
 

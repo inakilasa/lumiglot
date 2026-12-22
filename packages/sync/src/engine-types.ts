@@ -50,6 +50,8 @@ export interface LocateOptions {
   maxAsrErrors?: number;
   /** ASR score that locks from one window; weaker picks need a second window to agree. */
   strongAsrScore?: number;
+  /** On-device diagnostics observer (M7b-T3): levels, checkpoints, ASR answers, result. */
+  probe?: SyncProbe;
 }
 
 export const DEFAULT_LOCATE_OPTIONS = {
@@ -78,3 +80,61 @@ export type LocateResult =
       confidence: { score: number; margin: number };
     })
   | (LocateStats & { kind: "undecided"; reason: "ended" | "budget" });
+
+/**
+ * Why an ASR answer did (`chosen`) or did not pick a position: too few different words, no
+ * position matched well enough, two matched alike, the best was a far-away decoy, or the best
+ * candidate was not an envelope peak at the previous checkpoint too.
+ */
+export type AsrReason =
+  "chosen" | "few-words" | "low-score" | "low-margin" | "decoy" | "not-persistent";
+
+/**
+ * What `SyncEngine.locate` saw and decided, for the on-device diagnostics view (M7b-T3).
+ * Numbers and short transcript text only: never audio. Nothing here leaves the device unless
+ * the learner copies the report themselves.
+ */
+export type ProbeEvent =
+  /** About once a second of audio: input level and share of frames the VAD heard as speech. */
+  | { kind: "level"; heardMs: number; rmsDbfs: number; peakDbfs: number; speechShare: number }
+  | ProbeCheckpoint
+  | { kind: "asr-start"; heardMs: number; windowMs: number }
+  | { kind: "asr-skipped"; heardMs: number; why: AsrSkip }
+  | ProbeAsr
+  | { kind: "asr-error"; heardMs: number; message: string }
+  | { kind: "result"; result: LocateResult };
+
+/** Why a checkpoint that wanted ASR did not get it. */
+export type AsrSkip = "no-model" | "busy" | "failing" | "short-window";
+
+/** One ADR-0003 checkpoint: the aligned window, its envelope peaks and the policy's decision. */
+export interface ProbeCheckpoint {
+  kind: "checkpoint";
+  heardMs: number;
+  /** Trailing audio aligned (ms). */
+  windowMs: number;
+  /** Share (0..1) of VAD frames of that window above 0.5. */
+  speechShare: number;
+  /** Envelope peaks, best first: film time at the window end and correlation. */
+  candidates: { mediaEndMs: number; score: number }[];
+  /** Best minus best rival; null when the aligner gave up (silence, no cues in range). */
+  margin: number | null;
+  minMargin: number;
+  decision: "lock" | "listen" | "confirm";
+}
+
+export interface ProbeAsr {
+  kind: "asr";
+  heardMs: number;
+  windowMs: number;
+  /** Start of what was transcribed, capped (`PROBE_TEXT_CHARS`). Shown as text only. */
+  snippet: string;
+  words: number;
+  score: number;
+  margin: number;
+  reason: AsrReason;
+  /** `chosen` picks: locked now, or waiting for a second window to agree. */
+  locked: boolean;
+}
+
+export type SyncProbe = (event: ProbeEvent) => void;

@@ -1,4 +1,5 @@
 import type { Cue } from "@lumiglot/core";
+import type { SyncProbe } from "./engine-types";
 import type { FollowEvent } from "./follow-types";
 import type { SyncEngine } from "./sync-engine";
 
@@ -58,6 +59,8 @@ export interface SyncSessionOptions {
   idleStopMs?: number;
   /** Must be the same clock as the engine's `SyncPorts.clock`. Default `performance.now`. */
   now?: () => number;
+  /** Diagnostics observer of the locate phase (M7b-T3). */
+  probe?: SyncProbe;
 }
 
 const CLOCK_EVENTS = new Set(["corrected", "relocated", "rate", "unpaused", "resumed"]);
@@ -99,6 +102,7 @@ async function locateThenFollow(
     language: o.language,
     signal: inner.signal,
     budgetMs: o.locateBudgetMs ?? 180_000,
+    ...(o.probe ? { probe: o.probe } : {}),
   });
   if (found.kind === "undecided") return found.reason === "ended" ? "audio-ended" : "not-found";
   o.onEvent({ kind: "locked", via: found.via, mediaTimeMs: found.mediaTimeMs });
