@@ -2,6 +2,7 @@ import type { Cue } from "@lumiglot/core";
 import type { SyncDiagnostics, SyncProbe, SyncSessionEvent } from "@lumiglot/sync";
 import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import type { TranscriberHooks } from "../asr/asr-runtime-types";
+import type { CrashStage } from "../asr/crash-guard";
 import type { WhisperTranscriber } from "../asr/whisper";
 import {
   type ListenNote,
@@ -17,6 +18,8 @@ export interface MicSessionOptions {
   language: string;
   batterySaver: boolean;
   createTranscriber: (hooks: TranscriberHooks) => WhisperTranscriber | undefined;
+  /** The stage the previous page died in with the model in memory (then no model is used). */
+  asrCrash?: CrashStage | undefined;
   onClock: (mediaMs: number, running: boolean) => void;
 }
 
@@ -107,7 +110,8 @@ function startSession({ controller, hidden, latest, ui }: SessionContext, what: 
     controller.current = null;
     if (rejection && step.note !== null) ui.setRetry(rejection);
   };
-  const { cues, language, batterySaver, createTranscriber } = latest.current;
+  const { cues, language, batterySaver, createTranscriber, asrCrash } = latest.current;
+  diag.setEnvironment({ "asr.previousCrash": asrCrash ?? "none" });
   const current = () => controller.current === own; // a stopped session's model reports late
   const transcriber = createTranscriber({
     onUnavailable() {

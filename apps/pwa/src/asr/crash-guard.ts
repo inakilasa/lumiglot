@@ -4,7 +4,15 @@ import { z } from "zod";
 export const CRASH_MARK_KEY = "lumiglot.asr-active";
 
 /** What the page was doing with the model when it set the mark; shown in diagnostics. */
-export const crashStage = z.enum(["load", "session", "probe", "unknown"]);
+export const crashStage = z.enum([
+  "load", // worker starting
+  "read-files", // model files read from Cache Storage
+  "create-session", // ONNX sessions being built
+  "first-window", // first (warm-up) transcription
+  "session", // loaded, used by a listening session
+  "probe", // WebGPU measurement (user opted in)
+  "unknown",
+]);
 export type CrashStage = z.infer<typeof crashStage>;
 
 /**

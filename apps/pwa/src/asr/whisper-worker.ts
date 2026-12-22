@@ -7,7 +7,13 @@ import { AsrBundle } from "./asr-bundle";
 import { cacheStoragePort } from "./cache-storage";
 import { sha256Hex } from "./sha256";
 import { type AsrBackend, createWhisperTranscriber, type WhisperTranscriber } from "./whisper";
-import { type FromWorker, failureOf, type ToWorker, toWorker } from "./worker-protocol";
+import {
+  type FromWorker,
+  failureOf,
+  type LoadStage,
+  type ToWorker,
+  toWorker,
+} from "./worker-protocol";
 
 interface WorkerScope {
   postMessage(message: FromWorker): void;
@@ -35,7 +41,8 @@ async function load(backend: AsrBackend): Promise<WhisperTranscriber> {
   if (!build) throw new Error("speech runtime not downloaded");
   if (backend === "webgpu" && build !== "asyncify") throw new Error("no WebGPU runtime");
   const files = { model: bundle.model, runtime: bundle.runtime(build) };
-  return createWhisperTranscriber(files, siteBase, { backend, build });
+  const stage = (at: LoadStage) => scope.postMessage({ type: "stage", stage: at });
+  return createWhisperTranscriber(files, siteBase, { backend, build }, undefined, stage);
 }
 
 async function handle(message: Exclude<ToWorker, { type: "cancel" }>): Promise<void> {

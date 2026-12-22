@@ -37,6 +37,20 @@ function setup(timeoutMs = 1_000) {
 }
 
 describe("WorkerEngine", () => {
+  it("passes load stages on (crash guard) and rejects an unknown stage as a crash", async () => {
+    const { worker, engine, onCrash } = setup();
+    const stages: string[] = [];
+    engine.onStage((stage) => stages.push(stage));
+    const loaded = engine.load();
+    worker.reply({ type: "stage", stage: "read-files" });
+    worker.reply({ type: "stage", stage: "create-session" });
+    worker.reply({ type: "loaded", backend: "wasm", ms: 5 });
+    expect(await loaded).toBe(5);
+    expect(stages).toEqual(["read-files", "create-session"]);
+    worker.reply({ type: "stage", stage: "<img>" });
+    expect(onCrash).toHaveBeenCalledWith("crashed");
+  });
+
   it("loads, then transcribes a transferred copy of the samples", async () => {
     const { worker, engine } = setup();
     const loaded = engine.load();

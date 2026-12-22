@@ -1,5 +1,11 @@
 import type { AsrBackend } from "./whisper";
-import { type FromWorker, fromWorker, type ToWorker, type WorkerFailure } from "./worker-protocol";
+import {
+  type FromWorker,
+  fromWorker,
+  type LoadStage,
+  type ToWorker,
+  type WorkerFailure,
+} from "./worker-protocol";
 
 /** The parts of `Worker` used here (a fake in tests). */
 export interface WorkerLike {
@@ -41,6 +47,7 @@ export class WorkerEngine {
   private dead: AsrWorkerErrorCode | undefined;
   private watchdog: ReturnType<typeof setTimeout> | undefined;
   private readonly endListeners: (() => void)[] = [];
+  private stageListener: ((stage: LoadStage) => void) | undefined;
 
   constructor(
     spawn: () => WorkerLike,
@@ -98,6 +105,11 @@ export class WorkerEngine {
     else this.endListeners.push(listener);
   }
 
+  /** Told where a load is (files read, ONNX sessions being created). */
+  onStage(listener: (stage: LoadStage) => void): void {
+    this.stageListener = listener;
+  }
+
   /** Frees the worker and its model memory; pending requests fail with `closed`. */
   terminate(): void {
     this.stop("closed");
@@ -119,6 +131,11 @@ export class WorkerEngine {
       return;
     }
     const reply = parsed.data;
+    if (reply.type === "stage") {
+      this.stageListener?.(reply.stage);
+      this.arm(); // progress
+      return;
+    }
     const id = reply.type === "loaded" || reply.type === "load-failed" ? 0 : reply.id;
     this.settle(id, reply);
     this.arm(); // the worker made progress

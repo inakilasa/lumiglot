@@ -1,5 +1,6 @@
 import { ASR_MANIFEST, type Transcriber } from "@lumiglot/sync";
 import { ORT_BUILDS, type OrtBuild } from "./asr-bundle";
+import type { LoadStage } from "./worker-protocol";
 
 /** transformers.js, loaded on demand: its chunk is fetched only when listening with ASR starts. */
 export type Runtime = typeof import("@huggingface/transformers");
@@ -38,6 +39,7 @@ async function configure(
   bundle: VerifiedFiles,
   siteBase: string,
   build: OrtBuild,
+  onStage: (stage: LoadStage) => void,
 ): Promise<void> {
   const { env } = runtime;
   const { repo, revision } = ASR_MANIFEST.model;
@@ -54,15 +56,16 @@ async function configure(
   env.useBrowserCache = false;
   env.useCustomCache = true;
   env.fetch = () => Promise.reject(new Error("transformers.js may not fetch on its own"));
+  let onnxRead = 0;
   env.customCache = {
     async match(key) {
       const prefix = prefixes.find((candidate) => key.startsWith(candidate));
       if (!prefix) return undefined;
       try {
-        const bytes = await bundle.model.read(key.slice(prefix.length));
-        return new Response(bytes as Uint8Array<ArrayBuffer>, {
-          headers: { "content-length": String(bytes.length) },
-        });
+        const path = key.slice(prefix.length);
+        const bytes = await bundle.model.read(path);
+        if (path.endsWith(".onnx") && ++onnxRead === ONNX_FILES) onStage("create-session");
+        return streamOf(bytes);
       } catch {
         return undefined; // missing or failed verification: the loader then fails, never fetches
       }
@@ -80,6 +83,26 @@ async function configure(
   wasm.wasmPaths = { mjs: `${siteBase}asr/ort/${factory}`, wasm: `${siteBase}asr/ort/${binary}` };
   wasm.wasmBinary = await bundle.runtime.read(binary);
 }
+
+/** The ONNX graphs the pipeline reads; once all are read it builds the sessions. */
+const ONNX_FILES = ASR_MANIFEST.modelFiles.filter((f) => f.path.endsWith(".onnx")).length;
+
+/**
+ * The verified bytes as a one-chunk stream: `new Response(bytes)` would copy them first, and the
+ * runtime copies them again into its own buffer (iPhone hotfix: one 30 MB copy less per file).
+ */
+function streamOf(bytes: Uint8Array): Response {
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(bytes);
+      controller.close();
+    },
+  });
+  return new Response(body, { headers: { "content-length": String(bytes.length) } });
+}
+
+/** Keeps per-window memory down: no arena kept across windows, no pre-planned pattern. */
+const SESSION_OPTIONS = { enableCpuMemArena: false, enableMemPattern: false } as const;
 
 function textOf(output: unknown): string {
   const first: unknown = Array.isArray(output) ? output[0] : output;
@@ -101,17 +124,23 @@ export async function createWhisperTranscriber(
   siteBase: string,
   choice: RuntimeChoice = { backend: "wasm", build: "plain" },
   loadRuntime: () => Promise<Runtime> = importRuntime,
+  onStage: (stage: LoadStage) => void = () => undefined,
 ): Promise<WhisperTranscriber> {
   if (choice.backend === "webgpu" && choice.build !== "asyncify") {
     throw new Error("WebGPU needs the asyncify onnxruntime build");
   }
   const runtime = await loadRuntime();
-  await configure(runtime, bundle, siteBase, choice.build);
+  onStage("read-files");
+  await configure(runtime, bundle, siteBase, choice.build, onStage);
   const asr = await runtime.pipeline("automatic-speech-recognition", ASR_MANIFEST.model.repo, {
     device: choice.backend,
     dtype: { encoder_model: "fp32", decoder_model_merged: "q8" },
     revision: ASR_MANIFEST.model.revision,
+    session_options: SESSION_OPTIONS,
   });
+  // onnxruntime compiled the binary from these bytes; holding them would keep 14–27 MB for nothing.
+  const wasm = runtime.env.backends.onnx.wasm;
+  if (wasm) delete wasm.wasmBinary;
   return {
     async transcribe(pcm, language, signal) {
       if (signal.aborted) throw new Error("aborted");

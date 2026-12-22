@@ -2,12 +2,14 @@ import { type AsrFacts, asrFacts, recentWindows } from "./asr-facts";
 import {
   ASR_IDLE_MS,
   ASR_PROBE_AFTER_MS,
+  ASR_SESSION_IDLE_MS,
   type AsrRuntimeDeps,
   type TranscriberHooks,
 } from "./asr-runtime-types";
 import type { BackendChoice } from "./backend-choice";
 import { initialChoice, probeWebGpu } from "./backend-probe";
 import { PROBE_CLIP, SILENT_WINDOW } from "./probe-clip";
+import { SessionIdle } from "./session-idle";
 import type { AsrBackend, WhisperTranscriber } from "./whisper";
 import {
   AsrWorkerError,
@@ -17,9 +19,9 @@ import {
 } from "./worker-engine";
 
 /**
- * The speech model in its worker, shared by listening sessions (M7b-T7): loaded early by `warm`,
- * kept while sessions use it, freed after `idleMs` without one or on `release`. Picks WebGPU only
- * after measuring it on this device; a WebGPU failure later switches to WASM for good.
+ * The speech model in its worker, shared by listening sessions (M7b-T7): loaded when a session
+ * starts, freed `sessionIdleMs` after a session's last window, `idleMs` after the last session and
+ * on `release`. WebGPU only if the user asked and a measurement here shows it is faster.
  */
 export class AsrRuntime {
   private engine: Promise<WorkerEngine> | undefined;
@@ -29,33 +31,43 @@ export class AsrRuntime {
   private loadFacts: AsrFacts = {};
   private windows: number[] = [];
   private readonly hooks = new Set<TranscriberHooks>();
-  private idleTimer: ReturnType<typeof setTimeout> | undefined;
-  /** Bumped on every start and release: a load that finishes after a release is dropped. */
-  private generation = 0;
+  private readonly afterSessions: SessionIdle; // frees `idleMs` after the last session
+  private generation = 0; // bumped on start and release: a load finishing after it is dropped
   /** Why the last load or the model failed; set: no reload per window until a new session. */
   private brokenBy: AsrWorkerErrorCode | undefined;
   /** Every worker not yet terminated (loading, probing or current): `release` ends them all. */
   private readonly live = new Set<WorkerEngine>();
-  /** WASM time of the probe clip, measured at a warm-up while WebGPU is untested. */
-  private wasmMs: number | undefined;
+  private wasmMs: number | undefined; // WASM time of the probe clip, while WebGPU is untested
   private probeTimer: ReturnType<typeof setTimeout> | undefined;
   private probing = false;
   private resetPending = false;
+  private readonly sessionIdle: SessionIdle;
 
-  constructor(private readonly deps: AsrRuntimeDeps) {}
+  constructor(private readonly deps: AsrRuntimeDeps) {
+    const active = () => this.hooks.size > 0 && !this.probing;
+    const ms = deps.sessionIdleMs ?? ASR_SESSION_IDLE_MS;
+    this.sessionIdle = new SessionIdle(ms, () => this.release(), active);
+    const idle = deps.idleMs ?? ASR_IDLE_MS;
+    this.afterSessions = new SessionIdle(
+      idle,
+      () => this.release(),
+      () => this.hooks.size === 0,
+    );
+  }
 
   /** Starts loading (and warming up) the model if it is not loaded; never throws. */
   warm(): void {
     if (this.probing) return; // the probe holds the only model; it reloads WASM when done
     if (this.brokenBy !== "memory") this.brokenBy = undefined; // out of memory: wait for a session
     this.ensure().catch(() => undefined);
-    if (this.hooks.size === 0) this.scheduleIdle();
+    if (this.hooks.size === 0) this.afterSessions.restart();
   }
 
   /** Frees the worker and its memory now (page hidden, player closed, model deleted). */
   release(): void {
     this.deps.guard?.disarm();
-    clearTimeout(this.idleTimer);
+    this.afterSessions.cancel();
+    this.sessionIdle.cancel();
     clearTimeout(this.probeTimer);
     this.probing = false;
     this.generation += 1;
@@ -86,30 +98,31 @@ export class AsrRuntime {
     this.deps.guard?.arm("session"); // before any worker starts: survives the page being killed
     this.hooks.add(hooks);
     this.brokenBy = undefined;
-    clearTimeout(this.idleTimer);
+    this.afterSessions.cancel();
     clearTimeout(this.probeTimer);
     if (this.probing) this.release(); // a session never waits for the measurement
-    hooks.onFacts?.(this.facts());
+    hooks.onFacts?.(asrFacts(this.choice, this.loadFacts, this.windows));
     this.ensure().catch((error: unknown) => {
       if (this.live.size === 0) this.deps.guard?.disarm(); // failed before or after a worker
       if (workerErrorCode(error) !== "closed" && this.hooks.has(hooks)) hooks.onUnavailable();
     });
     return {
-      transcribe: (pcm, language, signal) => this.transcribe(pcm, language, signal),
+      transcribe: (pcm, language, signal) =>
+        this.sessionIdle.around(() => this.window(pcm, language, signal)),
       dispose: async () => {
         if (!this.hooks.delete(hooks)) return;
         if (this.hooks.size > 0) return;
-        // A model still loading or loaded keeps the mark: the idle release (or the worker's end)
-        // clears it. Clearing it here would hide a page killed during the load's memory peak.
+        this.sessionIdle.cancel();
+        // A model still in memory keeps the mark (a page killed at the load's peak must count).
         if (this.live.size === 0) this.deps.guard?.disarm();
         if (this.resetPending) this.reset();
-        this.scheduleIdle();
+        this.afterSessions.restart();
         this.scheduleProbe();
       },
     };
   }
 
-  private async transcribe(pcm: Float32Array, language: string, signal: AbortSignal) {
+  private async window(pcm: Float32Array, language: string, signal: AbortSignal) {
     const engine = await this.ensure();
     try {
       const { text, ms } = await engine.transcribe(pcm, language, signal);
@@ -181,6 +194,7 @@ export class AsrRuntime {
     }
     this.current = engine;
     if (this.hooks.size > 0) this.deps.guard?.arm("session");
+    this.sessionIdle.restart();
     this.loadFacts = { "asr.loadMs": loadMs };
     this.emit();
     if (this.hooks.size === 0) this.scheduleProbe();
@@ -234,13 +248,14 @@ export class AsrRuntime {
     } else {
       this.ensure().catch(() => undefined); // WASM again, in this idle moment
     }
-    this.scheduleIdle();
+    this.afterSessions.restart();
   }
 
   /** Loads the model and runs one window, so shaders and caches are ready for the first real one. */
   private async warmedUp(backend: AsrBackend): Promise<WorkerEngine> {
     const engine = await this.spawnLoaded(backend);
     try {
+      if (!this.probing) this.deps.guard?.arm("first-window");
       const clip = (await this.deps.loadClip()) ?? SILENT_WINDOW;
       await engine.transcribe(clip, PROBE_CLIP.language);
       return engine;
@@ -258,8 +273,9 @@ export class AsrRuntime {
   /** A new worker on `backend`, tracked so that `release` ends it whatever it is doing. */
   private spawn(backend: AsrBackend): WorkerEngine {
     this.deps.guard?.arm(this.probing ? "probe" : "load"); // written before the worker exists
-    const engine = new WorkerEngine(this.deps.spawn, backend, () => this.onCrash(engine));
+    const engine = new WorkerEngine(this.deps.spawn, backend, () => this.failed(engine, "crashed"));
     this.live.add(engine);
+    engine.onStage((stage) => !this.probing && this.deps.guard?.arm(stage));
     engine.onEnd(() => {
       this.live.delete(engine);
       if (this.live.size === 0) this.deps.guard?.disarm(); // no model in memory any more
@@ -278,21 +294,8 @@ export class AsrRuntime {
     }
   }
 
-  private onCrash(engine: WorkerEngine): void {
-    this.failed(engine, "crashed");
-  }
-
-  private facts(): AsrFacts {
-    return asrFacts(this.choice, this.loadFacts, this.windows);
-  }
-
   private emit(): void {
-    const facts = this.facts();
+    const facts = asrFacts(this.choice, this.loadFacts, this.windows);
     for (const hooks of this.hooks) hooks.onFacts?.(facts);
-  }
-
-  private scheduleIdle(): void {
-    clearTimeout(this.idleTimer);
-    this.idleTimer = setTimeout(() => this.release(), this.deps.idleMs ?? ASR_IDLE_MS);
   }
 }
