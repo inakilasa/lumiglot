@@ -57,7 +57,7 @@ describe("Relocator", () => {
     const { step } = run(relocator({}));
     expect(step).toMatchObject({ kind: "lock", via: "envelope" });
     if (step?.kind !== "lock") return;
-    expect(step.heardMs).toBeGreaterThanOrEqual(START_HEARD + 30_000);
+    expect(step.heardMs).toBeGreaterThanOrEqual(START_HEARD + 30_000); // `firstLockMs`
     expect(Math.abs(step.mediaMs - truth(step.heardMs))).toBeLessThan(500);
   });
 

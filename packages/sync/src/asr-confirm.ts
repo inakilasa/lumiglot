@@ -1,6 +1,6 @@
 import type { Cue } from "@lumiglot/core";
 import type { EnvelopeCandidate } from "./align";
-import type { AsrReason, Transcriber } from "./engine-types";
+import type { Transcriber } from "./engine-types";
 import {
   DEFAULT_MATCH_OPTIONS,
   matchTranscript,
@@ -85,12 +85,20 @@ export function persistentPeaks(
   return now.endsMs.filter((end) => moved.some((m) => Math.abs(m - end) <= toleranceMs));
 }
 
+/**
+ * Why a peak confirmation (the follow loop's narrowed search, M5-T4f) did or did not pick: too
+ * few different words, no peak matched well enough, two alike, a far-away decoy won, or the
+ * best peak was not a peak at the previous checkpoint too.
+ */
+export type ConfirmReason =
+  "chosen" | "few-words" | "low-score" | "low-margin" | "decoy" | "not-persistent";
+
 export interface AsrAnswer {
   /** Media time at the end of the ASR window, or null when the matcher abstains. */
   mediaEndMs: number | null;
   score: number;
   margin: number;
-  reason: AsrReason;
+  reason: ConfirmReason;
   /** Different words heard in the transcript. */
   words: number;
 }
@@ -125,7 +133,7 @@ function abstainReason(
   question: AsrQuestion,
   match: TranscriptMatch,
   options: Partial<TranscriptMatchOptions>,
-): Exclude<AsrReason, "chosen"> {
+): Exclude<ConfirmReason, "chosen"> {
   const o = { ...DEFAULT_MATCH_OPTIONS, ...options };
   const start = match.mediaStartMs;
   if (start === null) {

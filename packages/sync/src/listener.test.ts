@@ -46,3 +46,31 @@ describe("Listener.question", () => {
     expect(question.starts).toEqual([102_000]);
   });
 });
+
+describe("Listener windows for text-first locate", () => {
+  const setup = {
+    sampleRate: 16_000,
+    cues: [{ id: "1", startMs: 0, endMs: 1_000, text: "hi" }],
+    searchFromMs: 0,
+    searchToMs: 3_600_000,
+    policy: {},
+    maxAsrMs: 4_000,
+  };
+
+  it("gives the PCM between two heard times, clipped to what is kept", () => {
+    const listener = new Listener(setup);
+    listener.push(Float32Array.from({ length: 96_000 }, (_, i) => i)); // 6 s
+    const pcm = listener.pcmBetween(5_000, 5_500);
+    expect([pcm.length, pcm[0], pcm.at(-1)]).toEqual([8_000, 80_000, 87_999]);
+    expect(listener.pcmBetween(0, 6_000).length).toBeLessThanOrEqual(4_000 * 16 + 320);
+    expect(listener.pcmBetween(5_900, 9_000).length).toBe(1_600);
+  });
+
+  it("gives the VAD frames heard since a time, one per 20 ms", () => {
+    const listener = new Listener(setup);
+    listener.push(new Float32Array(16_000 + 100)); // 50 frames and a partial one
+    expect(listener.frameEndMs).toBe(1_000);
+    expect(listener.vadSince(600).length).toBe(20);
+    expect(listener.vadSince(0).length).toBe(50);
+  });
+});

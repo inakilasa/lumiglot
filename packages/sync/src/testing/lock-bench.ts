@@ -1,4 +1,5 @@
 import { envelopeCandidates } from "../align";
+import { PEAK_PERSISTENCE_MS } from "../asr-confirm";
 import {
   alignWindowMs,
   DEFAULT_LOCK_POLICY,
@@ -38,6 +39,7 @@ export function lockTrial(
   const o = { ...DEFAULT_LOCK_POLICY, ...policy };
   const audio = renderClip(film, { ...base, mediaStartMs, durationMs: maxHeardMs });
   const raw = detectSpeech(audio, CLIP_RATE); // causal: a prefix equals the VAD of a prefix
+  let previous: { heardMs: number; endMs: number } | undefined;
   for (let heardMs = nextCheckpointMs(0, o); heardMs <= maxHeardMs; ) {
     const windowMs = alignWindowMs(heardMs, o);
     const fromMs = heardMs - windowMs;
@@ -48,7 +50,14 @@ export function lockTrial(
       count: o.maxCandidates,
       distanceMs: o.candidateDistanceMs,
     });
-    const decision = decideLock(heardMs, found, o);
+    const best = found?.candidates[0];
+    const endMs = best ? best.mediaStartMs + windowMs : undefined;
+    const persisted =
+      previous !== undefined &&
+      endMs !== undefined &&
+      Math.abs(previous.endMs + heardMs - previous.heardMs - endMs) <= PEAK_PERSISTENCE_MS;
+    previous = endMs === undefined ? undefined : { heardMs, endMs };
+    const decision = decideLock(heardMs, found, o, undefined, persisted);
     const trial = toTrial(decision, heardMs, mediaStartMs + fromMs);
     if (trial) return trial;
     if (decision.kind === "listen") heardMs = decision.nextCheckMs;

@@ -21,6 +21,12 @@ function line(rng: Rng): string {
   return `${text.charAt(0).toUpperCase()}${text.slice(1)}.`;
 }
 
+/** A line of `WORDS` (always drawn: the timing stays the same), or `retext`'s line instead. */
+function retextLine(rng: Rng, index: number, retext?: (index: number) => string): string {
+  const own = line(rng);
+  return retext ? retext(index) : own;
+}
+
 /** Pause before the next line: mostly dialogue gaps, sometimes a long silent scene. */
 function gapMs(rng: Rng): number {
   const roll = rng();
@@ -29,8 +35,15 @@ function gapMs(rng: Rng): number {
   return between(rng, 150, 1_200);
 }
 
-/** A synthetic "film" dialogue track of `durationMs`, fully determined by `seed`. */
-export function planFilm(seed: number, durationMs: number): FilmPlan {
+/**
+ * A synthetic "film" dialogue track of `durationMs`, fully determined by `seed`. `retext`
+ * replaces the text of line `i` (same timing, same audio: only the words change).
+ */
+export function planFilm(
+  seed: number,
+  durationMs: number,
+  retext?: (index: number) => string,
+): FilmPlan {
   const rng = createRng(seed);
   const plan: FilmPlan = { cues: [], speech: [] };
   let t = between(rng, 2_000, 6_000);
@@ -44,10 +57,53 @@ export function planFilm(seed: number, durationMs: number): FilmPlan {
       id: String(plan.cues.length + 1),
       startMs: Math.round(startMs - lead),
       endMs: Math.round(endMs + tail),
-      text: line(rng),
+      text: retextLine(rng, plan.cues.length, retext),
     });
     plan.speech.push({ startMs, endMs, seed: Math.floor(rng() * 2 ** 31) });
     t = endMs + Math.max(gapMs(rng), tail + 300);
   }
   return plan;
+}
+
+/** Made-up pseudo-words (consonant-vowel syllables): no third-party text. */
+function pseudoWords(count: number, rng: Rng): string[] {
+  const c = "bdfgklmnprstvz";
+  const v = "aeiou";
+  const words = new Set<string>();
+  while (words.size < count) {
+    const syllables = 1 + Math.floor(rng() * 3);
+    let w = "";
+    for (let k = 0; k < syllables; k++)
+      w += (c[Math.floor(rng() * c.length)] ?? "") + (v[Math.floor(rng() * v.length)] ?? "");
+    words.add(w);
+  }
+  return [...words];
+}
+
+/**
+ * Lines in a made-up language with a natural (Zipf) word frequency: a few words everywhere,
+ * most words rare, like real dialogue. For text-first locate tests (M7b-T6), where the
+ * 45-word vocabulary of `WORDS` would make every line look alike.
+ */
+export function zipfLines(seed: number, vocabulary = 3_000): (index: number) => string {
+  const rng = createRng(seed);
+  const words = pseudoWords(vocabulary, rng);
+  const cumulative: number[] = [];
+  let sum = 0;
+  for (let r = 1; r <= words.length; r++) {
+    sum += 1 / r;
+    cumulative.push(sum);
+  }
+  const pick = () => {
+    const x = rng() * sum;
+    let lo = 0;
+    let hi = cumulative.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if ((cumulative[mid] ?? 0) < x) lo = mid + 1;
+      else hi = mid;
+    }
+    return words[lo] ?? "";
+  };
+  return () => Array.from({ length: 3 + Math.floor(rng() * 7) }, pick).join(" ");
 }

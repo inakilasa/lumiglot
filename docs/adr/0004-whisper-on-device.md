@@ -124,6 +124,9 @@ at 8–12 s. So ASR is a **safe** confirmer (no false confirmations seen) whose 
 drops with noise: in a loud room the app needs 2–3 windows to confirm.
 
 ### Engine safeguards (M5-T3b, `SyncEngine.locate`)
+> M7b-T6: `locate` no longer confirms envelope peaks with these rules; it searches the words in
+> the whole track (ADR-0006). The rules below still guard the follow loop's relocator.
+
 The matcher's thresholds above hold on real read speech (LibriSpeech). The engine was also
 tested with fake transcribers on the synthetic 2 h film of ADR-0003, whose dialogue is random
 lines over a ~45-word vocabulary: much easier to match by chance than real language. There,

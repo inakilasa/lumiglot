@@ -2,14 +2,15 @@
 
 ## Current
 - Milestone: M7b (M0–M7 done except human tasks M3-T8, M5-T7)
-- Next task: M7b-T6, then T7, T8 (maintainer 2026-12-22: recognition much faster and more reliable, with an animation of the search). Sync report still pending.
-- Branch: m7b/t5-identify-again
+- Next task: M7b-T7 (speech model off the main thread), then T8 (search animation). Sync report still pending.
+- Branch: m7b/t6-text-first-locate
 
 ## Last session (max 5 bullets)
-- M7b-T5 "Identify again" (also in the black view): clock holds at once, a fresh search runs over the whole film, only its lock restarts the clock; stop/not-found keep the hold with retry; a manual sync during the search wins (search stops, note shown).
-- Rule `packages/sync/src/rejection.ts`: within 2 s of the rejected position (projected; range if tapped while paused) envelope needs margin ≥ 0.2 and ASR two agreeing windows. Bench in ADR-0003 addendum: no new wrong locks, normal locks unchanged.
-- Diagnostics keep a bounded timeline (locks, rejections, relocations, manual syncs) and 2 earlier sessions; privacy text updated (en/es).
-- Bench found a pre-existing wrong lock (music bed 1:06:26, margin 0.069, scene 25 min away): `it.fails` in `sync-engine-reject.test.ts`. Candidate cause, not fixed.
+- M7b-T6 text-first locate (ADR-0006): whole-track word index, vote + ordered rescoring, VAD-cut windows one at a time, evidence by film offset; lock needs 2 agreeing windows (3 near a rejection), ≥ 12 bits, lead ≥ 10 bits. Envelope refines ±1 s.
+- Bench on real Whisper tiny (LibriSpeech film inside a 2 h public-domain script, fresh hold-out run once): with a model 0 wrong scenes in 1,152 trials (old 264); clean median 8 s at 1.3 s/window, 19 s at 8 s/window.
+- Envelope gate: 0.2 while the model works; blind = from 30 s, a peak under 0.2 must persist from the 25 s checkpoint. The `it.fails` music case is fixed (normal test now).
+- Probe after each window: words heard, ranked places (bits, windows, matched words + cue), decision; diagnostics show a 2-line short form.
+- Untrusted-input caps: 200k track words indexed, 600 words rescored per peak (measured worst cases in ADR-0006).
 
 ## Blockers (needs human)
 
@@ -19,9 +20,9 @@
 - ADR-0003 sync: VAD + envelope alignment; lock rule 30 s + margin ≥ 0.05 (revised M5-T3a), else 45 s / sliding, else ASR; follow loop: dead-band + two agreeing, suspects, `lost`, rate fit (M5-T4d)
 - ADR-0004 ASR confirm (provisional until phone run): Whisper tiny multilingual fp32 enc + q8 dec via transformers.js, Xenova weights (Apache-2.0 / MIT)
 - ADR-0005 offline dictionary: FreeDict eng-spa (CC BY-SA 4.0), data/en-es/ standalone asset
+- ADR-0006 text-first locate (M7b-T6): words find the film; envelope refines and is the blind fallback
 - data/en frequency list: FrequencyWords (CC BY-SA 4.0, kept separate from MIT code), approved by maintainer 2026-12-16
-- English lemmatizer: own rule-based, no dependency (2026-12-16, see ROADMAP M4-T1)
-- MWE lists: hand-written in code, not in data/ (2026-12-16, M4-T2)
+- English lemmatizer: own rule-based, no dependency (M4-T1); MWE lists hand-written in code, not in data/ (M4-T2)
 - Maintainer 2026-12-18: T4c far-seek false-pause gap (2/30 runs) accepted for now, assigned to M5-T4e (closed by T4e with a transcriber)
 
 ## Human to-do (skipped, later tasks continue)
@@ -34,6 +35,6 @@
 - At the end of development: rotate the TMDB token and OpenSubtitles API key (pasted in chat).
 
 ## Notes for next session (max 5 bullets)
-- With the maintainer's report: fix only what it proves, with a bench case. Candidate: single 30 s window locks with margin just over 0.05 under music (the `it.fails` case).
+- With the maintainer's report: fix only what it proves, with a bench case. Known limits (ADR-0006): blind locks still wrong ~1 in 8 on read speech; text locks ~1 in 5 are 0.5–2.3 s off until the follow loop corrects them.
 - T5 limits (ADR-0003 addendum): projection anchored at locate start, not first mic sample; follow relocations ignore the rejection; manual sync does not stop the very first locate.
 - Follow-ups: gloss in Saved list / Anki field; `englishPack` built for any track language; transcription on the main thread (Worker if the phone stutters); lemmatizer "changed" → "chang" (failing test first). Project agents only load when the session starts in the repo.

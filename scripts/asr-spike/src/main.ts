@@ -13,6 +13,7 @@ import {
 import { type FilmPlan, parseFilm, runFilm, type Utterance } from "./film";
 import { median, round, wordErrorRate } from "./metrics";
 import { recordSeconds } from "./record";
+import { transcribeWindows } from "./windows";
 
 const ORT_BASE = new URL("./ort/", document.baseURI).href;
 export const READ_ALOUD =
@@ -118,7 +119,15 @@ async function speedTest(model: LoadedModel, audio: Float32Array) {
   return { windows, werReadAloud: round(wordErrorRate(READ_ALOUD, full), 3) };
 }
 
-Object.assign(globalThis, { asrBench: { runHeadless, backendInfo, webgpuAdapter } });
+/** M7b-T6: the windows the Node bench asked for (`bench-windows.mjs`). */
+const runWindows = (input: {
+  configId: string;
+  threads: number;
+  base: string;
+  windows: unknown[];
+}) => transcribeWindows({ ...input, config: configById(input.configId), ortBase: ORT_BASE });
+
+Object.assign(globalThis, { asrBench: { runHeadless, runWindows, backendInfo, webgpuAdapter } });
 
 function byId<T extends HTMLElement>(id: string): T {
   const el = document.getElementById(id);
