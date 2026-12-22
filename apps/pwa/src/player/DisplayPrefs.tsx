@@ -8,22 +8,21 @@ export type NativeMode = (typeof NATIVE_MODES)[number];
 
 export const FONT_SCALE = { min: 0.75, max: 2, step: 0.25 } as const;
 
-/** Defaults for settings older profiles do not have yet. */
+/** Defaults for settings older profiles do not have yet. The black view is never stored: it starts off. */
 export type DisplaySettings = Display & {
   highlight: boolean;
   previousLine: boolean;
-  focus: boolean;
   nativeMode: NativeMode;
 };
 
 export function displayWithDefaults(display: Display): DisplaySettings {
+  const { focus: _legacyFocus, ...stored } = display;
   return {
-    ...display,
+    ...stored,
     // Backups may hold any value the schema allows; show and apply what the slider offers.
     fontScale: Math.min(FONT_SCALE.max, Math.max(FONT_SCALE.min, display.fontScale)),
     highlight: display.highlight ?? true,
     previousLine: display.previousLine ?? true,
-    focus: display.focus ?? true,
     nativeMode: display.nativeMode ?? "auto",
   };
 }
@@ -76,14 +75,6 @@ export function DisplayPrefs({ display, canHighlight, hasNative = false, onChang
           onChange={(event) => set({ previousLine: event.target.checked })}
         />{" "}
         {t("display.previousLine")}
-      </label>
-      <label className="check">
-        <input
-          type="checkbox"
-          checked={prefs.focus}
-          onChange={(event) => set({ focus: event.target.checked })}
-        />{" "}
-        {t("display.focus")}
       </label>
       {hasNative && (
         <label>

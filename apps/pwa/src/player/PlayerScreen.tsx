@@ -7,7 +7,7 @@ import {
   type Selection,
   trackDifficulty,
 } from "@lumiglot/nlp";
-import { type ReactNode, useCallback, useMemo } from "react";
+import { type ReactNode, useCallback, useMemo, useState } from "react";
 import { studyDb } from "../data/db";
 import type { ProfilePatch } from "../data/profile";
 import type { Translate } from "../i18n/i18n";
@@ -68,22 +68,27 @@ export function PlayerScreen({
       timestampMs: cue.startMs,
     });
   };
-  const { hidden, reveal, hide, pin } = useFocusControls(display.focus);
+  const [focus, setFocus] = useState(false);
+  const { hidden, reveal, hide, pin } = useFocusControls(focus);
+  const toggleFocus = () => {
+    hide();
+    setFocus((on) => !on);
+  };
   const seconds = Math.floor(clock.timeMs / 1000);
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: tapping empty space is a pointer shortcut; the controls are always reachable by keyboard and screen reader.
     <section
-      className={display.focus ? "player focus" : "player"}
+      className={focus ? "player focus" : "player"}
       aria-labelledby="player-title"
       onClick={(event) => {
-        if (display.focus && !isInteractive(event.target)) reveal();
+        if (focus && !isInteractive(event.target)) reveal();
       }}
       onKeyDown={(event) => {
-        if (display.focus && event.key === "Escape") hide();
+        if (focus && event.key === "Escape") hide();
       }}
     >
-      <FocusControls enabled={display.focus} hidden={hidden} reveal={reveal}>
+      <FocusControls enabled={focus} hidden={hidden} reveal={reveal}>
         <h2 id="player-title">{track.title ?? t("player.title")}</h2>
         <p className="clock">
           <span className="visually-hidden">{t("player.time")}: </span>
@@ -117,7 +122,10 @@ export function PlayerScreen({
         isHard={frequency && display.highlight ? isHard : undefined}
         t={t}
       />
-      <FocusControls enabled={display.focus} hidden={hidden} reveal={reveal}>
+      <FocusControls enabled={focus} hidden={hidden} reveal={reveal}>
+        <button type="button" className="primary focus-toggle" onClick={toggleFocus}>
+          {t(focus ? "player.focusLeave" : "player.focusEnter")}
+        </button>
         {frequency && display.highlight && (
           <LevelPicker level={level} onChange={(cefr) => onProfile({ cefr })} t={t} />
         )}
@@ -163,7 +171,7 @@ export function PlayerScreen({
           onSync={clock.syncTo}
           onSeek={clock.seek}
         />
-        {display.focus && (
+        {focus && (
           <button type="button" onClick={hide}>
             {t("player.hideControls")}
           </button>

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { leaveFocusView, mockApis, saveKey } from "./helpers";
+import { mockApis, saveKey } from "./helpers";
 
 // The v0.1 promise in one go: find a film, get its subtitles, sync with the TV, keep a word.
 // Providers are mocked (e2e/helpers.ts); the clock is faked so line timing is deterministic.
@@ -19,7 +19,7 @@ test("happy path: film → subtitles → sync → save a word → review it", as
   await page.getByRole("button", { name: "Find subtitles" }).click();
   await page.getByRole("button", { name: /Best match/ }).click();
   await page.getByRole("button", { name: "Start watching" }).click();
-  await leaveFocusView(page);
+  await expect(page.locator("html[data-focus]")).toHaveCount(0); // opens in the normal view
 
   // Sync: the learner taps when the first line is heard on the TV.
   await expect(page.locator(".sync blockquote")).toHaveText("Wake up, Neo...");

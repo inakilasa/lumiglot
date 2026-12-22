@@ -2,14 +2,13 @@
 
 ## Current
 - Milestone: M7b reopened (M0–M7 done except human tasks M3-T8, M5-T7)
-- Next task: M7b-T4, then M7b-T5. Maintainer feedback after trying M7b: the black view must be manual, and listening locked at a WRONG point (report not received yet).
-- Branch: m7b/t3-sync-diagnostics
+- Next task: M7b-T5 (identify again). Listening locked at a WRONG point (report not received yet).
+- Branch: m7b/t4-manual-focus-view
 
 ## Last session (max 5 bullets)
-- M7b-T3: `LocateOptions.probe` / `SyncSessionOptions.probe` → `SyncDiagnostics` (bounded) → `diagnosticFindings` + `formatReport` (plain text, no audio). `answerAsr` now says why it abstained (`reason`, `words`).
-- PWA: "Sync diagnostics" (details under Listen, inside the focus-view controls; controls stay shown while it is open via `useFocusControls().pin`): live mic level, speech %, margin, ASR status/last words, findings, Copy report (textarea fallback). Mic reports the settings the browser actually applied (`micFacts`).
-- Bench with harsher synthetic rooms (music 0–2 dB under speech, SNR 4 dB, TV at −40 dBFS) still locks 8–10/10 at 30 s, 0 wrong: the fixtures don't reproduce the real failure, so no sync fix was made; hypotheses are in the PR.
-- Locate phase only: the follow loop does not report to the probe yet.
+- M7b-T4: the black view is manual. `focus` is local state in `PlayerScreen` (always off on open, not stored); `displayWithDefaults` drops any stored `focus` so old profiles/backups still load but never turn it on.
+- The display checkbox is replaced by one button (`.focus-toggle`, "Black view" / "Leave black view"), reachable by keyboard and screen reader; inside the black view it shows with the controls (tap empty area).
+- Schema field `focus` stays optional/legacy. e2e updated (focus, helpers, happy-path, watch); 21 e2e green in Docker.
 
 ## Blockers (needs human)
 

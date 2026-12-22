@@ -4,6 +4,24 @@ import { openPlayer } from "./helpers";
 // Hidden = visually clipped but still in the page (screen readers keep them).
 const controlsHidden = (page: Page) => page.locator("html[data-focus=hidden] .controls-hidden");
 
+test("focus view: manual, off on open, button in and out, never stored", async ({ page }) => {
+  await openPlayer(page);
+  await expect(page.locator("html[data-focus]")).toHaveCount(0);
+  await expect(page.locator(".controls-hidden")).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Black view (hide the controls)" }).click();
+  await expect(page.locator("html[data-focus=hidden]")).toBeAttached();
+  await page.locator(".player").click({ position: { x: 2, y: 2 } });
+  await page.getByRole("button", { name: "Leave black view" }).click();
+  await expect(page.locator("html[data-focus]")).toHaveCount(0);
+
+  // Not remembered: entering, then reopening the player, starts in the normal view.
+  await page.getByRole("button", { name: "Black view (hide the controls)" }).click();
+  await page.reload();
+  await page.getByRole("button", { name: "Watch" }).click();
+  await expect(page.locator("html[data-focus]")).toHaveCount(0);
+});
+
 test("focus view: pure black, controls on tap, word tap opens its panel", async ({ page }) => {
   await page.clock.install();
   await openPlayer(page, { focus: true });
