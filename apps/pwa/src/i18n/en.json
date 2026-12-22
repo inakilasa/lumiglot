@@ -213,7 +213,7 @@
   "asr.error.network": "The download failed or was corrupted. Check your connection and try again.",
   "asr.error.storage": "There is not enough free space on this device to store the model.",
   "asr.error.unavailable": "Speech recognition is not available in this browser.",
-  "listen.note.asr-failed": "The speech model could not start; following by the sound pattern only.",
+  "listen.note.asr-failed": "The speech model could not start or stopped working; following by the sound pattern only.",
   "diag.title": "Sync diagnostics",
   "diag.private": "What the phone hears, as numbers, on this phone only. No audio is recorded or sent. The report has no audio: it holds numbers, the time, your browser and system version (often the phone model), the microphone settings, the film language, the film positions found, rejected with Identify again or set by hand (with how sure the phone was), and the last words the phone recognised in this search and up to two earlier ones (which may include people talking nearby). It is copied only if you tap Copy report.",
   "diag.empty": "Start listening to see what the phone hears.",

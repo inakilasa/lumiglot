@@ -1,0 +1,12 @@
+probe-en.pcm: 5.9 s of read English speech, 16 kHz mono signed 16-bit little-endian PCM.
+Utterance 1272-128104-0000 ("Mister Quilter is the apostle of the middle classes, and we are
+glad to welcome his gospel.") from LibriSpeech (dev-clean), as published in the
+hf-internal-testing/librispeech_asr_dummy dataset.
+
+LibriSpeech ASR corpus, Vassil Panayotov, Guoguo Chen, Daniel Povey, Sanjeev Khudanpur (2015),
+https://www.openslr.org/12/ - licensed under Creative Commons Attribution 4.0 International
+(CC BY 4.0), https://creativecommons.org/licenses/by/4.0/. Converted from float to 16-bit PCM;
+no other change.
+
+Used only on the device to warm up the speech model and to check that WebGPU gives the same
+words as WASM before it is chosen (M7b-T7, ADR-0004). Never sent anywhere.

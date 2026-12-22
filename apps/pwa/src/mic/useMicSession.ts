@@ -1,6 +1,7 @@
 import type { Cue } from "@lumiglot/core";
 import type { SyncDiagnostics, SyncProbe, SyncSessionEvent } from "@lumiglot/sync";
 import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
+import type { TranscriberHooks } from "../asr/asr-runtime";
 import type { WhisperTranscriber } from "../asr/whisper";
 import {
   type ListenNote,
@@ -15,7 +16,7 @@ export interface MicSessionOptions {
   cues: readonly Cue[];
   language: string;
   batterySaver: boolean;
-  createTranscriber: (onLoadError: () => void) => WhisperTranscriber | undefined;
+  createTranscriber: (hooks: TranscriberHooks) => WhisperTranscriber | undefined;
   onClock: (mediaMs: number, running: boolean) => void;
 }
 
@@ -107,10 +108,14 @@ function startSession({ controller, hidden, latest, ui }: SessionContext, what: 
     if (rejection && step.note !== null) ui.setRetry(rejection);
   };
   const { cues, language, batterySaver, createTranscriber } = latest.current;
-  const transcriber = createTranscriber(() => {
-    if (controller.current !== own) return; // a stopped session's model failing late
-    diag.setEnvironment({ "asr.load": "failed" });
-    ui.setAsrFailed(true);
+  const current = () => controller.current === own; // a stopped session's model reports late
+  const transcriber = createTranscriber({
+    onUnavailable() {
+      if (!current()) return;
+      diag.setEnvironment({ "asr.load": "failed" });
+      ui.setAsrFailed(true);
+    },
+    onFacts: (facts) => current() && diag.setEnvironment(facts),
   });
   const rejected = rejection && toEngineRejection(rejection);
   const run = { cues, language, batterySaver, transcriber, diag, probe, signal: own.signal };

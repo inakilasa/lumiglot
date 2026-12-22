@@ -53,6 +53,8 @@ test("listening uses the model when present and frees it on stop", async ({ page
     localStorage.setItem("lumiglot.fake-asr", "1");
   }, prefs);
   await openPlayer(page);
+  // M7b-T7: the model warms up as soon as listening is on screen, before the mic is opened.
+  await expect.poll(() => page.evaluate(() => sessionStorage.getItem("fake-asr-warmed"))).toBe("1");
   await page.getByRole("button", { name: "Start listening" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Listening" })).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.getItem("fake-asr-created"))).toBe("1");
@@ -70,6 +72,7 @@ test("without the model, or when it cannot start, listening still works (envelop
   await page.getByRole("button", { name: "Start listening" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Listening" })).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.getItem("fake-asr-created"))).toBeNull();
+  expect(await page.evaluate(() => sessionStorage.getItem("fake-asr-warmed"))).toBeNull();
   await page.getByRole("button", { name: "Stop listening" }).click();
 
   await page.evaluate(() => {

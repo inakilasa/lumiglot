@@ -1,8 +1,10 @@
 import type { AsrService } from "./asr-types";
-import { lazyTranscriber } from "./whisper";
 
 const KEY = "lumiglot.fake-asr";
 const TOTAL = 80_000_000;
+
+const count = (key: string) =>
+  sessionStorage.setItem(key, String(Number(sessionStorage.getItem(key) ?? "0") + 1));
 
 /** E2E only (`VITE_FAKE_ASR=1` builds): fake download and transcriber, no model, no network. */
 export function createFakeAsrService(): AsrService {
@@ -23,15 +25,18 @@ export function createFakeAsrService(): AsrService {
     async remove() {
       localStorage.removeItem(KEY);
     },
-    createTranscriber(onLoadError) {
+    warm: () => count("fake-asr-warmed"),
+    release: () => count("fake-asr-released"),
+    createTranscriber(hooks) {
       if (localStorage.getItem("lumiglot.fake-asr-broken") === "1") {
-        return lazyTranscriber(
-          () => Promise.reject(new Error("fake model cannot load")),
-          onLoadError,
-        );
+        queueMicrotask(() => hooks.onUnavailable());
+        return {
+          transcribe: () => Promise.reject(new Error("fake model cannot load")),
+          dispose: async () => undefined,
+        };
       }
-      const calls = Number(sessionStorage.getItem("fake-asr-created") ?? "0") + 1;
-      sessionStorage.setItem("fake-asr-created", String(calls));
+      count("fake-asr-created");
+      hooks.onFacts?.({ "asr.backend": "wasm (fake)", "asr.loadMs": 1 });
       return {
         async transcribe() {
           return "fake transcript";
