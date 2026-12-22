@@ -214,7 +214,7 @@
   "asr.error.unavailable": "Speech recognition is not available in this browser.",
   "listen.note.asr-failed": "The speech model could not start; following by the sound pattern only.",
   "diag.title": "Sync diagnostics",
-  "diag.private": "What the phone hears, as numbers, on this phone only. No audio is recorded or sent. The report contains no audio, only numbers, your browser name and short bits of recognised dialogue; it is copied only if you tap Copy report.",
+  "diag.private": "What the phone hears, as numbers, on this phone only. No audio is recorded or sent. The report has no audio: it holds numbers, the time, your browser and system version (often the phone model), the microphone settings, the film language and the last words the phone recognised (which may include people talking nearby). It is copied only if you tap Copy report.",
   "diag.empty": "Start listening to see what the phone hears.",
   "diag.level": "Microphone level",
   "diag.speech": "Speech heard",
@@ -247,5 +247,6 @@
   "diag.decision.lock": "found",
   "diag.decision.listen": "keep listening",
   "diag.decision.confirm": "ask speech recognition",
-  "diag.asrRuns": "transcriptions"
+  "diag.asrRuns": "transcriptions",
+  "diag.model.failed": "model could not start"
 }

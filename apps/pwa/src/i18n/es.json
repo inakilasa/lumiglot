@@ -214,7 +214,7 @@
   "asr.error.unavailable": "El reconocimiento de voz no está disponible en este navegador.",
   "listen.note.asr-failed": "El modelo de voz no pudo arrancar; se sigue solo por el patrón del sonido.",
   "diag.title": "Diagnóstico de la sincronización",
-  "diag.private": "Lo que oye el móvil, en números y solo en este móvil. No se graba ni se envía audio. El informe no lleva audio: solo números, el nombre de tu navegador y trocitos de diálogo reconocido; solo se copia si pulsas Copiar informe.",
+  "diag.private": "Lo que oye el móvil, en números y solo en este móvil. No se graba ni se envía audio. El informe no lleva audio: contiene números, la hora, la versión de tu navegador y sistema (a menudo el modelo del móvil), los ajustes del micrófono, el idioma de la película y las últimas palabras que ha reconocido el móvil (pueden incluir a gente hablando cerca). Solo se copia si pulsas Copiar informe.",
   "diag.empty": "Empieza a escuchar para ver lo que oye el móvil.",
   "diag.level": "Nivel del micrófono",
   "diag.speech": "Voz oída",
@@ -247,5 +247,6 @@
   "diag.decision.lock": "encontrado",
   "diag.decision.listen": "sigue escuchando",
   "diag.decision.confirm": "pregunta al reconocimiento de voz",
-  "diag.asrRuns": "transcripciones"
+  "diag.asrRuns": "transcripciones",
+  "diag.model.failed": "el modelo no ha podido arrancar"
 }

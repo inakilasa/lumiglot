@@ -4,7 +4,7 @@ import {
   formatReport,
   type SyncDiagnostics,
 } from "@lumiglot/sync";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Translate } from "../i18n/i18n";
 import { useDiagnosticsSnapshot } from "./useDiagnosticsSnapshot";
 
@@ -15,9 +15,17 @@ interface Props {
   t: Translate;
 }
 
-type CopyState = "idle" | "copied" | "failed";
+/** `failed` keeps the text to select by hand (frozen, so refreshes don't drop the selection). */
+type CopyState = { kind: "idle" } | { kind: "copied" } | { kind: "failed"; text: string };
+
+const COPIED_SHOWN_MS = 4000;
 
 const pct = (share: number) => `${Math.round(share * 100)}%`;
+
+const modelKey = (env: Readonly<Record<string, string>>) => {
+  if (env["asr.load"] === "failed") return "diag.model.failed";
+  return env["asr.model"] === "ready" ? "diag.model.ready" : "diag.model.absent";
+};
 
 /**
  * Auto-sync diagnostics (M7b-T3): what the phone hears and why it did or did not lock.
@@ -43,7 +51,12 @@ export function DiagnosticsPanel({ diagnostics, onOpenChange, t }: Props) {
 }
 
 function DiagnosticsBody({ snapshot, t }: { snapshot: DiagnosticsSnapshot; t: Translate }) {
-  const [copy, setCopy] = useState<CopyState>("idle");
+  const [copy, setCopy] = useState<CopyState>({ kind: "idle" });
+  useEffect(() => {
+    if (copy.kind !== "copied") return;
+    const timer = setTimeout(() => setCopy({ kind: "idle" }), COPIED_SHOWN_MS);
+    return () => clearTimeout(timer);
+  }, [copy]);
   const report = () =>
     formatReport(snapshot, [
       `when: ${new Date().toISOString()}`,
@@ -53,8 +66,8 @@ function DiagnosticsBody({ snapshot, t }: { snapshot: DiagnosticsSnapshot; t: Tr
     const text = report();
     const write = navigator.clipboard?.writeText(text) ?? Promise.reject(new Error("no clipboard"));
     write.then(
-      () => setCopy("copied"),
-      () => setCopy("failed"),
+      () => setCopy({ kind: "copied" }),
+      () => setCopy({ kind: "failed", text }),
     );
   };
   const level = snapshot.levels.at(-1);
@@ -93,11 +106,7 @@ function DiagnosticsBody({ snapshot, t }: { snapshot: DiagnosticsSnapshot; t: Tr
         </dd>
         <dt>{t("diag.asr")}</dt>
         <dd>
-          {t(
-            snapshot.environment["asr.model"] === "ready"
-              ? "diag.model.ready"
-              : "diag.model.absent",
-          )}
+          {t(modelKey(snapshot.environment))}
           {` · ${snapshot.asrStarted} ${t("diag.asrRuns")}`}
           {asr && ` · ${t(`diag.reason.${asr.reason}`)}`}
         </dd>
@@ -111,13 +120,18 @@ function DiagnosticsBody({ snapshot, t }: { snapshot: DiagnosticsSnapshot; t: Tr
       <button type="button" onClick={copyReport}>
         {t("diag.copy")}
       </button>
-      {copy !== "idle" && (
+      {copy.kind !== "idle" && (
         <p role="status" className="hint">
-          {t(copy === "copied" ? "diag.copied" : "diag.copyFailed")}
+          {t(copy.kind === "copied" ? "diag.copied" : "diag.copyFailed")}
         </p>
       )}
-      {copy === "failed" && (
-        <textarea className="diag-report" readOnly value={report()} aria-label={t("diag.report")} />
+      {copy.kind === "failed" && (
+        <textarea
+          className="diag-report"
+          readOnly
+          value={copy.text}
+          aria-label={t("diag.report")}
+        />
       )}
     </>
   );

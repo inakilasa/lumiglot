@@ -154,7 +154,7 @@ Before the extension: make the phone view work the way it is actually used next 
   Two areas in the player: subtitles, and below them a glossary strip. Every word highlighted as above the learner's level (the underlined ones) gets its dictionary gloss in the strip automatically, no tap needed. The strip keeps the two most recent highlighted words (word + short gloss) and they stay visible after their line has gone, until newer highlighted words replace them (oldest out first). Pure, tested logic (which words enter, order, de-duplication, phrases/MWEs count as one item, words without a gloss skipped) in packages; UI thin. Text only.
 - [x] M7b-T2 · Focus view: pure black, nothing but subtitles + glossary · S · sonnet · T1
   Player background #000 (true black for OLED), no chrome: clock, sync buttons, level and display controls are hidden. Tapping a word opens its detail panel (as today); tapping an empty area shows the controls for a few seconds (or until closed), then they hide again. Keep a11y: controls reachable by keyboard/screen reader, visible focus. Remembered per profile.
-- [ ] M7b-T3 · Auto-sync diagnostics (listening did not lock in real use) · M · opus · M5
+- [x] M7b-T3 · Auto-sync diagnostics (listening did not lock in real use) · M · opus · M5
   Not critical: manual jump to the exact minute works. Add an on-device diagnostics view (nothing leaves the phone): mic level, VAD speech %, envelope candidates and margins, ASR status/transcript snippets, why it abstained; a "copy report" button (text, no audio) so the maintainer can paste it. Use it to find the real-world failure; fix only what the report proves, with a bench case.
 
 ## M8 · Browser extension

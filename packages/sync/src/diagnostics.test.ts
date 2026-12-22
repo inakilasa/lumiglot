@@ -60,6 +60,12 @@ describe("SyncDiagnostics", () => {
     expect(Object.values(s.environment).every((v) => v.length <= 80)).toBe(true);
   });
 
+  it("keeps environment values on one line", () => {
+    const d = new SyncDiagnostics();
+    d.setEnvironment({ language: "en\nresult: locked" });
+    expect(d.snapshot().environment.language).toBe("en result: locked");
+  });
+
   it("keeps the best envelope margin seen", () => {
     const d = new SyncDiagnostics();
     d.probe(checkpoint(30_000, 0.02));

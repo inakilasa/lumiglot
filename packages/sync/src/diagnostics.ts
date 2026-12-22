@@ -44,6 +44,9 @@ const push = <T>(list: T[], item: T, max: number) => {
   if (list.length > max) list.splice(0, list.length - max);
 };
 
+/** Report lines stay lines: untrusted values (a track language) cannot add their own. */
+const oneLine = (text: string) => text.replace(/\s+/g, " ").trim();
+
 const bump = <K extends string>(counts: Partial<Record<K, number>>, key: K) => {
   counts[key] = (counts[key] ?? 0) + 1;
 };
@@ -81,7 +84,7 @@ export class SyncDiagnostics {
   setEnvironment(entries: Readonly<Record<string, string | number | boolean>>): void {
     for (const [key, value] of Object.entries(entries)) {
       if (!(key in this.environment) && this.envSize() >= DIAGNOSTICS_LIMITS.envEntries) continue;
-      this.environment[key.slice(0, 40)] = String(value).slice(0, 80);
+      this.environment[oneLine(key).slice(0, 40)] = oneLine(String(value)).slice(0, 80);
     }
   }
 
