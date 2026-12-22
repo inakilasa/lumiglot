@@ -1,0 +1,73 @@
+import { describe, expect, it } from "vitest";
+import { parseDictionary } from "./dictionary/format";
+import { englishPack } from "./en/pack";
+import { parseFrequencyList } from "./frequency";
+import { type GlossaryItem, glossaryItems, pushGlossary, shortGloss } from "./glossary";
+
+const pack = englishPack(parseFrequencyList("the\nhe\nturn\noff\nit\n"));
+const dictionary = parseDictionary(
+  JSON.stringify({
+    format: 1,
+    entries: {
+      run: [["v", ["correr", "huir", "dirigir", "funcionar"], []]],
+      turn: [["v", ["girar"], []]],
+      "turn off": [["v", ["apagar"], []]],
+      rabbit: [["n", [], ["a small animal"]]],
+    },
+  }),
+);
+const hard = (word: string) => !["the", "he", "it"].includes(word.toLowerCase());
+const item = (key: string): GlossaryItem => ({ key, surface: key, gloss: key, kind: "word" });
+
+describe("shortGloss", () => {
+  it("keeps the first three distinct glosses", () => {
+    expect(
+      shortGloss([
+        ["v", ["a", "b"], []],
+        ["n", ["b", "c", "d"], []],
+      ]),
+    ).toBe("a, b, c");
+  });
+  it("falls back to the English definition", () => {
+    expect(shortGloss([["n", [], ["a small animal"]]])).toBe("a small animal");
+  });
+});
+
+describe("glossaryItems", () => {
+  it("lists hard words with a gloss, in reading order, by lemma", () => {
+    const items = glossaryItems("He ran and ran, rabbit", pack, dictionary, hard);
+    expect(items.map((i) => [i.key, i.surface])).toEqual([
+      ["run", "ran"],
+      ["rabbit", "rabbit"],
+    ]);
+    expect(items[0]?.gloss).toBe("correr, huir, dirigir");
+  });
+  it("skips words that are not hard or have no gloss", () => {
+    expect(glossaryItems("He zorbed it", pack, dictionary, hard)).toEqual([]);
+    expect(glossaryItems("He ran", pack, dictionary, () => false)).toEqual([]);
+  });
+  it("counts an expression as one item", () => {
+    const items = glossaryItems("Turn it off", pack, dictionary, hard);
+    expect(items.map((i) => [i.key, i.kind])).toEqual([["turn off", "expression"]]);
+    expect(items[0]?.surface).toBe("Turn it off");
+  });
+});
+
+describe("pushGlossary", () => {
+  it("keeps the two newest, oldest out first", () => {
+    const next = pushGlossary([item("a"), item("b")], [item("c")]);
+    expect(next.map((i) => i.key)).toEqual(["b", "c"]);
+  });
+  it("keeps older words when a line adds nothing", () => {
+    const current = [item("a")];
+    expect(pushGlossary(current, [])).toBe(current);
+  });
+  it("moves a repeated word to newest instead of duplicating it", () => {
+    const next = pushGlossary([item("a"), item("b")], [item("a")]);
+    expect(next.map((i) => i.key)).toEqual(["b", "a"]);
+  });
+  it("only the last words of a long line survive", () => {
+    const next = pushGlossary([], [item("a"), item("b"), item("c")]);
+    expect(next.map((i) => i.key)).toEqual(["b", "c"]);
+  });
+});

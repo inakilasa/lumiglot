@@ -101,6 +101,8 @@
   "player.minutes": "min",
   "player.seconds": "s",
   "player.wordPanel": "Palabra seleccionada",
+  "glossary.title": "Palabras destacadas",
+  "glossary.empty": "Aquí aparecerán las palabras destacadas con su significado.",
   "dictionary.loading": "Buscando…",
   "dictionary.failed": "No se pudo cargar el diccionario en este dispositivo.",
   "dictionary.unavailable": "Todavía no hay diccionario para el idioma de estos subtítulos.",

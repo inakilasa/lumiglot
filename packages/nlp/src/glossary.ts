@@ -1,0 +1,89 @@
+// Glossary strip (M7b-T1): the few most recent above-level words (or expressions) of the film,
+// each with a short dictionary gloss. Pure: the UI only feeds lines in and renders the result.
+import { type Dictionary, type DictionarySense, lookupDictionary } from "./dictionary/format";
+import type { LanguagePack } from "./pack";
+
+export interface GlossaryItem {
+  /** Dictionary key (lemma or expression); identifies the item for de-duplication. */
+  key: string;
+  /** The word or expression as written in the line, for display. */
+  surface: string;
+  /** Short gloss ("correr, huir"); never empty. */
+  gloss: string;
+  kind: "word" | "expression";
+}
+
+/** How many items the strip keeps. */
+export const GLOSSARY_SIZE = 2;
+const MAX_GLOSSES = 3;
+
+/** First glosses of the first senses, without repeats; falls back to the English definition. */
+export function shortGloss(senses: readonly DictionarySense[]): string {
+  const glosses = senses.flatMap(([, g]) => g);
+  const unique = [...new Set(glosses)].slice(0, MAX_GLOSSES);
+  if (unique.length > 0) return unique.join(", ");
+  return senses.flatMap(([, , defs]) => defs)[0] ?? "";
+}
+
+/**
+ * Items a line adds to the strip, in reading order. A word enters when `isHard` says so and the
+ * dictionary has a gloss for its lemma; a hard word inside a known expression that has a gloss
+ * counts as that expression once. Words without a gloss are skipped; repeats collapse.
+ */
+export function glossaryItems(
+  line: string,
+  pack: LanguagePack,
+  dictionary: Dictionary,
+  isHard: (word: string) => boolean,
+): GlossaryItem[] {
+  const tokens = pack.tokenize(line);
+  const mwes = pack.findMwes(tokens).flatMap((mwe) => {
+    const senses = lookupDictionary(dictionary, mwe.canonical);
+    return senses === undefined ? [] : [{ mwe, senses }];
+  });
+  const items: GlossaryItem[] = [];
+  const seen = new Set<string>();
+  const add = (item: GlossaryItem) => {
+    if (item.gloss === "" || seen.has(item.key)) return;
+    seen.add(item.key);
+    items.push(item);
+  };
+  tokens.forEach((token, index) => {
+    if (!isHard(token.text)) return;
+    const phrase = mwes.find(({ mwe }) => index >= mwe.start && index < mwe.end);
+    if (phrase !== undefined) {
+      const { mwe, senses } = phrase;
+      const surface = tokens
+        .slice(mwe.start, mwe.end)
+        .map((t) => t.text)
+        .join(" ");
+      add({ key: mwe.canonical, surface, gloss: shortGloss(senses), kind: "expression" });
+      return;
+    }
+    const lemma = pack.lemma(token);
+    const senses = lookupDictionary(dictionary, lemma);
+    if (senses !== undefined) {
+      add({ key: lemma, surface: token.text, gloss: shortGloss(senses), kind: "word" });
+    }
+  });
+  return items;
+}
+
+/**
+ * Strip contents after `incoming` items arrive (oldest first): the newest `size` items, oldest
+ * out first. An item already shown moves to the newest place instead of appearing twice.
+ * Returns `current` itself when nothing changes.
+ */
+export function pushGlossary(
+  current: readonly GlossaryItem[],
+  incoming: readonly GlossaryItem[],
+  size = GLOSSARY_SIZE,
+): readonly GlossaryItem[] {
+  let next = current;
+  for (const item of incoming) {
+    next = [...next.filter((shown) => shown.key !== item.key), item];
+  }
+  next = next.slice(-size);
+  const same = next.length === current.length && next.every((item, i) => item === current[i]);
+  return same ? current : next;
+}

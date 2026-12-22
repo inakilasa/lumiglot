@@ -101,6 +101,8 @@
   "player.minutes": "min",
   "player.seconds": "s",
   "player.wordPanel": "Selected word",
+  "glossary.title": "Highlighted words",
+  "glossary.empty": "Highlighted words will appear here with their meaning.",
   "dictionary.loading": "Looking up…",
   "dictionary.failed": "Could not load the dictionary on this device.",
   "dictionary.unavailable": "There is no dictionary for this subtitle language yet.",
