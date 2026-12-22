@@ -12,6 +12,7 @@
 - Locate phase only: the follow loop does not report to the probe yet.
 
 ## Blockers (needs human)
+- MILESTONE_DONE: M7b (maintainer review before M8)
 
 ## Decisions taken (link ADR)
 - ADR-0001 stack
