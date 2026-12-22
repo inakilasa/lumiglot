@@ -2,7 +2,7 @@
 
 ## Current
 - Milestone: M7b (M0–M7 done except human tasks M3-T8, M5-T7). iPhone hotfix: #92 (containment) merged, PR 2 (memory) open.
-- Next task: M8 (after M7b review and the iPhone test below). Sync report still pending (M7b-T3 human to-do).
+- Next task: M7b-T9 (Moonshine), then M7b-T10 (the app picks the model that fits). Then maintainer test on the iPhone 13, before M8.
 - Branch: m7b/hotfix-ios-memory-peak
 
 ## Last session (max 5 bullets)
@@ -12,7 +12,6 @@
 - Options for the peak are compared in ADR-0004 (iPhone hotfix, PR 2); no model switch done.
 
 ## Blockers (needs human)
-- MILESTONE_DONE: M7b (maintainer review before M8)
 
 ## Decisions taken (link ADR)
 - ADR-0001 stack
