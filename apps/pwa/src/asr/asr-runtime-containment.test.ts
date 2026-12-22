@@ -27,13 +27,35 @@ describe("AsrRuntime: no WebGPU unless the user asked, crash mark around the mod
     expect(log).toEqual(["load wasm"]);
   });
 
-  it("marks the session before the worker starts and clears the mark when it is disposed", async () => {
-    const { runtime, log, hooks, marks } = setup({ build: "plain" });
+  it("marks the session before the worker starts, clears it once the model is freed", async () => {
+    const { runtime, log, hooks, marks } = setup({ build: "plain", idleMs: 20 });
     const transcriber = runtime.createTranscriber(hooks);
     expect(marks).toEqual(["arm session"]);
     expect(log).toEqual([]); // the mark is written before any worker exists
     await transcriber.transcribe(new Float32Array(1), "en", signal());
     await transcriber.dispose();
+    expect(marks.at(-1)).toBe("arm session"); // still in memory until the idle release
+    await vi.waitFor(() => expect(marks.at(-1)).toBe("disarm"));
+    expect(log).toEqual(["load wasm", "terminate wasm"]);
+  });
+
+  it("keeps the mark while a model stopped mid-load is still loading or loaded", async () => {
+    const { runtime, hooks, marks } = setup({
+      build: "plain",
+      script: { wasm: { ms: 1, load: "never" } },
+    });
+    const transcriber = runtime.createTranscriber(hooks);
+    await settle();
+    await transcriber.dispose(); // Stop tapped while the 66 MB load goes on
+    expect(marks.at(-1)).toBe("arm load");
+    runtime.release();
+    expect(marks.at(-1)).toBe("disarm");
+  });
+
+  it("clears the mark when the model fails before any worker starts", async () => {
+    const { runtime, hooks, marks } = setup({ build: "plain", failSpawnAt: 1 });
+    runtime.createTranscriber(hooks);
+    await vi.waitFor(() => expect(hooks.onUnavailable).toHaveBeenCalled());
     expect(marks.at(-1)).toBe("disarm");
   });
 

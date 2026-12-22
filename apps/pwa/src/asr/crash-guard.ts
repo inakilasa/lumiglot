@@ -9,10 +9,11 @@ export type CrashStage = z.infer<typeof crashStage>;
 
 /**
  * iOS Safari kills and reloads a page that uses too much memory, without any event. A mark is
- * written synchronously before the model loads or runs and removed on every clean end (stop,
- * release, page hidden, pagehide: a reload or navigation never trips it). A mark found at page
- * load means the previous page probably died with the model in memory: the model is not loaded
- * again until the user asks (`clear`), so a crash cannot repeat on every visit.
+ * written synchronously before the model loads or runs and removed once no model is in memory
+ * (idle release after Stop, release, page hidden, pagehide: a reload or navigation never trips
+ * it). A mark found at page load means the previous page probably died with the model in
+ * memory: the model is not loaded again until the user asks (`clear`), so a crash cannot repeat
+ * on every visit.
  */
 export interface CrashGuard {
   /** The stage the previous page died in, or undefined when it ended cleanly. */

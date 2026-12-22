@@ -91,6 +91,7 @@ export class AsrRuntime {
     if (this.probing) this.release(); // a session never waits for the measurement
     hooks.onFacts?.(this.facts());
     this.ensure().catch((error: unknown) => {
+      if (this.live.size === 0) this.deps.guard?.disarm(); // failed before or after a worker
       if (workerErrorCode(error) !== "closed" && this.hooks.has(hooks)) hooks.onUnavailable();
     });
     return {
@@ -98,7 +99,9 @@ export class AsrRuntime {
       dispose: async () => {
         if (!this.hooks.delete(hooks)) return;
         if (this.hooks.size > 0) return;
-        this.deps.guard?.disarm();
+        // A model still loading or loaded keeps the mark: the idle release (or the worker's end)
+        // clears it. Clearing it here would hide a page killed during the load's memory peak.
+        if (this.live.size === 0) this.deps.guard?.disarm();
         if (this.resetPending) this.reset();
         this.scheduleIdle();
         this.scheduleProbe();
