@@ -17,6 +17,7 @@ export {
   syntheticFilm,
 } from "./clips";
 export {
+  degrade,
   degradedAnswer,
   engineBenchRow,
   FORCE_ASR,
@@ -29,6 +30,7 @@ export {
   sceneAnswer,
   type Trial,
   trialGrid,
+  wordy,
 } from "./engine-trials";
 export {
   type Answer,

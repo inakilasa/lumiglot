@@ -1,7 +1,8 @@
 import type { RelocatedVia } from "./follow-types";
 import type { LockPolicyOptions } from "./lock-policy";
 import type { RejectedPosition, RejectionRule } from "./rejection";
-import type { TranscriptMatchOptions } from "./transcript-match";
+import type { AgreementRule, TextLockRule, TextReason } from "./text-evidence";
+import type { TextWindowPolicy } from "./text-windows";
 
 /** Sample rate every port speaks: the VAD and Whisper both work on 16 kHz mono. */
 export const ENGINE_SAMPLE_RATE = 16_000;
@@ -24,7 +25,7 @@ export interface Transcriber {
 
 export interface SyncPorts {
   audio: AudioSource;
-  /** Without it, ambiguous starts never lock: the engine keeps listening on the envelope. */
+  /** Without it, only the envelope locks (ADR-0003 gate); with it, the words lead (ADR-0006). */
   transcriber?: Transcriber;
   /** Monotonic wall clock in ms (budget only). Default `performance.now`. */
   clock?: () => number;
@@ -44,14 +45,18 @@ export interface LocateOptions {
   searchToMs?: number;
   /** ADR-0003 lock policy (defaults: `DEFAULT_LOCK_POLICY`). */
   policy?: Partial<LockPolicyOptions>;
-  /** ASR window per attempt; the last one repeats (ADR-0004: 8 s, then 12 s). */
-  asrWindowsMs?: readonly number[];
-  /** ADR-0004 matcher thresholds (`windowMs` is set per attempt). */
-  match?: Partial<Omit<TranscriptMatchOptions, "windowMs">>;
+  /**
+   * Envelope margin a lock needs while a working transcriber is there (ADR-0006: the words
+   * usually lock first, so a blind envelope lock may wait for clearer evidence). Without a
+   * transcriber, or once it keeps failing, `policy.minMargin` applies.
+   */
+  modelMinMargin?: number;
+  /** Text-first locate (ADR-0006): windows, lock rule, envelope agreement. Tests and benches. */
+  textWindows?: Partial<TextWindowPolicy>;
+  textRule?: Partial<TextLockRule>;
+  agreement?: Partial<AgreementRule>;
   /** Stop calling a transcriber that failed this many times in a row. */
   maxAsrErrors?: number;
-  /** ASR score that locks from one window; weaker picks need a second window to agree. */
-  strongAsrScore?: number;
   /** On-device diagnostics observer (M7b-T3): levels, checkpoints, ASR answers, result. */
   probe?: SyncProbe;
   /**
@@ -64,9 +69,8 @@ export interface LocateOptions {
 
 export const DEFAULT_LOCATE_OPTIONS = {
   budgetMs: 180_000,
-  asrWindowsMs: [8_000, 12_000],
   maxAsrErrors: 3,
-  strongAsrScore: 0.8,
+  modelMinMargin: 0.2,
 } as const;
 
 export interface LocateStats {
@@ -82,20 +86,18 @@ export type LocateResult =
       kind: "locked";
       /** Media time (ms) of the newest audio heard, i.e. the film position now. */
       mediaTimeMs: number;
-      /** `envelope`: margin passed the gate; `asr`: the transcript chose between peaks. */
+      /** `envelope`: margin passed the gate; `asr`: the words decided (ADR-0006). */
       via: "envelope" | "asr";
-      /** Of the stage that decided: envelope correlation + margin, or transcript score + margin. */
+      /** Envelope: correlation + margin. Words: evidence and lead over the best rival, in bits. */
       confidence: { score: number; margin: number };
     })
   | (LocateStats & { kind: "undecided"; reason: "ended" | "budget" });
 
 /**
- * Why an ASR answer did (`chosen`) or did not pick a position: too few different words, no
- * position matched well enough, two matched alike, the best was a far-away decoy, or the best
- * candidate was not an envelope peak at the previous checkpoint too.
+ * Why the words did (`chosen`) or did not lock yet: too few different words matched, too little
+ * evidence, another place in the film matches almost as well, or one window is not enough.
  */
-export type AsrReason =
-  "chosen" | "few-words" | "low-score" | "low-margin" | "decoy" | "not-persistent";
+export type AsrReason = TextReason;
 
 /**
  * What `SyncEngine.locate` saw and decided, for the on-device diagnostics view (M7b-T3).
@@ -135,17 +137,36 @@ export interface ProbeCheckpoint {
   held?: boolean;
 }
 
+/** A place in the film the words point to (ADR-0006), for the search view (M7b-T8). */
+export interface ProbeCandidate {
+  /** Film time at the end of the window just transcribed. */
+  mediaEndMs: number;
+  /** Evidence over all windows so far, how many windows and different words found here. */
+  bits: number;
+  windows: number;
+  words: number;
+  /** Newest matched words here and their cue index (capped). Untrusted text: render as text. */
+  matches: { word: string; cue: number }[];
+}
+
+/** One transcribed window (ADR-0006): what was heard, the ranked places, the decision. */
 export interface ProbeAsr {
   kind: "asr";
+  /** Audio heard at the end of the window. */
   heardMs: number;
   windowMs: number;
   /** Start of what was transcribed, capped (`PROBE_TEXT_CHARS`). Shown as text only. */
   snippet: string;
+  /** Folded words heard, in order (capped: 24 words of ≤ 24 characters). */
+  heard: string[];
+  /** Different words heard. */
   words: number;
+  /** Best place's evidence and its lead over the best rival (bits). */
   score: number;
   margin: number;
+  /** Best first (≤ 5). */
+  candidates: ProbeCandidate[];
   reason: AsrReason;
-  /** `chosen` picks: locked now, or waiting for a second window to agree. */
   locked: boolean;
 }
 

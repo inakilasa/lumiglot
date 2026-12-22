@@ -1,28 +1,38 @@
 import type { EnvelopeCandidate, EnvelopeCandidates } from "./align";
 
 /**
- * When to trust a blind envelope lock (ADR-0003 rule 4, revised in M5-T3a): listen 30 s,
- * accept on `margin ≥ minMargin`; otherwise listen 45 s; from then on slide a 45 s window
- * every 10 s and ask ASR to choose between distant peaks while still ambiguous. These are the
- * `DEFAULT_LOCK_POLICY` values (options are for tests/benchmarks): keep the first step ≥ 30 s,
- * across repeated checkpoints a wrong 20 s peak passed the gate (margin 0.11, ADR-0003).
+ * When to trust a blind envelope lock (ADR-0003 rule 4, revised in M5-T3a and M7b-T6): from
+ * `firstLockMs` on, accept a best peak with `margin ≥ strongMargin`, or with
+ * `margin ≥ minMargin` when the previous checkpoint had the same best peak (moved by the audio
+ * heard in between). A single window passing the 0.05 gate is not enough: a wrong 30 s peak
+ * did (music bed, margin 0.069, ADR-0003 M7b-T5) without persisting. Locking from 20 s was
+ * faster but no safer on realistic speech (ADR-0006), so blind locks still wait 30 s.
+ * Windows grow to the last step (45 s), then slide every 10 s; ASR may choose between distant
+ * peaks while still ambiguous. These are the `DEFAULT_LOCK_POLICY` values (options are for
+ * tests/benchmarks).
  */
 export interface LockPolicyOptions {
   /** Checkpoints (ms of audio heard) while the window still grows, ascending. */
   listenStepsMs: readonly number[];
   /** After the last step: re-check this often on the last `listenStepsMs.at(-1)` ms. */
   slideStepMs: number;
-  /** Envelope margin from which a lock is accepted without ASR. */
+  /** No lock before this much audio (ms): earlier checkpoints only remember their best peak. */
+  firstLockMs: number;
+  /** Envelope margin a persistent best peak needs to lock. */
   minMargin: number;
+  /** Envelope margin that locks from one checkpoint alone (never below `minMargin`). */
+  strongMargin: number;
   /** Peaks handed to ASR, and how far apart they must be (text cannot split near starts). */
   maxCandidates: number;
   candidateDistanceMs: number;
 }
 
 export const DEFAULT_LOCK_POLICY: LockPolicyOptions = {
-  listenStepsMs: [30_000, 45_000],
+  listenStepsMs: [25_000, 30_000, 45_000],
   slideStepMs: 10_000,
+  firstLockMs: 30_000,
   minMargin: 0.05,
+  strongMargin: 0.2,
   maxCandidates: 4,
   candidateDistanceMs: 15_000,
 };
@@ -81,22 +91,24 @@ export function alignWindowMs(heardMs: number, options: Partial<LockPolicyOption
 /**
  * Pure decision after aligning the trailing `alignWindowMs(heardMs)` of audio. `found` is
  * `envelopeCandidates(…, { count: maxCandidates, distanceMs: candidateDistanceMs })`, or
- * undefined when the aligner gave up (silence, no cues): then keep listening. `marginFor`
- * raises the margin a best peak needs (near a rejected position, M7b-T5); below it the peak
- * is treated as ambiguous (listen, then ASR).
+ * undefined when the aligner gave up (silence, no cues): then keep listening. `persisted`:
+ * the previous checkpoint's best peak is this best peak. `marginFor` raises the margin a best
+ * peak needs (near a rejected position, M7b-T5); below it the peak is treated as ambiguous
+ * (listen, then ASR).
  */
 export function decideLock(
   heardMs: number,
   found: EnvelopeCandidates | undefined,
   options: Partial<LockPolicyOptions> = {},
   marginFor: (mediaStartMs: number, policyMargin: number) => number = (_, m) => m,
+  persisted = false,
 ): LockDecision {
   const o = resolve(options);
   const nextCheckMs = nextCheckpointMs(heardMs, o);
   const best = found?.candidates[0];
-  if (!found || !best || heardMs < (o.listenStepsMs[0] ?? 0))
-    return { kind: "listen", nextCheckMs };
-  if (found.margin >= marginFor(best.mediaStartMs, o.minMargin))
+  if (!found || !best || heardMs < o.firstLockMs) return { kind: "listen", nextCheckMs };
+  const gate = persisted ? o.minMargin : Math.max(o.minMargin, o.strongMargin);
+  if (found.margin >= marginFor(best.mediaStartMs, gate))
     return {
       kind: "lock",
       mediaStartMs: best.mediaStartMs,

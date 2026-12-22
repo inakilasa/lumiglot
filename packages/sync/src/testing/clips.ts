@@ -1,4 +1,4 @@
-import { type FilmPlan, planFilm } from "./film";
+import { type FilmPlan, planFilm, zipfLines } from "./film";
 import { createRng } from "./rng";
 import { effects, levelChanges, musicBed, reverb, roomNoise, setLevel } from "./room";
 import { renderSpeech } from "./speech";
@@ -58,6 +58,11 @@ export const CLIPS: readonly ClipSpec[] = [
 
 export function syntheticFilm(): FilmPlan {
   return planFilm(FILM_SEED, FILM_DURATION_MS);
+}
+
+/** The same film (timing and audio) with lines in a Zipf-distributed made-up language. */
+export function wordyFilm(): FilmPlan {
+  return planFilm(FILM_SEED, FILM_DURATION_MS, zipfLines(FILM_SEED + 1));
 }
 
 /** Renders one clip as the phone would hear it: TV content (+ reverb, volume steps) + room noise. */

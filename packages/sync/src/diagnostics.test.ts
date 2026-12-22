@@ -103,7 +103,7 @@ describe("diagnosticFindings", () => {
     feed(d, 60, -30, 0.5);
     d.probe(checkpoint(45_000, 0.01));
     const asr = { kind: "asr", heardMs: 45_000, windowMs: 8000, snippet: "hi", words: 1 } as const;
-    const common = { score: 0, margin: 0, locked: false };
+    const common = { score: 0, margin: 0, locked: false, heard: ["hi"], candidates: [] };
     d.probe({ ...asr, ...common, reason: "few-words" });
     d.probe({ ...asr, ...common, reason: "low-score" });
     d.probe({ ...asr, ...common, reason: "few-words" });
@@ -115,6 +115,40 @@ describe("diagnosticFindings", () => {
 });
 
 describe("formatReport", () => {
+  it("one short line per window: what was heard and the ranked places with their words", () => {
+    const d = new SyncDiagnostics();
+    d.probe({
+      kind: "asr",
+      heardMs: 12_000,
+      windowMs: 4_000,
+      snippet: "Mister Quilter is the apostle",
+      heard: ["mister", "quilter", "is", "the", "apostle"],
+      words: 5,
+      score: 23.456,
+      margin: 12.1,
+      candidates: [
+        {
+          mediaEndMs: 3_004_000,
+          bits: 23.456,
+          windows: 2,
+          words: 2,
+          matches: [
+            { word: "quilter", cue: 3 },
+            { word: "apostle", cue: 3 },
+          ],
+        },
+        { mediaEndMs: 600_000, bits: 5, windows: 1, words: 1, matches: [] },
+      ],
+      reason: "chosen",
+      locked: true,
+    });
+    const report = formatReport(d.snapshot());
+    expect(report).toContain(
+      '  @12s win 4s chosen (locked) 23.5 bits, lead 12.1, words 5 "Mister Quilter is the apostle"',
+    );
+    expect(report).toContain("    places: 50:04 23.5b×2 [quilter#3 apostle#3], 10:00 5.0b×1");
+  });
+
   it("plain text with environment, result, findings, checkpoints and transcripts", () => {
     const d = new SyncDiagnostics();
     d.setEnvironment({ "mic.sampleRate": 48_000, "mic.echoCancellation": false });

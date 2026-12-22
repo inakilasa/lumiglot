@@ -4,6 +4,7 @@ import {
   type AsrQuestion,
   asrStarts,
   decoyStarts,
+  PEAK_PERSISTENCE_MS,
   type PeakSnapshot,
   persistentPeaks,
 } from "./asr-confirm";
@@ -57,7 +58,7 @@ export class Listener {
   private readonly vad: SpeechDetector;
   private readonly frames: TailBuffer;
   private readonly pcm: TailBuffer;
-  private readonly policy: LockPolicyOptions;
+  private policy: LockPolicyOptions;
   private readonly frameSamples: number;
   private readonly meter: LevelMeter | undefined;
   private samples = 0;
@@ -75,14 +76,61 @@ export class Listener {
     this.meter = setup.probe ? new LevelMeter(setup.sampleRate) : undefined;
   }
 
+  /** Changes the envelope gate from now on (the transcriber stopped working, ADR-0006). */
+  setMinMargin(minMargin: number): void {
+    this.policy = { ...this.policy, minMargin };
+  }
+
   /** Audio heard so far (ms), including a partial VAD frame. */
   get heardMs(): number {
     return (this.samples * 1000) / this.setup.sampleRate;
   }
 
   /** Audio covered by complete VAD frames (ms): where envelope windows end. */
-  private get frameEndMs(): number {
+  get frameEndMs(): number {
     return this.frames.total * FRAME_MS;
+  }
+
+  /** Raw VAD frames from heard `fromMs` (frame-aligned, clipped to what is kept) to now. */
+  vadSince(fromMs: number): Float32Array {
+    return this.frames.tail(this.frames.total - Math.floor(fromMs / FRAME_MS));
+  }
+
+  /** PCM heard between `fromMs` and `toMs` (clipped to what is kept). */
+  pcmBetween(fromMs: number, toMs: number): Float32Array {
+    const from = this.toSamples(fromMs);
+    const to = Math.min(this.samples, this.toSamples(toMs));
+    const tail = this.pcm.tail(this.samples - from);
+    return tail.subarray(0, Math.max(0, tail.length - (this.samples - to)));
+  }
+
+  /**
+   * The envelope of the last `maxMs` heard, aligned over the search range or (`nearEndMs`)
+   * only within `radiusMs` of a film position at the newest frame. Film time at the newest
+   * frame of the best peak, and its margin; undefined when the aligner gives up.
+   */
+  envelopeNow(
+    maxMs: number,
+    near?: { endMs: number; radiusMs: number },
+  ): { mediaEndMs: number; score: number; margin: number } | undefined {
+    const windowFrames = Math.floor(Math.min(maxMs, this.frameEndMs) / FRAME_MS);
+    const alignedMs = windowFrames * FRAME_MS;
+    const range = near
+      ? { from: near.endMs - near.radiusMs, to: near.endMs + near.radiusMs }
+      : { from: this.setup.searchFromMs, to: this.setup.searchToMs };
+    const found = envelopeCandidates(
+      smoothActivity(this.frames.tail(windowFrames)),
+      this.setup.cues,
+      {
+        searchFromMs: Math.max(0, range.from - alignedMs),
+        searchToMs: Math.max(0, range.to - alignedMs),
+        count: 1,
+        distanceMs: this.policy.candidateDistanceMs,
+      },
+    );
+    const best = found?.candidates[0];
+    if (!found || !best) return undefined;
+    return { mediaEndMs: best.mediaStartMs + alignedMs, score: best.score, margin: found.margin };
   }
 
   push(chunk: Float32Array): void {
@@ -110,7 +158,8 @@ export class Listener {
         distanceMs: this.policy.candidateDistanceMs,
       },
     );
-    const decision = this.decide(heard, alignedMs, found);
+    const bestEnd = found?.candidates[0] && found.candidates[0].mediaStartMs + alignedMs;
+    const decision = this.decide(heard, alignedMs, found, this.persisted(bestEnd, heard));
     if (this.setup.probe)
       emit(this.setup.probe, this.describe(heard, windowFrames, found, decision));
     const peaks = {
@@ -134,19 +183,29 @@ export class Listener {
     return { kind: "confirm", decision, alignedMs, persistentEnds };
   }
 
+  /** The previous checkpoint's best peak, moved by the audio heard since, is `bestEnd`. */
+  private persisted(bestEnd: number | undefined, heard: number): boolean {
+    const previous = this.previousPeaks;
+    const before = previous?.endsMs[0];
+    if (bestEnd === undefined || before === undefined || !previous) return false;
+    return Math.abs(before + heard - previous.heardMs - bestEnd) <= PEAK_PERSISTENCE_MS;
+  }
+
   /** The ADR-0003 decision, with the stronger margin on a rejected position (M7b-T5). */
   private decide(
     heard: number,
     alignedMs: number,
     found: EnvelopeCandidates | undefined,
+    persisted: boolean,
   ): LockDecision & { held?: boolean } {
     const rejection = this.setup.rejection;
-    if (!rejection) return decideLock(heard, found, this.policy);
+    const plainMargin = (_: number, margin: number) => margin;
+    const plain = decideLock(heard, found, this.policy, plainMargin, persisted);
+    if (!rejection) return plain;
     const near = (start: number) => rejection.near(start + alignedMs, heard);
     const marginFor = (start: number, margin: number) =>
       requiredMargin(near(start), margin, rejection.rule);
-    const decision = decideLock(heard, found, this.policy, marginFor);
-    const plain = decideLock(heard, found, this.policy);
+    const decision = decideLock(heard, found, this.policy, marginFor, persisted);
     return plain.kind === "lock" && decision.kind !== "lock"
       ? { ...decision, held: true }
       : decision;

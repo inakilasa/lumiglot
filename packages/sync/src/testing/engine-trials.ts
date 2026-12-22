@@ -1,11 +1,13 @@
 import type { LocateOptions, LocateResult } from "../engine-types";
 import { SyncEngine } from "../sync-engine";
 import { WRONG_LOCK_MS } from "./bench";
-import { CLIPS, type ClipSpec, renderClip, syntheticFilm } from "./clips";
+import { CLIPS, type ClipSpec, renderClip, syntheticFilm, wordyFilm } from "./clips";
 import { type Answer, fakeAudioSource, fakeTranscriber, perfectAnswer, spokenText } from "./fakes";
 
 // Shared trials for the SyncEngine tests and benchmark (M5-T3b): synthetic film, fake ports.
 export const film = syntheticFilm();
+/** Same timing and audio as `film`, lines in a Zipf-distributed made-up language (M7b-T6). */
+export const wordy = wordyFilm();
 /** Envelope never passes the gate: every lock must come from ASR. */
 export const FORCE_ASR = { minMargin: 2 };
 export const positions = (count: number) =>
@@ -21,12 +23,16 @@ export function renderTrial({ clip, startMs, durationMs }: Trial): Float32Array 
   return renderClip(film, { ...clip, mediaStartMs: startMs, durationMs });
 }
 
-/** Runs `locate` over one trial (whole film searched) with an optional fake transcriber. */
+/**
+ * Runs `locate` over one trial (whole film searched) with an optional fake transcriber.
+ * `cues`: the track searched (`film`'s by default; `wordy.cues` share its timing and audio).
+ */
 export async function runTrial(
   trial: Trial,
   answer: Answer | undefined,
   policy: Record<string, number> = {},
   extra: Partial<LocateOptions> = {},
+  cues = film.cues,
 ): Promise<{ result: LocateResult; calls: number }> {
   const audio = renderTrial(trial);
   const transcriber = answer && fakeTranscriber(audio, trial.startMs, answer);
@@ -34,7 +40,7 @@ export async function runTrial(
     audio: fakeAudioSource(audio),
     ...(transcriber && { transcriber }),
   });
-  const result = await engine.locate(film.cues, {
+  const result = await engine.locate(cues, {
     language: "en",
     budgetMs: 600_000,
     policy,

@@ -1,5 +1,5 @@
 import type { DiagnosticsSnapshot, SessionSnapshot, TimelineEntry } from "./diagnostics";
-import type { AsrReason } from "./engine-types";
+import type { AsrReason, ProbeAsr } from "./engine-types";
 
 /** Rules of thumb for `diagnosticFindings` (dBFS and shares). */
 export const FINDING_THRESHOLDS = {
@@ -111,13 +111,27 @@ function checkpointLines(s: SessionSnapshot): string[] {
   });
 }
 
+/** Ranked places of one window, short: film time, evidence (bits) × windows, matched words. */
+function placesText(a: ProbeAsr): string {
+  return a.candidates
+    .slice(0, 3)
+    .map((c) => {
+      const words = c.matches.slice(0, 4).map((m) => `${m.word}#${m.cue}`);
+      return `${clockText(c.mediaEndMs)} ${num(c.bits, 1)}b×${c.windows}${words.length ? ` [${words.join(" ")}]` : ""}`;
+    })
+    .join(", ");
+}
+
 function asrLines(s: SessionSnapshot): string[] {
   const skips = Object.entries(s.asrSkips).map(([k, v]) => `${k}×${v}`);
   const head = `asr: ${s.asrStarted} started; skipped ${skips.join(" ") || "none"}`;
-  const rows = s.asr.map((a) =>
+  const rows = s.asr.flatMap((a) =>
     a.kind === "asr-error"
-      ? `  @${secs(a.heardMs)} error: ${a.message}`
-      : `  @${secs(a.heardMs)} ${a.reason}${a.locked ? " (locked)" : ""} score ${num(a.score)} margin ${num(a.margin)} words ${a.words} "${a.snippet}"`,
+      ? [`  @${secs(a.heardMs)} error: ${a.message}`]
+      : [
+          `  @${secs(a.heardMs)} win ${secs(a.windowMs)} ${a.reason}${a.locked ? " (locked)" : ""} ${num(a.score, 1)} bits, lead ${num(a.margin, 1)}, words ${a.words} "${a.snippet}"`,
+          `    places: ${placesText(a) || "-"}`,
+        ],
   );
   return [head, ...rows];
 }

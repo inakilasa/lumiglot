@@ -57,4 +57,15 @@ pnpm --dir scripts/asr-spike preview --port 4317 &   # then, in the Playwright i
 node scripts/asr-spike/bench-browser.mjs http://localhost:4317/ tiny-q8-wasm base-q8-wasm > results.json
 ```
 `ASR_THREADS` (default 4) and `ASR_POSITIONS` (windows per size and condition, default 10).
+
+## Text-first locate bench (M7b-T6, ADR-0006)
+The Node bench in `packages/sync/src/testing/text-bench` replays the engine on the test film
+above, against a 2 h script built from public-domain plays (Project Gutenberg `pg844`, `pg885`,
+`pg790` saved as `tune.txt`, `holdout.txt`, `fresh.txt` next to the test data). It lists the
+windows it needs in `needed.json`. `bench-windows.mjs` transcribes them with real Whisper tiny
+(same served page, in the Playwright image):
+```sh
+node scripts/asr-spike/bench-windows.mjs http://localhost:4317/ /tmp/testdata/needed.json /tmp/testdata/transcripts-2.json
+```
+Then run the bench again (it reads every `transcripts*.json`). Full steps in ADR-0006.
 Typecheck: `pnpm exec tsc -p scripts/asr-spike/tsconfig.json` (after the install above).

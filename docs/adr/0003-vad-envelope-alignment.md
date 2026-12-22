@@ -428,6 +428,15 @@ playing) a lock needs stronger evidence (`packages/sync/src/rejection.ts`):
   (start-up latency eats part of the 2 s); after the new lock, the follow loop's relocations do
   not know the rejection; a manual sync wins over a search, not over the very first locate.
 
+## Addendum M7b-T6 (2026-12-22): text first, persistent blind locks
+Locate now finds the film by the words heard (ADR-0006); the envelope refines a text lock
+within ±1 s and is the fallback without a speech model. Rule 4 changed: from 30 s a best peak
+locks on margin ≥ 0.2, or on ≥ 0.05 only if it was already the best peak at the previous
+checkpoint (25 s, ±1 s); windows 25 → 30 → 45 s, then slide. While a model works, envelope-only
+locks need 0.2. The music-bed wrong lock above (margin 0.069) did not persist: the `it.fails`
+case is now a passing test. Measured on read speech in ADR-0006 (blind wrong scenes 23 → 13 of
+96 on tune + first hold-out, undecided 36 → 48).
+
 ## Alternatives considered
 - **WebRTC VAD (GMM, BSD)**: would need a WASM build; energy + adaptive floor is enough for an
   envelope (we need timing, not per-frame truth). Revisit if real clips show many false speech

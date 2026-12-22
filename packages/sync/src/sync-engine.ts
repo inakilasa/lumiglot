@@ -1,11 +1,5 @@
 import type { Cue } from "@lumiglot/core";
-import {
-  type AsrPick,
-  type AsrQuestion,
-  answerAsr,
-  corroborate,
-  transcribeCapped,
-} from "./asr-confirm";
+import { transcribeCapped } from "./asr-confirm";
 import {
   type AsrSkip,
   ENGINE_SAMPLE_RATE,
@@ -17,35 +11,30 @@ import { startFollow } from "./follow-run";
 import type { FollowOptions, FollowSession } from "./follow-types";
 import { type Checkpoint, Listener } from "./listener";
 import { type ResolvedLocate, resolveLocateOptions } from "./locate-options";
+import { DEFAULT_LOCK_POLICY } from "./lock-policy";
 import { emit, PROBE_TEXT_CHARS } from "./probe";
-import {
-  DEFAULT_REJECTION_RULE,
-  type NearRejected,
-  nearRejected,
-  requiredAsrScore,
-} from "./rejection";
+import { DEFAULT_REJECTION_RULE, type NearRejected, nearRejected } from "./rejection";
 import { chunkEvent, type StopEvent, stopEvents } from "./run-events";
+import { TextLocator, type TextWindow } from "./text-locator";
 
 type AsrOutcome = { text: string } | { error: unknown };
 
 interface PendingAsr {
-  question: AsrQuestion;
+  window: TextWindow;
   outcome: Promise<AsrOutcome>;
 }
 
 type RunEvent =
   | { kind: "chunk"; chunk: IteratorResult<Float32Array> }
-  | { kind: "asr"; outcome: AsrOutcome; question: AsrQuestion }
+  | { kind: "asr"; outcome: AsrOutcome; window: TextWindow }
   | StopEvent;
-
-/** Shortest ASR window worth sending (shorter = too few words to judge). */
-const MIN_ASR_MS = 2_000;
 
 /**
  * Finds the film position by listening (docs/ARCHITECTURE.md "Sync design (M5)"): streaming
- * VAD → envelope candidates at the ADR-0003 checkpoints → lock when the margin passes the gate,
- * else ask the transcriber which distant peak the words belong to (ADR-0004). Abstentions keep
- * it listening; nothing heard leaves the device (the ports are local).
+ * VAD; with a transcriber, windows of fresh speech are transcribed one after another and their
+ * words looked up over the whole track until one place is clearly ahead (ADR-0006); the
+ * envelope refines that place, and locks on its own at the ADR-0003 checkpoints (with a
+ * stricter gate while the words can decide). Nothing heard leaves the device.
  */
 export class SyncEngine {
   constructor(private readonly ports: SyncPorts) {
@@ -75,6 +64,7 @@ export class SyncEngine {
 
 class LocateRun {
   private readonly listener: Listener;
+  private readonly text: TextLocator | undefined;
   private readonly stop = new AbortController();
   private readonly clock: () => number;
   private readonly startedAt: number;
@@ -82,27 +72,44 @@ class LocateRun {
   private asrCalls = 0;
   private asrErrors = 0;
   private errorsInRow = 0;
-  private weakPick: AsrPick | undefined;
   private readonly near: NearRejected | undefined;
+  /** Envelope gate without a working transcriber. */
+  private readonly blindMargin: number;
 
   constructor(
     private readonly ports: SyncPorts,
-    private readonly cues: readonly Cue[],
+    cues: readonly Cue[],
     private readonly o: ResolvedLocate,
   ) {
     this.clock = ports.clock ?? (() => performance.now());
     this.startedAt = this.clock();
     const rule = { ...DEFAULT_REJECTION_RULE, ...o.rejectionRule };
     this.near = o.rejected && nearRejected(o.rejected, this.startedAt, rule.radiusMs);
+    this.text = ports.transcriber && this.textLocator(cues);
+    this.blindMargin = o.policy?.minMargin ?? DEFAULT_LOCK_POLICY.minMargin;
+    const minMargin = this.text ? Math.max(this.blindMargin, o.modelMinMargin) : this.blindMargin;
     this.listener = new Listener({
       sampleRate: ports.audio.sampleRate,
       cues,
       searchFromMs: o.searchFromMs,
       searchToMs: o.searchToMs,
-      policy: o.policy ?? {},
-      maxAsrMs: Math.max(...o.asrWindowsMs),
+      policy: { ...o.policy, minMargin },
+      maxAsrMs: this.text?.maxWindowMs ?? 1_000,
       ...(o.probe ? { probe: o.probe } : {}),
       ...(this.near ? { rejection: { near: this.near, rule } } : {}),
+    });
+  }
+
+  private textLocator(cues: readonly Cue[]): TextLocator {
+    const o = this.o;
+    return new TextLocator({
+      cues,
+      searchFromMs: o.searchFromMs,
+      searchToMs: o.searchToMs,
+      ...(o.textRule ? { rule: o.textRule } : {}),
+      ...(o.agreement ? { agreement: o.agreement } : {}),
+      ...(o.textWindows ? { windows: o.textWindows } : {}),
+      ...(this.near ? { near: this.near } : {}),
     });
   }
 
@@ -134,11 +141,7 @@ class LocateRun {
   private asrEvent(): Promise<RunEvent> {
     const pending = this.pending;
     if (!pending) return new Promise<RunEvent>(() => undefined);
-    return pending.outcome.then((outcome) => ({
-      kind: "asr",
-      outcome,
-      question: pending.question,
-    }));
+    return pending.outcome.then((outcome) => ({ kind: "asr", outcome, window: pending.window }));
   }
 
   /** The source ended: a transcription still running may yet lock. */
@@ -156,12 +159,13 @@ class LocateRun {
     const signal = this.o.signal;
     if (event.kind === "abort" || signal?.aborted) throw signal?.reason;
     if (event.kind === "budget") return this.undecided("budget");
-    if (event.kind === "asr") return this.onAsr(event.outcome, event.question);
+    if (event.kind === "asr") return this.onAsr(event.outcome, event.window);
     if (event.chunk.done) return undefined;
     this.listener.push(event.chunk.value);
     const checkpoint = this.listener.check();
     if (checkpoint?.kind === "lock") return this.envelopeLock(checkpoint);
-    if (checkpoint?.kind === "confirm") this.ask(checkpoint);
+    if (checkpoint?.kind === "confirm" && !this.text) this.skipped("no-model");
+    this.ask();
     return this.clock() - this.startedAt >= this.o.budgetMs ? this.undecided("budget") : undefined;
   }
 
@@ -169,82 +173,47 @@ class LocateRun {
     return this.locked(lock.mediaEndMs, lock.heardMs, "envelope", lock.score, lock.margin);
   }
 
-  /** Starts a transcription unless one is running or the transcriber keeps failing. */
-  private ask(checkpoint: Extract<Checkpoint, { kind: "confirm" }>): void {
+  /** Transcribes the next window of fresh speech, one at a time (ADR-0006). */
+  private ask(): void {
     const transcriber = this.ports.transcriber;
-    const skip = this.skipReason();
-    if (!transcriber || skip) {
-      this.skipped(skip ?? "no-model");
-      return;
-    }
-    const windows = this.o.asrWindowsMs;
-    const asrMs = windows[Math.min(this.asrCalls, windows.length - 1)] ?? 0;
-    const question = this.listener.question(checkpoint, asrMs);
-    if (question.windowMs < MIN_ASR_MS) {
-      this.skipped("short-window");
-      return;
-    }
+    if (!transcriber || !this.text || this.pending || this.failing()) return;
+    const window = this.text.nextWindow(this.listener);
+    if (!window) return;
     this.asrCalls++;
-    emit(this.o.probe, {
-      kind: "asr-start",
-      heardMs: question.heardMs,
-      windowMs: question.windowMs,
-    });
-    const outcome = transcribeCapped(transcriber, question.pcm, this.o.language, this.stop.signal);
-    this.pending = { question, outcome };
+    const windowMs = window.toMs - window.fromMs;
+    emit(this.o.probe, { kind: "asr-start", heardMs: window.toMs, windowMs });
+    const outcome = transcribeCapped(transcriber, window.pcm, this.o.language, this.stop.signal);
+    this.pending = { window, outcome };
   }
 
-  private skipReason(): AsrSkip | undefined {
-    if (!this.ports.transcriber) return "no-model";
-    if (this.pending) return "busy";
-    return this.errorsInRow >= this.o.maxAsrErrors ? "failing" : undefined;
+  private failing(): boolean {
+    return this.errorsInRow >= this.o.maxAsrErrors;
   }
 
   private skipped(why: AsrSkip): void {
     emit(this.o.probe, { kind: "asr-skipped", heardMs: this.listener.heardMs, why });
   }
 
-  private onAsr(outcome: AsrOutcome, question: AsrQuestion): LocateResult | undefined {
+  private onAsr(outcome: AsrOutcome, window: TextWindow): LocateResult | undefined {
     this.pending = undefined;
     if ("error" in outcome) {
       this.asrErrors++;
       this.errorsInRow++;
       const message = String(outcome.error).replace(/\s+/g, " ").slice(0, PROBE_TEXT_CHARS);
-      emit(this.o.probe, { kind: "asr-error", heardMs: question.heardMs, message });
+      emit(this.o.probe, { kind: "asr-error", heardMs: window.toMs, message });
+      if (this.failing()) {
+        this.listener.setMinMargin(this.blindMargin); // the words will not decide: envelope alone
+        this.skipped("failing");
+      }
       return undefined;
     }
     this.errorsInRow = 0;
-    const answer = answerAsr(question, outcome.text, this.cues, this.o.match);
-    let lock = false;
-    if (answer.mediaEndMs !== null) {
-      // abstain ≠ mismatch: keep listening
-      const pick = {
-        mediaEndMs: answer.mediaEndMs,
-        heardMs: question.heardMs,
-        score: answer.score,
-      };
-      const near = this.near?.(pick.mediaEndMs, pick.heardMs) === true;
-      const strong = requiredAsrScore(near, this.o.strongAsrScore);
-      const corroborated = corroborate(pick, this.weakPick, strong);
-      this.weakPick = corroborated.pending;
-      lock = corroborated.lock;
-    }
-    const { score, margin, reason, words } = answer;
-    const snippet = outcome.text.replace(/\s+/g, " ").trim().slice(0, PROBE_TEXT_CHARS);
-    const { heardMs, windowMs } = question;
-    emit(this.o.probe, {
-      kind: "asr",
-      heardMs,
-      windowMs,
-      snippet,
-      words,
-      score,
-      margin,
-      reason,
-      locked: lock,
-    });
-    if (!lock || answer.mediaEndMs === null) return undefined;
-    return this.locked(answer.mediaEndMs, question.heardMs, "asr", answer.score, answer.margin);
+    const answer = this.text?.answer(window, outcome.text, this.listener);
+    if (!answer) return undefined;
+    emit(this.o.probe, answer.probe);
+    const lock = answer.lock;
+    if (!lock) return undefined;
+    return this.locked(lock.mediaEndMs, lock.atHeardMs, "asr", lock.bits, lock.marginBits);
   }
 
   /** `mediaEndMs` is the film time at `atHeardMs`; the film kept playing while we decided. */

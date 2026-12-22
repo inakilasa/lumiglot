@@ -29,10 +29,11 @@ describe("SyncEngine.locate probe", () => {
     });
     expect(result.kind).toBe("locked");
     const levels = events.filter((e) => e.kind === "level");
-    expect(levels.length).toBeGreaterThanOrEqual(29);
+    expect(levels.length).toBeGreaterThanOrEqual(Math.floor(result.heardMs / 1000) - 1);
     expect(levels.every((l) => l.rmsDbfs < -10 && l.rmsDbfs > -60)).toBe(true);
-    const checkpoint = events.find((e) => e.kind === "checkpoint");
-    expect(checkpoint).toMatchObject({ heardMs: 30_000, windowMs: 30_000, decision: "lock" });
+    const checkpoints = events.filter((e) => e.kind === "checkpoint");
+    expect(checkpoints[0]).toMatchObject({ heardMs: 25_000, windowMs: 25_000, decision: "listen" });
+    expect(checkpoints.at(-1)).toMatchObject({ heardMs: result.heardMs, decision: "lock" });
     expect(events.at(-1)).toEqual({ kind: "result", result });
   });
 
