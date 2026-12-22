@@ -2,14 +2,14 @@
 
 ## Current
 - Milestone: M7b (M0–M7 done except human tasks M3-T8, M5-T7)
-- Next task: M7b-T8 (search animation). Sync report still pending.
-- Branch: m7b/t7-asr-worker
+- Next task: M8 (after M7b review). Sync report still pending (M7b-T3 human to-do).
+- Branch: m7b/t8-search-view
 
 ## Last session (max 5 bullets)
-- M7b-T7: Whisper runs in a same-origin module worker (`whisper-worker.ts`), zod messages both ways, PCM copied + transferred, worker locks down fetch/XHR/WebSocket/blob:/nested workers/Cache writes (no CSP covers a URL worker). Crash, time-out (90 s without progress), OOM: WASM → envelope only + note; WebGPU → WASM for good.
-- Warm-up when the listen panel shows with a downloaded model (no mic): load + one dummy window. Freed 2 min after the last session, at once on hide/close/delete.
-- WebGPU: adapter → asyncify ORT build (+12.6 MB, accepted); plain-build devices are offered it (never automatic). Sessions start on WASM at once; WebGPU is measured only when idle 20 s (cap 20 s, cut at wasmMs/1.25), kept if correct and ≥ 1.25× faster.
-- Measured (headless desktop, no GPU): longest frame gap while transcribing 2,250 ms before → 17 ms after; 2.2 s/window WASM. Shorter encoder input impossible with these files (ADR-0004). Real-model check: `e2e-asr/` (not CI). Report adds `asr.backend`, `asr.loadMs`, `asr.windowMs`.
+- M7b-T8: search view replaces the subtitles while locating / "Identify again" (apps/pwa/src/search/). Pure bounded reducer `search-state.ts` (stable place ids by film-time offset, ≤48 words, ≤5+5 places) fed by a probe tee in `useListening`; thin UI (HeardWords, Timeline, SearchView), flights via WAAPI (transform+opacity), reduced motion = same info, no flyers.
+- Lock: winner stays, rest gone, view lingers 1.7 s above already-running subtitles (clock never waits). Not found: message + retry button (manual sync via controls). Without the model: plain warning + envelope peaks on the timeline; download offered above Start before the first search.
+- Rendered through a portal into a slot in the player stage; the fake ASR takes a script (`lumiglot.fake-asr-script`) for e2e. e2e: `e2e/search-view.spec.ts`; screenshots only with `SHOTS_DIR`.
+- Not done: relocation after `lost` has no search view (no result event, phase flips back to following).
 
 ## Blockers (needs human)
 

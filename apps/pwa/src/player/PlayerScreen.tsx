@@ -76,6 +76,7 @@ export function PlayerScreen({
   };
   const seconds = Math.floor(clock.timeMs / 1000);
   const { manualSyncs, manual } = useManualSyncs();
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: tapping empty space is a pointer shortcut; the controls are always reachable by keyboard and screen reader.
@@ -97,32 +98,37 @@ export function PlayerScreen({
         </p>
         {difficulty && <DifficultyBadge difficulty={difficulty} t={t} />}
       </FocusControls>
-      <SubtitleView
-        key={track.id}
-        cues={track.cues}
-        lang={track.lang}
-        timeMs={clock.timeMs}
-        t={t}
-        isHard={frequency && display.highlight ? isHard : undefined}
-        showPrevious={display.previousLine}
-        fontScale={display.fontScale}
-        native={nativeLines}
-        nativeLang={track.native?.lang ?? "und"}
-        nativeMode={display.nativeMode}
-        autoMode={autoMode}
-        pack={pack}
-        learnerLang={profile.nativeLang}
-        onSave={save}
-      />
-      <GlossaryStrip
-        key={`glossary-${track.id}`}
-        cues={track.cues}
-        lang={track.lang}
-        timeMs={clock.timeMs}
-        pack={pack}
-        isHard={frequency && display.highlight ? isHard : undefined}
-        t={t}
-      />
+      <div className="stage-wrap">
+        <div className="search-slot" ref={setSlot} />
+        <div className="stage">
+          <SubtitleView
+            key={track.id}
+            cues={track.cues}
+            lang={track.lang}
+            timeMs={clock.timeMs}
+            t={t}
+            isHard={frequency && display.highlight ? isHard : undefined}
+            showPrevious={display.previousLine}
+            fontScale={display.fontScale}
+            native={nativeLines}
+            nativeLang={track.native?.lang ?? "und"}
+            nativeMode={display.nativeMode}
+            autoMode={autoMode}
+            pack={pack}
+            learnerLang={profile.nativeLang}
+            onSave={save}
+          />
+          <GlossaryStrip
+            key={`glossary-${track.id}`}
+            cues={track.cues}
+            lang={track.lang}
+            timeMs={clock.timeMs}
+            pack={pack}
+            isHard={frequency && display.highlight ? isHard : undefined}
+            t={t}
+          />
+        </div>
+      </div>
       <FocusControls enabled={focus} hidden={hidden} reveal={reveal}>
         <button type="button" className="primary focus-toggle" onClick={toggleFocus}>
           {t(focus ? "player.focusLeave" : "player.focusEnter")}
@@ -150,6 +156,7 @@ export function PlayerScreen({
           clockNow={clock.now}
           manualSyncs={manualSyncs}
           onDiagnosticsOpen={pin}
+          searchSlot={slot}
           t={t}
         />
         <SyncControls

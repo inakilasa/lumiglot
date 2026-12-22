@@ -40,7 +40,7 @@ export function App() {
           </button>
         ))}
       </nav>
-      <h1>{t("app.title")}</h1>
+      <h1 className="app-title">{t("app.title")}</h1>
       {screen === "home" ? (
         <>
           <p className="tagline">{t("app.tagline")}</p>
