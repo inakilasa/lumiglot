@@ -173,8 +173,9 @@ heap retained by the index, after GC):
 | one cue at 100 h | 0 ms | – | 0.1 ms |
 
 The caps were added after measuring (code review and security audit of this task):
-- At most 200,000 track words are indexed (`MAX_TRACK_TOKENS`). Before: 170–270 MB for a
-  crammed track.
+- At most 200,000 track words are indexed (`MAX_TRACK_TOKENS`), and at most 2,000 characters
+  are read per cue before tokenizing (`MAX_CUE_CHARS`), so even cues that did not come
+  through the parser cannot allocate past the budget. Before: 170–270 MB for a crammed track.
 - Fuzzy variants exist only for words of 5–20 letters, and at most 300,000 keys
   (`MAX_VARIANT_KEYS`); words past the budget match exactly only. Before: ~360 MB and 3.3 s
   for 2 MB of distinct 40-letter words.
