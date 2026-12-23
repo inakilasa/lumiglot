@@ -46,10 +46,10 @@ export async function saveKey(page: Page, label: string, value: string, index: n
 
 const WAKE_UP_SRT = "1\n00:01:00,000 --> 00:01:02,000\nWake up, Neo.\n";
 
-/** `lang`: the subtitle language picked before the upload (the film's language). */
+/** `lang`: the subtitle language picked before the upload (the film's language). `nativeSrt`: a native-language track to add (the film language must differ from the UI language). */
 export async function openPlayer(
   page: Page,
-  { focus = false, srt = WAKE_UP_SRT, lang = "en" } = {},
+  { focus = false, srt = WAKE_UP_SRT, lang = "en", nativeSrt = "" } = {},
 ) {
   await mockApis(page);
   await page.goto("/");
@@ -65,6 +65,14 @@ export async function openPlayer(
     mimeType: "text/plain",
     buffer: Buffer.from(srt),
   });
+  if (nativeSrt !== "") {
+    await page.getByLabel("Or upload a native-language .srt / .vtt file").setInputFiles({
+      name: "matrix.native.srt",
+      mimeType: "text/plain",
+      buffer: Buffer.from(nativeSrt),
+    });
+    await expect(page.getByText("Native-language subtitles added:")).toBeVisible();
+  }
   await page.getByRole("button", { name: "Start watching" }).click();
   if (focus) await page.getByRole("button", { name: "Black view (hide the controls)" }).click();
 }

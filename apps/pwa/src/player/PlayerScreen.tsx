@@ -18,6 +18,7 @@ import { DifficultyBadge } from "./DifficultyBadge";
 import { DisplayPrefs, displayWithDefaults } from "./DisplayPrefs";
 import { GlossaryStrip } from "./GlossaryStrip";
 import { LevelPicker } from "./LevelPicker";
+import { ModePicker } from "./ModePicker";
 import { nativeByCue } from "./nativeLines";
 import { SubtitleView } from "./SubtitleView";
 import { SyncControls } from "./SyncControls";
@@ -25,6 +26,7 @@ import type { PlayerClock } from "./useClock";
 import { useFocusControls } from "./useFocusControls";
 import { useFrequencyList } from "./useFrequencyList";
 import { useManualSyncs } from "./useManualSyncs";
+import { useSubtitleMode } from "./useSubtitleMode";
 import { useWakeLock } from "./useWakeLock";
 
 export function PlayerScreen({
@@ -44,6 +46,9 @@ export function PlayerScreen({
   const level = profile.cefr;
   const display = displayWithDefaults(profile.display);
   const nativeLines = useMemo(() => nativeByCue(track.native), [track.native]);
+  const hasNative = nativeLines.size > 0;
+  const modeState = useSubtitleMode(profile, track.lang, hasNative, onProfile);
+  const { layers, dictionary, notice } = modeState;
   const frequency = useFrequencyList(track.lang);
   const pack = useMemo(() => (frequency === null ? null : englishPack(frequency)), [frequency]);
   const isHard = useCallback(
@@ -112,34 +117,45 @@ export function PlayerScreen({
             fontScale={display.fontScale}
             native={nativeLines}
             nativeLang={track.native?.lang ?? "und"}
-            nativeMode={display.nativeMode}
+            nativeMode={layers.nativeLine ? display.nativeMode : "off"}
             autoMode={autoMode}
             pack={pack}
             learnerLang={profile.nativeLang}
             onSave={save}
           />
-          <GlossaryStrip
-            key={`glossary-${track.id}`}
-            cues={track.cues}
-            lang={track.lang}
-            timeMs={clock.timeMs}
-            pack={pack}
-            isHard={frequency && display.highlight ? isHard : undefined}
-            t={t}
-          />
+          {layers.wordGlosses && (
+            <GlossaryStrip
+              key={`glossary-${track.id}`}
+              cues={track.cues}
+              lang={track.lang}
+              timeMs={clock.timeMs}
+              pack={pack}
+              dictionary={dictionary}
+              notice={notice}
+              isHard={frequency ? isHard : undefined}
+              t={t}
+            />
+          )}
         </div>
       </div>
       <FocusControls enabled={focus} hidden={hidden} reveal={reveal}>
         <button type="button" className="primary focus-toggle" onClick={toggleFocus}>
           {t(focus ? "player.focusLeave" : "player.focusEnter")}
         </button>
-        {frequency && display.highlight && (
+        <ModePicker
+          mode={modeState.mode}
+          onChange={modeState.pick}
+          notice={notice}
+          onRetry={modeState.retry}
+          t={t}
+        />
+        {frequency && (display.highlight || layers.wordGlosses) && (
           <LevelPicker level={level} onChange={(cefr) => onProfile({ cefr })} t={t} />
         )}
         <DisplayPrefs
           display={profile.display}
           canHighlight={frequency !== null}
-          hasNative={nativeLines.size > 0}
+          hasNative={hasNative && (layers.nativeLine || display.subtitleMode === undefined)}
           onChange={(changed) => onProfile({ display: changed })}
           t={t}
         />

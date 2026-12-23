@@ -313,5 +313,18 @@
   "search.notFoundHint": "Inténtalo de nuevo o sincroniza a mano: toca la pantalla para ver los controles.",
   "search.retry": "Reintentar",
   "search.sr.leader": "Momento más probable hasta ahora:",
-  "listen.noModelOffer": "Sin el modelo de voz, encontrar la película es más lento y menos fiable. Puedes descargarlo antes de la primera búsqueda."
+  "listen.noModelOffer": "Sin el modelo de voz, encontrar la película es más lento y menos fiable. Puedes descargarlo antes de la primera búsqueda.",
+  "mode.title": "Subtítulos",
+  "mode.original": "Solo el original",
+  "mode.original.hint": "Solo la línea de la película.",
+  "mode.native": "Original + mi idioma",
+  "mode.native.hint": "Debajo, la línea en tu idioma, a la vez.",
+  "mode.hardWords": "Original + palabras difíciles",
+  "mode.hardWords.hint": "Solo las palabras que probablemente aún no conoces, traducidas.",
+  "mode.notice.noNativeTrack": "Esta película aún no tiene subtítulos en tu idioma, así que solo se ve el original. Añádelos en la pantalla Ver.",
+  "mode.notice.noDictionary": "Todavía no hay diccionario sin conexión para el idioma de estos subtítulos, así que no se pueden traducir palabras. Solo se ve el original.",
+  "mode.notice.dictionaryFailed": "No se pudo cargar el diccionario sin conexión, así que no se traduce ninguna palabra. Solo se ve el original.",
+  "mode.notice.dictionaryLoading": "Cargando el diccionario sin conexión… Mientras tanto se ve el original.",
+  "mode.notice.glossLangDiffers": "El diccionario solo traduce al español; aún no hay datos para tu idioma. Se muestra lo que hay.",
+  "mode.retry": "Reintentar"
 }

@@ -313,5 +313,18 @@
   "search.notFoundHint": "Try again, or sync by hand: tap the screen to show the controls.",
   "search.retry": "Try again",
   "search.sr.leader": "Likeliest moment so far:",
-  "listen.noModelOffer": "Without the speech model, finding the film is slower and less reliable. You can download it before the first search."
+  "listen.noModelOffer": "Without the speech model, finding the film is slower and less reliable. You can download it before the first search.",
+  "mode.title": "Subtitles",
+  "mode.original": "Original only",
+  "mode.original.hint": "Just the film's own line.",
+  "mode.native": "Original + my language",
+  "mode.native.hint": "The line in your language under it, at the same time.",
+  "mode.hardWords": "Original + hard words",
+  "mode.hardWords.hint": "Only the words you probably do not know yet, translated.",
+  "mode.notice.noNativeTrack": "This film has no subtitles in your language yet, so only the original is shown. Add them in the Watch screen.",
+  "mode.notice.noDictionary": "There is no offline dictionary for this subtitle language yet, so no words can be translated. Only the original is shown.",
+  "mode.notice.dictionaryFailed": "The offline dictionary could not be loaded, so no words are translated. Only the original is shown.",
+  "mode.notice.dictionaryLoading": "Loading the offline dictionary… The original is shown meanwhile.",
+  "mode.notice.glossLangDiffers": "The dictionary only translates into Spanish; there is no data for your language yet. Showing what exists.",
+  "mode.retry": "Try again"
 }
