@@ -19,6 +19,8 @@ export const profileSchema = z.object({
   display: z.object({
     bilingual: z.boolean(),
     fontScale: z.number().min(0.5).max(3),
+    /** Size on a linked subtitle screen (M7c-T5b), apart from the phone's; absent = 1. */
+    screenFontScale: z.number().min(0.5).max(3).optional(),
     /** Optional so profiles and backups from before M3-T6 stay valid; absent = on. */
     highlight: z.boolean().optional(),
     previousLine: z.boolean().optional(),

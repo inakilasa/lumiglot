@@ -14,7 +14,7 @@ export function screenNoticeKey(
     return "link.screen.offline";
   }
   if (snapshot?.source === "lost") return "link.screen.lost";
-  if (snapshot?.source === "none") return "link.screen.noSource";
+  if (snapshot?.sourceLeft) return "link.screen.noSource";
   if (feed.rejected) return "link.screen.noTrack";
   if (feed.cues === null) return "link.screen.waitingCues";
   return null;

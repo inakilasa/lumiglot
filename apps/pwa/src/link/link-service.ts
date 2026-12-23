@@ -4,7 +4,6 @@ import {
   formatLinkFacts,
   LinkDevice,
   LinkPeer,
-  type LinkPhase,
   newRoomSecret,
   parseRoomSecret,
   type RandomBytes,
@@ -12,43 +11,19 @@ import {
   type TransportPort,
 } from "@lumiglot/link";
 import type { RelayCloseReason } from "@lumiglot/link-relay";
+import { computeSnapshot, type LinkProblem, type LinkSnapshot } from "./link-snapshot";
 import {
   type KeyValueStore,
-  type KnownDevice,
   loadLink,
   rememberDevices,
   type StoredLink,
   saveLink,
 } from "./link-store";
-import { claimTab, type TabLock } from "./link-tab";
+import { TabCoordinator, type TabLock } from "./link-tab";
 
 const TICK_MS = 1_000;
 
-export type LinkProblem = "full" | "offline" | "network" | "other-tab" | null;
-
-export interface LinkedDeviceView extends KnownDevice {
-  connected: boolean;
-}
-
-/** The film a linked device is showing (from its anchor): what the banner offers a screen for. */
-export interface LinkFilm {
-  id: string;
-  title: string;
-  lang: string;
-}
-
-export interface LinkSnapshot {
-  phase: LinkPhase;
-  /** Counts connections: the app's hooks rebind when the device behind the service changed. */
-  epoch: number;
-  /** Who owns film time: this device, another one, one that went quiet, or nobody. */
-  source: "self" | "peer" | "lost" | "none";
-  /** What another device is showing, when it is (never when this device is the source). */
-  film: LinkFilm | null;
-  problem: LinkProblem;
-  label: string;
-  devices: LinkedDeviceView[];
-}
+export type { LinkedDeviceView, LinkFilm, LinkProblem, LinkSnapshot } from "./link-snapshot";
 
 export interface LinkServiceDeps {
   store: KeyValueStore | null;
@@ -60,17 +35,14 @@ export interface LinkServiceDeps {
   /** Page visibility: nothing reconnects while hidden (ADR-0009 §7). */
   visibility: { hidden(): boolean; onChange(fn: () => void): () => void } | null;
   online: () => boolean;
-  /**
-   * Only one tab of the app may be in the room (two would replace each other). `tryAcquire`
-   * resolves with the way to let go, or null when another tab holds it; `acquire` waits for it.
-   */
+  /** Only one tab of the app may be in the room (two would replace each other). */
   tabLock?: TabLock;
 }
 
 /**
  * Owns this device's `LinkDevice` while it is paired (M7c-T4): connects, ticks, pauses while
  * the page is hidden, remembers the devices it met. Created only for paired devices, so
- * nothing connects for anyone who never linked. Showing subtitles and remote control are T5.
+ * nothing connects for anyone who never linked.
  */
 export class LinkService {
   #link: StoredLink;
@@ -83,12 +55,26 @@ export class LinkService {
   #screenListener: ((track: string, result: CueAssembly) => void) | null = null;
   #generation = 0;
   #epoch = 0;
-  #otherTab = false;
+  #sawSource = false;
+  readonly #tab: TabCoordinator;
+  #visibilityStop: (() => void) | null = null;
   #disposed = false;
 
   constructor(link: StoredLink, deps: LinkServiceDeps) {
     this.#link = link;
     this.#deps = deps;
+    this.#tab = new TabCoordinator(
+      { lock: deps.tabLock, hidden: () => deps.visibility?.hidden() === true, now: deps.now },
+      {
+        generation: () => this.#generation,
+        keep: (stop) => this.#stops.push(stop),
+        connect: (generation) => this.#connect(generation),
+        stop: () => this.stop(),
+        start: () => this.start(),
+        hasDevice: () => this.#device !== null,
+        changed: () => this.#refresh(),
+      },
+    );
     this.#snapshot = this.#compute();
   }
 
@@ -96,7 +82,6 @@ export class LinkService {
     return this.#link.secret;
   }
 
-  /** For T5 (screen and remote); null until connected once. */
   get device(): LinkDevice | null {
     return this.#device;
   }
@@ -116,7 +101,7 @@ export class LinkService {
     };
   }
 
-  /** Link facts for reports (state, role, offset, last correction); no key, room or text. */
+  /** Link facts for reports; no key, room or text. */
   factsLines(): string[] {
     const facts = this.#device?.facts();
     return facts ? formatLinkFacts(facts) : [];
@@ -134,21 +119,21 @@ export class LinkService {
   async start(): Promise<void> {
     if (this.#disposed) return;
     const generation = ++this.#generation;
-    if (this.#deps.tabLock && !(await this.#takeTab(generation))) return;
+    this.#watchVisibility();
+    if (this.#deps.tabLock && !(await this.#tab.take(generation))) return;
     if (generation === this.#generation) await this.#connect(generation);
   }
 
-  /** True when this tab owns the link; otherwise waits in the background for the other to go. */
-  async #takeTab(generation: number): Promise<boolean> {
-    const current = () => generation === this.#generation;
-    return claimTab(this.#deps.tabLock, current, {
-      keep: (stop) => this.#stops.push(stop),
-      waiting: (on) => {
-        this.#otherTab = on;
-        this.#refresh();
-      },
-      granted: () => this.#connect(generation),
-    });
+  /** "Use it here": this tab takes the link from the other tab of this device. */
+  async takeOverTab(): Promise<void> {
+    if (!this.#disposed) await this.#tab.takeOverTab();
+  }
+
+  #watchVisibility(): void {
+    const visibility = this.#deps.visibility;
+    if (visibility && !this.#visibilityStop) {
+      this.#visibilityStop = visibility.onChange(() => this.#onVisibility());
+    }
   }
 
   async #connect(generation: number): Promise<void> {
@@ -172,34 +157,37 @@ export class LinkService {
       random: deps.random,
     });
     const device = new LinkDevice(peer);
+    device.onSourceChange = () => this.#refresh();
     device.onCues = (track, result) => this.#screenListener?.(track, result);
     device.setScreen(this.#screenListener !== null);
     this.#device = device;
     this.#epoch += 1;
     this.#stops.push(deps.every(TICK_MS, () => this.#tick()));
-    if (deps.visibility) this.#stops.push(deps.visibility.onChange(() => this.#onVisibility()));
     peer.pair();
     if (deps.visibility?.hidden()) peer.suspend();
     this.#refresh();
   }
 
-  /** Stops connecting; keeps the link stored (used before a restart or replacement). */
+  /** Stops connecting; keeps the link stored. */
   stop(): void {
     this.#generation += 1;
     for (const stop of this.#stops.splice(0)) stop();
     this.#device?.peer.suspend();
     this.#device = null;
     this.#closeReason = null;
-    this.#otherTab = false;
+    this.#tab.reset();
+    this.#sawSource = false;
   }
 
-  /** For good: a replaced or unlinked service never restarts (a late rename cannot revive it). */
+  /** For good: a replaced or unlinked service never restarts. */
   dispose(): void {
     this.#disposed = true;
+    this.#visibilityStop?.();
+    this.#visibilityStop = null;
     this.stop();
   }
 
-  /** Says goodbye to the room, then stops for good. The caller deletes the stored link. */
+  /** Says goodbye to the room, then stops for good. */
   async leave(): Promise<void> {
     this.#disposed = true;
     await this.#device?.peer.unlink();
@@ -210,13 +198,11 @@ export class LinkService {
     return this.#restartWith({ ...this.#link, label });
   }
 
-  /** Unlink everything: a new secret (new room). The other devices must be linked again. */
   async replaceSecret(): Promise<boolean> {
     if (this.#disposed) return false;
     const fresh: StoredLink = {
       ...this.#link,
       secret: newRoomSecret(this.#deps.random),
-      // A new device id too, so the relay cannot tie the new room to the old one.
       deviceId: randomId(this.#deps.random),
       pairedAt: this.#deps.now(),
       devices: [],
@@ -239,9 +225,11 @@ export class LinkService {
   }
 
   #onVisibility(): void {
+    const hidden = this.#deps.visibility?.hidden() === true;
+    if (this.#tab.onVisibility(hidden)) return;
     const peer = this.#device?.peer;
     if (!peer) return;
-    if (this.#deps.visibility?.hidden()) peer.suspend();
+    if (hidden) peer.suspend();
     else peer.resume();
     this.#refresh();
   }
@@ -249,14 +237,16 @@ export class LinkService {
   #tick(): void {
     const device = this.#device;
     if (!device) return;
-    if (this.#deps.visibility?.hidden()) return; // suspended: nothing to tick or remember
+    if (this.#deps.visibility?.hidden()) {
+      this.#tab.yieldIfWanted(); // suspended: nothing to tick, but maybe the link to hand over
+      return;
+    }
     device.tick();
     if (device.peer.state.transportUp) this.#closeReason = null;
     this.#remember(device);
     this.#refresh();
   }
 
-  /** Adds or updates the devices met in the room (label from their hello, last seen). */
   #remember(device: LinkDevice): void {
     if (this.#stale()) {
       this.stop();
@@ -268,7 +258,6 @@ export class LinkService {
     saveLink(this.#link, this.#deps.store);
   }
 
-  /** The stored link is no longer ours (another tab unlinked or replaced it): do not write it back. */
   #stale(): boolean {
     const stored = loadLink(this.#deps.store);
     return (
@@ -284,26 +273,25 @@ export class LinkService {
   }
 
   #compute(): LinkSnapshot {
-    const state = this.#device?.peer.state;
-    const live = new Set(this.#device?.peer.peers.list().map((p) => p.deviceId) ?? []);
-    const devices = [...this.#link.devices]
-      .sort((a, b) => b.lastSeen - a.lastSeen)
-      .map((d) => ({ ...d, connected: live.has(d.id) }));
-    const facts = this.#device?.facts();
-    const film = facts && facts.source !== "self" ? this.#device?.film : null;
-    return {
-      phase: state?.phase ?? "connecting",
+    const device = this.#device;
+    const facts = device?.facts() ?? null;
+    if (facts && facts.source !== "none") this.#sawSource = true;
+    return computeSnapshot({
+      phase: device?.peer.state.phase ?? null,
+      transportUp: device?.peer.state.transportUp ?? false,
       epoch: this.#epoch,
-      source: facts?.source ?? "none",
-      film: film ? { id: film.id, title: film.title, lang: film.lang } : null,
-      problem: state?.transportUp ? null : this.#problem(),
+      facts,
+      film: device?.film ?? null,
+      sawSource: this.#sawSource,
+      problem: this.#problem(),
       label: this.#link.label,
-      devices,
-    };
+      known: this.#link.devices,
+      live: new Set(device?.peer.peers.list().map((p) => p.deviceId) ?? []),
+    });
   }
 
   #problem(): LinkProblem {
-    if (this.#otherTab) return "other-tab";
+    if (this.#tab.waiting) return "other-tab";
     if (this.#closeReason === "full") return "full";
     if (!this.#deps.online()) return "offline";
     return this.#closeReason === null ? null : "network";

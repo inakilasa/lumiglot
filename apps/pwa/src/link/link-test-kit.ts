@@ -2,6 +2,7 @@ import { newRoomSecret, type TransportHandlers, type TransportPort } from "@lumi
 import type { RelayCloseReason } from "@lumiglot/link-relay";
 import { LinkService, type LinkServiceDeps } from "./link-service";
 import { type KeyValueStore, type StoredLink, saveLink } from "./link-store";
+import type { TabLock } from "./link-tab";
 
 /** Rooms in memory, like the relay: frames go to the other sockets of the same room. */
 export class Hub {
@@ -105,5 +106,45 @@ export async function settle(
     await new Promise((r) => setTimeout(r, 0));
     clock.now += 250;
     if (i % 4 === 3) for (const d of devices) for (const t of [...d.ticks]) t();
+  }
+}
+
+/** Web Locks in memory: one holder, a queue, steal (the old holder is told), and a query. */
+export class FakeLock {
+  #holder: { lost: () => void } | null = null;
+  #queue: Array<{ grant: (release: () => void) => void; lost: () => void }> = [];
+
+  #take(lost: () => void): () => void {
+    const me = { lost };
+    this.#holder = me;
+    return () => {
+      if (this.#holder !== me) return; // stolen already
+      this.#holder = null;
+      const next = this.#queue.shift();
+      if (next) next.grant(this.#take(next.lost));
+    };
+  }
+
+  tabs(): TabLock {
+    return {
+      tryAcquire: async (lost) =>
+        this.#holder || this.#queue.length > 0 ? null : this.#take(lost),
+      acquire: (signal, lost) =>
+        new Promise((resolve) => {
+          const entry = { grant: resolve, lost };
+          this.#queue.push(entry);
+          signal.addEventListener("abort", () => {
+            this.#queue = this.#queue.filter((e) => e !== entry);
+            resolve(null);
+          });
+        }),
+      steal: async (lost) => {
+        const old = this.#holder;
+        const release = this.#take(lost);
+        queueMicrotask(() => old?.lost()); // the old holder hears of it after the grant
+        return release;
+      },
+      contended: async () => this.#queue.length > 0,
+    };
   }
 }

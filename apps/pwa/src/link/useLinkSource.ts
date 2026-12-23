@@ -1,5 +1,5 @@
 import type { StoredTrack } from "@lumiglot/core";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { PlayerClock } from "../player/useClock";
 import type { LinkService } from "./link-service";
 import { useLinkSnapshot } from "./useLinkService";
@@ -18,7 +18,8 @@ export function useLinkSource(
   track: StoredTrack | null,
   clock: PlayerClock,
   held: boolean,
-): void {
+): { cuesRefused: boolean } {
+  const [refused, setRefused] = useState<string | null>(null);
   const snapshot = useLinkSnapshot(service);
   // A new connection changes the snapshot (its epoch), so the device read here is never stale.
   const device = snapshot ? service?.device : null;
@@ -33,11 +34,8 @@ export function useLinkSource(
     if (!device || !film || trackId === null) return;
     device.claimSource();
     device.peer.setRoles(["source", "remote"]);
-    try {
-      device.provideCues(trackId, wireCues(film));
-    } catch {
-      // Too large to send: the screens simply never get subtitles from this film.
-    }
+    // Too large to send: the screens are told so, and so is this phone's player.
+    setRefused(device.provideCues(trackId, wireCues(film)) ? null : trackId);
     return () => {
       device.peer.setRoles([]);
       void device.releaseSource();
@@ -54,4 +52,6 @@ export function useLinkSource(
     };
     device.observe({ positionMs: timeMs, rate: 1, playing: running }, NO_CONTROLS, ref, held);
   }, [device, track, trackId, timeMs, running, held]);
+
+  return { cuesRefused: refused !== null && refused === trackId };
 }

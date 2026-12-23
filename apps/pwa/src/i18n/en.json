@@ -408,7 +408,7 @@
   "link.screen.lost": "Your phone went quiet. The subtitles go on from the last time they had; they may be off if the film was paused.",
   "link.screen.offline": "No connection. The subtitles go on by themselves and fix themselves when the connection comes back.",
   "link.screen.noSource": "The device that was following the film has left. Open the film again on your phone.",
-  "link.screen.noTrack": "The phone could not send the subtitles of this film.",
+  "link.screen.noTrack": "The phone could not send the subtitles of this film (they may be too large).",
   "link.screen.memory": "The subtitles stay only in this screen's memory. They are not saved or exported.",
   "link.screen.keepOpen": "Keep this screen on and in front: if the system sends the app to the background, the subtitles stop until you come back.",
   "link.screen.lookupOnly": "Tap a word to look it up. To save it, use your phone.",
@@ -421,5 +421,10 @@
   "link.facts.copied": "Copied.",
   "link.facts.failed": "Could not copy. Select the text below and copy it.",
   "link.facts.none": "Not connected yet.",
-  "link.screen.isSource": "This device is the one with the film open, so it is the remote. Open the screen mode on your other device."
+  "link.screen.isSource": "This device is the one with the film open, so it is the remote. Open the screen mode on your other device.",
+  "player.recent.title": "Last lines",
+  "player.recent.empty": "No lines yet. They appear as the film goes on.",
+  "link.useHere": "Use it here",
+  "link.remote.held": "Looking for the film again. The linked screen waits too.",
+  "link.remote.tooLarge": "The subtitles of this film are too large to send to the screen. Everything else works here."
 }

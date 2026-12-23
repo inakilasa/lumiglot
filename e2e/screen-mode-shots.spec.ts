@@ -1,10 +1,10 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { CLIP_RATE, CLIPS, renderClip, syntheticFilm } from "../packages/sync/src/testing/clips";
 import { encodeWav } from "../packages/sync/src/testing/wav";
-import { becomeScreen, phoneAndScreen } from "./link-helpers";
+import { becomeScreen, phoneAndScreen, sideBySide } from "./link-helpers";
 
 // M7b-T5: "Identify again". The fake microphone plays our own synthetic film (no third-party
 // audio) whose subtitles are uploaded, so listening really locks before the button is used.
@@ -44,27 +44,6 @@ test.use({
 const dir = process.env.SHOTS_DIR;
 test.skip(!dir, "set SHOTS_DIR to take the screenshots");
 
-async function sideBySide(browser: Browser, phone: Page, tablet: Page, name: string) {
-  if (!dir) return;
-  mkdirSync(dir, { recursive: true });
-  const [a, b] = await Promise.all([phone.screenshot(), tablet.screenshot()]);
-  const pv = phone.viewportSize();
-  const tv = tablet.viewportSize();
-  const page = await browser.newPage({
-    viewport: {
-      width: (pv?.width ?? 400) + (tv?.width ?? 800) + 72,
-      height: Math.max(pv?.height ?? 0, tv?.height ?? 0) + 48,
-    },
-  });
-  const img = (png: Buffer) =>
-    `<img src="data:image/png;base64,${png.toString("base64")}" style="border:1px solid #666">`;
-  await page.setContent(
-    `<body style="margin:0;background:#333;display:flex;gap:24px;padding:24px;align-items:flex-start">${img(a)}${img(b)}</body>`,
-  );
-  await page.screenshot({ path: `${dir}/${name}.png`, fullPage: true });
-  await page.close();
-}
-
 const LAYOUTS = [
   {
     name: "iphone13-ipad-vertical",
@@ -98,25 +77,25 @@ for (const layout of LAYOUTS) {
       tablet.getByRole("status").filter({ hasText: "Esperando a un dispositivo" }),
     ).toBeVisible();
     await phone.getByRole("button", { name: "Español" }).click();
-    await sideBySide(browser, phone, tablet, `${layout.name}-1-esperando`);
+    await sideBySide(browser, dir, phone, tablet, `${layout.name}-1-esperando`);
 
     await phone.getByRole("button", { name: /Oigo esta frase ahora/ }).click();
     await expect(tablet.locator(".current-line")).toContainText("Il faut", { timeout: 20_000 });
     await tablet.getByRole("radio", { name: /^Solo el original/ }).click();
-    await sideBySide(browser, phone, tablet, `${layout.name}-2-solo-original`);
+    await sideBySide(browser, dir, phone, tablet, `${layout.name}-2-solo-original`);
 
     await tablet.getByRole("radio", { name: /^Original \+ mi idioma/ }).click();
     await expect(tablet.locator(".native-line")).toContainText("You must wake up");
-    await sideBySide(browser, phone, tablet, `${layout.name}-3-dos-idiomas`);
+    await sideBySide(browser, dir, phone, tablet, `${layout.name}-3-dos-idiomas`);
 
-    await phone.getByRole("button", { name: "Neo", exact: true }).click();
+    await phone.locator(".current-line").getByRole("button", { name: "Neo", exact: true }).click();
     await expect(phone.getByRole("region", { name: "Palabra seleccionada" })).toBeVisible();
-    await sideBySide(browser, phone, tablet, `${layout.name}-4-mando-palabra`);
+    await sideBySide(browser, dir, phone, tablet, `${layout.name}-4-mando-palabra`);
     await phone.getByRole("button", { name: /Volver a los subtítulos en directo/ }).click();
 
     await tablet.getByRole("button", { name: /^Vista negra/ }).click();
     await tablet.waitForTimeout(500);
-    await sideBySide(browser, phone, tablet, `${layout.name}-5-vista-negra`);
+    await sideBySide(browser, dir, phone, tablet, `${layout.name}-5-vista-negra`);
     await tablet.locator(".player").click({ position: { x: 2, y: 2 } });
     await tablet.getByRole("button", { name: /Salir de la vista negra/ }).click();
 
@@ -125,7 +104,7 @@ for (const layout of LAYOUTS) {
     await expect(tablet.getByRole("status").filter({ hasText: "Sin conexión" })).toBeVisible({
       timeout: 20_000,
     });
-    await sideBySide(browser, phone, tablet, `${layout.name}-6-sin-conexion`);
+    await sideBySide(browser, dir, phone, tablet, `${layout.name}-6-sin-conexion`);
   });
 }
 
@@ -149,7 +128,7 @@ test("hard words on the screen (English film)", async ({ browser }) => {
   await expect(tablet.locator(".current-line")).toContainText("meticulous", { timeout: 20_000 });
   await tablet.waitForTimeout(2_000);
   await phone.getByRole("button", { name: "Español" }).click();
-  await sideBySide(browser, phone, tablet, "iphone13-ipad-vertical-7-palabras-dificiles");
+  await sideBySide(browser, dir, phone, tablet, "iphone13-ipad-vertical-7-palabras-dificiles");
 });
 
 test("held while the phone identifies again", async ({ browser }) => {
@@ -176,5 +155,6 @@ test("held while the phone identifies again", async ({ browser }) => {
     timeout: 15_000,
   });
   await phone.getByRole("button", { name: "Español" }).click();
-  await sideBySide(browser, phone, tablet, "iphone13-ipad-vertical-8-retenido");
+  await phone.locator(".link-remote").first().scrollIntoViewIfNeeded();
+  await sideBySide(browser, dir, phone, tablet, "iphone13-ipad-vertical-8-retenido");
 });

@@ -52,7 +52,7 @@ export class LinkDevice {
     peer.onResync = () => this.#onResync();
   }
 
-  /** Film time to show, or null when nothing is known yet (then the app uses its own). */
+  /** Film time to show; null when nothing is known yet. */
   filmTime(): number | null {
     return this.election.isSelf
       ? this.#anchors.last && filmTimeAt(this.#anchors.last, this.#now())
@@ -62,11 +62,9 @@ export class LinkDevice {
   /** True while the source is looking for the film position again (subtitles must be held). */
   get held(): boolean {
     if (this.election.isSelf) return this.#anchors.held;
-    // A source that went quiet cannot say "still looking": the screen goes on by its own clock.
     return this.election.status.kind === "peer" && this.#sourceAnchor()?.held === true;
   }
 
-  /** The track the source announces (title and language), when there is a source. */
   get film(): TrackRef | null {
     return this.#sourceAnchor()?.track ?? null;
   }
@@ -89,7 +87,7 @@ export class LinkDevice {
     });
   }
 
-  /** Offset to the current source (peer − local), when known. */
+  /** Offset to the current source (peer − local). */
   sourceOffset(): OffsetEstimate | null {
     const source = this.#sourceId();
     return source ? this.#clocks.estimate(source, this.#now()) : null;
@@ -137,9 +135,9 @@ export class LinkDevice {
     return "message" in result ? { id: result.message.id } : result;
   }
 
-  /** Any device that holds the subtitles of `track` serves them to screens that ask. */
-  provideCues(track: string, cues: readonly WireCue[]): void {
-    this.#cues.provide(track, cues);
+  /** Serves the subtitles of `track` to screens; false when too large (screens are told so). */
+  provideCues(track: string, cues: readonly WireCue[]): boolean {
+    return this.#cues.provide(track, cues);
   }
 
   tick(): void {
@@ -213,28 +211,35 @@ export class LinkDevice {
         this.onSourceChange();
         return;
       case "anchor":
-        this.#onClaim(from, message.term, now);
-        if (this.#isNewer(message, from)) {
-          this.#pending = { anchor: message, from };
-          this.#applyPending();
-        }
+        this.#onAnchor(message, from, now);
         return;
       case "cmd":
         this.#onCommandMessage(message, session, now);
         return;
       case "ack":
-        // Acks are broadcast and a resent command is acked again: report ours, once.
         if (this.#commands.acked(message.id)) this.onAck(message);
         return;
       case "cues?":
         this.#cues.request(message, from, now);
         return;
-      case "cues":
-        this.#onCuesChunk(message);
+      case "cues": {
+        const result = this.#cues.chunk(message);
+        if (result) this.onCues(message.track, result);
         return;
+      }
       default:
         return;
     }
+  }
+
+  #onAnchor(message: AnchorMessage, from: string, now: number): void {
+    const film = this.film?.id;
+    this.#onClaim(from, message.term, now);
+    if (this.#isNewer(message, from)) {
+      this.#pending = { anchor: message, from };
+      this.#applyPending();
+    }
+    if (this.film?.id !== film) this.onSourceChange(); // the film is part of what apps show
   }
 
   /** Only the elected source's anchors count, and a late (reordered) one never undoes a newer. */
@@ -253,7 +258,6 @@ export class LinkDevice {
     const before = this.#sourceId();
     const lostSelf = this.election.heard({ deviceId: from, term }, now);
     if (lostSelf || before !== this.#sourceId()) this.onSourceChange();
-    // A rival that lost may not have heard our claim (lost frame): say it again, once per claim.
     if (this.election.isSelf) void this.peer.send({ t: "claim", term: this.election.term });
   }
 
@@ -268,7 +272,6 @@ export class LinkDevice {
     if (!pending || !offset) return;
     const { anchor } = pending;
     this.#lastCaps = anchor.caps;
-    // A seek snaps once; the same anchor re-applied with a better offset only glides.
     const fresh = this.#applied !== anchor;
     this.#applied = anchor;
     this.follower.update(anchor, offset.offsetMs, this.#now(), fresh && anchor.jump);
@@ -276,7 +279,6 @@ export class LinkDevice {
   }
 
   #onCommandMessage(message: CommandMessage, session: string, now: number): void {
-    // Commands are broadcast in the room; only the source answers them.
     if (!this.election.isSelf) return;
     const verdict = this.#gate.check(message, session, {
       isSource: this.election.isSelf,
@@ -289,14 +291,9 @@ export class LinkDevice {
     void this.peer.send({ t: "ack", id: message.id, ok: verdict.ok, ...reason });
   }
 
-  #onCuesChunk(message: MessageOf<"cues">): void {
-    const result = this.#cues.chunk(message);
-    if (result) this.onCues(message.track, result);
-  }
-
   #askCues(): void {
-    const linked = this.peer.state.phase === "linked";
-    const request = this.#cues.want(linked, this.#applied?.track?.id ?? null, this.#now());
+    const track = this.#applied?.track?.id ?? null;
+    const request = this.#cues.want(this.peer.state.phase === "linked", track, this.#now());
     if (request) void this.peer.send(request);
   }
 }

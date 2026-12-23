@@ -15,11 +15,22 @@ export class CueServer {
   readonly #servedAt = new Map<string, number>();
   #queue: MessageOf<"cues">[] = [];
 
-  provide(track: string, cues: readonly WireCue[]): void {
-    this.#chunks = chunkCues(track, cues);
+  /**
+   * False when the track cannot be sent (too large or invalid). Screens that ask then get one
+   * refusal chunk that every receiver already rejects ("bad-cue"), so they can say so.
+   */
+  provide(track: string, cues: readonly WireCue[]): boolean {
+    let ok = true;
+    try {
+      this.#chunks = chunkCues(track, cues);
+    } catch {
+      ok = false;
+      this.#chunks = [{ t: "cues", track, part: 0, parts: 1, cues: [{ s: 1, e: 0, text: "" }] }];
+    }
     this.#track = track;
     this.#queue = [];
     this.#servedAt.clear();
+    return ok;
   }
 
   /** The track being served, or null. */

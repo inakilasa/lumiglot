@@ -30,6 +30,20 @@ describe("screen mode (simulated)", () => {
     expect(setup.net.relayLog.join("")).not.toContain("Línea");
   });
 
+  it("a track too large to send is refused: the screen is told, not left waiting", async () => {
+    const setup = await threeDevices(48);
+    const [pc, ipad] = setup.handles;
+    ipad?.device.setScreen(true);
+    const huge = Array.from({ length: 10_001 }, (_, i) => ({ s: i, e: i + 1, text: "x" }));
+    expect(pc?.device.provideCues("track-1", huge)).toBe(false);
+    expect(pc?.device.provideCues("track-1", lines(3))).toBe(true);
+    pc?.device.provideCues("track-1", huge);
+    const seen: string[] = [];
+    if (ipad) ipad.device.onCues = (_t, r) => void seen.push(r.status);
+    await setup.net.runUntil(30_000, setup.settle);
+    expect(seen).toContain("rejected");
+  });
+
   it("a device that is not a screen neither asks for nor keeps the subtitles", async () => {
     const setup = await threeDevices(42);
     const [pc, ipad, iphone] = setup.handles;
