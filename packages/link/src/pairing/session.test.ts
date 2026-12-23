@@ -171,6 +171,18 @@ describe("code pairing: expiry in each phase", () => {
     expect(typesSent(hub)).not.toContain("secret");
   });
 
+  it("secret sent but 'done' never comes: the shower does not claim nothing was shared", async () => {
+    const hub = new PairingHub();
+    hub.relay = ({ text }) => (JSON.parse(text).t === "done" ? [] : [text]);
+    const { shower, enterer, run } = await codePair({ hub });
+    shower.session.yes();
+    enterer.session.yes();
+    await run(PAIRING_TIMES.compareMs + 1_000);
+    expect(enterer.secret).not.toBeNull();
+    expect(shower.secret).toBeNull();
+    expect(last(shower.states)).toEqual({ phase: "failed", reason: "unconfirmed-after-share" });
+  });
+
   it("the relay never answers: a calm network failure", async () => {
     const pair = await codePair();
     pair.hub.offline = true;

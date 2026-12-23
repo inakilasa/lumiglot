@@ -120,6 +120,10 @@ export class ShowerSession extends RendezvousSession {
     this.send({ t: "secret", from: this.myId, to: peerId, box: this.#box });
   }
 
+  protected override shared(): boolean {
+    return this.#box !== null;
+  }
+
   async #onDone(message: PairingMessageOf<"done">): Promise<void> {
     if (!this.#fromPeer(message) || !this.keys || !this.#secret) return;
     if (!(await this.keys.verify("done enterer", message.mac))) return this.fail("tampered");

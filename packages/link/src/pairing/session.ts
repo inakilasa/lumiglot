@@ -35,7 +35,9 @@ export type PairingFailure =
   | "other-expired"
   | "crowded"
   | "tampered"
-  | "network";
+  | "network"
+  /** The shower already sent the sealed secret, but the other side never said it got it. */
+  | "unconfirmed-after-share";
 
 export type PairingState =
   | { phase: "connecting"; expiresAt: number }
@@ -181,7 +183,7 @@ export abstract class RendezvousSession {
     if (!this.#live()) return;
     this.#endedAt = this.deps.now();
     this.keys = null; // nothing derived survives a failure
-    this.set({ phase: "failed", reason });
+    this.set({ phase: "failed", reason: this.shared() ? "unconfirmed-after-share" : reason });
     this.#sendAbort();
   }
 
@@ -203,7 +205,8 @@ export abstract class RendezvousSession {
   }
 
   #sendAbort(): void {
-    const why = TO_ABORT[this.state.phase === "failed" ? this.state.reason : "cancelled"];
+    const reason = this.state.phase === "failed" ? this.state.reason : "cancelled";
+    const why = TO_ABORT[reason] ?? (reason === "unconfirmed-after-share" ? "expired" : undefined);
     if (why && this.peerId) this.send({ t: "abort", from: this.myId, to: this.peerId, why });
   }
 
@@ -264,6 +267,11 @@ export abstract class RendezvousSession {
     else if ("expiresAt" in state && now >= state.expiresAt) this.fail("expired");
     else if (this.noAnswer(now - this.#startedAt)) this.fail("no-answer");
     return !this.#live();
+  }
+
+  /** True once this side handed the room secret out (the failure must not say "nothing shared"). */
+  protected shared(): boolean {
+    return false;
   }
 
   /** After a success: repeat the last word while the other side may still need it. */
