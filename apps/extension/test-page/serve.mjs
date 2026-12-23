@@ -15,7 +15,11 @@ const types = {
 
 createServer((request, response) => {
   const path = new URL(request.url ?? "/", "http://127.0.0.1").pathname;
-  const file = normalize(join(root, path === "/" ? "index.html" : path));
+  // The YouTube-shaped page answers the paths a YouTube page has (/watch, /feed, /shorts/...).
+  const youtubeShaped = path === "/watch" || path === "/feed" || path.startsWith("/shorts/");
+  const file = normalize(
+    join(root, path === "/" ? "index.html" : youtubeShaped ? "youtube.html" : path),
+  );
   if (!file.startsWith(root) || file.endsWith("serve.mjs") || !existsSync(file)) {
     response.writeHead(404).end("not found");
     return;

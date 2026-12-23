@@ -2,7 +2,7 @@
 
 WXT browser extension (Manifest V3, Chrome + Firefox). Rules: [CLAUDE.md](CLAUDE.md).
 
-**State (M8-T1b):** a transparent subtitle box over a video that you can move and resize, with three modes (original / + my language / + hard words), a word panel (click a word: offline dictionary, save it) and an options page (mode, level, language, saved words, export, delete). It works on our local test page only; YouTube, generic video and Netflix are adapters for M8-T2, T2b and T3. Saved words reach the phone in M8-T5. Not on any store.
+**State (M8-T1b):** a transparent subtitle box over a video that you can move and resize, with three modes (original / + my language / + hard words), a word panel (click a word: offline dictionary, save it) and an options page (mode, level, language, saved words, export, delete). It works on our local test page and on YouTube watch pages (M8-T2); generic video and Netflix are adapters for M8-T2b and T3. Saved words reach the phone in M8-T5. Not on any store.
 
 ## Build and try it
 
@@ -34,6 +34,10 @@ Nothing is requested at install except `activeTab` (the popup reads the address 
 - Shadow root: closed in real builds, open only in the test builds (so Playwright can look inside); one e2e uses a closed test build to prove the page sees nothing.
 - A bare full-screen `<video>` cannot hold the box; the popup says what to do.
 
+## YouTube (M8-T2)
+
+Reads the captions the player draws on screen (turn CC on); see [ADR-0010](../../docs/adr/0010-youtube-captions-route.md) for sources, date and limits. Shows a short message when CC is off, the video has none, or it is live; hides YouTube's own caption text only while the box shows lines; ignores ads; follows YouTube's single-page moves (other video, home/miniplayer, Shorts). There is no second-language track on this route, so "+ my language" says so; "+ hard words" works. `test-page/youtube.html` (served at `/watch?v=aaaaaaaaaaa`) imitates the needed page structure with our own video and captions; CI never contacts YouTube.
+
 ## Tests
 
 - Unit: `pnpm test apps/extension` (placement geometry, messages, modes, lookups, saved words and the file the app accepts, permission lifecycle).
@@ -48,6 +52,10 @@ Esta es la primera versión de la extensión: un cuadro de subtítulos transpare
 **Cargarla en Firefox (140 o más):** `pnpm --filter @lumiglot/extension build:test:firefox`. Luego `about:debugging#/runtime/this-firefox`, «Cargar complemento temporal…» y elige `apps/extension/.output-test/firefox-mv3/manifest.json`. Se borra al cerrar Firefox.
 
 **Probarla:** `node apps/extension/test-page/serve.mjs`, abre `http://127.0.0.1:4180/index.html`, pulsa el icono de Lumiglot y activa «Cuadro de subtítulos en esta web» (el navegador te pedirá permiso solo para esa web). Dale a reproducir. Arrastra el cuadro con el ratón o con las flechas del teclado; «Inicio» lo devuelve a su sitio. Todavía no hay modos ni consulta de palabras (llegan en la siguiente tarea).
+
+### YouTube (M8-T2)
+
+Carga la extensión (`build` normal sirve), abre un vídeo en youtube.com, pulsa el icono de Lumiglot y activa «Cuadro de subtítulos en esta web» (permiso solo para youtube.com). Activa los subtítulos (CC) del reproductor: el cuadro los muestra y oculta los de YouTube. Solo conoce las líneas que ya has visto. No hay segundo idioma en YouTube (lo dice el cuadro); «palabras difíciles» sí funciona.
 
 ### Novedades de esta versión (M8-T1b)
 

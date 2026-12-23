@@ -41,6 +41,9 @@ function buildController(origin: string): Controller | null {
       dictionaryFailed: t("notice.dictionaryFailed"),
       dictionaryLoading: t("notice.dictionaryLoading"),
       glossLangDiffers: t("notice.glossLangDiffers"),
+      captionsOff: t("notice.captionsOff"),
+      noCaptions: t("notice.noCaptions"),
+      live: t("notice.live"),
     },
     glossHint: t("notice.glossLangDiffers"),
     panelLabels: {

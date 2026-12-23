@@ -10,6 +10,9 @@ export interface AdapterCapabilities {
   seek: boolean;
 }
 
+/** Why the adapter has nothing to show right now, when the user can do something about it. */
+export type AdapterNotice = "captionsOff" | "noCaptions" | "live";
+
 export interface AdapterSession {
   /** Stable name of the adapter, for diagnostics. */
   readonly id: string;
@@ -27,6 +30,8 @@ export interface AdapterSession {
   language(): string;
   /** Optional second track in the learner's language, timed like `cues()`. Absent = none. */
   nativeCues?(): readonly Cue[];
+  /** Set while there is no line to show and the reason is worth saying (captions off in the player, a live stream). */
+  notice?(): AdapterNotice | null;
   title(): string | null;
   pause(): void;
   play(): void;

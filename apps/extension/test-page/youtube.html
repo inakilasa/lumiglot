@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" data-lumiglot-test-youtube>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lumiglot YouTube-shaped test page</title>
+    <style>
+      /* Imitates only the PARTS of YouTube's watch page the adapter reads (ids, classes, nesting).
+         Everything here is our own: our video, our invented captions. Nothing comes from YouTube. */
+      body { margin: 0; font-family: system-ui, sans-serif; background: #0f0f0f; color: #eee; }
+      nav { padding: 8px 16px; display: flex; gap: 8px; flex-wrap: wrap; }
+      #movie_player { position: relative; width: 800px; height: 450px; margin: 0 auto; background: #000; overflow: hidden; }
+      ytd-watch-flexy[theater] #movie_player { width: 1100px; height: 619px; }
+      #movie_player.mini { position: fixed; right: 16px; bottom: 16px; width: 240px; height: 135px; z-index: 5; }
+      #movie_player.gone { display: none; }
+      .html5-video-container, video { position: absolute; inset: 0; width: 100%; height: 100%; }
+      .ytp-caption-window-container { position: absolute; inset: 0; pointer-events: none; }
+      .caption-window { position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); text-align: center; }
+      .captions-text { display: inline-block; }
+      .caption-visual-line { display: block; }
+      .ytp-caption-segment { background: rgba(8, 8, 8, 0.75); color: #fff; font-size: 22px; padding: 2px 6px; }
+      .ytp-chrome-bottom { position: absolute; left: 0; right: 0; bottom: 0; height: 54px; background: linear-gradient(transparent, rgba(0,0,0,0.8)); display: flex; align-items: center; gap: 12px; padding: 0 12px; }
+      .ytp-subtitles-button, .ytp-fullscreen-button, .ytp-play-button { font: inherit; padding: 6px 10px; }
+      .ytp-subtitles-button[aria-pressed="true"] { border-bottom: 3px solid red; }
+      .ytp-time-display { margin-left: auto; }
+      .ad-label { display: none; position: absolute; top: 8px; left: 8px; background: gold; color: #000; padding: 2px 6px; }
+      .ad-showing .ad-label { display: block; }
+      #log { margin: 8px 24px; font: 12px monospace; }
+      ytd-watch-metadata { display: block; padding: 8px 24px; }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <button id="go-a" type="button">Film A</button>
+      <button id="go-b" type="button">Film B</button>
+      <button id="go-rolling" type="button">Film with auto captions</button>
+      <button id="go-nocc" type="button">Film without captions</button>
+      <button id="go-live" type="button">Live</button>
+      <button id="go-home" type="button">Home (miniplayer)</button>
+      <button id="go-shorts" type="button">Shorts</button>
+      <button id="ad-toggle" type="button">Ad on/off</button>
+      <button id="theater" type="button">Theatre</button>
+    </nav>
+    <ytd-app>
+      <ytd-watch-flexy id="flexy">
+        <div id="movie_player" class="html5-video-player">
+          <div class="html5-video-container">
+            <video class="video-stream html5-main-video" muted loop playsinline></video>
+          </div>
+          <div class="ytp-caption-window-container"></div>
+          <div class="ad-label">Ad</div>
+          <div class="ytp-chrome-bottom">
+            <button class="ytp-play-button" type="button">Play / pause</button>
+            <button class="ytp-subtitles-button" type="button" aria-pressed="false">CC</button>
+            <button class="ytp-fullscreen-button" type="button">Full screen</button>
+            <span class="ytp-time-display"><span id="clock">0:00</span></span>
+          </div>
+        </div>
+        <ytd-watch-metadata><h1><yt-formatted-string id="title">Our film</yt-formatted-string></h1></ytd-watch-metadata>
+      </ytd-watch-flexy>
+    </ytd-app>
+    <p id="log">key presses reaching the page: <span id="keys">0</span> · last: <span id="last-key"></span></p>
+    <script src="/youtube.js"></script>
+  </body>
+</html>

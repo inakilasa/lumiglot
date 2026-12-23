@@ -12,6 +12,9 @@ const notices: NoticeTexts = {
   dictionaryFailed: "failed",
   dictionaryLoading: "loading",
   glossLangDiffers: "gloss-lang",
+  captionsOff: "captions-off",
+  noCaptions: "no-captions",
+  live: "live",
 };
 
 function session(native?: Cue[]): AdapterSession {
@@ -41,6 +44,26 @@ const data = (status: "ready" | "unavailable" | "failed" = "ready"): DataClient 
     items: status === "ready" ? [{ surface: "run", gloss: "correr", kind: "word" as const }] : [],
   })),
   save: async () => true,
+});
+
+describe("when the adapter has nothing to show", () => {
+  const silent = (notice: "captionsOff" | "noCaptions" | "live" | null): AdapterSession => ({
+    ...session(),
+    cues: () => [],
+    notice: () => notice,
+  });
+
+  it("says why instead of an empty box", () => {
+    const presenter = createPresenter(silent("captionsOff"), data(), notices, () => undefined);
+    const shown = presenter.present(DEFAULT_SETTINGS);
+    expect(shown.content).toMatchObject({ original: [], notice: "captions-off" });
+    expect(shown.key).not.toBe("");
+  });
+
+  it("stays empty when there is no reason", () => {
+    const presenter = createPresenter(silent(null), data(), notices, () => undefined);
+    expect(presenter.present(DEFAULT_SETTINGS).content.notice).toBeNull();
+  });
 });
 
 describe("what the box shows by mode", () => {

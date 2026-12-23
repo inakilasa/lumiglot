@@ -4,7 +4,7 @@
 import type { Cue } from "@lumiglot/core";
 import { type ModeNotice, modeLayers, modeNotice } from "@lumiglot/nlp";
 import { activeCueIndex } from "@lumiglot/subtitles";
-import type { AdapterSession } from "../services/adapter";
+import type { AdapterNotice, AdapterSession } from "../services/adapter";
 import type { GlossesReply } from "../shared/messages";
 import type { Settings } from "../shared/settings";
 import type { DataClient } from "./data-client";
@@ -18,7 +18,7 @@ export interface BoxContent {
 
 export const EMPTY_CONTENT: BoxContent = { original: [], native: [], glosses: [], notice: null };
 
-export type NoticeTexts = Record<NonNullable<ModeNotice>, string>;
+export type NoticeTexts = Record<NonNullable<ModeNotice> | AdapterNotice, string>;
 
 export interface Presented {
   content: BoxContent;
@@ -47,6 +47,16 @@ function activeText(cues: readonly Cue[] | undefined, time: number | null): stri
   const index = activeCueIndex(cues, time);
   const text = index >= 0 ? (cues[index]?.text ?? "") : "";
   return text === "" ? [] : text.split("\n");
+}
+
+function nothingToShow(
+  why: AdapterNotice | null,
+  notices: NoticeTexts,
+  timeMs: number | null,
+): Presented {
+  if (why === null) return { content: EMPTY_CONTENT, cueText: "", key: "", timeMs };
+  const content: BoxContent = { ...EMPTY_CONTENT, notice: notices[why] };
+  return { content, cueText: "", key: JSON.stringify(content), timeMs };
 }
 
 export function createPresenter(
@@ -85,7 +95,7 @@ export function createPresenter(
     present(settings) {
       const timeMs = session.timeMs();
       const original = activeText(session.cues(), timeMs);
-      if (original.length === 0) return { content: EMPTY_CONTENT, cueText: "", key: "", timeMs };
+      if (original.length === 0) return nothingToShow(session.notice?.() ?? null, notices, timeMs);
       const layers = modeLayers(settings.mode, { nativeLineOff: false, highlight: false });
       const nativeTrack = session.nativeCues?.() ?? [];
       const entry = layers.wordGlosses
