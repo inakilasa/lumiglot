@@ -1,26 +1,23 @@
-import { useState } from "react";
 import type { AsrState } from "../asr/asr-model-state";
 import type { useAsrModel } from "../asr/useAsrModel";
 import type { Translate } from "../i18n/i18n";
+import { megabytes } from "./asr-words";
 
 type Model = ReturnType<typeof useAsrModel>;
-
-export const megabytes = (bytes: number) => `${Math.round(bytes / 1_000_000)} MB`;
 
 interface Props {
   model: Model;
   /** Download progress or failure of the offered model, if any. */
   transfer: AsrState | null | undefined;
-  /** Text of the download button (size appended). */
-  label: string;
   busy: boolean;
   t: Translate;
 }
 
-/** The offered model's download: ask first (size, Wi-Fi), show progress, allow cancel. */
-export function AsrDownload({ model, transfer, label, busy, t }: Props) {
-  const [asking, setAsking] = useState(false);
-  const size = megabytes(model.totalBytes);
+/**
+ * The offered model's download: one tap (the offer card above says which model, its size, the
+ * fit and why), then progress with cancel. Nothing downloads without that tap.
+ */
+export function AsrDownload({ model, transfer, busy, t }: Props) {
   if (transfer?.phase === "downloading") {
     return (
       <>
@@ -34,31 +31,6 @@ export function AsrDownload({ model, transfer, label, busy, t }: Props) {
       </>
     );
   }
-  if (asking) {
-    return (
-      <fieldset className="listen-notice">
-        <legend>{t("asr.confirm.title")}</legend>
-        <p>
-          {t("asr.confirm.body")} <strong>{size}</strong>. {t("asr.confirm.wifi")}
-        </p>
-        <div className="actions">
-          <button type="button" onClick={() => setAsking(false)}>
-            {t("asr.confirm.cancel")}
-          </button>
-          <button
-            type="button"
-            className="primary"
-            onClick={() => {
-              setAsking(false);
-              void model.download();
-            }}
-          >
-            {t("asr.confirm.accept")}
-          </button>
-        </div>
-      </fieldset>
-    );
-  }
   return (
     <>
       {transfer?.phase === "error" && (
@@ -66,8 +38,13 @@ export function AsrDownload({ model, transfer, label, busy, t }: Props) {
           {t(`asr.error.${transfer.error}`)}
         </p>
       )}
-      <button type="button" disabled={busy} onClick={() => setAsking(true)}>
-        {label} ({size})
+      <button
+        type="button"
+        className="primary"
+        disabled={busy}
+        onClick={() => void model.download()}
+      >
+        {t("asr.download")} ({megabytes(model.totalBytes)})
       </button>
     </>
   );

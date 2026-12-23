@@ -143,6 +143,7 @@ export class AsrRuntime {
     try {
       const { text, ms } = await engine.transcribe(pcm, language, signal);
       this.windows = recentWindows(this.windows, ms);
+      for (const hooks of this.hooks) hooks.onWindow?.(ms, pcm.length); // the model's speed
       this.emit();
       return text;
     } catch (error) {
@@ -267,7 +268,7 @@ export class AsrRuntime {
     this.afterSessions.restart();
   }
 
-  /** Loads the model and runs one window, so shaders and caches are ready for the first real one. */
+  /** Loads the model and runs one window (shaders and caches ready for the first real one). */
   private async warmedUp(backend: AsrBackend): Promise<WorkerEngine> {
     const engine = this.spawn(backend);
     try {

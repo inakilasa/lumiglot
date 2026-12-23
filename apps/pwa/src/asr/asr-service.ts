@@ -1,10 +1,12 @@
-import { type AsrModelId, asrModel } from "@lumiglot/sync";
+import { type AsrModelId, asrModel, WHISPER_TINY } from "@lumiglot/sync";
 import { AsrBundle, type OrtBuild } from "./asr-bundle";
 import { AsrRuntime } from "./asr-runtime";
 import type { AsrService } from "./asr-types";
 import { localChoiceStore } from "./backend-choice";
 import { cacheStoragePort } from "./cache-storage";
 import { browserCrashGuard } from "./crash-guard";
+import { browserCpuTiming } from "./fit/cpu-timing";
+import { fitHistoryOnce } from "./fit/settle";
 import { loadProbeClip } from "./probe-clip";
 import { sha256Hex } from "./sha256";
 import { isAppleMobile, webGpuOptIn } from "./webgpu-policy";
@@ -56,6 +58,7 @@ export function createAsrService(siteBase: string, preferred: OrtBuild = "plain"
   );
   const optIn = webGpuOptIn();
   const guard = browserCrashGuard();
+  let inUse: AsrModelId = WHISPER_TINY; // the runtime switches model only in createTranscriber
   const runtime = new AsrRuntime({
     spawn: spawnWorker,
     installedBuild: () => bundle.installedBuild(),
@@ -63,8 +66,9 @@ export function createAsrService(siteBase: string, preferred: OrtBuild = "plain"
     webgpuAllowed: () => optIn.asked() && !isAppleMobile(),
     loadClip: () => loadProbeClip(siteBase, { fetch: plainFetch, sha256: sha256Hex }),
     choices: localChoiceStore(),
-    guard,
+    guard: { arm: (stage) => guard.arm(inUse, stage), disarm: () => guard.disarm() },
   });
+  const history = fitHistoryOnce(guard, () => bundle.installed());
   // Phones: free memory at once. Nothing reloads the model when the page comes back.
   const releaseIfHidden = () => document.visibilityState === "hidden" && runtime.release();
   document.addEventListener("visibilitychange", releaseIfHidden);
@@ -76,14 +80,14 @@ export function createAsrService(siteBase: string, preferred: OrtBuild = "plain"
     status: (id) => bundle.status(id),
     download: (id, onProgress, signal) => bundle.download(id, onProgress, signal),
     async remove(id) {
-      runtime.reset();
-      guard.clear();
+      runtime.reset(); // the device history keeps a crash mark: a re-download is not retried by itself
       if (isWhisper(id)) optIn.forget();
       if (await bundle.remove(id)) await caches.delete(ASR_CODE_CACHE);
     },
     release: () => runtime.release(),
-    previousCrash: () => guard.tripped(),
-    clearCrash: () => guard.clear(),
+    history: () => history.ready,
+    cpuTiming: browserCpuTiming,
+    previousCrash: () => history.previous,
     async gpuUpgrade(id) {
       if (!isWhisper(id) || optIn.asked() || !(await hasWebGpuAdapter())) return null;
       const [status, build] = await Promise.all([bundle.status(id), bundle.installedBuild()]);
@@ -95,7 +99,10 @@ export function createAsrService(siteBase: string, preferred: OrtBuild = "plain"
       optIn.ask();
       runtime.runtimeChanged(); // measure WebGPU at an idle moment, never during a session
     },
-    createTranscriber: (id, hooks) => runtime.createTranscriber(id, hooks),
+    createTranscriber(id, hooks) {
+      inUse = id;
+      return runtime.createTranscriber(id, hooks);
+    },
   };
 }
 

@@ -1,8 +1,14 @@
 import type { OrtBuild } from "./asr-bundle";
 import type { AsrFacts } from "./asr-facts";
 import type { ChoiceStore } from "./backend-choice";
-import type { CrashGuard } from "./crash-guard";
+import type { CrashStage } from "./crash-guard";
 import type { WorkerLike } from "./worker-engine";
+
+/** The crash guard bound to the model the runtime holds (the service knows which). */
+export interface StageGuard {
+  arm(stage: Exclude<CrashStage, "unknown">): void;
+  disarm(): void;
+}
 
 export interface AsrRuntimeDeps {
   spawn(): WorkerLike;
@@ -11,7 +17,7 @@ export interface AsrRuntimeDeps {
   /** The user asked for WebGPU ("Try graphics acceleration") and this is not an iPhone/iPad. */
   webgpuAllowed(): boolean;
   /** The "model loading or running" mark that survives the page being killed (iOS). */
-  guard?: Pick<CrashGuard, "arm" | "disarm">;
+  guard?: StageGuard;
   loadClip(): Promise<Float32Array | undefined>;
   choices: ChoiceStore;
   /** Free the model this long after the last session ended (or after an unused warm-up). */
@@ -27,6 +33,8 @@ export interface TranscriberHooks {
   onUnavailable(): void;
   /** Backend, load time and time per window, for the diagnostics report. */
   onFacts?(facts: AsrFacts): void;
+  /** One real window ran: its time (ms) and its audio (samples at 16 kHz), for the speed check. */
+  onWindow?(ms: number, samples: number): void;
 }
 
 /** After the last session (iPhone hotfix: was 2 min; Stop then Start within it skips a reload). */

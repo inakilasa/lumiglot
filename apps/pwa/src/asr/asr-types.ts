@@ -1,7 +1,8 @@
 import type { AsrModelId } from "@lumiglot/sync";
 import type { AsrBundleStatus } from "./asr-bundle";
 import type { TranscriberHooks } from "./asr-runtime-types";
-import type { CrashStage } from "./crash-guard";
+import type { PreviousCrash } from "./crash-guard";
+import type { FitHistory } from "./fit/history";
 import type { ModelTranscriber } from "./whisper";
 
 /**
@@ -23,10 +24,15 @@ export interface AsrService {
   remove(id: AsrModelId): Promise<void>;
   /** Frees the model now (listening closed). Nothing loads it except a session (iPhone hotfix). */
   release(): void;
-  /** The previous page died with the model loading or running: listen without it until cleared. */
-  previousCrash(): CrashStage | undefined;
-  /** The user tries the model again. */
-  clearCrash(): void;
+  /**
+   * What happened with each model on this device (crashes, too slow, manual choice), once the
+   * previous page's crash mark is recorded in it (ADR-0008).
+   */
+  history(): Promise<FitHistory>;
+  /** The short CPU timing of the estimate (fastest slice, ms), once per page (ADR-0008). */
+  cpuTiming(): Promise<number | undefined>;
+  /** The previous page died with this model loading or running (diagnostics), after `history`. */
+  previousCrash(): PreviousCrash | undefined;
   /**
    * For Whisper on a device that may use WebGPU (adapter, not an iPhone/iPad) and has not asked
    * for it: the bytes still to download for it (0 if the WebGPU runtime is already there), else

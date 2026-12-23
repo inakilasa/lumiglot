@@ -2,7 +2,6 @@ import type { Cue } from "@lumiglot/core";
 import type { SyncDiagnostics, SyncProbe, SyncSessionEvent } from "@lumiglot/sync";
 import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import type { TranscriberHooks } from "../asr/asr-runtime-types";
-import type { CrashStage } from "../asr/crash-guard";
 import type { ModelTranscriber } from "../asr/whisper";
 import {
   type ListenNote,
@@ -18,8 +17,8 @@ export interface MicSessionOptions {
   language: string;
   batterySaver: boolean;
   createTranscriber: (hooks: TranscriberHooks) => ModelTranscriber | undefined;
-  /** The stage the previous page died in with the model in memory (then no model is used). */
-  asrCrash?: CrashStage | undefined;
+  /** Where the previous page died with a model in memory (stage and model), for diagnostics. */
+  asrCrash?: string | undefined;
   onClock: (mediaMs: number, running: boolean) => void;
 }
 

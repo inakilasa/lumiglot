@@ -1,6 +1,7 @@
 import { type AsrModelId, MOONSHINE_TINY, WHISPER_TINY } from "@lumiglot/sync";
 import type { AsrService } from "./asr-types";
 import { browserCrashGuard } from "./crash-guard";
+import { fitHistoryOnce } from "./fit/settle";
 
 /** Installed flags: `lumiglot.fake-asr` is Whisper (as before ADR-0007), the other Moonshine. */
 const KEYS: Record<AsrModelId, string> = {
@@ -35,7 +36,8 @@ function fakeScript(): string[] {
 
 /** E2E only (`VITE_FAKE_ASR=1` builds): fake downloads and transcriber, no model, no network. */
 export function createFakeAsrService(): AsrService {
-  const guard = browserCrashGuard(); // the real guard: e2e covers it end to end
+  const guard = browserCrashGuard(); // the real guard and history: e2e covers them end to end
+  const history = fitHistoryOnce(guard, async () => installed());
   return {
     totalBytes: (id) => MODEL[id] + RUNTIME,
     installed: async () => installed(),
@@ -52,7 +54,6 @@ export function createFakeAsrService(): AsrService {
       localStorage.setItem(KEYS[id], "1");
     },
     async remove(id) {
-      guard.clear();
       localStorage.removeItem(KEYS[id]);
     },
     async gpuUpgrade(id) {
@@ -67,8 +68,10 @@ export function createFakeAsrService(): AsrService {
       localStorage.setItem(GPU, "done");
     },
     release: () => count("fake-asr-released"),
-    previousCrash: () => guard.tripped(),
-    clearCrash: () => guard.clear(),
+    history: () => history.ready,
+    // No real model to time: a fixed reference-speed device unless a test sets another.
+    cpuTiming: async () => Number(localStorage.getItem("lumiglot.fake-cpu-slice-ms") ?? "5.2"),
+    previousCrash: () => history.previous,
     createTranscriber(id, hooks) {
       if (localStorage.getItem("lumiglot.fake-asr-broken") === "1") {
         queueMicrotask(() => hooks.onUnavailable());
@@ -77,14 +80,16 @@ export function createFakeAsrService(): AsrService {
           dispose: async () => undefined,
         };
       }
-      guard.arm("session");
+      guard.arm(id, "session");
       count("fake-asr-created");
       sessionStorage.setItem("fake-asr-model", id);
       hooks.onFacts?.({ "asr.speechModel": id, "asr.backend": "wasm (fake)", "asr.loadMs": 1 });
       const script = fakeScript();
       let call = 0;
       return {
-        async transcribe() {
+        async transcribe(pcm) {
+          const slowMs = Number(localStorage.getItem("lumiglot.fake-asr-window-ms") ?? "0");
+          if (slowMs > 0) hooks.onWindow?.(slowMs, pcm.length); // e2e: a device too slow for it
           const line = script[Math.min(call, script.length - 1)];
           call += 1;
           return line ?? "fake transcript";
