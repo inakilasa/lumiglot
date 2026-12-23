@@ -9,6 +9,8 @@ export class SimPlayer {
   #at = 0;
   #playing = false;
   rate = 1;
+  /** The source is looking for the position again (anchors say so). */
+  held = false;
   readonly track: TrackRef = { id: "track-1", title: "Sim film", lang: "en" };
   readonly applied: CommandMessage["kind"][] = [];
 

@@ -11,8 +11,8 @@ export const MAX_DEVICES = 4;
 /** Subtitles sent to a screen: same caps as the subtitle parser. */
 export const MAX_CUES = 10_000;
 export const MAX_CUE_TEXT = 1_000;
-/** UTF-8 bytes of a whole track as cue JSON (a 2 MiB subtitle file plus JSON overhead). */
-export const MAX_TRACK_BYTES = 3 * 1024 * 1024;
+/** UTF-8 bytes of a whole track as cue JSON (a 2 MiB subtitle file, its native-language twin, JSON overhead). */
+export const MAX_TRACK_BYTES = 5 * 1024 * 1024;
 /** UTF-8 bytes of cue JSON per chunk. */
 export const CHUNK_TARGET_BYTES = 24 * 1024;
 export const MAX_CHUNKS = 512;

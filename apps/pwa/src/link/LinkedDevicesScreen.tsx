@@ -4,6 +4,7 @@ import type { Translate } from "../i18n/i18n";
 import { ConfirmPanel, isSafariTabOnIos } from "./ConfirmPanel";
 import { DevicePanel } from "./DevicePanel";
 import { IdlePanel } from "./IdlePanel";
+import { LinkFactsPanel } from "./LinkFactsPanel";
 import { PastePanel } from "./PastePanel";
 import { QrPanel } from "./QrPanel";
 import { ScanPanel } from "./ScanPanel";
@@ -14,11 +15,13 @@ interface Props {
   locale: string;
   t: Translate;
   onBack: () => void;
+  /** Opens this device as a subtitle screen. */
+  onOpenScreen: () => void;
 }
 
 const PANELS = new Set(["confirm", "showing", "scanning", "pasting"]);
 
-export default function LinkedDevicesScreen({ locale, t, onBack }: Props) {
+export default function LinkedDevicesScreen({ locale, t, onBack, onOpenScreen }: Props) {
   const service = useLinkService();
   const snapshot = useLinkSnapshot(service);
   const pairing = usePairing(service, t);
@@ -80,6 +83,16 @@ export default function LinkedDevicesScreen({ locale, t, onBack }: Props) {
               onReplace={() => void pairing.replace()}
             />
           )}
+          {service && (
+            <section className="link-panel" aria-labelledby="link-screen-title">
+              <h3 id="link-screen-title">{t("link.screen.title")}</h3>
+              <p className="hint">{t("link.screen.help")}</p>
+              <button type="button" className="primary" onClick={onOpenScreen}>
+                {t("link.screen.open")}
+              </button>
+            </section>
+          )}
+          {service && <LinkFactsPanel service={service} t={t} />}
           <IdlePanel
             view={view}
             headingRef={actionsRef}

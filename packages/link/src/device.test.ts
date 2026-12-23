@@ -13,6 +13,7 @@ describe("linked devices (simulated)", () => {
     }));
     pc?.device.provideCues("track-1", cues);
     const got: number[] = [];
+    ipad?.device.setScreen(true);
     if (ipad) ipad.device.onCues = (_t, r) => r.status === "done" && got.push(r.cues.length);
     await setup.net.runUntil(30_000, setup.settle);
     expect(got[0]).toBe(2_500);

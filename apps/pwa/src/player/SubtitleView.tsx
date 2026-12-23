@@ -28,7 +28,8 @@ interface Props {
   pack?: LanguagePack | null;
   /** Learner's native language (dictionary glosses). */
   learnerLang?: string;
-  onSave: (picked: Selection, cue: Cue) => Promise<void>;
+  /** Absent = look-up only (a screen that is not the phone cannot save). */
+  onSave?: ((picked: Selection, cue: Cue) => Promise<void>) | undefined;
 }
 
 /** First tap selects a word; a second tap extends it to a phrase (up to that word); a third starts over. */
@@ -107,7 +108,7 @@ export function SubtitleView({
           selection={frozen}
           pack={pack}
           nativeLang={learnerLang}
-          onSave={(picked) => onSave(picked, current)}
+          onSave={onSave ? (picked) => onSave(picked, current) : undefined}
           onResume={resume}
           t={t}
         />

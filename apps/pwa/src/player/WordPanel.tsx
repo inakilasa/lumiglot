@@ -17,7 +17,8 @@ interface Props {
   /** Language pack for lemmas and expressions; null until its frequency list has loaded. */
   pack: LanguagePack | null;
   nativeLang: string;
-  onSave: (picked: Selection) => Promise<void>;
+  /** Absent = look-up only: no save button. */
+  onSave?: ((picked: Selection) => Promise<void>) | undefined;
   onResume: () => void;
   t: Translate;
 }
@@ -31,11 +32,12 @@ export function WordPanel({ line, lang, selection, pack, nativeLang, onSave, onR
   const saveButton = useRef<HTMLButtonElement>(null);
   const resumeButton = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => saveButton.current?.focus(), []);
+  useEffect(() => (saveButton.current ?? resumeButton.current)?.focus(), []);
 
   // The parent remounts this panel (key) for each new selection, so a late result only ever
   // updates the panel of the selection it saved.
   const save = async () => {
+    if (!onSave) return;
     setState("saving");
     try {
       await onSave(picked);
@@ -62,14 +64,16 @@ export function WordPanel({ line, lang, selection, pack, nativeLang, onSave, onR
         t={t}
       />
       <div className="actions">
-        <button
-          type="button"
-          ref={saveButton}
-          disabled={state === "saving" || state === "saved"}
-          onClick={() => void save()}
-        >
-          {state === "saved" ? t("player.saved") : t(`player.save.${picked.kind}`)}
-        </button>
+        {onSave && (
+          <button
+            type="button"
+            ref={saveButton}
+            disabled={state === "saving" || state === "saved"}
+            onClick={() => void save()}
+          >
+            {state === "saved" ? t("player.saved") : t(`player.save.${picked.kind}`)}
+          </button>
+        )}
         <button type="button" className="primary" ref={resumeButton} onClick={onResume}>
           {t("player.backToLive")}
         </button>

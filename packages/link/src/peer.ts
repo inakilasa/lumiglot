@@ -31,6 +31,7 @@ export type Rejection = { from: "frame" | "peer"; error: string };
 export class LinkPeer {
   readonly config: PeerConfig;
   readonly peers: PeerRegistry;
+  #roles: Role[];
   #state: LinkState = INITIAL_LINK;
   #channel: SecureChannel | null = null;
   #connection: TransportConnection | null = null;
@@ -48,11 +49,17 @@ export class LinkPeer {
 
   constructor(config: PeerConfig) {
     this.config = config;
+    this.#roles = config.roles;
     this.peers = new PeerRegistry(() => randomId(config.random));
   }
 
   get state(): LinkState {
     return this.#state;
+  }
+
+  /** What this device is now (informative: shown to peers in the next hello). */
+  setRoles(roles: Role[]): void {
+    this.#roles = roles;
   }
 
   pair(): void {
@@ -183,7 +190,8 @@ export class LinkPeer {
   /** `null` = discovery broadcast; otherwise a hello addressed to one device. */
   #sayHello(to: { deviceId: string; session: string } | null): void {
     this.#helloAt = this.config.now();
-    const { roles, label } = this.config;
+    const { label } = this.config;
+    const roles = this.#roles;
     const hello = { t: "hello", challenge: this.peers.challenge, roles, label } as const;
     if (to === null) {
       void this.send({ ...hello, live: false });

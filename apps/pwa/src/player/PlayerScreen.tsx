@@ -1,21 +1,16 @@
 import { type Cue, formatClock, type Profile, type StoredTrack } from "@lumiglot/core";
-import {
-  autoNativeMode,
-  englishPack,
-  isAboveLevelByLemma,
-  lineHasHardWords,
-  type Selection,
-  trackDifficulty,
-} from "@lumiglot/nlp";
-import { type ReactNode, useCallback, useMemo, useState } from "react";
+import { type Selection, trackDifficulty } from "@lumiglot/nlp";
+import { useMemo, useState } from "react";
 import { studyDb } from "../data/db";
 import type { ProfilePatch } from "../data/profile";
 import type { Translate } from "../i18n/i18n";
+import { LinkStatusLine } from "../link/LinkStatusLine";
 import { ListenPanel } from "../mic/ListenPanel";
 import { saveItem } from "../saved/store";
 import { ClockButtons } from "./ClockButtons";
 import { DifficultyBadge } from "./DifficultyBadge";
 import { DisplayPrefs, displayWithDefaults } from "./DisplayPrefs";
+import { FocusControls, isInteractive } from "./FocusControls";
 import { GlossaryStrip } from "./GlossaryStrip";
 import { LevelPicker } from "./LevelPicker";
 import { ModePicker } from "./ModePicker";
@@ -24,7 +19,7 @@ import { SubtitleView } from "./SubtitleView";
 import { SyncControls } from "./SyncControls";
 import type { PlayerClock } from "./useClock";
 import { useFocusControls } from "./useFocusControls";
-import { useFrequencyList } from "./useFrequencyList";
+import { useHardWords } from "./useHardWords";
 import { useManualSyncs } from "./useManualSyncs";
 import { useSubtitleMode } from "./useSubtitleMode";
 import { useWakeLock } from "./useWakeLock";
@@ -34,12 +29,15 @@ export function PlayerScreen({
   clock,
   profile,
   onProfile,
+  onHold,
   t,
 }: {
   track: StoredTrack;
   clock: PlayerClock;
   profile: Profile;
   onProfile: (patch: ProfilePatch) => void;
+  /** The subtitles are held while a new lock is searched (linked screens hold too). */
+  onHold?: (held: boolean) => void;
   t: Translate;
 }) {
   useWakeLock(clock.running);
@@ -49,19 +47,10 @@ export function PlayerScreen({
   const hasNative = nativeLines.size > 0;
   const modeState = useSubtitleMode(profile, track.lang, hasNative, onProfile);
   const { layers, dictionary, notice } = modeState;
-  const frequency = useFrequencyList(track.lang);
-  const pack = useMemo(() => (frequency === null ? null : englishPack(frequency)), [frequency]);
-  const isHard = useCallback(
-    (word: string) => pack !== null && isAboveLevelByLemma(word, pack, level),
-    [pack, level],
-  );
+  const { frequency, pack, isHard, autoMode } = useHardWords(track.lang, level);
   const difficulty = useMemo(
     () => (pack === null ? undefined : trackDifficulty(track.cues, pack, isHard)),
     [track.cues, pack, isHard],
-  );
-  const autoMode = useCallback(
-    (cue: Cue) => autoNativeMode(level, pack ? lineHasHardWords(cue.text, pack, level) : undefined),
-    [pack, level],
   );
   const save = async (picked: Selection, cue: Cue) => {
     await saveItem(studyDb(), {
@@ -159,6 +148,7 @@ export function PlayerScreen({
           onChange={(changed) => onProfile({ display: changed })}
           t={t}
         />
+        <LinkStatusLine t={t} />
         <ClockButtons
           running={clock.running}
           onNudge={manual(clock.nudge)}
@@ -172,6 +162,7 @@ export function PlayerScreen({
           clockNow={clock.now}
           manualSyncs={manualSyncs}
           onDiagnosticsOpen={pin}
+          {...(onHold ? { onHold } : {})}
           searchSlot={slot}
           t={t}
         />
@@ -189,39 +180,5 @@ export function PlayerScreen({
         )}
       </FocusControls>
     </section>
-  );
-}
-
-/** Taps on these keep their own meaning; anything else counts as "empty area". */
-function isInteractive(target: EventTarget): boolean {
-  return (
-    target instanceof Element &&
-    target.closest("button, a, input, select, summary, label, details, .controls, .word-panel") !==
-      null
-  );
-}
-
-/** Controls group: visually hidden in focus view, revealed by focus or interaction. */
-function FocusControls({
-  enabled,
-  hidden,
-  reveal,
-  children,
-}: {
-  enabled: boolean;
-  hidden: boolean;
-  reveal: () => void;
-  children: ReactNode;
-}) {
-  return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: capture handlers only extend the auto-hide timer; the controls inside are the real widgets.
-    <div
-      className={hidden ? "controls controls-hidden" : "controls"}
-      onFocusCapture={() => enabled && reveal()}
-      onPointerDownCapture={() => enabled && !hidden && reveal()}
-      onKeyDownCapture={() => enabled && !hidden && reveal()}
-    >
-      {children}
-    </div>
   );
 }

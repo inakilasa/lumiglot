@@ -183,8 +183,10 @@ One shared piece for every player: a room where one device is the source (it own
   The camera may open the link in Safari instead of the installed app (separate storage): also offer pairing from inside the app. Show linked devices, unlink at any time. Delivered: QR, in-app scanner and paste; the short code was split into T4b.
 - [ ] M7c-T4b · Pairing with a short code (no camera) · M · opus · T4 · security-auditor required
   As ADR-0009 recommends: the code only names a 2-minute rendezvous room; X25519 commit-then-reveal; both devices show a 6-digit confirmation the user compares; HKDF of the shared secret and transcript gives the room secret. Feature-detect X25519 (Chrome 133, Safari 17, Firefox 130 per MDN), else QR/paste only.
-- [ ] M7c-T5 · Screen mode and remote mode · M · sonnet · T4
-  First real case: TV channel or any unlinked player, the iPad shows the subtitles, the iPhone is the remote (sync, tap, save). One device listens; the others follow it. Maintainer requirement (2026-12-22): linking is optional; the phone must work fully on its own, and if the link, the other device or the internet drops it keeps going from its own clock, with words and saving still working, and rejoins later.
+- [x] M7c-T5a · Screen mode, phone as source, loss and return · M · sonnet · T4
+  First real case: TV channel or any unlinked player, the iPad shows the subtitles, the iPhone is the remote (sync, tap, save). A paired phone with a film open and a known position claims the source with no controls; the other device shows the subtitles (own mode, both languages, held on "Identify again", calm notices, one tab per device, link report in diagnostics). Test steps: `docs/prueba-t6-pantalla-y-mando.md`.
+- [ ] M7c-T5b · Remote refinements on the phone · S · sonnet · T5a
+  A short list of the last lines on the phone so a word just heard is still reachable, "use it here" for a second tab that holds the link, a bigger default size on a screen, remote side of the held notice.
 - [ ] M7c-T6 · HUMAN · Try iPad + iPhone next to the TV
 
 ## M8 · Browser extension

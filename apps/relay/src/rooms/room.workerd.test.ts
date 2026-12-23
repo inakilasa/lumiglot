@@ -199,6 +199,7 @@ describe("three LinkDevices through a real room", () => {
       text: `Line ${i}: a sentence long enough to look like a real subtitle.`,
     }));
     const received: CueAssembly[] = [];
+    ipad.setScreen(true);
     ipad.onCues = (_track, result) => received.push(result);
     pc.onCommand = (command) => player.apply(command, Date.now());
     pc.provideCues(player.track.id, cues);

@@ -21,7 +21,28 @@ function browserStore(): KeyValueStore | null {
   }
 }
 
+const TAB_LOCK = "lumiglot-link";
+
+/** Web Locks: the page that holds it is the only tab in the room. Absent = no check. */
+function browserTabLock(): LinkServiceDeps["tabLock"] {
+  if (typeof navigator === "undefined" || !navigator.locks) return undefined;
+  const hold = (options: LockOptions) =>
+    new Promise<(() => void) | null>((resolve) => {
+      navigator.locks
+        .request(TAB_LOCK, options, (lock) => {
+          if (!lock) return resolve(null);
+          return new Promise<void>((release) => resolve(release));
+        })
+        .catch(() => resolve(null));
+    });
+  return {
+    tryAcquire: () => hold({ ifAvailable: true }),
+    acquire: (signal) => hold({ signal }),
+  };
+}
+
 function browserDeps(): LinkServiceDeps {
+  const tabLock = browserTabLock();
   return {
     store: browserStore(),
     createTransport: (onClosed) =>
@@ -40,6 +61,7 @@ function browserDeps(): LinkServiceDeps {
       },
     },
     online: () => navigator.onLine,
+    ...(tabLock ? { tabLock } : {}),
   };
 }
 

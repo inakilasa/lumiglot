@@ -127,3 +127,49 @@ export class CommandSender {
     return out;
   }
 }
+
+/** Remote side: builds, sends again and forgets commands (one sequence per remote session). */
+export class RemoteCommands {
+  readonly #sender = new CommandSender();
+  #seq = 0;
+
+  /** The message to send, or why not (never queued: after a loss the user taps again). */
+  prepare(
+    kind: CommandMessage["kind"],
+    positionMs: number | undefined,
+    ctx: {
+      linked: boolean;
+      sourceKnown: boolean;
+      caps: Capabilities;
+      offset: { offsetMs: number; uncertaintyMs: number } | null;
+      term: number;
+      now: number;
+      newId: () => string;
+    },
+  ): { blocked: CommandBlock } | { message: CommandMessage } {
+    const { offset } = ctx;
+    const blocked = commandBlock(kind, {
+      ...ctx,
+      offsetUncertaintyMs: offset?.uncertaintyMs ?? null,
+    });
+    if (blocked || !offset) return { blocked: blocked ?? "clock-unknown" };
+    const base = { t: "cmd", id: ctx.newId(), seq: this.#seq++, term: ctx.term, kind } as const;
+    const pos = positionMs === undefined ? {} : { positionMs };
+    const issuedAt = ctx.now + offset.offsetMs;
+    const message = { ...base, ...pos, issuedAt, ttlMs: COMMAND_TTL_MS };
+    this.#sender.sent(message, ctx.now);
+    return { message };
+  }
+
+  acked(id: string): boolean {
+    return this.#sender.acked(id);
+  }
+
+  forget(): void {
+    this.#sender.forget();
+  }
+
+  due(now: number): CommandMessage[] {
+    return this.#sender.due(now);
+  }
+}

@@ -1,11 +1,12 @@
+import { AnchorPublisher } from "./anchor-publisher.js";
 import type { OffsetEstimate } from "./clock-offset.js";
 import { ClockPinger } from "./clock-pinger.js";
-import { type CommandBlock, CommandGate, CommandSender, commandBlock } from "./commands.js";
+import { type CommandBlock, CommandGate, RemoteCommands } from "./commands.js";
 import { randomId } from "./crypto.js";
-import { CueClient, CueServer } from "./cue-server.js";
+import { CueLink } from "./cue-server.js";
 import type { CueAssembly } from "./cue-transfer.js";
-import { type FilmAnchor, FollowerClock, filmTimeAt, publishReason } from "./film-clock.js";
-import { COMMAND_TTL_MS } from "./limits.js";
+import { FollowerClock, filmTimeAt, type PlaybackState } from "./film-clock.js";
+import { type LinkFacts, linkFacts } from "./link-facts.js";
 import type { LinkPeer } from "./peer.js";
 import {
   type AnchorMessage,
@@ -19,7 +20,7 @@ import {
 } from "./protocol.js";
 import { SourceElection } from "./source-election.js";
 
-export type PlaybackState = Omit<FilmAnchor, "at">;
+export type { PlaybackState };
 
 /**
  * Film time, roles and commands on top of a `LinkPeer`. The app reads `filmTime()` (the
@@ -32,15 +33,11 @@ export class LinkDevice {
   readonly follower = new FollowerClock();
   readonly #clocks = new ClockPinger();
   readonly #gate = new CommandGate();
-  readonly #sender = new CommandSender();
-  readonly #cues = new CueServer();
-  #published: AnchorMessage | null = null;
+  readonly #commands = new RemoteCommands();
+  readonly #cues = new CueLink();
+  readonly #anchors = new AnchorPublisher();
   #pending: { anchor: AnchorMessage; from: string } | null = null;
   #applied: AnchorMessage | null = null;
-  #caps: Capabilities = NO_CAPABILITIES;
-  #track: TrackRef | null = null;
-  readonly #cueClient = new CueClient();
-  #commandSeq = 0;
   #lastCaps: Capabilities = NO_CAPABILITIES;
   onCommand: (command: CommandMessage) => void = () => undefined;
   onAck: (ack: MessageOf<"ack">) => void = () => undefined;
@@ -58,8 +55,36 @@ export class LinkDevice {
   /** Film time to show, or null when nothing is known yet (then the app uses its own). */
   filmTime(): number | null {
     return this.election.isSelf
-      ? this.#published && filmTimeAt(this.#published, this.#now())
+      ? this.#anchors.last && filmTimeAt(this.#anchors.last, this.#now())
       : this.follower.now(this.#now());
+  }
+
+  /** True while the source is looking for the film position again (subtitles must be held). */
+  get held(): boolean {
+    return this.election.isSelf ? this.#anchors.held : this.#sourceAnchor()?.held === true;
+  }
+
+  /** The track the source announces (title and language), when there is a source. */
+  get film(): TrackRef | null {
+    return this.#sourceAnchor()?.track ?? null;
+  }
+
+  /** This device is a subtitle screen: only then does it ask for (and keep) the subtitles. */
+  setScreen(on: boolean): void {
+    if (this.#cues.setScreen(on)) this.peer.setRoles(on ? ["screen"] : []);
+  }
+
+  facts(): LinkFacts {
+    return linkFacts({
+      phase: this.peer.state.phase,
+      self: this.election.isSelf,
+      status: this.election.status.kind,
+      screen: this.#cues.screen,
+      held: this.held,
+      offset: this.sourceOffset(),
+      correction: this.follower.lastCorrection,
+      now: this.#now(),
+    });
   }
 
   /** Offset to the current source (peer − local), when known. */
@@ -70,7 +95,7 @@ export class LinkDevice {
 
   claimSource(): void {
     const claim = this.election.claim();
-    this.#published = null;
+    this.#anchors.reset();
     void this.peer.send({ t: "claim", term: claim.term });
     this.onSourceChange();
   }
@@ -84,26 +109,11 @@ export class LinkDevice {
   }
 
   /** Source only: the player's state, as often as convenient; sends only what changed. */
-  observe(state: PlaybackState, caps: Capabilities, track: TrackRef | null): void {
+  observe(state: PlaybackState, caps: Capabilities, track: TrackRef | null, held = false): void {
     if (!this.election.isSelf) return;
-    const observed = { ...state, at: this.#now() };
-    const changedMeta =
-      JSON.stringify(caps) !== JSON.stringify(this.#caps) ||
-      JSON.stringify(track) !== JSON.stringify(this.#track);
-    const reason = publishReason(this.#published, observed);
-    if (!reason && !changedMeta) return;
-    this.#caps = caps;
-    this.#track = track;
-    this.#published = {
-      t: "anchor",
-      term: this.election.term,
-      rev: (this.#published?.rev ?? -1) + 1,
-      ...observed,
-      jump: reason !== null && reason !== "drift" && reason !== "keep-alive",
-      caps,
-      track,
-    };
-    void this.peer.send(this.#published);
+    const at = this.#now();
+    const next = this.#anchors.next({ ...state, at }, { caps, track, held }, this.election.term);
+    if (next) void this.peer.send(next);
   }
 
   /** Remote: returns why the command cannot be sent, or the id it was sent with. */
@@ -112,24 +122,17 @@ export class LinkDevice {
     positionMs?: number,
   ): { blocked: CommandBlock } | { id: string } {
     const source = this.election.status;
-    const anchor = this.follower.anchor;
-    const caps = source.kind === "peer" && anchor ? this.#lastCaps : NO_CAPABILITIES;
-    const offset = this.sourceOffset();
-    const blocked = commandBlock(kind, {
+    const result = this.#commands.prepare(kind, positionMs, {
       linked: this.peer.state.phase === "linked",
       sourceKnown: source.kind === "peer",
-      caps,
-      offsetUncertaintyMs: offset?.uncertaintyMs ?? null,
+      caps: source.kind === "peer" && this.follower.anchor ? this.#lastCaps : NO_CAPABILITIES,
+      offset: this.sourceOffset(),
+      term: this.election.term,
+      now: this.#now(),
+      newId: () => randomId(this.peer.config.random),
     });
-    if (blocked || !offset) return { blocked: blocked ?? "clock-unknown" };
-    const id = randomId(this.peer.config.random);
-    const base = { t: "cmd", id, seq: this.#commandSeq++, term: this.election.term, kind } as const;
-    const issuedAt = this.#now() + offset.offsetMs;
-    const pos = positionMs === undefined ? {} : { positionMs };
-    const message = { ...base, ...pos, issuedAt, ttlMs: COMMAND_TTL_MS };
-    this.#sender.sent(message, this.#now());
-    void this.peer.send(message);
-    return { id };
+    if ("message" in result) void this.peer.send(result.message);
+    return "message" in result ? { id: result.message.id } : result;
   }
 
   /** Any device that holds the subtitles of `track` serves them to screens that ask. */
@@ -144,21 +147,20 @@ export class LinkDevice {
     this.election.tick(now);
     if (this.election.status.kind !== before) this.onSourceChange();
     this.#askCues();
-    for (const again of this.#sender.due(now)) void this.peer.send(again);
-    const last = this.#published;
-    if (this.election.isSelf && last) {
-      const position = {
-        positionMs: filmTimeAt(last, now),
-        rate: last.rate,
-        playing: last.playing,
-      };
-      this.observe(position, last.caps, last.track);
-    }
+    if (this.peer.state.phase === "linked") this.#cues.drain((m) => void this.peer.send(m));
+    for (const again of this.#commands.due(now)) void this.peer.send(again);
+    const kept = this.election.isSelf ? this.#anchors.prediction(now) : null;
+    if (kept) this.observe(kept.state, kept.caps, kept.track, kept.held);
     this.#maybePing(now);
   }
 
   #now(): number {
     return this.peer.config.now();
+  }
+
+  #sourceAnchor(): AnchorMessage | null {
+    const pending = this.#pending;
+    return pending && pending.from === this.#sourceId() ? pending.anchor : null;
   }
 
   #sourceId(): string | null {
@@ -168,16 +170,16 @@ export class LinkDevice {
 
   #onResync(): void {
     this.#clocks.reset();
-    this.#sender.forget();
-    this.#cueClient.retrySoon();
+    this.#commands.forget();
+    this.#cues.retrySoon();
   }
 
   #onPeerLive(): void {
     this.#clocks.burst(this.#now());
-    this.#cueClient.retrySoon();
+    this.#cues.retrySoon();
     if (this.election.isSelf) {
       void this.peer.send({ t: "claim", term: this.election.term });
-      if (this.#published) void this.peer.send(this.#published);
+      if (this.#anchors.last) void this.peer.send(this.#anchors.last);
     }
   }
 
@@ -220,10 +222,10 @@ export class LinkDevice {
         return;
       case "ack":
         // Acks are broadcast and a resent command is acked again: report ours, once.
-        if (this.#sender.acked(message.id)) this.onAck(message);
+        if (this.#commands.acked(message.id)) this.onAck(message);
         return;
       case "cues?":
-        this.#cues.request(message, from, now, (m) => void this.peer.send(m));
+        this.#cues.request(message, from, now);
         return;
       case "cues":
         this.#onCuesChunk(message);
@@ -277,7 +279,7 @@ export class LinkDevice {
     const verdict = this.#gate.check(message, session, {
       isSource: this.election.isSelf,
       term: this.election.term,
-      caps: this.#caps,
+      caps: this.#anchors.caps,
       sourceNow: now,
     });
     if (verdict.ok && verdict.apply) this.onCommand(message);
@@ -286,14 +288,13 @@ export class LinkDevice {
   }
 
   #onCuesChunk(message: MessageOf<"cues">): void {
-    const result = this.#cueClient.chunk(message);
+    const result = this.#cues.chunk(message);
     if (result) this.onCues(message.track, result);
   }
 
   #askCues(): void {
-    if (this.peer.state.phase !== "linked") return;
-    const track = this.#applied?.track?.id ?? null;
-    const request = this.#cueClient.want(track, this.#now());
+    const linked = this.peer.state.phase === "linked";
+    const request = this.#cues.want(linked, this.#applied?.track?.id ?? null, this.#now());
     if (request) void this.peer.send(request);
   }
 }

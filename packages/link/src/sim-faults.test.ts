@@ -61,6 +61,7 @@ describe("faults (simulated)", () => {
     }));
     const done: string[] = [];
     for (const h of setup.handles.slice(1)) {
+      h.device.setScreen(true);
       h.device.onCues = (_track, result) => {
         if (result.status === "done") done.push(h.name);
       };

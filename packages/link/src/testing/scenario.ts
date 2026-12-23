@@ -55,7 +55,9 @@ export async function threeDevices(seed: number, caps: Capabilities = FULL_CAPS_
   every(net, 1_000, () => {
     for (const h of handles) if (!h.suspended) h.device.tick();
   });
-  every(net, 250, () => source.device.observe(player.state(net.now), caps, player.track));
+  every(net, 250, () =>
+    source.device.observe(player.state(net.now), caps, player.track, player.held),
+  );
   const settle = async () => {
     for (const h of handles) await h.device.peer.settled();
   };

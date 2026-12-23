@@ -12,6 +12,8 @@ interface Props {
   diagnostics: SyncDiagnostics | null;
   /** Open view = keep the focus-view controls on screen. */
   onOpenChange?: (open: boolean) => void;
+  /** More report lines (the link's state, M7c-T5), read when the report is copied. */
+  extraLines?: () => string[];
   t: Translate;
 }
 
@@ -31,7 +33,7 @@ const modelKey = (env: Readonly<Record<string, string>>) => {
  * Auto-sync diagnostics (M7b-T3): what the phone hears and why it did or did not lock.
  * Numbers and transcript snippets only, on this device; the report is copied by the learner.
  */
-export function DiagnosticsPanel({ diagnostics, onOpenChange, t }: Props) {
+export function DiagnosticsPanel({ diagnostics, onOpenChange, extraLines, t }: Props) {
   const [open, setOpen] = useState(false);
   const snapshot = useDiagnosticsSnapshot(diagnostics, open);
   return (
@@ -45,12 +47,24 @@ export function DiagnosticsPanel({ diagnostics, onOpenChange, t }: Props) {
     >
       <summary>{t("diag.title")}</summary>
       <p className="hint">{t("diag.private")}</p>
-      {snapshot ? <DiagnosticsBody snapshot={snapshot} t={t} /> : <p>{t("diag.empty")}</p>}
+      {snapshot ? (
+        <DiagnosticsBody snapshot={snapshot} extraLines={extraLines} t={t} />
+      ) : (
+        <p>{t("diag.empty")}</p>
+      )}
     </details>
   );
 }
 
-function DiagnosticsBody({ snapshot, t }: { snapshot: DiagnosticsSnapshot; t: Translate }) {
+function DiagnosticsBody({
+  snapshot,
+  extraLines,
+  t,
+}: {
+  snapshot: DiagnosticsSnapshot;
+  extraLines: (() => string[]) | undefined;
+  t: Translate;
+}) {
   const [copy, setCopy] = useState<CopyState>({ kind: "idle" });
   useEffect(() => {
     if (copy.kind !== "copied") return;
@@ -61,6 +75,7 @@ function DiagnosticsBody({ snapshot, t }: { snapshot: DiagnosticsSnapshot; t: Tr
     formatReport(snapshot, [
       `when: ${new Date().toISOString()}`,
       `browser: ${navigator.userAgent}`,
+      ...(extraLines?.() ?? []),
     ]);
   const copyReport = () => {
     const text = report();

@@ -4,6 +4,8 @@ import type { MessageOf, WireCue } from "./protocol.js";
 /** A screen asks again for what is missing this often; the server answers each device as often. */
 export const CUES_RETRY_MS = 10_000;
 const MAX_REQUESTERS = 8;
+/** Chunks sent per tick (about a second): a big track reaches the relay in a few seconds. */
+export const CHUNKS_PER_TICK = 4;
 const MAX_RETRY_MS = 5 * 60_000;
 
 /** Holds the subtitles this device can give to screens (memory only, one track). */
@@ -11,26 +13,39 @@ export class CueServer {
   #track: string | null = null;
   #chunks: MessageOf<"cues">[] = [];
   readonly #servedAt = new Map<string, number>();
+  #queue: MessageOf<"cues">[] = [];
 
   provide(track: string, cues: readonly WireCue[]): void {
     this.#chunks = chunkCues(track, cues);
     this.#track = track;
+    this.#queue = [];
     this.#servedAt.clear();
   }
 
-  /** At most one answer per requesting device every 10 s: a looping peer cannot flood. */
-  request(
-    request: MessageOf<"cues?">,
-    from: string,
-    now: number,
-    send: (chunk: MessageOf<"cues">) => void,
-  ): void {
+  /** The track being served, or null. */
+  get track(): string | null {
+    return this.#track;
+  }
+
+  /** Sends the next few queued chunks (call once per tick): the frames are paced, not a burst. */
+  drain(send: (chunk: MessageOf<"cues">) => void, count = CHUNKS_PER_TICK): void {
+    for (const chunk of this.#queue.splice(0, count)) send(chunk);
+  }
+
+  /**
+   * At most one answer per requesting device every 10 s: a looping peer cannot flood. The
+   * chunks are queued (the same chunk is never queued twice, as the room is a broadcast).
+   */
+  request(request: MessageOf<"cues?">, from: string, now: number): void {
     if (request.track !== this.#track) return;
     if (now - (this.#servedAt.get(from) ?? Number.NEGATIVE_INFINITY) < CUES_RETRY_MS) return;
     if (this.#servedAt.size >= MAX_REQUESTERS) this.#servedAt.clear();
     this.#servedAt.set(from, now);
     const wanted = request.parts ? new Set(request.parts) : null;
-    for (const chunk of this.#chunks) if (!wanted || wanted.has(chunk.part)) send(chunk);
+    for (const chunk of this.#chunks) {
+      if (wanted && !wanted.has(chunk.part)) continue;
+      if (!this.#queue.some((queued) => queued.part === chunk.part)) this.#queue.push(chunk);
+    }
   }
 }
 
@@ -61,6 +76,13 @@ export class CueClient {
   }
 
   /** Someone (new) is there to answer: ask again at the next call, backoff reset. */
+  /** Back to nothing known: this device leaves screen mode and its memory is cleared. */
+  forget(): void {
+    this.#assembler = null;
+    this.#done = null;
+    this.retrySoon();
+  }
+
   retrySoon(): void {
     this.#askedAt = Number.NEGATIVE_INFINITY;
     this.#askedTrack = null;
@@ -75,5 +97,35 @@ export class CueClient {
     if (result.status === "done") this.#done = message.track;
     if (result.status !== "partial") this.#assembler = null;
     return result;
+  }
+}
+
+/** Both sides of the subtitle transfer for one device (it may serve one film and show another). */
+export class CueLink extends CueServer {
+  readonly #client = new CueClient();
+  #screen = false;
+
+  get screen(): boolean {
+    return this.#screen;
+  }
+
+  /** Only a subtitle screen asks for (and keeps) the track. True when the role changed. */
+  setScreen(on: boolean): boolean {
+    if (on === this.#screen) return false;
+    this.#screen = on;
+    if (on) this.#client.forget();
+    return true;
+  }
+
+  want(linked: boolean, track: string | null, now: number): MessageOf<"cues?"> | null {
+    return this.#screen && linked ? this.#client.want(track, now) : null;
+  }
+
+  retrySoon(): void {
+    this.#client.retrySoon();
+  }
+
+  chunk(message: MessageOf<"cues">): CueAssembly | null {
+    return this.#screen ? this.#client.chunk(message) : null;
   }
 }
