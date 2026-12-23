@@ -48,7 +48,7 @@ export class LinkPeer {
 
   constructor(config: PeerConfig) {
     this.config = config;
-    this.peers = new PeerRegistry(randomId(config.random));
+    this.peers = new PeerRegistry(() => randomId(config.random));
   }
 
   get state(): LinkState {
@@ -147,7 +147,7 @@ export class LinkPeer {
         current = false;
         if (this.#connection === connection) this.#connection = null;
         this.#channel = null;
-        this.peers.reset(randomId(this.config.random));
+        this.peers.reset();
         this.#step({ type: "transport-closed" });
       },
     });
@@ -163,7 +163,7 @@ export class LinkPeer {
     this.#connection?.close();
     this.#connection = null;
     this.#channel = null;
-    this.peers.reset(randomId(this.config.random));
+    this.peers.reset();
     // Any disconnect (unlink, suspend, new connection) cancels a pending retry.
     this.#reconnectAt = null;
   }
@@ -174,7 +174,7 @@ export class LinkPeer {
   }
 
   #resync(): void {
-    this.peers.reset(randomId(this.config.random));
+    this.peers.reset();
     this.#helloGap = HELLO_FIRST_GAP_MS;
     this.#sayHello(null);
     this.onResync();

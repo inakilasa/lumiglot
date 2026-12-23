@@ -68,7 +68,12 @@ describe("simulated room (not real devices)", () => {
     const iphone = handle(setup, "iphone");
     let captured = "";
     const rejected: string[] = [];
-    iphone.device.onAck = (ack) => ack.reason && rejected.push(ack.reason);
+    const pc = handle(setup, "pc");
+    const send = pc.device.peer.send.bind(pc.device.peer);
+    pc.device.peer.send = (m) => {
+      if (m.t === "ack" && m.reason) rejected.push(m.reason);
+      return send(m);
+    };
     setup.net.at(30_000, () => {
       const before = setup.net.relayLog.length;
       setup.net.setHeld("iphone", true);

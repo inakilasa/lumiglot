@@ -60,6 +60,13 @@ export class CueClient {
     return missing ? { t: "cues?", track, parts: missing } : { t: "cues?", track };
   }
 
+  /** Someone (new) is there to answer: ask again at the next call, backoff reset. */
+  retrySoon(): void {
+    this.#askedAt = Number.NEGATIVE_INFINITY;
+    this.#askedTrack = null;
+    this.#gap = CUES_RETRY_MS;
+  }
+
   /** A received chunk; null when it is not for the track being assembled. */
   chunk(message: MessageOf<"cues">): CueAssembly | null {
     if (this.#assembler?.track !== message.track) return null;

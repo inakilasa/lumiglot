@@ -105,7 +105,10 @@ delivery expires, and frames of a previous session are not live (below).
   (`hello` with `echo`). Until then only its `hello` is processed, and afterwards only frames
   with a sequence number at or above that proving hello count (so after our own reconnection,
   when replay windows are new, older frames of a still-live peer session cannot be replayed).
-  A device that restarts is a new session and proves itself again. Forged frames never reach
+  A device that restarts is a new session and proves itself again. Whenever a live session
+  ends (replaced by a newer session of its device, `bye`, silence) this device changes its
+  challenge, so the old session's recorded proof can never make it live again; sessions that
+  are live stay live. Forged frames never reach
   the session table; replayed authentic frames of old sessions can fill it (16 entries), but a
   live session is never evicted. Hello answers are limited to one per second per device,
   proof requests to one per 5 s.

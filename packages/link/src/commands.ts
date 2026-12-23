@@ -105,8 +105,9 @@ export class CommandSender {
     this.#pending.set(message.id, { message, sentAt: now, first: now });
   }
 
-  acked(id: string): void {
-    this.#pending.delete(id);
+  /** True the first time an ack for one of our pending commands arrives. */
+  acked(id: string): boolean {
+    return this.#pending.delete(id);
   }
 
   forget(): void {

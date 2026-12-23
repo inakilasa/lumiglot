@@ -169,10 +169,12 @@ export class LinkDevice {
   #onResync(): void {
     this.#clocks.reset();
     this.#sender.forget();
+    this.#cueClient.retrySoon();
   }
 
   #onPeerLive(): void {
     this.#clocks.burst(this.#now());
+    this.#cueClient.retrySoon();
     if (this.election.isSelf) {
       void this.peer.send({ t: "claim", term: this.election.term });
       if (this.#published) void this.peer.send(this.#published);
@@ -217,8 +219,8 @@ export class LinkDevice {
         this.#onCommandMessage(message, session, now);
         return;
       case "ack":
-        this.#sender.acked(message.id);
-        this.onAck(message);
+        // Acks are broadcast and a resent command is acked again: report ours, once.
+        if (this.#sender.acked(message.id)) this.onAck(message);
         return;
       case "cues?":
         this.#cues.request(message, from, now, (m) => void this.peer.send(m));
@@ -289,6 +291,7 @@ export class LinkDevice {
   }
 
   #askCues(): void {
+    if (this.peer.state.phase !== "linked") return;
     const track = this.#applied?.track?.id ?? null;
     const request = this.#cueClient.want(track, this.#now());
     if (request) void this.peer.send(request);

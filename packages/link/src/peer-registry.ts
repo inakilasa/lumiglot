@@ -21,22 +21,26 @@ export interface LivePeer {
 /**
  * Who is live in the room. A sender session counts only after it echoed a challenge this
  * device made in its current session: recorded frames of an old session replayed by the
- * relay never count, even though they still decrypt.
+ * relay never count, even though they still decrypt. Whenever a live session ends (replaced
+ * by a newer session of its device, bye, silence) the challenge changes: its old proof can
+ * never make it live again. Sessions already live stay live.
  */
 export class PeerRegistry {
   readonly #live = new Map<string, LivePeer>();
   readonly #challenges = new Map<string, string>();
+  readonly #newChallenge: () => string;
   challenge: string;
 
-  constructor(challenge: string) {
-    this.challenge = challenge;
+  constructor(newChallenge: () => string) {
+    this.#newChallenge = newChallenge;
+    this.challenge = newChallenge();
   }
 
   /** New local session: forget everyone, new challenge. */
-  reset(challenge: string): void {
+  reset(): void {
     this.#live.clear();
     this.#challenges.clear();
-    this.challenge = challenge;
+    this.challenge = this.#newChallenge();
   }
 
   /** Returns true when the sender became live with this hello. */
@@ -48,8 +52,14 @@ export class PeerRegistry {
       return false;
     }
     if (!known && this.#live.size >= MAX_DEVICES - 1) return false;
+    if (known) this.#rotate();
     this.#live.set(peer.deviceId, { ...peer, lastHeard: now });
     return true;
+  }
+
+  /** Voids every proof made so far; peers that are live stay live. */
+  #rotate(): void {
+    this.challenge = this.#newChallenge();
   }
 
   /**
@@ -57,17 +67,22 @@ export class PeerRegistry {
    * so a replayed hello of an old session cannot overwrite the current one.
    */
   noteChallenge(deviceId: string, session: string, challenge: string): void {
-    const key = `${deviceId}.${session}`;
-    this.#challenges.delete(key);
-    this.#challenges.set(key, challenge);
+    const id = key(deviceId, session);
+    this.#challenges.delete(id);
+    this.#challenges.set(id, challenge);
     if (this.#challenges.size > 16) {
-      const oldest = this.#challenges.keys().next().value;
-      if (oldest !== undefined) this.#challenges.delete(oldest);
+      // Replayed hellos of old sessions must not push out a live session's challenge.
+      const victim = [...this.#challenges.keys()].find((k) => !this.#isLiveKey(k));
+      if (victim !== undefined) this.#challenges.delete(victim);
     }
   }
 
   challengeOf(deviceId: string, session: string): string | undefined {
-    return this.#challenges.get(`${deviceId}.${session}`);
+    return this.#challenges.get(key(deviceId, session));
+  }
+
+  #isLiveKey(id: string): boolean {
+    return [...this.#live.values()].some((p) => key(p.deviceId, p.session) === id);
   }
 
   /** Live means this exact sender session: a device that restarted must prove itself again. */
@@ -84,13 +99,14 @@ export class PeerRegistry {
   }
 
   remove(deviceId: string): void {
-    this.#live.delete(deviceId);
+    if (this.#live.delete(deviceId)) this.#rotate();
   }
 
   /** Drops silent peers; returns the ids removed. */
   expire(now: number): string[] {
     const gone = [...this.#live.values()].filter((p) => now - p.lastHeard > PEER_SILENT_MS);
     for (const peer of gone) this.#live.delete(peer.deviceId);
+    if (gone.length > 0) this.#rotate();
     return gone.map((p) => p.deviceId);
   }
 
@@ -101,4 +117,9 @@ export class PeerRegistry {
   list(): LivePeer[] {
     return [...this.#live.values()];
   }
+}
+
+/** Ids are base64url, so "." cannot occur inside them. */
+function key(deviceId: string, session: string): string {
+  return `${deviceId}.${session}`;
 }
