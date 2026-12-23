@@ -12,7 +12,7 @@
     "dev:pwa": "pnpm --filter @lumiglot/pwa dev",
     "dev:ext": "pnpm --filter @lumiglot/extension dev",
     "build": "pnpm -r --if-present build",
-    "typecheck": "tsc -p tsconfig.json && tsc -p apps/pwa/tsconfig.json && tsc -p scripts/sync-spike/tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && tsc -p apps/pwa/tsconfig.json && tsc -p apps/relay/tsconfig.json && tsc -p scripts/sync-spike/tsconfig.json",
     "lint": "biome check .",
     "format": "biome check --write .",
     "test": "vitest run",

@@ -12,12 +12,14 @@ apps/
   pwa/          React + Vite + vite-plugin-pwa (mobile-first second screen)
                 (src/mic: browser AudioSource via getUserMedia + AudioWorklet, listen panel; envelope-only until M5-T6)
   extension/    WXT (MV3, Chrome + Firefox)
-  relay/        Cloudflare Worker: stateless OpenSubtitles relay, no keys/logs (ADR-0002)
+  relay/        Cloudflare Worker: stateless OpenSubtitles relay, no keys/logs (ADR-0002);
+                linked-devices rooms (Durable Object `LinkRoom`, WebSocket hibernation, ADR-0009)
 packages/
   core/         domain types, storage API (Dexie), settings, clock, events
   subtitles/    SRT/VTT parse+serialize, cue math, bilingual alignment
   sync/         VAD envelope alignment + ASR verification → offset/drift
   link/         linked devices (ADR-0009): roles, zod protocol, shared clock, E2E encryption (WebCrypto), transport port
+  link-relay/   browser WebSocket adapter of link's TransportPort for the relay room + the room wire contract
   nlp/          tokenize, lemmatize, multi-word expressions, level estimation, LanguagePack
   srs/          FSRS scheduling (ts-fsrs), Anki export
   llm/          LlmAdapter (OpenAI-compatible, Anthropic, Ollama) + prompt templates + output schemas
@@ -25,7 +27,7 @@ packages/
   ui/           shared presentational components (subtitle line, word chip)
 data/<iso>/     frequency lists + SOURCE.md license (hand-written MWE lists live in packages/nlp/src/<iso>/)
 ```
-Dependency rules (enforced by dependency-cruiser in `pnpm verify`, see `.dependency-cruiser.cjs`): `core` and `link` import nothing internal; `link/testing` stays out of apps; `apps/*` may import any package but not each other; packages never import apps; no cycles; every import resolves.
+Dependency rules (enforced by dependency-cruiser in `pnpm verify`, see `.dependency-cruiser.cjs`): `core` and `link` import nothing internal; `link-relay` imports only `link` and `providers`; `link/testing` stays out of apps; `apps/*` may import any package but not each other; packages never import apps; no cycles; every import resolves.
 
 ## Key interfaces (sketch — implement in M1/M2; `Cue` lives in `@lumiglot/core` since M1-T1, provider interfaces + `ProviderCtx` in `packages/core/src/providers` since M2-T2)
 ```ts
@@ -86,6 +88,7 @@ interface SyncEngine {
 - Film time = anchors on change + 30 s keep-alive, offset by NTP-style pings to the source; followers glide small corrections (≤ 5 %) and snap on seeks/play/pause/errors > 1 s.
 - Linking is optional: `alone` and `standalone` keep every local feature; apps fall back to their own sync when `filmTime()` is null or the link is not `linked`.
 - Transport port: relay room (T3) first, WebRTC later. Simulated network for tests in `@lumiglot/link/testing`.
+- Relay room (M7c-T3): `wss://<relay>/link/v1/rooms/<22-char room id>`. The Worker checks the Origin, the id and a per-client attempt rate, then hands the upgrade to the `LinkRoom` Durable Object of that id, which forwards each text frame to the other sockets (≤ 4, ≤ 64 KiB, rate-limited, idle sockets closed after 10 min, dead ones after 100 s without keep-alive) and stores nothing. `@lumiglot/link-relay` is the browser adapter (`createRelayTransport`): keep-alive ping answered by the runtime without waking the object, close codes mapped to reasons (`full`, `tooFast`, `tooBig`, `idle`, `badRequest`), no reconnection of its own.
 
 ## LLM usage
 - Only for: explanations, "what just happened", stop-marker generation, quiz generation.

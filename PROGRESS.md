@@ -1,15 +1,15 @@
 # PROGRESS (agent handoff — keep under 40 lines, overwrite, don't append forever)
 
 ## Current
-- Milestone: M7c in progress. M7c-T2 (ADR-0009 + packages/link) PR open; T1 merged.
-- Next task: M7c-T3 (relay rooms, Durable Object). Maintainer test on the iPhone 13 (T10 model offer) still pending, before M8.
-- Branch: m7c/t2-link-protocol
+- Milestone: M7c in progress. T1, T2 merged; M7c-T3 (relay rooms) PR open, NOT deployed (orchestrator deploys after merge: steps in the PR).
+- Next task: M7c-T4 (pairing). Maintainer test on the iPhone 13 (T10 model offer) still pending, before M8.
+- Branch: m7c/t3-relay-rooms
 
 ## Last session (max 5 bullets)
-- New pure `packages/link` (no DOM/network/internal deps, dep rules added): roles source/screen/remote, zod v1 protocol (version read first, unknown → clear reason), `LinkPeer` (AES-256-GCM per sender session from HKDF of a 32-byte secret, challenge liveness + sequence floor, replay window, backoff, pure `linkStep` state machine) and `LinkDevice` (anchors on change + 30 s keep-alive, NTP-style offset, glide ≤ 5 % / snap, idempotent expiring commands with resend, election by term then device id, subtitles to screens in encrypted chunks with missing-part retries).
-- ADR-0009 decides subtitles are sent encrypted from the device that has them (memory only on the screen, "your own devices" in the T4 UI); T4 recommendation: QR with the secret in the fragment; a short code only as rendezvous + X25519 commit-then-reveal + 6-digit confirmation (no PAKE, no new dependency).
-- Simulated network only (`@lumiglot/link/testing`): film-time error p95 15–39 ms, max 41 ms across 3 seeds; a suspended phone relinks < 1 s after waking; ~80 frames per 10 min for 3 devices. Not measured on real devices (T6).
-- Reviews (code-reviewer, security-auditor, re-check): fixed relay replays (eviction, floor, old proofs), stuck screens, reconnect while hidden, lost claims, command resend.
+- apps/relay: `/link/v1/rooms/<22-char id>` → SQLite Durable Object `LinkRoom` (hibernation API, declared in `cloudflare.config.ts` `exports`, reached via `ctx.exports`); forwards opaque text frames to the other sockets only; stores nothing but the alarm; Origin check; limits + close codes 4400/4408/4409/4413/4429; dead sockets closed after 100 s without keep-alive; `roomsEnabled` kill switch. Subtitle routes unchanged.
+- New `packages/link-relay`: `createRelayTransport` (TransportPort over WebSocket, keep-alive `ping` answered by the runtime, no own reconnection) + `/protocol` wire contract bundled by the Worker. Not started by the app yet.
+- Tests: fake-socket room tests (forwarding, isolation, limits, flood, slow receiver, idle/dead, hibernation wake) and `room.workerd.test.ts` on real local workerd via the Vite plugin (no install scripts needed), incl. three `LinkDevice`s linking, a pause command and a 3,000-cue track through a room. A real hibernation and the real edge are only testable after deploy.
+- Reviews: code-reviewer + security-auditor, fixes applied (dead sockets, buckets across hibernation, IPv6 /64, path in relay URL).
 
 ## Blockers (needs human)
 
@@ -33,8 +33,8 @@
 - Before v1.0: re-read the Wikimedia Terms of Use attribution wording for the dictionary data (ADR-0005). At the end of development: rotate the TMDB token and OpenSubtitles API key (pasted in chat).
 
 ## Notes for next session (max 5 bullets)
-- T3: read ADR-0009 "What later tasks must respect"; the relay only forwards opaque frames (≤ 64 KiB, ≤ 4 devices) per 22-char room id; check DO WebSocket auto-response pings before relying on them; free plan numbers are in the ADR.
-- T4/T5: X25519 browser versions were NOT confirmed (feature-detect). Apps must fall back to their own sync whenever `filmTime()` is null or the link is not `linked`; call `observe()` right after applying a command.
-- With the iPhone report (T10): compare `asr.fit.estimate` with `asr.fit.measured`; adjust only the ASSUMPTION rows of ADR-0008 that it proves wrong.
-- Known limits: ADR-0006 (blind locks ~1 in 8 wrong), ADR-0003 addendum. `asr-runtime.ts` is at 300 lines: split before changing it. `packages/link/src/device.ts` is near 300 lines too.
+- T4/T5: use `createRelayTransport({ relayUrl: DEFAULT_RELAY_URL, onClosed })`; show `full` ("4 devices already") from `onClosed`. Add `wss://<relay host>` explicitly to `connect-src` in apps/pwa/csp.ts (CSP3 lets https sources match wss, older Safari may not). X25519 browser versions NOT confirmed (feature-detect).
+- Apps must fall back to their own sync whenever `filmTime()` is null or the link is not `linked`; call `observe()` right after applying a command. Every linked device must keep sending a real frame every few minutes (relay idle close at 10 min; ADR-0009 addendum).
+- T5 follow-up: `CueServer` sends a whole track in one loop; pace chunks (adapter drops beyond 6 MiB buffered).
+- Known limits: ADR-0006 (blind locks ~1 in 8 wrong), ADR-0003 addendum. `asr-runtime.ts` and `packages/link/src/device.ts` are near 300 lines: split before changing them.
 - Follow-ups: gloss in Saved list / Anki; `englishPack` for any language; version the ASR SW cache with ORT; lemmatizer "changed" → "chang"; CI check for fake ASR in `dist`.

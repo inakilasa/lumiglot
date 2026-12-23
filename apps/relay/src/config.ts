@@ -8,14 +8,33 @@ export interface RelayConfig {
   maxRequestBytes: number;
   maxResponseBytes: number;
   timeoutMs: number;
+  /** Linked-devices rooms (ADR-0009). `false` turns them off without touching subtitles. */
+  roomsEnabled: boolean;
+  /** Origins allowed to open a room (checked on the WebSocket upgrade, exact match). */
+  linkOrigins: readonly string[];
 }
 
+const APP_ORIGINS = [
+  "https://inakilasa.github.io",
+  "http://localhost:4173",
+  "http://localhost:5173",
+];
+
+/**
+ * Browser extension origins allowed to open a room. Empty until M8 (extension as source):
+ * add `chrome-extension://<published id>` here. Firefox gives each install a random
+ * `moz-extension://` origin, so M8 must decide how its rooms are allowed (security review).
+ */
+export const LINK_EXTENSION_ORIGINS: readonly string[] = [];
+
 export const defaultConfig: RelayConfig = {
-  allowedOrigins: ["https://inakilasa.github.io", "http://localhost:4173", "http://localhost:5173"],
+  allowedOrigins: APP_ORIGINS,
   userAgent: "Lumiglot v0.1",
   maxRequestBytes: 4 * 1024,
   maxResponseBytes: 2 * 1024 * 1024,
   timeoutMs: 15_000,
+  roomsEnabled: true,
+  linkOrigins: [...APP_ORIGINS, ...LINK_EXTENSION_ORIGINS],
 };
 
 export const OPENSUBTITLES_API = "https://api.opensubtitles.com/api/v1/";

@@ -177,7 +177,7 @@ One shared piece for every player: a room where one device is the source (it own
   Original only; original + native line; original + only the words probably above the learner's level, translated. Pure logic in packages, so the PWA, the extension and exported tracks behave the same. Today's dual view and glossary strip become settings of these modes.
 - [x] M7c-T2 · ADR + `packages/link`: roles, messages, shared clock · M · opus · T1
   zod-validated protocol with versions, clock offset between devices, commands (play, pause, seek) with the source's capabilities, reconnection after a phone was locked. Transport behind a port: room on the project relay first, direct WebRTC on the same Wi-Fi as a later option. End-to-end encrypted: the relay sees neither titles, subtitles nor words. Threat model in SECURITY-MODEL. Maintainer requirement (2026-12-22): linking is optional; the phone must work fully on its own, and if the link, the other device or the internet drops it keeps going from its own clock, with words and saving still working, and rejoins later.
-- [ ] M7c-T3 · Rooms on the relay (Durable Object, WebSocket hibernation) · M · opus · T2 · security-auditor required
+- [x] M7c-T3 · Rooms on the relay (Durable Object, WebSocket hibernation) · M · opus · T2 · security-auditor required
   Forwards ciphertext only, stores no content, no logs, short-lived rooms, limits per room and per client, sends changes instead of a tick per second so it stays inside the free plan. Self-hostable like the rest of the relay.
 - [ ] M7c-T4 · Pairing with QR or code, without accounts · M · opus · T3
   The camera may open the link in Safari instead of the installed app (separate storage): also offer pairing from inside the app. Show linked devices, unlink at any time.
