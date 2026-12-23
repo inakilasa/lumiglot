@@ -1,54 +1,113 @@
 {
-  "version": 1,
-  "model": {
-    "id": "whisper-tiny-fp32enc-q8dec",
-    "repo": "Xenova/whisper-tiny",
-    "revision": "5332fcc35e32a33b86612b9a57a89be7906102b1",
-    "files": [
-      {
-        "path": "config.json",
-        "url": "https://huggingface.co/Xenova/whisper-tiny/resolve/5332fcc35e32a33b86612b9a57a89be7906102b1/config.json",
-        "sha256": "2b2e4e519084e0ea028b19b153f95202735a971870d6844aa26e559edd292e94",
-        "bytes": 2248
-      },
-      {
-        "path": "generation_config.json",
-        "url": "https://huggingface.co/Xenova/whisper-tiny/resolve/5332fcc35e32a33b86612b9a57a89be7906102b1/generation_config.json",
-        "sha256": "68ac791fcb4999461a313472125042934656240ba1cba7d1c2627fcbb19ac24c",
-        "bytes": 3716
-      },
-      {
-        "path": "preprocessor_config.json",
-        "url": "https://huggingface.co/Xenova/whisper-tiny/resolve/5332fcc35e32a33b86612b9a57a89be7906102b1/preprocessor_config.json",
-        "sha256": "a6a76d28c93edb273669eb9e0b0636a2bddbb1272c3261e47b7ca6dfdbac1b8d",
-        "bytes": 339
-      },
-      {
-        "path": "tokenizer.json",
-        "url": "https://huggingface.co/Xenova/whisper-tiny/resolve/5332fcc35e32a33b86612b9a57a89be7906102b1/tokenizer.json",
-        "sha256": "27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566",
-        "bytes": 2480466
-      },
-      {
-        "path": "tokenizer_config.json",
-        "url": "https://huggingface.co/Xenova/whisper-tiny/resolve/5332fcc35e32a33b86612b9a57a89be7906102b1/tokenizer_config.json",
-        "sha256": "2a4c4281cf9f51ac6ccc406fdc711a087afe6530f671fa7b80953edc498275ce",
-        "bytes": 282683
-      },
-      {
-        "path": "onnx/encoder_model.onnx",
-        "url": "https://huggingface.co/Xenova/whisper-tiny/resolve/5332fcc35e32a33b86612b9a57a89be7906102b1/onnx/encoder_model.onnx",
-        "sha256": "39e81b6c86a5b2b4beda1bb3145486a769d594801f780a66cad1ae72c7ad2c5e",
-        "bytes": 32909539
-      },
-      {
-        "path": "onnx/decoder_model_merged_quantized.onnx",
-        "url": "https://huggingface.co/Xenova/whisper-tiny/resolve/5332fcc35e32a33b86612b9a57a89be7906102b1/onnx/decoder_model_merged_quantized.onnx",
-        "sha256": "6c0c125986b007d2e3734bec84c18bda0152071b90b87fadac6d7764499927a0",
-        "bytes": 30727765
-      }
-    ]
-  },
+  "version": 2,
+  "models": [
+    {
+      "id": "whisper-tiny-fp32enc-q8dec",
+      "family": "whisper",
+      "languages": "*",
+      "dir": "model",
+      "licence": "MIT weights, Apache-2.0 conversion",
+      "repo": "Xenova/whisper-tiny",
+      "revision": "5332fcc35e32a33b86612b9a57a89be7906102b1",
+      "files": [
+        {
+          "path": "config.json",
+          "url": "https://huggingface.co/Xenova/whisper-tiny/resolve/5332fcc35e32a33b86612b9a57a89be7906102b1/config.json",
+          "sha256": "2b2e4e519084e0ea028b19b153f95202735a971870d6844aa26e559edd292e94",
+          "bytes": 2248
+        },
+        {
+          "path": "generation_config.json",
+          "url": "https://huggingface.co/Xenova/whisper-tiny/resolve/5332fcc35e32a33b86612b9a57a89be7906102b1/generation_config.json",
+          "sha256": "68ac791fcb4999461a313472125042934656240ba1cba7d1c2627fcbb19ac24c",
+          "bytes": 3716
+        },
+        {
+          "path": "preprocessor_config.json",
+          "url": "https://huggingface.co/Xenova/whisper-tiny/resolve/5332fcc35e32a33b86612b9a57a89be7906102b1/preprocessor_config.json",
+          "sha256": "a6a76d28c93edb273669eb9e0b0636a2bddbb1272c3261e47b7ca6dfdbac1b8d",
+          "bytes": 339
+        },
+        {
+          "path": "tokenizer.json",
+          "url": "https://huggingface.co/Xenova/whisper-tiny/resolve/5332fcc35e32a33b86612b9a57a89be7906102b1/tokenizer.json",
+          "sha256": "27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566",
+          "bytes": 2480466
+        },
+        {
+          "path": "tokenizer_config.json",
+          "url": "https://huggingface.co/Xenova/whisper-tiny/resolve/5332fcc35e32a33b86612b9a57a89be7906102b1/tokenizer_config.json",
+          "sha256": "2a4c4281cf9f51ac6ccc406fdc711a087afe6530f671fa7b80953edc498275ce",
+          "bytes": 282683
+        },
+        {
+          "path": "onnx/encoder_model.onnx",
+          "url": "https://huggingface.co/Xenova/whisper-tiny/resolve/5332fcc35e32a33b86612b9a57a89be7906102b1/onnx/encoder_model.onnx",
+          "sha256": "39e81b6c86a5b2b4beda1bb3145486a769d594801f780a66cad1ae72c7ad2c5e",
+          "bytes": 32909539
+        },
+        {
+          "path": "onnx/decoder_model_merged_quantized.onnx",
+          "url": "https://huggingface.co/Xenova/whisper-tiny/resolve/5332fcc35e32a33b86612b9a57a89be7906102b1/onnx/decoder_model_merged_quantized.onnx",
+          "sha256": "6c0c125986b007d2e3734bec84c18bda0152071b90b87fadac6d7764499927a0",
+          "bytes": 30727765
+        }
+      ]
+    },
+    {
+      "id": "moonshine-tiny-fp32enc-q8dec",
+      "family": "moonshine",
+      "languages": ["en"],
+      "dir": "models/moonshine-tiny",
+      "licence": "MIT",
+      "repo": "onnx-community/moonshine-tiny-ONNX",
+      "revision": "a6da1241cd305dcd64eab1edbd615f2bb9aabb95",
+      "files": [
+        {
+          "path": "config.json",
+          "url": "https://huggingface.co/onnx-community/moonshine-tiny-ONNX/resolve/a6da1241cd305dcd64eab1edbd615f2bb9aabb95/config.json",
+          "sha256": "558e1e02069137c796ace1e50c48d8fe451f04a295929138e6bea885517f0edb",
+          "bytes": 921
+        },
+        {
+          "path": "generation_config.json",
+          "url": "https://huggingface.co/onnx-community/moonshine-tiny-ONNX/resolve/a6da1241cd305dcd64eab1edbd615f2bb9aabb95/generation_config.json",
+          "sha256": "f9b3f711b57be7def2e50a8942f64f36ee0a55fad5b84ff93a687b6c5bcc1d44",
+          "bytes": 147
+        },
+        {
+          "path": "preprocessor_config.json",
+          "url": "https://huggingface.co/onnx-community/moonshine-tiny-ONNX/resolve/a6da1241cd305dcd64eab1edbd615f2bb9aabb95/preprocessor_config.json",
+          "sha256": "fa43a7017ef85cd1d0fba0d9aae77c8adb16990ae6f11115631f41ec5d8aa679",
+          "bytes": 128
+        },
+        {
+          "path": "tokenizer.json",
+          "url": "https://huggingface.co/onnx-community/moonshine-tiny-ONNX/resolve/a6da1241cd305dcd64eab1edbd615f2bb9aabb95/tokenizer.json",
+          "sha256": "7b913404bdd039af4756783218af4440bc07fb7d6d8258d677e34f95b3ec416f",
+          "bytes": 3761754
+        },
+        {
+          "path": "tokenizer_config.json",
+          "url": "https://huggingface.co/onnx-community/moonshine-tiny-ONNX/resolve/a6da1241cd305dcd64eab1edbd615f2bb9aabb95/tokenizer_config.json",
+          "sha256": "edaee394565d428ea98a663ae7209cdcfeefc5585c42d7a570ff7c986df2cd15",
+          "bytes": 135735
+        },
+        {
+          "path": "onnx/encoder_model.onnx",
+          "url": "https://huggingface.co/onnx-community/moonshine-tiny-ONNX/resolve/a6da1241cd305dcd64eab1edbd615f2bb9aabb95/onnx/encoder_model.onnx",
+          "sha256": "cbbf580f703b2af2137e0f6d14cd87f31cc67bd858bfd8715403a9489982d1a5",
+          "bytes": 30882331
+        },
+        {
+          "path": "onnx/decoder_model_merged_quantized.onnx",
+          "url": "https://huggingface.co/onnx-community/moonshine-tiny-ONNX/resolve/a6da1241cd305dcd64eab1edbd615f2bb9aabb95/onnx/decoder_model_merged_quantized.onnx",
+          "sha256": "eed87831c3a6103534aae7d47a5d485025c659a1323901513961c39fe8a1a367",
+          "bytes": 20243286
+        }
+      ]
+    }
+  ],
   "runtime": {
     "package": "onnxruntime-web@1.31.0-dev.20260914-8d85527a0",
     "tarball": "https://registry.npmjs.org/onnxruntime-web/-/onnxruntime-web-1.31.0-dev.20260914-8d85527a0.tgz",
@@ -108,6 +167,24 @@
       "url": "https://raw.githubusercontent.com/huggingface/transformers.js/028721487d55aac3c7f6bad8d87d1b3511a1027c/LICENSE",
       "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
       "bytes": 11358
+    },
+    {
+      "path": "moonshine-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/moonshine-ai/moonshine/d8d8fa29d05ca67441a7719e70099f9f48917a93/LICENSE",
+      "sha256": "fa7d1174dd8af6a7cd280be20b80d10095ed4c19b5b20b61a7715c3ad790dc5f",
+      "bytes": 14180
+    },
+    {
+      "path": "moonshine-tiny-README.md",
+      "url": "https://huggingface.co/moonshine-ai/moonshine-tiny/raw/390624ed33d594443aa4aa221f5b9f283b545b5a/README.md",
+      "sha256": "e78d23eeed44c568f638f60c0f84437674c12724056714c374ba24d02e278277",
+      "bytes": 7959
+    },
+    {
+      "path": "moonshine-tiny-ONNX-README.md",
+      "url": "https://huggingface.co/onnx-community/moonshine-tiny-ONNX/raw/a6da1241cd305dcd64eab1edbd615f2bb9aabb95/README.md",
+      "sha256": "a335c967aac0a7933b210011590b89e5040b30a53e1930e1d801224df78cf153",
+      "bytes": 904
     }
   ]
 }

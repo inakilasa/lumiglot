@@ -1,3 +1,4 @@
+import type { AsrModelId } from "@lumiglot/sync";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AsrService } from "./asr-types";
 
@@ -13,7 +14,7 @@ export type GpuUpgradeState =
  * never downloaded without a tap. A failed download changes nothing (the CPU runtime stays).
  * Mounted only while the speech model is ready.
  */
-export function useGpuUpgrade(service: AsrService | null) {
+export function useGpuUpgrade(service: AsrService | null, model: AsrModelId) {
   const [state, setState] = useState<GpuUpgradeState>({ phase: "none" });
   const running = useRef<AbortController | null>(null);
 
@@ -21,7 +22,7 @@ export function useGpuUpgrade(service: AsrService | null) {
     if (!service) return;
     let current = true;
     service
-      .gpuUpgrade()
+      .gpuUpgrade(model)
       .then(
         (offer) => current && setState(offer ? { phase: "offer", ...offer } : { phase: "none" }),
       )
@@ -30,7 +31,7 @@ export function useGpuUpgrade(service: AsrService | null) {
       current = false;
       running.current?.abort();
     };
-  }, [service]);
+  }, [service, model]);
 
   const download = useCallback(async () => {
     if (!service || running.current) return;

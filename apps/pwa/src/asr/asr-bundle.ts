@@ -2,6 +2,8 @@ import {
   ASR_MANIFEST,
   type AsrFile,
   type AsrManifest,
+  type AsrModelId,
+  asrModel,
   type DownloadProgress,
   ModelStore,
   type ModelStoreDeps,
@@ -38,37 +40,48 @@ export interface AsrBundleStatus {
 export type AsrBundleError = ModelStoreError;
 
 /**
- * The files the app needs on this phone: the model and one onnxruntime WASM binary, both through
- * the verifying `ModelStore` (bytes are only ever handed out after their SHA-256 matched).
- * `preferred` is the build downloaded when none is there yet; a phone that already holds the other
- * build keeps using it (no second download). The factory scripts are not here: they are scripts,
- * loaded by URL from our own origin like the app's own code (a `blob:` copy would need a CSP hole).
+ * The files the app needs on this phone: one folder per speech model (ADR-0007) and one shared
+ * onnxruntime WASM binary, all through the verifying `ModelStore` (bytes are only ever handed out
+ * after their SHA-256 matched). `preferred` is the build downloaded when none is there yet; a phone
+ * that already holds the other build keeps using it (no second download). The factory scripts are
+ * not here: they are scripts, loaded by URL from our own origin like the app's own code.
  */
 export class AsrBundle {
-  readonly model: ModelStore;
   readonly runtimes: Readonly<Record<OrtBuild, ModelStore>>;
-  readonly totalBytes: number;
-  private readonly modelBytes: number;
+  private readonly models: ReadonlyMap<AsrModelId, ModelStore>;
+  private readonly modelSizes: ReadonlyMap<AsrModelId, number>;
   private readonly runtimeSizes: Record<OrtBuild, number>;
 
   constructor(
     deps: ModelStoreDeps,
     siteBase: string,
     readonly preferred: OrtBuild = "plain",
-    manifest: AsrManifest = ASR_MANIFEST,
+    private readonly manifest: AsrManifest = ASR_MANIFEST,
   ) {
-    const modelFiles = manifest.modelFiles;
     const store = (build: OrtBuild) =>
       new ModelStore(deps, `${siteBase}asr/ort/`, [
         pick(manifest.runtimeFiles, ORT_BUILDS[build].binary),
       ]);
-    this.model = new ModelStore(deps, `${siteBase}asr/model/`, modelFiles);
     this.runtimes = { plain: store("plain"), asyncify: store("asyncify") };
-    this.modelBytes = totalBytes(modelFiles);
+    this.models = new Map(
+      manifest.models.map((m) => [m.id, new ModelStore(deps, `${siteBase}asr/${m.dir}/`, m.files)]),
+    );
+    this.modelSizes = new Map(manifest.models.map((m) => [m.id, totalBytes(m.files)]));
     const sizeOf = (build: OrtBuild) => pick(manifest.runtimeFiles, ORT_BUILDS[build].binary).bytes;
     this.runtimeSizes = { plain: sizeOf("plain"), asyncify: sizeOf("asyncify") };
-    const runtimeFile = pick(manifest.runtimeFiles, ORT_BUILDS[preferred].binary);
-    this.totalBytes = this.modelBytes + runtimeFile.bytes;
+  }
+
+  /** The verifying store of `id`'s files (`VerifiedFiles.model` for the runtime). */
+  model(id: AsrModelId): ModelStore {
+    const store = this.models.get(id);
+    if (!store) throw new Error(`ASR manifest lacks ${id}`);
+    return store;
+  }
+
+  /** Download size of `id` on a device without any runtime yet (model + preferred build). */
+  totalBytes(id: AsrModelId): number {
+    asrModel(id, this.manifest);
+    return (this.modelSizes.get(id) ?? 0) + this.runtimeSizes[this.preferred];
   }
 
   /** The build on this device: the preferred one if present, else the other one, else none. */
@@ -85,8 +98,8 @@ export class AsrBundle {
     return this.runtimes[build];
   }
 
-  async status(): Promise<AsrBundleStatus> {
-    const [model, build] = await Promise.all([this.model.status(), this.installedBuild()]);
+  async status(id: AsrModelId): Promise<AsrBundleStatus> {
+    const [model, build] = await Promise.all([this.model(id).status(), this.installedBuild()]);
     const runtime = await this.runtimes[build ?? this.preferred].status();
     return {
       complete: model.complete && runtime.complete,
@@ -94,17 +107,30 @@ export class AsrBundle {
     };
   }
 
-  /** Downloads what is missing; `onProgress` gets overall bytes done / total. */
+  /** The models ready to use on this device (all files and a runtime present). */
+  async installed(): Promise<AsrModelId[]> {
+    if (!(await this.installedBuild())) return [];
+    const ready: AsrModelId[] = [];
+    for (const [id, store] of this.models) if ((await store.status()).complete) ready.push(id);
+    return ready;
+  }
+
+  /** Downloads what `id` lacks (and the runtime if none); `onProgress` gets bytes done / missing. */
   async download(
+    id: AsrModelId,
     onProgress: (done: number, total: number) => void,
     signal?: AbortSignal,
   ): Promise<void> {
-    const report = (offset: number) => (progress: DownloadProgress) =>
-      onProgress(offset + progress.doneBytes, this.totalBytes);
-    await this.model.download(report(0), signal);
+    const model = this.model(id);
     const build = (await this.installedBuild()) ?? this.preferred;
-    await this.runtimes[build].download(report(this.modelBytes), signal);
-    onProgress(this.totalBytes, this.totalBytes);
+    const modelMissing = (await model.status()).missingBytes;
+    const runtimeMissing = (await this.runtimes[build].status()).missingBytes;
+    const total = modelMissing + runtimeMissing;
+    const report = (offset: number) => (progress: DownloadProgress) =>
+      onProgress(Math.min(total, offset + progress.fetchedBytes), total);
+    await model.download(report(0), signal);
+    if (runtimeMissing > 0) await this.runtimes[build].download(report(modelMissing), signal);
+    onProgress(total, total);
   }
 
   /**
@@ -128,11 +154,22 @@ export class AsrBundle {
     return this.runtimeSizes[build];
   }
 
-  async remove(): Promise<void> {
-    await Promise.all([
-      this.model.remove(),
-      this.runtimes.plain.remove(),
-      this.runtimes.asyncify.remove(),
-    ]);
+  /**
+   * Deletes every file of `id`, and the leftovers of any other model that is not complete (an
+   * interrupted download nobody can use). The shared runtime goes too once no model is left
+   * (no orphan files). Resolves true when nothing of the speech bundle is left on the device.
+   */
+  async remove(id: AsrModelId): Promise<boolean> {
+    await this.model(id).remove();
+    let kept = false;
+    for (const [other, store] of this.models) {
+      if (other === id) continue;
+      const status = await store.status();
+      if (status.complete) kept = true;
+      else if (status.cachedFiles > 0) await store.remove();
+    }
+    if (kept) return false;
+    await Promise.all([this.runtimes.plain.remove(), this.runtimes.asyncify.remove()]);
+    return true;
   }
 }

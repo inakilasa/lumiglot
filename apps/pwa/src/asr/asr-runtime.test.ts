@@ -1,3 +1,4 @@
+import { WHISPER_TINY } from "@lumiglot/sync";
 import { describe, expect, it, vi } from "vitest";
 import { settle, setup, signal } from "./asr-runtime.fixture";
 import { PROBE_CLIP } from "./probe-clip";
@@ -7,7 +8,7 @@ describe("AsrRuntime", () => {
     const { runtime, log, hooks, facts } = setup({ build: "plain" });
     runtime.warm();
     await vi.waitFor(() => expect(log).toEqual(["load wasm"]));
-    const transcriber = runtime.createTranscriber(hooks);
+    const transcriber = runtime.createTranscriber(WHISPER_TINY, hooks);
     expect(await transcriber.transcribe(new Float32Array(4), "en", signal())).toBe(PROBE_CLIP.text);
     expect(facts["asr.backend"]).toBe("wasm (no-webgpu-runtime)");
     expect(facts["asr.loadMs"]).toEqual(expect.any(Number));
@@ -20,7 +21,7 @@ describe("AsrRuntime", () => {
       saved: { backend: "webgpu", why: "webgpu-faster" },
       script: { webgpu: { ms: 400, crashAt: 2 } }, // window 1 = warm-up, 2 = first real one
     });
-    const transcriber = runtime.createTranscriber(hooks);
+    const transcriber = runtime.createTranscriber(WHISPER_TINY, hooks);
     await expect(transcriber.transcribe(new Float32Array(1), "en", signal())).rejects.toMatchObject(
       {
         code: "crashed",
@@ -37,7 +38,9 @@ describe("AsrRuntime", () => {
       saved: { backend: "webgpu", why: "webgpu-faster" },
       script: { webgpu: { ms: 1, load: "fail" } },
     });
-    await runtime.createTranscriber(hooks).transcribe(new Float32Array(1), "en", signal());
+    await runtime
+      .createTranscriber(WHISPER_TINY, hooks)
+      .transcribe(new Float32Array(1), "en", signal());
     expect(log).toEqual(["load webgpu", "terminate webgpu", "load wasm"]);
   });
 
@@ -46,7 +49,7 @@ describe("AsrRuntime", () => {
       build: "plain",
       script: { wasm: { ms: 1, crashAt: 2 } },
     });
-    const transcriber = runtime.createTranscriber(hooks);
+    const transcriber = runtime.createTranscriber(WHISPER_TINY, hooks);
     await expect(transcriber.transcribe(new Float32Array(1), "en", signal())).rejects.toThrow();
     await settle();
     expect(hooks.onUnavailable).toHaveBeenCalled();
@@ -56,7 +59,7 @@ describe("AsrRuntime", () => {
 
   it("a model that cannot load says so", async () => {
     const { runtime, hooks } = setup({ build: "plain", script: { wasm: { ms: 1, load: "fail" } } });
-    const transcriber = runtime.createTranscriber(hooks);
+    const transcriber = runtime.createTranscriber(WHISPER_TINY, hooks);
     await vi.waitFor(() => expect(hooks.onUnavailable).toHaveBeenCalled());
     await expect(transcriber.transcribe(new Float32Array(1), "en", signal())).rejects.toThrow();
   });
@@ -65,7 +68,7 @@ describe("AsrRuntime", () => {
     vi.useFakeTimers();
     try {
       const { runtime, hooks, alive } = setup({ build: "plain", idleMs: 1_000 });
-      const transcriber = runtime.createTranscriber(hooks);
+      const transcriber = runtime.createTranscriber(WHISPER_TINY, hooks);
       await transcriber.transcribe(new Float32Array(1), "en", signal());
       await vi.advanceTimersByTimeAsync(5_000);
       expect(alive()).toBe(1); // a session holds it
@@ -98,7 +101,7 @@ describe("AsrRuntime", () => {
       build: "plain",
       script: { wasm: { ms: 1, load: "never" } },
     });
-    runtime.createTranscriber(hooks);
+    runtime.createTranscriber(WHISPER_TINY, hooks);
     await settle();
     runtime.reset();
     await settle();
@@ -110,7 +113,7 @@ describe("AsrRuntime", () => {
       build: "plain",
       script: { wasm: { ms: 1, crashAt: 2, error: "memory" } },
     });
-    const transcriber = runtime.createTranscriber(hooks);
+    const transcriber = runtime.createTranscriber(WHISPER_TINY, hooks);
     await expect(transcriber.transcribe(new Float32Array(1), "en", signal())).rejects.toMatchObject(
       {
         code: "memory",
@@ -120,7 +123,7 @@ describe("AsrRuntime", () => {
     runtime.warm();
     await settle();
     expect(log).toEqual(["load wasm", "terminate wasm"]);
-    runtime.createTranscriber(hooks);
+    runtime.createTranscriber(WHISPER_TINY, hooks);
     await vi.waitFor(() => expect(log.at(-1)).toBe("load wasm"));
   });
 });

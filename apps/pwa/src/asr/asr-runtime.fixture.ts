@@ -1,4 +1,4 @@
-/** Test helpers for `AsrRuntime`: a worker that answers like whisper-worker.ts. */
+/** Test helpers for `AsrRuntime`: a worker that answers like speech-worker.ts. */
 import { vi } from "vitest";
 import { AsrRuntime } from "./asr-runtime";
 import type { AsrRuntimeDeps, TranscriberHooks } from "./asr-runtime-types";
@@ -18,7 +18,7 @@ type Behaviour = {
   delayMs?: number;
 };
 
-/** A worker that answers like whisper-worker.ts, per backend. */
+/** A worker that answers like speech-worker.ts, per backend. */
 export class ScriptedWorker implements WorkerLike {
   private readonly listeners: Record<string, ((e: Event) => void)[]> = {};
   private backend: AsrBackend = "wasm";
@@ -27,6 +27,7 @@ export class ScriptedWorker implements WorkerLike {
   constructor(
     private readonly script: Record<AsrBackend, Behaviour>,
     private readonly log: string[],
+    private readonly models: string[] = [],
   ) {}
   addEventListener(type: string, listener: (e: Event) => void) {
     const list = this.listeners[type] ?? [];
@@ -41,6 +42,7 @@ export class ScriptedWorker implements WorkerLike {
     if (message.type === "load") {
       this.backend = message.backend;
       this.log.push(`load ${message.backend}`);
+      this.models.push(message.model);
     }
     const backend = this.backend;
     const delay = this.script[backend].delayMs ?? 0;
@@ -95,6 +97,7 @@ export function setup(opts: {
   failSpawnAt?: number;
 }) {
   const log: string[] = [];
+  const models: string[] = [];
   const marks: string[] = [];
   const workers: ScriptedWorker[] = [];
   const script = { wasm: { ms: 2_000 }, webgpu: { ms: 400 }, ...opts.script };
@@ -102,10 +105,10 @@ export function setup(opts: {
   const deps: AsrRuntimeDeps = {
     spawn: () => {
       if (workers.length + 1 === opts.failSpawnAt) {
-        workers.push(Object.assign(new ScriptedWorker(script, log), { terminated: true }));
+        workers.push(Object.assign(new ScriptedWorker(script, log, models), { terminated: true }));
         throw new Error("cannot create worker");
       }
-      const worker = new ScriptedWorker(script, log);
+      const worker = new ScriptedWorker(script, log, models);
       workers.push(worker);
       return worker;
     },
@@ -144,7 +147,7 @@ export function setup(opts: {
     clearInterval(watch);
     return maxAlive;
   };
-  return { runtime, log, marks, workers, hooks, facts, alive, peak, saved: () => saved };
+  return { runtime, log, models, marks, workers, hooks, facts, alive, peak, saved: () => saved };
 }
 
 export const signal = () => new AbortController().signal;

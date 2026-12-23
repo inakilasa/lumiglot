@@ -1,3 +1,4 @@
+import { WHISPER_TINY } from "@lumiglot/sync";
 import { describe, expect, it, vi } from "vitest";
 import { settle, setup, signal } from "./asr-runtime.fixture";
 
@@ -7,7 +8,7 @@ describe("AsrRuntime: no WebGPU unless the user asked, crash mark around the mod
     vi.useFakeTimers();
     try {
       const { runtime, log, hooks, facts } = setup({ webgpuAllowed: false });
-      const transcriber = runtime.createTranscriber(hooks);
+      const transcriber = runtime.createTranscriber(WHISPER_TINY, hooks);
       await transcriber.transcribe(new Float32Array(4), "en", signal());
       await transcriber.dispose();
       await vi.advanceTimersByTimeAsync(60_000);
@@ -23,13 +24,15 @@ describe("AsrRuntime: no WebGPU unless the user asked, crash mark around the mod
       webgpuAllowed: false,
       saved: { backend: "webgpu", why: "webgpu-faster" },
     });
-    await runtime.createTranscriber(hooks).transcribe(new Float32Array(1), "en", signal());
+    await runtime
+      .createTranscriber(WHISPER_TINY, hooks)
+      .transcribe(new Float32Array(1), "en", signal());
     expect(log).toEqual(["load wasm"]);
   });
 
   it("marks the session before the worker starts, clears it once the model is freed", async () => {
     const { runtime, log, hooks, marks } = setup({ build: "plain", idleMs: 20 });
-    const transcriber = runtime.createTranscriber(hooks);
+    const transcriber = runtime.createTranscriber(WHISPER_TINY, hooks);
     expect(marks).toEqual(["arm session"]);
     expect(log).toEqual([]); // the mark is written before any worker exists
     await transcriber.transcribe(new Float32Array(1), "en", signal());
@@ -44,7 +47,7 @@ describe("AsrRuntime: no WebGPU unless the user asked, crash mark around the mod
       build: "plain",
       script: { wasm: { ms: 1, load: "never" } },
     });
-    const transcriber = runtime.createTranscriber(hooks);
+    const transcriber = runtime.createTranscriber(WHISPER_TINY, hooks);
     await settle();
     await transcriber.dispose(); // Stop tapped while the 66 MB load goes on
     expect(marks.at(-1)).toBe("arm load");
@@ -54,20 +57,20 @@ describe("AsrRuntime: no WebGPU unless the user asked, crash mark around the mod
 
   it("clears the mark when the model fails before any worker starts", async () => {
     const { runtime, hooks, marks } = setup({ build: "plain", failSpawnAt: 1 });
-    runtime.createTranscriber(hooks);
+    runtime.createTranscriber(WHISPER_TINY, hooks);
     await vi.waitFor(() => expect(hooks.onUnavailable).toHaveBeenCalled());
     expect(marks.at(-1)).toBe("disarm");
   });
 
   it("clears the mark on release and on a handled failure", async () => {
     const released = setup({ build: "plain" });
-    const transcriber = released.runtime.createTranscriber(released.hooks);
+    const transcriber = released.runtime.createTranscriber(WHISPER_TINY, released.hooks);
     await transcriber.transcribe(new Float32Array(1), "en", signal());
     released.runtime.release();
     expect(released.marks.at(-1)).toBe("disarm");
 
     const failing = setup({ build: "plain", script: { wasm: { ms: 1, load: "fail" } } });
-    failing.runtime.createTranscriber(failing.hooks);
+    failing.runtime.createTranscriber(WHISPER_TINY, failing.hooks);
     await vi.waitFor(() => expect(failing.hooks.onUnavailable).toHaveBeenCalled());
     await settle();
     expect(failing.marks.at(-1)).toBe("disarm");

@@ -41,3 +41,4 @@ Please report vulnerabilities privately — see [SECURITY.md](SECURITY.md).
 ## License
 Code: MIT. Bundled data keeps its own licence: `data/en/` is CC BY-SA 4.0 (derived from FrequencyWords by Hermit Dave, OpenSubtitles 2018), see `data/en/SOURCE.md`.
 `data/en-es/` (offline English→Spanish dictionary) is CC BY-SA 4.0 too, derived from FreeDict eng-spa, i.e. Wiktionary contributors and WikDict, see `data/en-es/SOURCE.md`.
+Optional on-device speech models are not in git: the Pages build mirrors pinned, hash-checked files next to the app with their licence texts in `asr/licenses/` (`NOTICE.txt` lists them). Whisper tiny: OpenAI weights MIT, Xenova ONNX conversion Apache-2.0 (ADR-0004). Moonshine tiny (English films): Useful Sensors / Moonshine AI weights MIT, onnx-community ONNX conversion MIT (ADR-0007). Runtime: transformers.js (Apache-2.0), onnxruntime-web (MIT, with its third-party notices).

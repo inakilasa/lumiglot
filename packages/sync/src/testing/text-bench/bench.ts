@@ -65,9 +65,11 @@ const isTranscript = (t: unknown): t is Transcript =>
   Number.isFinite((t as Transcript).fromMs) &&
   Number.isFinite((t as Transcript).toMs);
 
-function readTranscripts(dir: string): Map<string, string> {
+/** `prefix`: the model's transcript files, `<prefix>.json` / `<prefix>-N.json` (ADR-0007). */
+function readTranscripts(dir: string, prefix: string): Map<string, string> {
   const map = new Map<string, string>();
-  for (const name of readdirSync(dir).filter((n) => /^transcripts(-\d+)?\.json$/.test(n))) {
+  const pattern = new RegExp(`^${prefix.replace(/[^a-z0-9-]/gi, "")}(-\\d+)?\\.json$`);
+  for (const name of readdirSync(dir).filter((n) => pattern.test(n))) {
     let list: unknown;
     try {
       list = JSON.parse(readFileSync(join(dir, name), "utf8"));
@@ -80,7 +82,7 @@ function readTranscripts(dir: string): Map<string, string> {
   return map;
 }
 
-export function loadBench(dir: string): BenchData {
+export function loadBench(dir: string, prefix = "transcripts"): BenchData {
   const wav = (c: Condition) => readWav16(readFileSync(join(dir, `film-${c}.wav`))).samples;
   return {
     film: { clean: wav("clean"), noisy: wav("noisy"), music: wav("music") },
@@ -90,7 +92,7 @@ export function loadBench(dir: string): BenchData {
       holdout: playLines(readFileSync(join(dir, PARTS.holdout.play), "utf8")),
       fresh: playLines(readFileSync(join(dir, PARTS.fresh.play), "utf8")),
     },
-    transcripts: readTranscripts(dir),
+    transcripts: readTranscripts(dir, prefix),
     needed: new Map(),
   };
 }
@@ -119,6 +121,11 @@ export interface BenchCase {
   condition: Condition;
   /** undefined: no model (envelope only). */
   delayMs?: number;
+  /**
+   * Cost that follows the window's length (Moonshine, ADR-0007): desktop ms per window
+   * `baseMs + perSecondMs × seconds`, scaled by `delayMs / 1300` (the device class of the row).
+   */
+  cost?: { baseMs: number; perSecondMs: number };
   positions: number;
   options?: Partial<LocateOptions>;
   onProbe?: TrialSpec["onProbe"];
@@ -126,6 +133,16 @@ export interface BenchCase {
 
 export interface CaseTrial extends TrialOutcome {
   startMs: number;
+}
+
+const DESKTOP_DELAY_MS = 1_300;
+
+function delayOf(c: BenchCase): number | ((windowMs: number) => number) {
+  const fixed = c.delayMs ?? 0;
+  const cost = c.cost;
+  if (!cost || fixed === 0) return fixed;
+  return (windowMs) =>
+    Math.round((fixed / DESKTOP_DELAY_MS) * (cost.baseMs + (cost.perSecondMs * windowMs) / 1000));
 }
 
 export async function runCase(
@@ -150,7 +167,7 @@ export async function runCase(
       heardMs: HEARD_MS,
       cues: script,
       segmentAtMs: SEGMENT_AT_MS,
-      delayMs: c.delayMs ?? 0,
+      delayMs: delayOf(c),
       ...(c.delayMs === undefined ? {} : { lookup }),
       ...(c.options ? { options: c.options } : {}),
       ...(c.onProbe ? { onProbe: c.onProbe } : {}),

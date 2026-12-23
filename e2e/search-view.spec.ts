@@ -141,7 +141,7 @@ test("without the speech model: says so, offers the download before the first se
 }) => {
   await setup(page, false);
   await expect(page.getByText("You can download it before the first search")).toBeVisible();
-  await expect(page.getByRole("button", { name: /Download speech model/ })).toContainText("80 MB");
+  await expect(page.getByRole("button", { name: /Download speech model/ })).toContainText("69 MB");
   await page.getByRole("button", { name: "Start listening" }).click();
   await expect(page.locator(".search-note")).toContainText("slower and less reliable");
   await expect(page.locator(".search-word")).toHaveCount(0);

@@ -37,6 +37,8 @@ export interface DownloadProgress {
   readonly file: string;
   readonly doneBytes: number;
   readonly totalBytes: number;
+  /** Bytes fetched by this call only (files already cached are not counted). */
+  readonly fetchedBytes: number;
 }
 
 export interface ModelStatus {
@@ -155,6 +157,7 @@ export class ModelStore {
   ): Promise<void> {
     const total = totalBytes(this.files);
     let done = 0;
+    let fetched = 0;
     for (const file of this.files) {
       if (signal?.aborted) throw new ModelStoreError("aborted", file.path, "aborted");
       if (await this.verified(file)) {
@@ -164,8 +167,15 @@ export class ModelStore {
       const base = done;
       const bytes = await this.fetchFile(file, signal, (n) => {
         done += n;
-        onProgress?.({ file: file.path, doneBytes: done, totalBytes: total });
+        fetched += n;
+        onProgress?.({
+          file: file.path,
+          doneBytes: done,
+          totalBytes: total,
+          fetchedBytes: fetched,
+        });
       });
+      fetched += base + file.bytes - done;
       done = base + file.bytes;
       await this.store(file, bytes);
     }

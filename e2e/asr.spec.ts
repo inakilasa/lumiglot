@@ -20,7 +20,7 @@ test("asks before downloading, shows progress, reuse after reload, delete", asyn
   await openPlayer(page);
 
   const download = page.getByRole("button", { name: /Download speech model/ });
-  await expect(download).toContainText("80 MB");
+  await expect(download).toContainText("69 MB");
   await download.click();
   await expect(page.getByText("Use Wi-Fi if you can")).toBeVisible();
   await page.getByRole("button", { name: "Not now" }).click();

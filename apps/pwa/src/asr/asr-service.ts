@@ -1,3 +1,4 @@
+import { type AsrModelId, asrModel } from "@lumiglot/sync";
 import { AsrBundle, type OrtBuild } from "./asr-bundle";
 import { AsrRuntime } from "./asr-runtime";
 import type { AsrService } from "./asr-types";
@@ -31,7 +32,7 @@ export async function hasWebGpuAdapter(): Promise<boolean> {
 
 /** Same-origin module worker; Vite bundles it as its own file (no blob:, CSP `worker-src 'self'`). */
 const spawnWorker = () =>
-  new Worker(new URL("./whisper-worker.ts", import.meta.url), {
+  new Worker(new URL("./speech-worker.ts", import.meta.url), {
     type: "module",
     name: "lumiglot-asr",
   });
@@ -68,23 +69,24 @@ export function createAsrService(siteBase: string, preferred: OrtBuild = "plain"
   const releaseIfHidden = () => document.visibilityState === "hidden" && runtime.release();
   document.addEventListener("visibilitychange", releaseIfHidden);
   window.addEventListener("pagehide", () => runtime.release());
+  const isWhisper = (id: AsrModelId) => asrModel(id).family === "whisper";
   return {
-    totalBytes: bundle.totalBytes,
-    status: () => bundle.status(),
-    download: (onProgress, signal) => bundle.download(onProgress, signal),
-    async remove() {
+    totalBytes: (id) => bundle.totalBytes(id),
+    installed: () => bundle.installed(),
+    status: (id) => bundle.status(id),
+    download: (id, onProgress, signal) => bundle.download(id, onProgress, signal),
+    async remove(id) {
       runtime.reset();
       guard.clear();
-      optIn.forget();
-      await bundle.remove();
-      await caches.delete(ASR_CODE_CACHE);
+      if (isWhisper(id)) optIn.forget();
+      if (await bundle.remove(id)) await caches.delete(ASR_CODE_CACHE);
     },
     release: () => runtime.release(),
     previousCrash: () => guard.tripped(),
     clearCrash: () => guard.clear(),
-    async gpuUpgrade() {
-      if (optIn.asked() || !(await hasWebGpuAdapter())) return null;
-      const [status, build] = await Promise.all([bundle.status(), bundle.installedBuild()]);
+    async gpuUpgrade(id) {
+      if (!isWhisper(id) || optIn.asked() || !(await hasWebGpuAdapter())) return null;
+      const [status, build] = await Promise.all([bundle.status(id), bundle.installedBuild()]);
       if (!status.complete) return null;
       return { bytes: build === "asyncify" ? 0 : bundle.runtimeBytes("asyncify") };
     },
@@ -93,7 +95,7 @@ export function createAsrService(siteBase: string, preferred: OrtBuild = "plain"
       optIn.ask();
       runtime.runtimeChanged(); // measure WebGPU at an idle moment, never during a session
     },
-    createTranscriber: (hooks) => runtime.createTranscriber(hooks),
+    createTranscriber: (id, hooks) => runtime.createTranscriber(id, hooks),
   };
 }
 

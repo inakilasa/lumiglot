@@ -18,6 +18,8 @@ export const backendReason = z.enum([
   "webgpu-off",
   /** WebGPU could help but is not measured yet: WASM until an idle moment measures it. */
   "webgpu-untested",
+  /** The model in use runs on WASM only (Moonshine, ADR-0007). */
+  "wasm-only-model",
 ]);
 export type BackendReason = z.infer<typeof backendReason>;
 

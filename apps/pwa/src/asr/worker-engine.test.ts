@@ -1,3 +1,4 @@
+import { WHISPER_TINY } from "@lumiglot/sync";
 import { describe, expect, it, vi } from "vitest";
 import { AsrWorkerError, WorkerEngine, type WorkerLike } from "./worker-engine";
 import type { ToWorker } from "./worker-protocol";
@@ -41,7 +42,7 @@ describe("WorkerEngine", () => {
     const { worker, engine, onCrash } = setup();
     const stages: string[] = [];
     engine.onStage((stage) => stages.push(stage));
-    const loaded = engine.load();
+    const loaded = engine.load(WHISPER_TINY);
     worker.reply({ type: "stage", stage: "read-files" });
     worker.reply({ type: "stage", stage: "create-session" });
     worker.reply({ type: "loaded", backend: "wasm", ms: 5 });
@@ -53,8 +54,8 @@ describe("WorkerEngine", () => {
 
   it("loads, then transcribes a transferred copy of the samples", async () => {
     const { worker, engine } = setup();
-    const loaded = engine.load();
-    expect(worker.sent[0]?.message).toEqual({ type: "load", backend: "wasm" });
+    const loaded = engine.load(WHISPER_TINY);
+    expect(worker.sent[0]?.message).toEqual({ type: "load", backend: "wasm", model: WHISPER_TINY });
     worker.reply({ type: "loaded", backend: "wasm", ms: 120 });
     expect(await loaded).toBe(120);
 
@@ -70,7 +71,7 @@ describe("WorkerEngine", () => {
 
   it("reports a load failure by code", async () => {
     const { worker, engine } = setup();
-    const loaded = engine.load();
+    const loaded = engine.load(WHISPER_TINY);
     worker.reply({ type: "load-failed", backend: "wasm", error: "memory" });
     await expect(loaded).rejects.toMatchObject({ code: "memory" });
   });

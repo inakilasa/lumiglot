@@ -1,13 +1,27 @@
+import { type AsrModelId, MOONSHINE_TINY, WHISPER_TINY } from "@lumiglot/sync";
 import type { AsrService } from "./asr-types";
 import { browserCrashGuard } from "./crash-guard";
 
-const KEY = "lumiglot.fake-asr";
-const TOTAL = 80_000_000;
+/** Installed flags: `lumiglot.fake-asr` is Whisper (as before ADR-0007), the other Moonshine. */
+const KEYS: Record<AsrModelId, string> = {
+  [WHISPER_TINY]: "lumiglot.fake-asr",
+  [MOONSHINE_TINY]: "lumiglot.fake-asr-moonshine",
+};
+/** Fake download sizes: model + runtime (the runtime is not counted again for a second model). */
+const RUNTIME = 14_000_000;
+const MODEL: Record<AsrModelId, number> = {
+  [WHISPER_TINY]: 66_000_000,
+  [MOONSHINE_TINY]: 55_000_000,
+};
 /** "offer": the fake device has a WebGPU adapter and the CPU-only runtime. */
 const GPU = "lumiglot.fake-asr-gpu";
 
 const count = (key: string) =>
   sessionStorage.setItem(key, String(Number(sessionStorage.getItem(key) ?? "0") + 1));
+const has = (id: AsrModelId) => localStorage.getItem(KEYS[id]) === "1";
+const installed = () => (Object.keys(KEYS) as AsrModelId[]).filter(has);
+const missing = (id: AsrModelId) =>
+  has(id) ? 0 : MODEL[id] + (installed().length > 0 ? 0 : RUNTIME);
 
 /** E2E: what the fake model "hears" on each window, in order (the last line repeats). */
 function fakeScript(): string[] {
@@ -19,29 +33,31 @@ function fakeScript(): string[] {
   }
 }
 
-/** E2E only (`VITE_FAKE_ASR=1` builds): fake download and transcriber, no model, no network. */
+/** E2E only (`VITE_FAKE_ASR=1` builds): fake downloads and transcriber, no model, no network. */
 export function createFakeAsrService(): AsrService {
   const guard = browserCrashGuard(); // the real guard: e2e covers it end to end
   return {
-    totalBytes: TOTAL,
-    async status() {
-      const complete = localStorage.getItem(KEY) === "1";
-      return { complete, missingBytes: complete ? 0 : TOTAL };
+    totalBytes: (id) => MODEL[id] + RUNTIME,
+    installed: async () => installed(),
+    async status(id) {
+      return { complete: has(id), missingBytes: missing(id) };
     },
-    async download(onProgress, signal) {
+    async download(id, onProgress, signal) {
+      const total = missing(id);
       for (let step = 1; step <= 4; step += 1) {
         await new Promise((resolve) => setTimeout(resolve, 400));
         if (signal.aborted) throw new DOMException("aborted", "AbortError");
-        onProgress((TOTAL / 4) * step, TOTAL);
+        onProgress((total / 4) * step, total);
       }
-      localStorage.setItem(KEY, "1");
+      localStorage.setItem(KEYS[id], "1");
     },
-    async remove() {
+    async remove(id) {
       guard.clear();
-      localStorage.removeItem(KEY);
+      localStorage.removeItem(KEYS[id]);
     },
-    async gpuUpgrade() {
-      return localStorage.getItem(GPU) === "offer" ? { bytes: 27_000_000 } : null;
+    async gpuUpgrade(id) {
+      const offered = id === WHISPER_TINY && localStorage.getItem(GPU) === "offer";
+      return offered ? { bytes: 27_000_000 } : null;
     },
     async downloadGpuUpgrade(onProgress, signal) {
       await new Promise((resolve) => setTimeout(resolve, 300));
@@ -53,7 +69,7 @@ export function createFakeAsrService(): AsrService {
     release: () => count("fake-asr-released"),
     previousCrash: () => guard.tripped(),
     clearCrash: () => guard.clear(),
-    createTranscriber(hooks) {
+    createTranscriber(id, hooks) {
       if (localStorage.getItem("lumiglot.fake-asr-broken") === "1") {
         queueMicrotask(() => hooks.onUnavailable());
         return {
@@ -63,7 +79,8 @@ export function createFakeAsrService(): AsrService {
       }
       guard.arm("session");
       count("fake-asr-created");
-      hooks.onFacts?.({ "asr.backend": "wasm (fake)", "asr.loadMs": 1 });
+      sessionStorage.setItem("fake-asr-model", id);
+      hooks.onFacts?.({ "asr.speechModel": id, "asr.backend": "wasm (fake)", "asr.loadMs": 1 });
       const script = fakeScript();
       let call = 0;
       return {

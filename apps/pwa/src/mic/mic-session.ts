@@ -7,7 +7,7 @@ import {
   type SyncProbe,
   type SyncSessionEvent,
 } from "@lumiglot/sync";
-import type { WhisperTranscriber } from "../asr/whisper";
+import type { ModelTranscriber } from "../asr/whisper";
 import { createBrowserAudioSource, micProblem } from "./browser-mic";
 
 /** `searching`: "Identify again" is looking for the film; the subtitle clock is on hold. */
@@ -75,7 +75,7 @@ export interface MicRun {
   cues: readonly Cue[];
   language: string;
   batterySaver: boolean;
-  transcriber: WhisperTranscriber | undefined;
+  transcriber: ModelTranscriber | undefined;
   diag: SyncDiagnostics;
   probe: SyncProbe;
   signal: AbortSignal;

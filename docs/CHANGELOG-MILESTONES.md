@@ -63,4 +63,5 @@
 - "Identify again" (T5): rejects a wrong lock, holds the subtitles until a new lock over the whole film; the rejected position needs stronger evidence; the report keeps every lock and rejection.
 - Text-first locate (T6, ADR-0006): words are searched over the whole subtitle track from the first seconds. Bench on real Whisper tiny output: clean speech locks at a median 8 s (was 45 s), 0 wrong scenes in 1,152 trials with the model (was 264). Without the model it is still slow and sometimes wrong.
 - Speech model in a worker (T7): longest frame gap 2,250 ms -> 17 ms on a desktop; WebGPU only when measured correct and faster on the device. Search view (T8): words heard, ranked moments on the film's timeline, the winner stays.
+- Moonshine tiny for English films (T9, ADR-0007): 55 MB, MIT, about half Whisper's memory peak, windows cost what they last; on the text bench 0 wrong scenes and sooner locks than Whisper. Other languages keep Whisper; an installed Whisper keeps working.
 - Still unmeasured: a real phone next to a real TV. The maintainer's report decides what comes next.

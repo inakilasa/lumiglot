@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import type { AsrFile } from "./asr-manifest";
-import { ASR_MANIFEST, totalBytes } from "./asr-manifest";
+import { ASR_MANIFEST, asrModel, toFiles, totalBytes } from "./asr-manifest";
 import { type ModelCachePort, ModelStore, ModelStoreError } from "./model-store";
 
 const sha256 = async (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
@@ -216,16 +216,47 @@ describe("ModelStore", () => {
 });
 
 describe("ASR_MANIFEST", () => {
-  it("lists unique paths and the onnxruntime runtime files", () => {
-    const paths = [...ASR_MANIFEST.modelFiles, ...ASR_MANIFEST.runtimeFiles].map((f) => f.path);
-    expect(new Set(paths).size).toBe(paths.length);
+  it("lists unique paths per model and the onnxruntime runtime files", () => {
+    for (const model of ASR_MANIFEST.models) {
+      const paths = model.files.map((f) => f.path);
+      expect(new Set(paths).size).toBe(paths.length);
+      expect(model.revision).toMatch(/^[0-9a-f]{40}$/);
+      expect(paths).toContain("onnx/encoder_model.onnx");
+    }
     expect(ASR_MANIFEST.runtimeFiles.length).toBe(4);
   });
 
-  it("pins the ~66 MB tiny config with well-formed hashes", () => {
-    expect(ASR_MANIFEST.model.revision).toMatch(/^[0-9a-f]{40}$/);
-    expect(totalBytes(ASR_MANIFEST.modelFiles)).toBeGreaterThan(66_000_000);
-    expect(totalBytes(ASR_MANIFEST.modelFiles)).toBeLessThan(67_000_000);
-    expect(ASR_MANIFEST.modelFiles.map((f) => f.path)).toContain("onnx/encoder_model.onnx");
+  it("pins Whisper tiny (~66 MB, old folder) and Moonshine tiny (~55 MB, English only)", () => {
+    const whisper = asrModel("whisper-tiny-fp32enc-q8dec");
+    expect(whisper.dir).toBe("model"); // installs from before ADR-0007 keep working
+    expect(whisper.languages).toBe("*");
+    expect(totalBytes(whisper.files)).toBeGreaterThan(66_000_000);
+    expect(totalBytes(whisper.files)).toBeLessThan(67_000_000);
+    const moonshine = asrModel("moonshine-tiny-fp32enc-q8dec");
+    expect(moonshine.family).toBe("moonshine");
+    expect(moonshine.languages).toEqual(["en"]);
+    expect(moonshine.dir).toBe("models/moonshine-tiny");
+    expect(totalBytes(moonshine.files)).toBeGreaterThan(55_000_000);
+    expect(totalBytes(moonshine.files)).toBeLessThan(56_000_000);
+  });
+
+  it("gives every model its own folder", () => {
+    const dirs = ASR_MANIFEST.models.map((m) => `${m.dir}/`);
+    for (const a of dirs) for (const b of dirs) if (a !== b) expect(b.startsWith(a)).toBe(false);
+  });
+});
+
+describe("ASR manifest paths", () => {
+  const entry = (path: string) => ({ path, sha256: "a".repeat(64), bytes: 1 });
+
+  it("accepts plain relative paths", () => {
+    expect(toFiles([entry("onnx/encoder_model.onnx"), entry("config.json")])).toHaveLength(2);
+  });
+
+  it("rejects traversal, encoded dots, empty segments, absolute paths and duplicates", () => {
+    for (const bad of ["../x", "%2e%2e/x", ".%2E/x", "a//b", "./x", "/etc/passwd", "a/../b"]) {
+      expect(() => toFiles([entry(bad)]), bad).toThrow();
+    }
+    expect(() => toFiles([entry("a.json"), entry("a.json")])).toThrow("Duplicate");
   });
 });

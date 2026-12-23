@@ -1,5 +1,6 @@
 // M5-T2 spike: load a Whisper model with transformers.js and time it. Benchmark only.
 import { type DataType, env, pipeline } from "@huggingface/transformers";
+import { guardMoonshineText, moonshineTokenCap } from "@lumiglot/sync";
 
 export type Device = "wasm" | "webgpu";
 
@@ -10,6 +11,8 @@ export interface ModelConfig {
   device: Device;
   dtype: DataType | Record<string, DataType>;
   multilingual: boolean;
+  /** Moonshine (ADR-0007): English only, cost follows the audio, the app's guards applied. */
+  moonshine?: boolean;
 }
 
 /** Commits checked 2026-12-16 (ADR-0004): every device loads the same files. */
@@ -17,9 +20,19 @@ const REVISIONS: Record<string, string> = {
   "Xenova/whisper-tiny": "5332fcc35e32a33b86612b9a57a89be7906102b1",
   "Xenova/whisper-tiny.en": "79fb389fc764e7c395bd330e9531d9d32ada7049",
   "Xenova/whisper-base": "64da57285918e20ea79ea5c88eed7197933abaa8",
+  // ADR-0007: the revision pinned in packages/sync/src/asr-manifest.json (MIT, checked 2026-12-22).
+  "onnx-community/moonshine-tiny-ONNX": "a6da1241cd305dcd64eab1edbd615f2bb9aabb95",
 };
 
 export const CONFIGS: ModelConfig[] = [
+  {
+    id: "moonshine-tiny-wasm",
+    repo: "onnx-community/moonshine-tiny-ONNX",
+    device: "wasm",
+    dtype: { encoder_model: "fp32", decoder_model_merged: "q8" },
+    multilingual: false,
+    moonshine: true,
+  },
   {
     id: "tiny-q8-wasm",
     repo: "Xenova/whisper-tiny",
@@ -90,7 +103,8 @@ export interface LoadedModel {
   loadMs: number;
   /** Sum of the model files' sizes reported by the loader (download size when cold). */
   modelBytes: number;
-  transcribe(audio: Float32Array): Promise<{ text: string; ms: number }>;
+  /** `raw`: Moonshine's text before the app's guards (same as `text` for Whisper). */
+  transcribe(audio: Float32Array): Promise<{ text: string; raw: string; ms: number }>;
   dispose(): Promise<void>;
 }
 
@@ -147,8 +161,16 @@ export async function loadModel(config: ModelConfig, language = "english"): Prom
     modelBytes: [...sizes.values()].reduce((a, b) => a + b, 0),
     async transcribe(audio) {
       const t0 = performance.now();
+      if (config.moonshine) {
+        // Same guards as apps/pwa/src/asr/moonshine.ts (ADR-0007).
+        const cap = moonshineTokenCap(audio.length);
+        const raw = cap === 0 ? "" : textOf(await asr(audio, { max_new_tokens: cap })).trim();
+        const ms = performance.now() - t0;
+        return { text: guardMoonshineText(raw, audio.length), raw, ms };
+      }
       const output: unknown = await asr(audio, generate);
-      return { text: textOf(output).trim(), ms: performance.now() - t0 };
+      const text = textOf(output).trim();
+      return { text, raw: text, ms: performance.now() - t0 };
     },
     dispose: () => asr.dispose(),
   };

@@ -10,10 +10,24 @@ export {
   envelopeCandidates,
 } from "./align";
 export {
+  collapseLoops,
+  guardMoonshineText,
+  MOONSHINE_MIN_AUDIO_MS,
+  MOONSHINE_TEXT_WINDOWS,
+  moonshineTokenCap,
+} from "./asr-guards";
+export {
   ASR_MANIFEST,
+  ASR_MODEL_IDS,
+  type AsrFamily,
   type AsrFile,
   type AsrManifest,
+  type AsrModel,
+  type AsrModelId,
+  asrModel,
+  MOONSHINE_TINY,
   totalBytes,
+  WHISPER_TINY,
 } from "./asr-manifest";
 export { ChunkQueue } from "./chunk-queue";
 export { correlateAtLags } from "./correlate";

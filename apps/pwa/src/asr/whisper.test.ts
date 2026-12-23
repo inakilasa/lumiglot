@@ -1,8 +1,8 @@
-import { ASR_MANIFEST } from "@lumiglot/sync";
+import { asrModel, WHISPER_TINY } from "@lumiglot/sync";
 import { describe, expect, it, vi } from "vitest";
 import { createWhisperTranscriber, type Runtime, type VerifiedFiles } from "./whisper";
 
-const { repo, revision } = ASR_MANIFEST.model;
+const { repo, revision } = asrModel(WHISPER_TINY);
 
 function setup(opts: { tampered?: boolean } = {}) {
   const calls: { audio: Float32Array; options: Record<string, unknown> }[] = [];

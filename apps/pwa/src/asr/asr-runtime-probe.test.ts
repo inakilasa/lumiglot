@@ -1,3 +1,4 @@
+import { WHISPER_TINY } from "@lumiglot/sync";
 import { describe, expect, it, vi } from "vitest";
 import { setup, signal } from "./asr-runtime.fixture";
 import { PROBE_CAP_MS } from "./backend-probe";
@@ -8,7 +9,7 @@ describe("AsrRuntime: WebGPU measurement", () => {
     vi.useFakeTimers();
     try {
       const { runtime, log, hooks, saved, peak } = setup({});
-      const transcriber = runtime.createTranscriber(hooks);
+      const transcriber = runtime.createTranscriber(WHISPER_TINY, hooks);
       await transcriber.transcribe(new Float32Array(4), "en", signal());
       expect(log).toEqual(["load wasm"]); // served before any WebGPU work
       await vi.advanceTimersByTimeAsync(60_000);
@@ -37,7 +38,7 @@ describe("AsrRuntime: WebGPU measurement", () => {
       runtime.warm();
       await vi.advanceTimersByTimeAsync(20_001);
       expect(log).toEqual(["load wasm", "terminate wasm", "load webgpu"]);
-      const transcriber = runtime.createTranscriber(hooks);
+      const transcriber = runtime.createTranscriber(WHISPER_TINY, hooks);
       const text = transcriber.transcribe(new Float32Array(4), "en", signal());
       await vi.advanceTimersByTimeAsync(10);
       expect(await text).toBe(PROBE_CLIP.text);
@@ -113,7 +114,9 @@ describe("AsrRuntime: WebGPU measurement", () => {
 
   it("a remembered choice skips the probe", async () => {
     const { runtime, log, hooks } = setup({ saved: { backend: "webgpu", why: "webgpu-faster" } });
-    await runtime.createTranscriber(hooks).transcribe(new Float32Array(1), "en", signal());
+    await runtime
+      .createTranscriber(WHISPER_TINY, hooks)
+      .transcribe(new Float32Array(1), "en", signal());
     expect(log).toEqual(["load webgpu"]);
   });
 
@@ -156,7 +159,7 @@ describe("AsrRuntime: WebGPU measurement", () => {
       const { runtime, hooks, facts } = setup({});
       runtime.warm();
       await vi.advanceTimersByTimeAsync(20_001);
-      const transcriber = runtime.createTranscriber(hooks);
+      const transcriber = runtime.createTranscriber(WHISPER_TINY, hooks);
       await transcriber.transcribe(new Float32Array(1), "en", signal());
       expect(facts["asr.windowMs"]).toBe("last 400, median 400 (1)");
       expect(facts["asr.backend"]).toMatch(/^webgpu/);
@@ -167,7 +170,7 @@ describe("AsrRuntime: WebGPU measurement", () => {
 
   it("a new WebGPU runtime during a session waits for it to end before measuring again", async () => {
     const { runtime, hooks, log, alive } = setup({ build: "plain" });
-    const transcriber = runtime.createTranscriber(hooks);
+    const transcriber = runtime.createTranscriber(WHISPER_TINY, hooks);
     await transcriber.transcribe(new Float32Array(1), "en", signal());
     runtime.runtimeChanged();
     expect(await transcriber.transcribe(new Float32Array(1), "en", signal())).toBe(PROBE_CLIP.text);
