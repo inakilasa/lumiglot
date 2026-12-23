@@ -12,9 +12,9 @@ project relay ([apps/relay](../../apps/relay/README.md), ADR-0009 §6, M7c-T3).
   answered by the relay runtime without waking the room; no answer for 100 s → the connection
   is treated as dead and closed.
 - Incoming: text only, ≤ 64 KiB, `pong` filtered; `LinkPeer` validates every frame with zod.
-  Outgoing: dropped (not queued) while closed, oversized or while more than 4 MiB (one whole subtitle track) waits on the uplink.
+  Outgoing: dropped (not queued) while closed, oversized or while more than 6 MiB (one whole subtitle track) waits on the uplink.
 - `onClosed(reason)`: `full`, `tooFast`, `tooBig`, `idle`, `badRequest` (from the room),
-  `normal`, `network` or `badRoomId`, for diagnostics and the pairing UI (T4/T5).
+  `normal`, `network`, `badRoomId` or `badRelayUrl`, for diagnostics and the pairing UI (T4/T5).
 - `@lumiglot/link-relay/protocol`: the wire contract shared with the Worker (path, room id
   format, limits, keep-alive strings, close codes). No imports, so the Worker bundles it as is.
 

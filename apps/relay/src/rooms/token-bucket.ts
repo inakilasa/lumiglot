@@ -4,17 +4,18 @@ export interface BucketState {
   at: number;
 }
 
-/** Classic token bucket: `size` tokens at most, refilled at `perSecond`. Starts full. */
+/** Classic token bucket: `size` tokens at most, refilled at `perSecond`. */
 export class TokenBucket {
   readonly #size: number;
   readonly #perMs: number;
   #tokens: number;
   #at: number;
 
-  constructor(size: number, perSecond: number, now: number, saved?: BucketState) {
+  /** Starts with `saved` (after a wake), else with `initial` tokens (default: full). */
+  constructor(size: number, perSecond: number, now: number, saved?: BucketState, initial = size) {
     this.#size = size;
     this.#perMs = perSecond / 1_000;
-    this.#tokens = saved ? Math.min(size, Math.max(0, saved.tokens)) : size;
+    this.#tokens = Math.min(size, Math.max(0, saved ? saved.tokens : initial));
     this.#at = saved ? Math.min(now, saved.at) : now;
   }
 

@@ -108,6 +108,7 @@ describe("rooms: client attempt table", () => {
     expect(clientKey("2001:DB8:1:2:ffff:0:0:9")).toBe("2001:db8:1:2::/64");
     expect(clientKey("2001:db8::1")).toBe("2001:db8:0:0::/64");
     expect(clientKey("::1")).toBe("0:0:0:0::/64");
+    expect(clientKey("::ffff:203.0.113.7")).toBe("203.0.113.7");
     const attempts = new ClientAttempts();
     for (let i = 0; i < CLIENT_LIMITS.attemptsPerMinute; i++) {
       expect(attempts.allow(`2001:db8:1:2::${i.toString(16)}`, 0)).toBe(true);

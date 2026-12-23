@@ -150,9 +150,9 @@ export class RoomCore<S extends RoomSocket> {
   }
 
   #buckets(now: number, saved?: Attachment): Pick<SocketState, "frames" | "chars"> {
-    const { frameBurst, framesPerSecond, charBurst, charsPerSecond } = ROOM_LIMITS;
+    const { frameBurst, framesPerSecond, frameStart, charBurst, charsPerSecond } = ROOM_LIMITS;
     return {
-      frames: new TokenBucket(frameBurst, framesPerSecond, now, saved?.frames),
+      frames: new TokenBucket(frameBurst, framesPerSecond, now, saved?.frames, frameStart),
       chars: new TokenBucket(charBurst, charsPerSecond, now, saved?.chars),
     };
   }

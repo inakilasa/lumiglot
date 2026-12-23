@@ -83,7 +83,7 @@ describe("room: hibernation", () => {
     const room = new FakeRoom();
     const a = await room.join();
     await room.join();
-    for (let n = 0; n < ROOM_LIMITS.frameBurst; n++) room.core.message(a, frame(n));
+    for (let n = 0; n < ROOM_LIMITS.frameStart; n++) room.core.message(a, frame(n));
     room.time += 5_000; // hibernates after ~10 s idle in production; 5 s refill = 10 frames
     room.hibernate();
     const refill = 5 * ROOM_LIMITS.framesPerSecond;

@@ -6,6 +6,11 @@ export const ROOM_LIMITS = {
   /** Frames per socket: bucket size and refill per second. */
   frameBurst: 600,
   framesPerSecond: 2,
+  /**
+   * A new socket starts with this many frames, not a full bucket, so reconnecting cannot buy
+   * 600 billed messages each time; a long-connected source has refilled to 600 (5 min).
+   */
+  frameStart: 200,
   /** UTF-16 code units per socket (frames are ASCII): bucket size and refill per second. */
   charBurst: 16 * 1024 * 1024,
   charsPerSecond: 64 * 1024,

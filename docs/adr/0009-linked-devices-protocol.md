@@ -211,7 +211,8 @@ No deviation from the decisions above. Details T3 fixed: path `/link/v1/rooms/<i
 must be the canonical 22-character spelling of 16 bytes (last character A/Q/g/w); the Worker
 checks `Origin` on the upgrade (browsers skip CORS for WebSockets); close codes `4400` bad
 request, `4408` idle or dead, `4409` full (4 open sockets), `4413` frame over 64 KiB, `4429` too
-fast (per socket 600-frame / 16 MiB bursts at 2 frames/s and 64 KiB/s, kept across
+fast (per socket 600-frame / 16 MiB bursts at 2 frames/s and 64 KiB/s, a new socket starting
+with 200 frames, kept across
 hibernation; per room 20 joins a minute; per client 30 attempts a minute per isolate).
 Checked in the official docs: protocol pings and `setWebSocketAutoResponse` replies do not
 wake a hibernated object; browsers cannot send protocol pings, so the adapter
@@ -224,7 +225,7 @@ the source, clock pings every 2 min to it, discovery hellos ≤ 60 s while alone
 the pinger must not go quieter than that. Presence is not reported by the relay (liveness stays
 end to end). Tested on local workerd, including three `LinkDevice`s; the real edge (and a real
 hibernation, which cannot be forced locally) only after deploy.
-Follow-up for T5: `CueServer` sends a whole track in one loop; the adapter buffers up to 4 MiB
+Follow-up for T5: `CueServer` sends a whole track in one loop; the adapter buffers up to 6 MiB
 and drops beyond, so pacing the chunks (a few per tick) would make big tracks to several
 screens smoother.
 

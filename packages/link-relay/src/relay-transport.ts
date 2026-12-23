@@ -11,7 +11,7 @@ import {
 } from "./room-protocol.js";
 
 /** Why a connection ended: a room decision, a normal close, the network, or a bad room id. */
-export type RelayCloseReason = RoomCloseReason | "normal" | "network" | "badRoomId";
+export type RelayCloseReason = RoomCloseReason | "normal" | "network" | "badRoomId" | "badRelayUrl";
 
 /** The part of the browser `WebSocket` this adapter uses (a fake in tests). */
 export interface SocketLike {
@@ -35,7 +35,8 @@ export interface RelayTransportOptions {
   keepaliveMs?: number;
   /**
    * Frames are dropped (the protocol copes) while this much is still waiting to go out.
-   * Default 4 MiB: one whole subtitle track (sent in one go by `@lumiglot/link`) fits.
+   * Default 6 MiB: one whole subtitle track (≤ ~4.2 M characters, sent in one go by
+   * `@lumiglot/link`) fits.
    */
   maxBufferedBytes?: number;
   /** For diagnostics and the T4/T5 UI ("room full"); the link itself only sees `close`. */
@@ -45,7 +46,7 @@ export interface RelayTransportOptions {
 const OPEN = 1;
 const NORMAL_CODES = new Set([1000, 1001]);
 const DEFAULT_KEEPALIVE_MS = 40_000;
-const DEFAULT_MAX_BUFFERED = 4 * 1024 * 1024;
+const DEFAULT_MAX_BUFFERED = 6 * 1024 * 1024;
 /** Without a pong for this many keep-alive periods the connection is treated as dead. */
 const MISSED_PONGS = 2.5;
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
@@ -136,9 +137,11 @@ class RelayConnection implements TransportConnection {
     this.#now = options.now ?? Date.now;
     this.#keepaliveMs = options.keepaliveMs ?? DEFAULT_KEEPALIVE_MS;
     this.#lastHeard = this.#now();
-    const url = roomUrl(options.relayUrl ?? DEFAULT_RELAY_URL, roomId);
+    const relayUrl = options.relayUrl ?? DEFAULT_RELAY_URL;
+    const url = roomUrl(relayUrl, roomId);
     if (url === null) {
-      queueMicrotask(() => this.#finish("badRoomId"));
+      const reason = ROOM_ID.test(roomId) ? "badRelayUrl" : "badRoomId";
+      queueMicrotask(() => this.#finish(reason));
       return;
     }
     try {

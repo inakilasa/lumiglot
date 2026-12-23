@@ -94,10 +94,23 @@ describe("room: limits", () => {
     expect(room.core.admit()).toBeNull();
   });
 
+  it("a new socket gets a partial bucket, so reconnecting does not buy a full burst", async () => {
+    const room = new FakeRoom();
+    const a = await room.join();
+    const b = await room.join();
+    for (let n = 0; n < ROOM_LIMITS.frameStart; n++) room.core.message(a, frame(n));
+    expect(a.closed).toBeNull();
+    room.core.message(a, frame(0));
+    expect(a.closed?.code).toBe(CLOSE.tooFast);
+    expect(b.received).toHaveLength(ROOM_LIMITS.frameStart);
+  });
+
   it("lets a subtitle burst through but closes a flooding sender", async () => {
     const room = new FakeRoom();
     const a = await room.join();
     const b = await room.join();
+    const fill = (ROOM_LIMITS.frameBurst - ROOM_LIMITS.frameStart) / ROOM_LIMITS.framesPerSecond;
+    room.time += fill * 1_000; // a source connected for a few minutes has a full bucket
     for (let n = 0; n < ROOM_LIMITS.frameBurst; n++) room.core.message(a, frame(n));
     expect(a.closed).toBeNull();
     expect(b.received).toHaveLength(ROOM_LIMITS.frameBurst);
@@ -110,6 +123,7 @@ describe("room: limits", () => {
     const room = new FakeRoom();
     const a = await room.join();
     await room.join();
+    room.time += 300_000; // full frame bucket: only the byte bucket can stop it
     const big = "x".repeat(MAX_FRAME_CHARS);
     const fits = Math.floor(ROOM_LIMITS.charBurst / MAX_FRAME_CHARS);
     for (let i = 0; i < fits; i++) room.core.message(a, big);

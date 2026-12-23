@@ -136,12 +136,12 @@ describe("rooms on workerd", () => {
   it("closes a flooding sender; the receiver got the burst before that", async () => {
     const room = freshRoom();
     const [flooder, receiver] = [await connect(room), await connect(room)];
-    const sent = ROOM_LIMITS.frameBurst + 100;
+    const sent = ROOM_LIMITS.frameStart + 100;
     for (let n = 0; n < sent; n++) flooder.ws.send(`{"n":${n}}`);
     expect((await flooder.closed).code).toBe(CLOSE.tooFast);
-    await until(() => receiver.frames.length >= ROOM_LIMITS.frameBurst);
+    await until(() => receiver.frames.length >= ROOM_LIMITS.frameStart);
     await settle(); // nothing after the close may follow
-    expect(receiver.frames.length).toBeLessThan(ROOM_LIMITS.frameBurst + 5);
+    expect(receiver.frames.length).toBeLessThan(ROOM_LIMITS.frameStart + 5);
     receiver.ws.close();
   });
 

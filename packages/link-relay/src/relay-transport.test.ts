@@ -191,6 +191,14 @@ describe("relay transport: one connection", () => {
     expect(t.events).toEqual(["close"]);
   });
 
+  it("tells a bad relay URL apart from a bad room id", async () => {
+    const t = setup({ relayUrl: "https://relay.test/sub/" });
+    t.transport.connect(ROOM, t.handlers);
+    await Promise.resolve();
+    expect(t.sockets).toHaveLength(0);
+    expect(t.reasons).toEqual(["badRelayUrl"]);
+  });
+
   it("closes, not throws, when the socket cannot be created", async () => {
     const t = setup({
       createSocket: () => {

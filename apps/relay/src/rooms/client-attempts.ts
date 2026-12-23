@@ -8,6 +8,8 @@ const WINDOW_MS = 60_000;
  */
 export function clientKey(address: string): string {
   if (!address.includes(":")) return address;
+  const mapped = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i.exec(address);
+  if (mapped?.[1]) return mapped[1]; // IPv4-mapped: count it as the IPv4 address
   const [head = "", tail] = address.toLowerCase().split("::");
   const left = head === "" ? [] : head.split(":");
   const right = tail === undefined || tail === "" ? [] : tail.split(":");
