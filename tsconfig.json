@@ -5,6 +5,7 @@
   "exclude": [
     "tests/fixtures",
     "apps/pwa",
+    "apps/extension",
     "apps/relay/src/index.ts",
     "apps/relay/src/worker-types.d.ts",
     "apps/relay/src/rooms/object.ts"

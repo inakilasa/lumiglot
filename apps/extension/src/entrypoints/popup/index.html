@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Lumiglot</title>
+    <meta name="manifest.type" content="browser_action" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <h1 id="title">Lumiglot</h1>
+      <p id="site" class="muted"></p>
+      <p id="no-site" hidden></p>
+      <div id="controls" hidden>
+        <div class="row"><input id="toggle" type="checkbox" /> <label id="toggle-label" for="toggle">Subtitle box on this site</label></div>
+        <p id="status" class="muted" role="status"></p>
+        <p id="denied" role="alert" hidden></p>
+        <div id="settings">
+          <div class="field"><label id="size-label" for="size">Text size</label>
+            <input id="size" type="range" min="0.6" max="2.5" step="0.1" /></div>
+          <div class="field"><label id="opacity-label" for="opacity">Box background</label>
+            <input id="opacity" type="range" min="0" max="1" step="0.05" /></div>
+          <button id="adjust" type="button"></button>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

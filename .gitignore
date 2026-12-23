@@ -13,3 +13,5 @@ test-results/
 .DS_Store
 .claude/settings.local.json
 .cloudflare/
+.output-e2e/
+.shots/

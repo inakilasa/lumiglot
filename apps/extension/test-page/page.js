@@ -1,0 +1,39 @@
+// Behaviour of the test page: a fake control bar, counters for clicks and keys that reach the player,
+// and optional hostile styles (?hostile) and a bright or dark picture (?scene=bright|dark).
+const video = document.getElementById("video");
+const params = new URLSearchParams(location.search);
+const scene = params.get("scene");
+if (scene === "bright") video.style.background = "#f5f5f0";
+if (scene === "dark") video.style.background = "#000";
+if (scene) {
+  video.removeAttribute("src");
+  video.load();
+}
+
+const count = (id) => {
+  const el = document.getElementById(id);
+  el.textContent = String(Number(el.textContent) + 1);
+};
+document.getElementById("player").addEventListener("click", () => count("clicks"));
+document.addEventListener("keydown", () => count("keys"));
+document.getElementById("playpause").addEventListener("click", (event) => {
+  event.stopPropagation();
+  if (video.paused) void video.play();
+  else video.pause();
+});
+
+if (params.has("hostile")) {
+  document.getElementById("hostile").textContent = `
+    body * { all: unset !important; display: none !important; }
+    lumiglot-overlay, [popover], :popover-open { display: none !important; opacity: 0 !important; visibility: hidden !important;
+      position: static !important; width: 0 !important; height: 0 !important; transform: scale(0) !important; z-index: -1 !important; }
+    body { display: block !important; } video { display: block !important; width: 800px !important; height: 450px !important; }
+    .player { display: block !important; width: 800px !important; position: relative !important; }
+  `;
+}
+
+document.getElementById("fullscreen").addEventListener("click", (event) => {
+  event.stopPropagation();
+  if (document.fullscreenElement) void document.exitFullscreen();
+  else void document.getElementById("player").requestFullscreen();
+});

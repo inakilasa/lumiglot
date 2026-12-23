@@ -1,0 +1,15 @@
+import type { AdapterSession, ServiceAdapter } from "./adapter";
+import { testPageAdapter } from "./test-page";
+
+/** Adapters in the order they are tried. M8-T2/T2b/T3 add theirs here. */
+export const ADAPTERS: readonly ServiceAdapter[] = [testPageAdapter];
+
+export function connectAdapter(doc: Document): AdapterSession | null {
+  for (const adapter of ADAPTERS) {
+    if (adapter.matches(doc)) {
+      const session = adapter.connect(doc);
+      if (session) return session;
+    }
+  }
+  return null;
+}

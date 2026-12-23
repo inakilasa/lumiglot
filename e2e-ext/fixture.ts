@@ -1,0 +1,98 @@
+import { resolve } from "node:path";
+import {
+  type BrowserContext,
+  test as base,
+  chromium,
+  expect,
+  type Page,
+  type Worker,
+} from "@playwright/test";
+
+const EXTENSION = resolve("apps/extension/.output-e2e/chrome-mv3");
+export const PAGE = "http://127.0.0.1:4180/index.html";
+
+export interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+interface Fixtures {
+  context: BrowserContext;
+  worker: Worker;
+  extensionId: string;
+}
+
+export const test = base.extend<Fixtures>({
+  // biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature
+  context: async ({}, use) => {
+    const context = await chromium.launchPersistentContext("", {
+      channel: "chromium",
+      viewport: { width: 1280, height: 720 },
+      locale: "es-ES",
+      args: [`--disable-extensions-except=${EXTENSION}`, `--load-extension=${EXTENSION}`],
+    });
+    await use(context);
+    await context.close();
+  },
+  worker: async ({ context }, use) => {
+    const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
+    await use(worker);
+  },
+  extensionId: async ({ worker }, use) => {
+    await use(new URL(worker.url()).host);
+  },
+});
+
+export { expect };
+
+/** Open the test page paused at `seconds`, with the film clock where the first cue is on screen. */
+export async function openFilm(context: BrowserContext, query = "", seconds = 1): Promise<Page> {
+  const page = await context.newPage();
+  await page.goto(`${PAGE}${query}`);
+  await page.evaluate(async (at) => {
+    const video = document.querySelector("video") as HTMLVideoElement;
+    video.pause();
+    video.currentTime = at;
+  }, seconds);
+  return page;
+}
+
+async function tabIdOf(worker: Worker, page: Page): Promise<number> {
+  const url = page.url();
+  return worker.evaluate(async (wanted) => {
+    const tabs = await chrome.tabs.query({});
+    return tabs.find((tab) => tab.url === wanted)?.id ?? -1;
+  }, url);
+}
+
+/** Turn the extension on for the page's site the way a user does: popup, switch. */
+export async function turnOn(
+  context: BrowserContext,
+  worker: Worker,
+  extensionId: string,
+  page: Page,
+): Promise<Page> {
+  const popup = await context.newPage();
+  await popup.goto(
+    `chrome-extension://${extensionId}/popup.html?tabId=${await tabIdOf(worker, page)}`,
+  );
+  await popup.locator("#toggle").check();
+  await expect(popup.locator("#status")).toHaveText(/Listo|Ready/);
+  return popup;
+}
+
+export const overlayBox = (page: Page) => page.locator("lumiglot-overlay .box");
+
+export async function box(page: Page): Promise<Box> {
+  const found = await overlayBox(page).boundingBox();
+  if (!found) throw new Error("the subtitle box has no geometry");
+  return found;
+}
+
+export async function videoBox(page: Page): Promise<Box> {
+  const found = await page.locator("video").boundingBox();
+  if (!found) throw new Error("no video");
+  return found;
+}

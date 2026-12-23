@@ -4,6 +4,19 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node -e \"console.error('Extension not scaffolded yet (M8)');process.exit(1)\""
+    "dev": "wxt",
+    "dev:firefox": "wxt -b firefox --mv3",
+    "build": "wxt build",
+    "build:firefox": "wxt build -b firefox --mv3",
+    "build:e2e": "LUMIGLOT_E2E=1 wxt build",
+    "postinstall": "wxt prepare"
+  },
+  "dependencies": {
+    "@lumiglot/core": "workspace:*",
+    "@lumiglot/subtitles": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "wxt": "0.21.5"
   }
 }

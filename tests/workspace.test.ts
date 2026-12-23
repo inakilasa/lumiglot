@@ -36,7 +36,9 @@ describe("workspace layout", () => {
     for (const file of ["package.json", "README.md"]) {
       expect(existsSync(join(root, dir, file)), `${dir}/${file}`).toBe(true);
     }
-    const entries = dir.startsWith("apps") ? ["src/index.ts", "src/main.tsx"] : ["src/index.ts"];
+    const entries = dir.startsWith("apps")
+      ? ["src/index.ts", "src/main.tsx", "src/entrypoints/background.ts"]
+      : ["src/index.ts"];
     expect(entries.some((entry) => existsSync(join(root, dir, entry)))).toBe(true);
   });
 

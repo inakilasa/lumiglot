@@ -64,4 +64,14 @@
 - Text-first locate (T6, ADR-0006): words are searched over the whole subtitle track from the first seconds. Bench on real Whisper tiny output: clean speech locks at a median 8 s (was 45 s), 0 wrong scenes in 1,152 trials with the model (was 264). Without the model it is still slow and sometimes wrong.
 - Speech model in a worker (T7): longest frame gap 2,250 ms -> 17 ms on a desktop; WebGPU only when measured correct and faster on the device. Search view (T8): words heard, ranked moments on the film's timeline, the winner stays.
 - Moonshine tiny for English films (T9, ADR-0007): 55 MB, MIT, about half Whisper's memory peak, windows cost what they last; on the text bench 0 wrong scenes and sooner locks than Whisper. Other languages keep Whisper; an installed Whisper keeps working.
-- Still unmeasured: a real phone next to a real TV. The maintainer's report decides what comes next.
+- Model choice (T10, ADR-0008): before any download the app estimates which speech model fits the device and offers it with the reason; "sound pattern only" is a valid answer.
+- iPhone hotfixes after the maintainer's report that Safari killed the page on an iPhone 13 with the model in use: #92 contains it (no model loads until Start, no automatic WebGPU, a crash guard stops repeats); #93 measures the model's memory, shortens its time in memory and records the last stage a killed page reached. #93 states it does not lower the peak, and its numbers are headless Chromium, not iOS Safari. The cause was never isolated.
+- Closed. Still unmeasured on real devices: a real phone next to a real TV, and the iPhone 13 with the T9/T10 models. The maintainer's report decides what comes next.
+
+## M7c · Subtitle modes and linked devices — 2026-12-23 (real-device test T6 pending)
+- Subtitle modes (T1, #98): original; + the line in the learner's language; + only the words probably above the learner's level, translated. Pure logic in `packages/nlp`, shared by every surface; a missing mode keeps the old behaviour exactly.
+- Linked devices (T2, #99): ADR-0009 and the pure `packages/link` (roles source / screen / remote, versioned zod protocol, shared film clock, expiring commands, reconnection state machine, end-to-end encryption with WebCrypto only).
+- Relay rooms (T3, #100): a hibernating Durable Object room and a browser transport adapter in `packages/link-relay`. The relay change needs a deploy by the maintainer; T4's goodbye forwarding too (PROGRESS.md).
+- Pairing (T4, #102): QR, in-app scanner or pasted link, no accounts. The short code is split into T4b (optional, not done).
+- Screen mode and phone as source (T5a, #103); last-lines list on the phone, "use it here" for a second tab and a big fitted subtitle screen (T5b, #104).
+- Not verified on real devices: iPhone, iPad and TV together (T6, human, `docs/prueba-t6-pantalla-y-mando.md`). Tests so far are unit and Playwright with two browser contexts.
