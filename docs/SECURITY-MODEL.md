@@ -40,3 +40,21 @@ See SECURITY.md (GitHub private vulnerability reporting).
 ## Backups (M1-T4)
 - Backup files are untrusted: apps refuse files over `MAX_BACKUP_BYTES` (50 MB) before `JSON.parse`; `importBackup` validates with zod (row caps, total cue budget, unique ids, references, bounded JSON without `__proto__`/`constructor`/`prototype` keys) and writes in one transaction.
 - `BackupError` carries paths and messages only, never the invalid values.
+
+## Linked devices (M7c-T2, ADR-0009)
+Assets: what the user watches (title, track), subtitles, looked-up/saved words, playback commands, the room secret. Code: `packages/link` (pure, no network; transports injected).
+
+| Threat | Control |
+|---|---|
+| Hostile or curious relay reads content | AES-256-GCM per sender session, keys from HKDF of a 32-byte secret; the relay sees only the room id (HKDF output), random device/session ids, sequence numbers, sizes and timing. Simulation test checks no plaintext crosses the relay. |
+| Relay learns the secret | Secret never sent: only in the URL fragment / QR / in-app transfer (T4); room id is one-way. |
+| Relay tampers, moves or forges frames | GCM tag over ciphertext + AAD (version, room, device, session, sequence); forged frames are dropped before any state is kept. |
+| Relay replays frames | Per-session 512-wide replay window; old sessions must echo a fresh challenge before anything but `hello` counts; commands also expire (4 s on the source clock) and are ordered per remote session. |
+| Someone guesses a room | Room id = 128-bit HKDF output of a 256-bit secret: not guessable; joining without the secret yields only undecryptable frames. T3 still caps devices (4) and frames per room/client. |
+| Short typed pairing code brute-forced | The code must not be the key. T4: code = rendezvous only + X25519 exchange with a 6-digit confirmation the user compares (1 in 10⁶ per MITM attempt, visible); otherwise QR / full secret. |
+| Leaked QR or link | It is the room key: anyone holding it can join until the user unlinks (= new secret, re-pair). T4: QR shown only on demand, short-lived pairing screen, fragment cleared from the address bar, never logged. |
+| Removed or lost device | Shared secret: removal = new room secret and re-pair of the others; the removed device keeps only a dead room. No forward secrecy: a leaked old secret decrypts recorded traffic of that room. |
+| Flooding by the relay or a peer | Frame ≤ 64 KiB, message ≤ 40 KiB, zod caps on every field, track ≤ 10,000 cues / 3 MiB, 16 sender sessions, 256 remembered command ids, hello answers rate-limited (5 s per device), cue serving ≤ once / 10 s; decoding never throws. Relay side limits in T3. |
+| A paired device impersonates another | Accepted: all paired devices are the same user's; no per-device signatures (ADR-0009). |
+| Stale command after reconnection | Never queued; TTL on the source clock; previous sessions are not live. |
+| Received subtitles/labels used for XSS | Untrusted text: render as text only (T5), memory only, never into library/exports. |

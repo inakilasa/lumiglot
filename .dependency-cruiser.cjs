@@ -39,6 +39,22 @@ module.exports = {
       to: { path: "^packages/sync/src/testing/" },
     },
     {
+      name: "link-imports-nothing-internal",
+      comment:
+        "packages/link (ADR-0009) is a pure protocol: no other package, no app. Transports are injected through its port.",
+      severity: "error",
+      from: { path: "^packages/link/" },
+      to: { path: "^(packages|apps)/", pathNot: "^packages/link/" },
+    },
+    {
+      name: "link-testing-only-in-tests",
+      comment:
+        "@lumiglot/link/testing (simulated network) is for tests: keep it out of app bundles.",
+      severity: "error",
+      from: { path: "^apps/", pathNot: "\\.test\\.ts$" },
+      to: { path: "^packages/link/src/testing/" },
+    },
+    {
       name: "no-circular",
       comment: "Circular dependencies make modules impossible to reason about in isolation.",
       severity: "error",
