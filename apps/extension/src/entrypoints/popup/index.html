@@ -15,12 +15,18 @@
         <div class="row"><input id="toggle" type="checkbox" /> <label id="toggle-label" for="toggle">Subtitle box on this site</label></div>
         <p id="status" class="muted" role="status"></p>
         <p id="denied" role="alert" hidden></p>
+        <p id="bare" role="status" hidden></p>
         <div id="settings">
+          <div class="field"><label id="mode-label" for="mode">Subtitles</label>
+            <select id="mode"></select></div>
+          <div class="field"><label id="level-label" for="level">My level</label>
+            <select id="level"></select></div>
           <div class="field"><label id="size-label" for="size">Text size</label>
             <input id="size" type="range" min="0.6" max="2.5" step="0.1" /></div>
           <div class="field"><label id="opacity-label" for="opacity">Box background</label>
             <input id="opacity" type="range" min="0" max="1" step="0.05" /></div>
           <button id="adjust" type="button"></button>
+          <button id="options" type="button" class="link">More options</button>
         </div>
       </div>
     </main>

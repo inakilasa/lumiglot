@@ -21,7 +21,7 @@
     <header><h1>Lumiglot test page</h1><p>Our own video and subtitles. Nothing here comes from a third party.</p></header>
     <div class="player" id="player">
       <video id="video" muted loop playsinline src="./clip.webm"></video>
-      <div class="controls"><button id="playpause" type="button">Play / pause</button><button id="fullscreen" type="button">Full screen</button><span id="clock">0:00</span></div>
+      <div class="controls"><button id="playpause" type="button">Play / pause</button><button id="fullscreen" type="button">Full screen</button><button id="fullscreen-video" type="button">Video only full screen</button><span id="clock">0:00</span></div>
     </div>
     <p id="log">clicks reaching the player: <span id="clicks">0</span> · key presses: <span id="keys">0</span></p>
     <section class="tall"><p>Scroll space below the player.</p></section>
@@ -33,7 +33,17 @@ I think we should talk about it tomorrow.
 
 00:00:20.000 --> 00:00:40.000
 She said that she would be late.
-She never arrives on time.
+She is never punctual, and she is reluctant.
+    </script>
+    <script type="text/vtt" id="lumiglot-vtt-native">
+WEBVTT
+
+00:00:00.000 --> 00:00:20.000
+Creo que deberíamos hablar de ello mañana.
+
+00:00:20.000 --> 00:00:40.000
+Dijo que llegaría tarde.
+Nunca es puntual, y es reacia.
     </script>
     <script src="./page.js"></script>
   </body>

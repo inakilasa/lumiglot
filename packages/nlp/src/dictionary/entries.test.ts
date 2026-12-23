@@ -1,6 +1,8 @@
-import { englishPack, parseDictionary, parseFrequencyList } from "@lumiglot/nlp";
 import { describe, expect, it } from "vitest";
+import { englishPack } from "../en/pack";
+import { parseFrequencyList } from "../frequency";
 import { lookupSelection } from "./entries";
+import { parseDictionary } from "./format";
 
 const pack = englishPack(parseFrequencyList("the\nrun\nturn\noff\nlight\nrabbit\nwhite\n"));
 const dictionary = parseDictionary(

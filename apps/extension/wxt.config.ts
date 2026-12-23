@@ -1,17 +1,49 @@
+import { resolve } from "node:path";
 import { defineConfig } from "wxt";
+
+// The closed-root end-to-end build is the real shadow-root mode (closed) with the test adapter: it proves
+// the page cannot look inside. The other test builds open the root so tests can.
+const closedRoot = process.env.LUMIGLOT_E2E_CLOSED === "1";
 
 // The end-to-end build (LUMIGLOT_E2E=1) grants the local test origin up front, because a browser
 // permission prompt cannot be clicked by a test. The real builds ask per site, when the user turns it on.
-const e2e = process.env.LUMIGLOT_E2E === "1";
+const e2e = process.env.LUMIGLOT_E2E === "1" || closedRoot;
 
 // The test-page build also knows our local test page (adapter + localhost access). Real builds do not.
-const testBuild = e2e || process.env.LUMIGLOT_TEST_PAGE === "1";
+const testBuild = closedRoot || e2e || process.env.LUMIGLOT_TEST_PAGE === "1";
 
 export default defineConfig({
   srcDir: "src",
-  outDir: e2e ? ".output-e2e" : testBuild ? ".output-test" : ".output",
-  vite: () => ({ define: { __TEST_PAGE__: JSON.stringify(testBuild) } }),
+  outDir: closedRoot
+    ? ".output-e2e-closed"
+    : e2e
+      ? ".output-e2e"
+      : testBuild
+        ? ".output-test"
+        : ".output",
+  vite: () => ({
+    define: {
+      __TEST_PAGE__: JSON.stringify(testBuild),
+      __OPEN_SHADOW__: JSON.stringify(testBuild && !closedRoot),
+    },
+  }),
   imports: false,
+  hooks: {
+    // The dictionary and the frequency list are the repo's own data files: copied into the build, not
+    // into git twice, and not bundled into any script (the background reads them when a word needs them).
+    "build:publicAssets": (_wxt, files) => {
+      files.push(
+        {
+          absoluteSrc: resolve("../../data/en-es/dictionary.json"),
+          relativeDest: "data/en-es-dictionary.json",
+        },
+        {
+          absoluteSrc: resolve("../../data/en/frequency-25k.txt"),
+          relativeDest: "data/en-frequency-25k.txt",
+        },
+      );
+    },
+  },
   manifest: {
     name: "Lumiglot",
     description:

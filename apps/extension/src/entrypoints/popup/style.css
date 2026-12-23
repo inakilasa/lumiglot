@@ -50,6 +50,24 @@ button {
   border-radius: 6px;
   cursor: pointer;
 }
+select {
+  font: inherit;
+  font-size: 13px;
+  padding: 4px;
+}
+.link {
+  border: 0;
+  background: none;
+  text-decoration: underline;
+  padding: 2px;
+  text-align: left;
+  color: inherit;
+}
+#bare {
+  background: rgba(255, 190, 0, 0.18);
+  border-radius: 6px;
+  padding: 6px 8px;
+}
 #denied {
   color: #c0392b;
 }

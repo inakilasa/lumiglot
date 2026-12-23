@@ -11,10 +11,12 @@
     "build:test": "LUMIGLOT_TEST_PAGE=1 wxt build",
     "build:test:firefox": "LUMIGLOT_TEST_PAGE=1 wxt build -b firefox --mv3",
     "build:e2e": "LUMIGLOT_E2E=1 wxt build",
+    "build:e2e:closed": "LUMIGLOT_E2E_CLOSED=1 wxt build",
     "postinstall": "wxt prepare"
   },
   "dependencies": {
     "@lumiglot/core": "workspace:*",
+    "@lumiglot/nlp": "workspace:*",
     "@lumiglot/subtitles": "workspace:*",
     "zod": "4.6.7"
   },

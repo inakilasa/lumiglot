@@ -31,6 +31,8 @@ export interface Layout {
   stored: Placement | undefined;
   /** The box while a drag is going on. */
   preview: Rect | undefined;
+  /** Called after every placement: the panel follows the box. `null` = no picture. */
+  afterPlace: ((box: Rect | null, area: Area | null) => void) | undefined;
   area(): Area | null;
   currentBox(area: Area): Rect;
   run(): void;
@@ -46,6 +48,7 @@ export function createLayout(
     settings: DEFAULT_SETTINGS,
     stored: undefined,
     preview: undefined,
+    afterPlace: undefined,
     area() {
       const raw = session.videoRect();
       if (!raw) return null;
@@ -62,7 +65,7 @@ export function createLayout(
       layer.ensureOnTop();
       const area = layout.area();
       view.setHidden(area === null);
-      if (!area) return;
+      if (!area) return layout.afterPlace?.(null, null);
       view.setLook({
         fontSizePx:
           Math.max(14, area.video.height * FONT_FRACTION_OF_VIDEO_HEIGHT) *
@@ -72,6 +75,7 @@ export function createLayout(
       const box = layout.preview ? previewBox(view, layout.preview) : layout.currentBox(area);
       view.setWidth(box.width);
       view.place(box);
+      layout.afterPlace?.(box, area);
     },
   };
   return layout;

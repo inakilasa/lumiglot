@@ -148,7 +148,7 @@ test("the edge handle resizes with the mouse and the reset button returns", asyn
   expect(narrower.width).toBeLessThan(start.width - 100);
   expect(Math.abs(narrower.x - start.x)).toBeLessThan(2);
   await overlayBox(page).hover();
-  await page.locator("lumiglot-overlay button").click();
+  await page.locator("lumiglot-overlay .tools button").click();
   const back = await box(page);
   expect(Math.abs(back.width - start.width)).toBeLessThan(2);
 });

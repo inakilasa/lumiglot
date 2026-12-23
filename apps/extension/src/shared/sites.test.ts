@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { backgroundMessageSchema } from "./messages";
+import { backgroundMessageSchema, dataMessageSchema } from "./messages";
 import { originPattern, siteOrigin } from "./sites";
 
 describe("sites", () => {
@@ -22,5 +22,24 @@ describe("sites", () => {
     expect(backgroundMessageSchema.safeParse(path).success).toBe(false);
     const ok = { type: "disable-site", origin: "https://example.com" };
     expect(backgroundMessageSchema.safeParse(ok).success).toBe(true);
+  });
+});
+
+describe("messages from the page", () => {
+  const ok = { type: "lookup", lang: "en", line: "hi", from: 0, to: 0 };
+  it("accepts a well-formed lookup and refuses anything else", () => {
+    expect(dataMessageSchema.safeParse(ok).success).toBe(true);
+    expect(dataMessageSchema.safeParse({ ...ok, line: "x".repeat(2001) }).success).toBe(false);
+    expect(dataMessageSchema.safeParse({ ...ok, lang: "en; drop" }).success).toBe(false);
+    expect(dataMessageSchema.safeParse({ ...ok, from: -1 }).success).toBe(false);
+    expect(dataMessageSchema.safeParse({ type: "export-saved" }).success).toBe(false);
+    expect(
+      dataMessageSchema.safeParse({ type: "save-word", lang: "en", text: "", sentence: "" })
+        .success,
+    ).toBe(false);
+  });
+  it("the page has no message that reads saved words or settings", () => {
+    const types = dataMessageSchema.options.map((option) => option.shape.type.value);
+    expect(types).toEqual(["lookup", "glosses", "save-word"]);
   });
 });

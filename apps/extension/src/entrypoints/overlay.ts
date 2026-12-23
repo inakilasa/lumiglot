@@ -3,11 +3,25 @@
 import { browser } from "wxt/browser";
 import { defineUnlistedScript } from "wxt/utils/define-unlisted-script";
 import { type Controller, createController } from "../overlay/controller";
+import { createDataClient } from "../overlay/data-client";
+import { cannotHoldChildren } from "../overlay/layer";
 import { connectAdapter } from "../services/registry";
-import { translator } from "../shared/i18n";
+import { type MessageKey, translator } from "../shared/i18n";
 import { type PageStatus, pageMessageSchema } from "../shared/messages";
 import { readSettings, readSite, SETTINGS_KEY, siteKey, writeSite } from "../shared/settings";
 import { siteOrigin } from "../shared/sites";
+
+const POS_KEYS: Record<string, MessageKey | undefined> = {
+  n: "pos.n",
+  v: "pos.v",
+  adj: "pos.adj",
+  adv: "pos.adv",
+  prep: "pos.prep",
+  conj: "pos.conj",
+  pron: "pos.pron",
+  det: "pos.det",
+  intj: "pos.intj",
+};
 
 const GUARD = Symbol.for("lumiglot.overlay.running");
 type Guarded = typeof globalThis & { [GUARD]?: boolean };
@@ -20,6 +34,30 @@ function buildController(origin: string): Controller | null {
   return createController({
     doc: document,
     session,
+    data: createDataClient(),
+    notices: {
+      noNativeTrack: t("notice.noNativeTrack"),
+      noDictionary: t("notice.noDictionary"),
+      dictionaryFailed: t("notice.dictionaryFailed"),
+      dictionaryLoading: t("notice.dictionaryLoading"),
+      glossLangDiffers: t("notice.glossLangDiffers"),
+    },
+    glossHint: t("notice.glossLangDiffers"),
+    panelLabels: {
+      region: t("panel.region"),
+      loading: t("panel.loading"),
+      notFound: t("panel.notFound"),
+      unavailable: t("panel.unavailable"),
+      failed: t("panel.failed"),
+      expression: t("panel.expression"),
+      save: t("panel.save"),
+      saved: t("panel.saved"),
+      saving: t("panel.saving"),
+      saveFailed: t("panel.saveFailed"),
+      close: t("panel.close"),
+      attribution: t("panel.attribution"),
+      pos: (pos) => (POS_KEYS[pos] ? t(POS_KEYS[pos]) : pos),
+    },
     labels: {
       label: t("box.label"),
       sample: t("box.sample"),
@@ -49,6 +87,13 @@ async function start(): Promise<void> {
     return;
   }
   const controller = buildController(origin);
+  // Remembered for this page: after leaving full screen the popup can still explain what happened.
+  let sawBareFullscreen = false;
+  // The event's target is the element that went (or left) full screen: a very short visit is caught too.
+  const onFullscreen = (event: Event) => {
+    sawBareFullscreen ||= cannotHoldChildren(event.target instanceof Element ? event.target : null);
+  };
+  document.addEventListener("fullscreenchange", onFullscreen);
 
   const refresh = async () => {
     const [settings, site] = await Promise.all([readSettings(), readSite(origin)]);
@@ -67,15 +112,18 @@ async function start(): Promise<void> {
     const message = pageMessageSchema.safeParse(raw);
     if (!message.success) return;
     if (message.data.type === "adjust") controller?.setAdjusting(message.data.on);
+    sawBareFullscreen ||= controller?.bareFullscreen() ?? false;
     respond({
       adapter: controller ? controller.adapterId : null,
       adjusting: controller?.isAdjusting() ?? false,
+      bareFullscreen: sawBareFullscreen,
     });
   };
   function stop() {
     browser.storage.onChanged.removeListener(onStorage);
     browser.runtime.onMessage.removeListener(onMessage);
-    controller?.dispose();
+    document.removeEventListener("fullscreenchange", onFullscreen);
+    controller?.dispose({ discardPendingPlacement: true });
     guarded[GUARD] = false;
   }
   browser.storage.onChanged.addListener(onStorage);

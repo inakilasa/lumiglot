@@ -3,6 +3,8 @@
 const video = document.getElementById("video");
 const params = new URLSearchParams(location.search);
 const scene = params.get("scene");
+// ?nonative: a film with no second-language track.
+if (params.has("nonative")) document.getElementById("lumiglot-vtt-native")?.remove();
 if (scene === "bright") video.style.background = "#f5f5f0";
 if (scene === "dark") video.style.background = "#000";
 if (scene) {
@@ -36,4 +38,10 @@ document.getElementById("fullscreen").addEventListener("click", (event) => {
   event.stopPropagation();
   if (document.fullscreenElement) void document.exitFullscreen();
   else void document.getElementById("player").requestFullscreen();
+});
+
+// A bare <video> in full screen has no place for children: the box cannot show there.
+document.getElementById("fullscreen-video").addEventListener("click", (event) => {
+  event.stopPropagation();
+  void video.requestFullscreen();
 });

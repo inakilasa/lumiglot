@@ -1,32 +1,43 @@
-// Ties one adapter session to the box: follows the video, shows the cue at the film time,
-// remembers the place per site. No page text ever becomes HTML.
-import { activeCueIndex } from "@lumiglot/subtitles";
+// Ties one adapter session to the box: follows the video, shows the cue at the film time (by mode),
+// opens the word panel, remembers the place per site. No page text ever becomes HTML.
 import type { AdapterSession } from "../services/adapter";
 import type { Settings, SiteState } from "../shared/settings";
 import { type BoxLabels, createBox } from "./box";
-import { bindBoxInput } from "./box-input";
+import { bindBoxInput, bindPanelInput } from "./box-input";
+import { createPresenter, type NoticeTexts, type Presented } from "./content";
+import type { DataClient } from "./data-client";
 import { createLayer } from "./layer";
 import { createLayout } from "./layout";
 import { type Placement, placementFromRect } from "./placement";
+import { createPlacementSaver } from "./placement-saver";
+import { createWordFlow } from "./word-flow";
+import { createPanel, type PanelLabels } from "./word-panel";
 
 export interface ControllerDeps {
   doc: Document;
   session: AdapterSession;
+  data: DataClient;
   labels: BoxLabels;
+  panelLabels: PanelLabels;
+  notices: NoticeTexts;
+  /** Said in the panel when the glosses are Spanish and the learner's language is not. */
+  glossHint: string;
   /** Remember (or forget, with undefined) the place for this site. */
   savePlacement(placement: Placement | undefined): void;
 }
 
 const TICK_MS = 100;
-const SAVE_DELAY_MS = 300;
 const NOTHING_SHOWN = "\u0000";
+const DEFAULT_LEARNER_GLOSS_LANG = "es";
 
 export interface Controller {
   readonly adapterId: string;
   update(settings: Settings, site: SiteState): void;
   setAdjusting(on: boolean): void;
   isAdjusting(): boolean;
-  dispose(): void;
+  /** A bare <video> is full screen right now: the box has nowhere to live. */
+  bareFullscreen(): boolean;
+  dispose(options?: { discardPendingPlacement?: boolean }): void;
 }
 
 export function createController(deps: ControllerDeps): Controller {
@@ -34,37 +45,50 @@ export function createController(deps: ControllerDeps): Controller {
   const win = doc.defaultView ?? window;
   const layer = createLayer(doc);
   const view = createBox(layer, deps.labels);
+  const panel = createPanel(layer, deps.panelLabels);
   const layout = createLayout(win, session, layer, view);
+  const saver = createPlacementSaver(win, deps.savePlacement);
+  let settings = layout.settings;
   let adjusting = false;
-  let shownText = NOTHING_SHOWN;
-  let saveTimer: number | undefined;
+  let shownKey = NOTHING_SHOWN;
+  let presented: Presented | undefined;
+  let disposed = false;
 
+  const presenter = createPresenter(session, deps.data, deps.notices, () => showCue());
   const showCue = () => {
-    const time = session.timeMs();
-    const cues = session.cues();
-    const index = time === null ? -1 : activeCueIndex(cues, time);
-    const text = index >= 0 ? (cues[index]?.text ?? "") : "";
-    if (`${text}|${adjusting}` === shownText) return;
-    shownText = `${text}|${adjusting}`;
-    view.setLines(text === "" ? [] : text.split("\n"), adjusting);
+    if (disposed) return;
+    presented = presenter.present(settings);
+    const key = `${presented.key}|${adjusting}`;
+    if (key === shownKey) return;
+    shownKey = key;
+    view.setContent(presented.content, session.language(), adjusting);
     layout.run();
   };
 
-  // Keys repeat fast: keep the place here and write it once the user pauses.
-  let waiting: { placement: Placement | undefined } | undefined;
-  const flush = () => {
-    win.clearTimeout(saveTimer);
-    saveTimer = undefined;
-    if (waiting) deps.savePlacement(waiting.placement);
-    waiting = undefined;
+  layout.afterPlace = (box, area) => {
+    if (box && area) panel.place(box, area.bounds);
+    panel.element.style.visibility = box ? "" : "hidden";
   };
+  const words = createWordFlow({
+    session,
+    data: deps.data,
+    panel,
+    settings: () => settings,
+    glossHint: (now) =>
+      now.nativeLang.split("-")[0] === DEFAULT_LEARNER_GLOSS_LANG ? null : deps.glossHint,
+    changed: () => layout.run(),
+    fallbackFocus: () => view.element.focus(),
+  });
+  const unbindPanel = bindPanelInput(layer.root, panel, {
+    save: words.save,
+    close: words.close,
+  });
+
   const remember = (placement: Placement | undefined) => {
     layout.stored = placement;
-    waiting = { placement };
-    win.clearTimeout(saveTimer);
-    saveTimer = win.setTimeout(flush, SAVE_DELAY_MS);
+    saver.remember(placement);
   };
-  win.addEventListener("pagehide", flush);
+  win.addEventListener("pagehide", saver.flush);
 
   const input = bindBoxInput(view, {
     current() {
@@ -86,15 +110,18 @@ export function createController(deps: ControllerDeps): Controller {
       remember(undefined);
       layout.run();
     },
+    tap: (word) => words.open(word, presented?.cueText ?? "", presented?.timeMs ?? null),
   });
 
-  const relayout = () => layout.run();
+  const relayout = () => {
+    if (!disposed) layout.run();
+  };
   const opts = { capture: true, passive: true } as const;
   win.addEventListener("scroll", relayout, opts);
   win.addEventListener("resize", relayout, opts);
   doc.addEventListener("fullscreenchange", relayout);
   const unsubscribe = session.onChange(() => {
-    shownText = NOTHING_SHOWN;
+    shownKey = NOTHING_SHOWN;
     showCue();
     layout.run();
   });
@@ -109,28 +136,38 @@ export function createController(deps: ControllerDeps): Controller {
 
   return {
     adapterId: session.id,
-    update(settings, site) {
-      layout.settings = settings;
-      // While a save is waiting the local place is newer than what storage says.
-      if (saveTimer === undefined) layout.stored = site.placement;
+    update(next, site) {
+      if (next.level !== settings.level || next.nativeLang !== settings.nativeLang)
+        presenter.reset();
+      settings = next;
+      layout.settings = next;
+      if (!saver.waiting()) layout.stored = site.placement;
       layout.preview = undefined;
+      shownKey = NOTHING_SHOWN;
       showCue();
       layout.run();
     },
     setAdjusting(on) {
       adjusting = on;
       view.setAdjusting(on);
-      shownText = NOTHING_SHOWN;
+      shownKey = NOTHING_SHOWN;
       showCue();
     },
     isAdjusting: () => adjusting,
-    dispose() {
+    bareFullscreen: () => layer.bareFullscreen(),
+    dispose(options) {
+      disposed = true;
+      presenter.dispose();
       win.clearInterval(timer);
-      win.removeEventListener("pagehide", flush);
-      flush();
+      win.removeEventListener("pagehide", saver.flush);
+      // Turned off from the popup: a place saved a moment ago must not write the site back on.
+      if (options?.discardPendingPlacement) saver.cancel();
+      else saver.flush();
+      words.close();
       observer.disconnect();
       unsubscribe();
       input();
+      unbindPanel();
       win.removeEventListener("scroll", relayout, opts);
       win.removeEventListener("resize", relayout, opts);
       doc.removeEventListener("fullscreenchange", relayout);
