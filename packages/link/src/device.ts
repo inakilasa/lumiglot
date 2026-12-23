@@ -1,9 +1,9 @@
 import type { OffsetEstimate } from "./clock-offset.js";
 import { ClockPinger } from "./clock-pinger.js";
-import { type CommandBlock, CommandGate, commandBlock } from "./commands.js";
+import { type CommandBlock, CommandGate, CommandSender, commandBlock } from "./commands.js";
 import { randomId } from "./crypto.js";
-import { CueServer } from "./cue-server.js";
-import { CueAssembler, type CueAssembly } from "./cue-transfer.js";
+import { CueClient, CueServer } from "./cue-server.js";
+import type { CueAssembly } from "./cue-transfer.js";
 import { type FilmAnchor, FollowerClock, filmTimeAt, publishReason } from "./film-clock.js";
 import { COMMAND_TTL_MS } from "./limits.js";
 import type { LinkPeer } from "./peer.js";
@@ -32,16 +32,16 @@ export class LinkDevice {
   readonly follower = new FollowerClock();
   readonly #clocks = new ClockPinger();
   readonly #gate = new CommandGate();
+  readonly #sender = new CommandSender();
   readonly #cues = new CueServer();
   #published: AnchorMessage | null = null;
   #pending: { anchor: AnchorMessage; from: string } | null = null;
   #applied: AnchorMessage | null = null;
   #caps: Capabilities = NO_CAPABILITIES;
   #track: TrackRef | null = null;
-  #assembler: CueAssembler | null = null;
+  readonly #cueClient = new CueClient();
   #commandSeq = 0;
   #lastCaps: Capabilities = NO_CAPABILITIES;
-  #cuesDone: string | null = null;
   onCommand: (command: CommandMessage) => void = () => undefined;
   onAck: (ack: MessageOf<"ack">) => void = () => undefined;
   onCues: (track: string, result: CueAssembly) => void = () => undefined;
@@ -126,7 +126,9 @@ export class LinkDevice {
     const base = { t: "cmd", id, seq: this.#commandSeq++, term: this.election.term, kind } as const;
     const issuedAt = this.#now() + offset.offsetMs;
     const pos = positionMs === undefined ? {} : { positionMs };
-    void this.peer.send({ ...base, ...pos, issuedAt, ttlMs: COMMAND_TTL_MS });
+    const message = { ...base, ...pos, issuedAt, ttlMs: COMMAND_TTL_MS };
+    this.#sender.sent(message, this.#now());
+    void this.peer.send(message);
     return { id };
   }
 
@@ -138,7 +140,11 @@ export class LinkDevice {
   tick(): void {
     this.peer.tick();
     const now = this.#now();
+    const before = this.election.status.kind;
     this.election.tick(now);
+    if (this.election.status.kind !== before) this.onSourceChange();
+    this.#askCues();
+    for (const again of this.#sender.due(now)) void this.peer.send(again);
     const last = this.#published;
     if (this.election.isSelf && last) {
       const position = {
@@ -162,6 +168,7 @@ export class LinkDevice {
 
   #onResync(): void {
     this.#clocks.reset();
+    this.#sender.forget();
   }
 
   #onPeerLive(): void {
@@ -210,10 +217,11 @@ export class LinkDevice {
         this.#onCommandMessage(message, session, now);
         return;
       case "ack":
+        this.#sender.acked(message.id);
         this.onAck(message);
         return;
       case "cues?":
-        this.#cues.request(message.track, now, (m) => void this.peer.send(m));
+        this.#cues.request(message, from, now, (m) => void this.peer.send(m));
         return;
       case "cues":
         this.#onCuesChunk(message);
@@ -239,6 +247,8 @@ export class LinkDevice {
     const before = this.#sourceId();
     const lostSelf = this.election.heard({ deviceId: from, term }, now);
     if (lostSelf || before !== this.#sourceId()) this.onSourceChange();
+    // A rival that lost may not have heard our claim (lost frame): say it again, once per claim.
+    if (this.election.isSelf) void this.peer.send({ t: "claim", term: this.election.term });
   }
 
   #onPong(message: MessageOf<"pong">, from: string, now: number): void {
@@ -256,11 +266,7 @@ export class LinkDevice {
     const fresh = this.#applied !== anchor;
     this.#applied = anchor;
     this.follower.update(anchor, offset.offsetMs, this.#now(), fresh && anchor.jump);
-    const wanted = anchor.track?.id;
-    if (wanted && wanted !== this.#cuesDone && wanted !== this.#assembler?.track) {
-      this.#assembler = new CueAssembler(wanted);
-      void this.peer.send({ t: "cues?", track: wanted });
-    }
+    this.#askCues();
   }
 
   #onCommandMessage(message: CommandMessage, session: string, now: number): void {
@@ -278,10 +284,13 @@ export class LinkDevice {
   }
 
   #onCuesChunk(message: MessageOf<"cues">): void {
-    if (!this.#assembler || this.#assembler.track !== message.track) return;
-    const result = this.#assembler.add(message);
-    if (result.status !== "partial") this.#assembler = null;
-    if (result.status === "done") this.#cuesDone = message.track;
-    this.onCues(message.track, result);
+    const result = this.#cueClient.chunk(message);
+    if (result) this.onCues(message.track, result);
+  }
+
+  #askCues(): void {
+    const track = this.#applied?.track?.id ?? null;
+    const request = this.#cueClient.want(track, this.#now());
+    if (request) void this.peer.send(request);
   }
 }

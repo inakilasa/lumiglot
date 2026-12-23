@@ -1,15 +1,15 @@
 # PROGRESS (agent handoff — keep under 40 lines, overwrite, don't append forever)
 
 ## Current
-- Milestone: M7c in progress. M7c-T1 (subtitle modes) PR open.
-- Next task: M7c-T2 (ADR + packages/link). Maintainer test on the iPhone 13 (T10 model offer) still pending, before M8.
-- Branch: m7c/t1-subtitle-modes
+- Milestone: M7c in progress. M7c-T2 (ADR-0009 + packages/link) PR open; T1 merged.
+- Next task: M7c-T3 (relay rooms, Durable Object). Maintainer test on the iPhone 13 (T10 model offer) still pending, before M8.
+- Branch: m7c/t2-link-protocol
 
 ## Last session (max 5 bullets)
-- T1: pure `packages/nlp/src/subtitle-modes.ts` (modes original / native / hardWords, `modeLayers`, `effectiveMode`, `modeNotice`); in nlp because it already holds glossary, level, native-mode and the dictionary format, and core must stay free of NLP. Stored as optional `display.subtitleMode` (zod); absent = old behaviour (native line unless "off" + glossary strip while highlighting is on).
-- PWA: `ModePicker` (radios, always visible in the controls, so hidden in the black view, which stays manual and has no new controls); the old native-line select and glossary strip are now parts of modes 2 and 3. Notices for no native track, no/failed/loading dictionary (with "Try again") and glosses only in Spanish. Original line never removed.
-- Known-word profile (M4-T4) is still not wired into the player: mode 3 uses the level rule like highlighting does. Words without a gloss are not invented (they stay highlighted only).
-- E2E `e2e/subtitle-modes.spec.ts` (6 tests, desktop + 360/390 px, black view); screenshots in the session scratchpad.
+- New pure `packages/link` (no DOM/network/internal deps, dep rules added): roles source/screen/remote, zod v1 protocol (version read first, unknown → clear reason), `LinkPeer` (AES-256-GCM per sender session from HKDF of a 32-byte secret, challenge liveness + sequence floor, replay window, backoff, pure `linkStep` state machine) and `LinkDevice` (anchors on change + 30 s keep-alive, NTP-style offset, glide ≤ 5 % / snap, idempotent expiring commands with resend, election by term then device id, subtitles to screens in encrypted chunks with missing-part retries).
+- ADR-0009 decides subtitles are sent encrypted from the device that has them (memory only on the screen, "your own devices" in the T4 UI); T4 recommendation: QR with the secret in the fragment; a short code only as rendezvous + X25519 commit-then-reveal + 6-digit confirmation (no PAKE, no new dependency).
+- Simulated network only (`@lumiglot/link/testing`): film-time error p95 15–39 ms, max 41 ms across 3 seeds; a suspended phone relinks < 1 s after waking; ~80 frames per 10 min for 3 devices. Not measured on real devices (T6).
+- Reviews: code-reviewer + security-auditor; fixed relay replay of evicted/old sessions, stuck screens without cues, reconnect while hidden, lost-claim split brain, missing source-lost event, resend of lost commands.
 
 ## Blockers (needs human)
 
@@ -34,6 +34,8 @@
 - Before v1.0: re-read the Wikimedia Terms of Use attribution wording for the dictionary data (ADR-0005). At the end of development: rotate the TMDB token and OpenSubtitles API key (pasted in chat).
 
 ## Notes for next session (max 5 bullets)
-- With the iPhone report: compare `asr.fit.estimate` with `asr.fit.measured`; adjust only the ASSUMPTION rows of ADR-0008 that it proves wrong (decision-table tests show what changes). Moonshine's invented words on noise: token log-prob filter is the follow-up if real rooms show it (ADR-0007).
-- Fix only what reports prove, with a bench case. Known limits: ADR-0006 (blind locks ~1 in 8 wrong; text locks ~1 in 5 off 0.5–2.3 s), ADR-0003 addendum. `asr-runtime.ts` is at 300 lines: split before changing it.
-- Follow-ups: gloss in Saved list / Anki field; `englishPack` built for any track language; version the `lumiglot-asr-code` SW cache name with the ORT version; lemmatizer "changed" → "chang" (failing test first); CI check that `dist` has no fake ASR. Project agents only load when the session starts in the repo.
+- T3: read ADR-0009 "What later tasks must respect"; the relay only forwards opaque frames (≤ 64 KiB, ≤ 4 devices) per 22-char room id; check DO WebSocket auto-response pings before relying on them; free plan numbers are in the ADR.
+- T4/T5: X25519 browser versions were NOT confirmed (feature-detect). Apps must fall back to their own sync whenever `filmTime()` is null or the link is not `linked`; call `observe()` right after applying a command.
+- With the iPhone report (T10): compare `asr.fit.estimate` with `asr.fit.measured`; adjust only the ASSUMPTION rows of ADR-0008 that it proves wrong.
+- Known limits: ADR-0006 (blind locks ~1 in 8 wrong), ADR-0003 addendum. `asr-runtime.ts` is at 300 lines: split before changing it. `packages/link/src/device.ts` is near 300 lines too.
+- Follow-ups: gloss in Saved list / Anki field; `englishPack` for any track language; version the `lumiglot-asr-code` SW cache name with the ORT version; lemmatizer "changed" → "chang"; CI check that `dist` has no fake ASR.

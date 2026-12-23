@@ -90,3 +90,39 @@ export function commandBlock(
 }
 
 export const DEFAULT_COMMAND_TTL_MS = COMMAND_TTL_MS;
+
+const RESEND_AFTER_MS = 800;
+
+/**
+ * Remote side: a command lost on the way is sent again, same id and seq (the source applies
+ * it once), until acked or until half its TTL is gone. Forgotten on any reconnection: a
+ * command never survives a lost link.
+ */
+export class CommandSender {
+  readonly #pending = new Map<string, { message: CommandMessage; sentAt: number; first: number }>();
+
+  sent(message: CommandMessage, now: number): void {
+    this.#pending.set(message.id, { message, sentAt: now, first: now });
+  }
+
+  acked(id: string): void {
+    this.#pending.delete(id);
+  }
+
+  forget(): void {
+    this.#pending.clear();
+  }
+
+  /** Commands to send again now. */
+  due(now: number): CommandMessage[] {
+    const out: CommandMessage[] = [];
+    for (const [id, entry] of this.#pending) {
+      if (now - entry.first > entry.message.ttlMs / 2) this.#pending.delete(id);
+      else if (now - entry.sentAt >= RESEND_AFTER_MS) {
+        entry.sentAt = now;
+        out.push(entry.message);
+      }
+    }
+    return out;
+  }
+}

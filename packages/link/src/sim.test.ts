@@ -75,9 +75,10 @@ describe("simulated room (not real devices)", () => {
       iphone.device.command("pause");
       void iphone.device.peer.settled().then(() => {
         captured = setup.net.relayLog[before] ?? "";
-        setup.net.setHeld("iphone", false);
       });
     });
+    // The relay holds the frame and its resends (up to half the TTL), then delivers it late.
+    setup.net.at(40_000, () => setup.net.setHeld("iphone", false));
     const replay = () => setup.net.inject(roomOf(setup), captured, "iphone");
     setup.net.at(30_000 + 20_000, replay);
     setup.net.at(60_000, () => setup.net.setOnline("iphone", false));

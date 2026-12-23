@@ -110,7 +110,12 @@ export const WireCue = z.strictObject({
 });
 export type WireCue = z.infer<typeof WireCue>;
 
-const CuesRequest = z.strictObject({ t: z.literal("cues?"), track: z.string().min(1).max(64) });
+/** A screen asks for a track; `parts` = only the chunks it is still missing. */
+const CuesRequest = z.strictObject({
+  t: z.literal("cues?"),
+  track: z.string().min(1).max(64),
+  parts: z.array(z.number().int().min(0).max(MAX_CHUNKS)).max(MAX_CHUNKS).optional(),
+});
 const Cues = z.strictObject({
   t: z.literal("cues"),
   track: z.string().min(1).max(64),

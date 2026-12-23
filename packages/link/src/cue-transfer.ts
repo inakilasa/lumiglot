@@ -1,6 +1,6 @@
 import { utf8Length } from "./codec.js";
 import { CHUNK_TARGET_BYTES, MAX_CUES, MAX_TRACK_BYTES } from "./limits.js";
-import type { MessageOf, WireCue } from "./protocol.js";
+import { type MessageOf, WireCue } from "./protocol.js";
 
 /**
  * Subtitles for a screen travel inside the encrypted room, in chunks, from the device that
@@ -13,6 +13,7 @@ export function chunkCues(track: string, cues: readonly WireCue[]): MessageOf<"c
   let size = 0;
   let total = 0;
   for (const cue of cues) {
+    if (!WireCue.safeParse(cue).success || cue.e < cue.s) throw new RangeError("invalid cue");
     const cost = cueCost(cue);
     total += cost;
     if (total > MAX_TRACK_BYTES) throw new RangeError("track too large");
@@ -49,6 +50,13 @@ export class CueAssembler {
 
   constructor(track: string) {
     this.track = track;
+  }
+
+  /** Chunks still missing, or null before the first one told how many there are. */
+  missing(): number[] | null {
+    const parts = this.#parts;
+    if (parts === null) return null;
+    return Array.from({ length: parts }, (_, i) => i).filter((i) => !this.#chunks.has(i));
   }
 
   add(message: MessageOf<"cues">): CueAssembly {

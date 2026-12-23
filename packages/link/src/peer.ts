@@ -38,6 +38,7 @@ export class LinkPeer {
   #helloAt = 0;
   #helloGap = HELLO_FIRST_GAP_MS;
   readonly #askedAt = new Map<string, number>();
+  readonly #answeredAt = new Map<string, number>();
   #closeCurrent: () => void = () => undefined;
   readonly #inflight = new Set<Promise<void>>();
   onMessage: (message: Message, from: string, session: string) => void = () => undefined;
@@ -134,6 +135,7 @@ export class LinkPeer {
       this.config.keys,
       this.config.deviceId,
       randomId(this.config.random),
+      (deviceId, session) => this.peers.isLive(deviceId, session),
     );
     let current = true;
     const connection = this.config.transport.connect(this.config.keys.roomId, {
@@ -162,7 +164,8 @@ export class LinkPeer {
     this.#connection = null;
     this.#channel = null;
     this.peers.reset(randomId(this.config.random));
-    if (this.#state.phase === "alone") this.#reconnectAt = null;
+    // Any disconnect (unlink, suspend, new connection) cancels a pending retry.
+    this.#reconnectAt = null;
   }
 
   #scheduleRetry(): void {
@@ -186,7 +189,7 @@ export class LinkPeer {
       void this.send({ ...hello, live: false });
       return;
     }
-    const echo = this.peers.challengeOf(to.deviceId);
+    const echo = this.peers.challengeOf(to.deviceId, to.session);
     const live = this.peers.isLive(to.deviceId, to.session);
     const addressed = { ...hello, to: to.deviceId, live };
     void this.send(echo === undefined ? addressed : { ...addressed, echo });
@@ -202,10 +205,10 @@ export class LinkPeer {
     const { message, from, session } = opened;
     const now = this.config.now();
     if (message.t === "hello") {
-      this.#onHello(message, from, session, now);
+      this.#onHello(message, { deviceId: from, session, floor: opened.seq }, now);
       return;
     }
-    if (!this.peers.touch(from, session, now)) {
+    if (!this.peers.touch(from, session, opened.seq, now)) {
       this.onRejected({ from: "peer", error: "not-live" });
       this.#askProof(from, session, now);
       return;
@@ -223,23 +226,37 @@ export class LinkPeer {
    * at most every 5 s per device so a replaying relay cannot make us chatter.
    */
   #askProof(from: string, session: string, now: number): void {
-    const last = this.#askedAt.get(from) ?? Number.NEGATIVE_INFINITY;
-    if (now - last < 5_000) return;
-    if (this.#askedAt.size > 16) this.#askedAt.clear();
-    this.#askedAt.set(from, now);
+    if (rateLimited(this.#askedAt, from, 5_000, now)) return;
     this.#sayHello({ deviceId: from, session });
   }
 
-  #onHello(message: Extract<Message, { t: "hello" }>, from: string, session: string, now: number) {
+  #onHello(
+    message: Extract<Message, { t: "hello" }>,
+    sender: { deviceId: string; session: string; floor: number },
+    now: number,
+  ): void {
     if (message.to !== undefined && message.to !== this.config.deviceId) return;
-    this.peers.noteChallenge(from, message.challenge);
-    const peer = { deviceId: from, session, roles: message.roles, label: message.label };
+    const { deviceId, session } = sender;
+    this.peers.noteChallenge(deviceId, session, message.challenge);
+    const peer = { ...sender, roles: message.roles, label: message.label };
     const becameLive = this.peers.hello(peer, message.echo, now);
-    // Discovery, or the sender still waits for our proof: answer. Otherwise stop (no loops).
-    if (message.to === undefined || !message.live) this.#sayHello({ deviceId: from, session });
+    // Discovery, or the sender still waits for our proof: answer (at most once a second per
+    // device, so replayed hellos cannot make us chatter). Otherwise stop: no loops.
+    const wantsAnswer = message.to === undefined || !message.live;
+    if (wantsAnswer && !rateLimited(this.#answeredAt, deviceId, 1_000, now)) {
+      this.#sayHello({ deviceId, session });
+    }
     if (becameLive) {
       this.#step({ type: "peer-live" });
-      this.onLive(from);
+      this.onLive(deviceId);
     }
   }
+}
+
+/** True when `key` acted less than `gapMs` ago; otherwise records now. Maps stay small. */
+function rateLimited(map: Map<string, number>, key: string, gapMs: number, now: number): boolean {
+  if (now - (map.get(key) ?? Number.NEGATIVE_INFINITY) < gapMs) return true;
+  if (map.size > 16) map.clear();
+  map.set(key, now);
+  return false;
 }

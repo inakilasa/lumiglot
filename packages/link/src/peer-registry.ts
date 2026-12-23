@@ -10,6 +10,12 @@ export interface LivePeer {
   roles: Role[];
   label: string;
   lastHeard: number;
+  /**
+   * Sequence number of the hello that proved this session. Older frames of the session are
+   * refused: after our own reconnection the replay windows are new, and a relay could
+   * otherwise replay what this session sent before.
+   */
+  floor: number;
 }
 
 /**
@@ -37,23 +43,31 @@ export class PeerRegistry {
   hello(peer: Omit<LivePeer, "lastHeard">, echo: string | undefined, now: number): boolean {
     if (echo !== this.challenge) return false;
     const known = this.#live.get(peer.deviceId);
+    if (known?.session === peer.session) {
+      known.lastHeard = now;
+      return false;
+    }
     if (!known && this.#live.size >= MAX_DEVICES - 1) return false;
     this.#live.set(peer.deviceId, { ...peer, lastHeard: now });
-    return !known || known.session !== peer.session;
+    return true;
   }
 
-  /** Latest challenge each device announced: needed to prove ourselves to it again. */
-  noteChallenge(deviceId: string, challenge: string): void {
-    this.#challenges.delete(deviceId);
-    this.#challenges.set(deviceId, challenge);
+  /**
+   * Challenge of each sender session: needed to prove ourselves to it again. Keyed by session,
+   * so a replayed hello of an old session cannot overwrite the current one.
+   */
+  noteChallenge(deviceId: string, session: string, challenge: string): void {
+    const key = `${deviceId}.${session}`;
+    this.#challenges.delete(key);
+    this.#challenges.set(key, challenge);
     if (this.#challenges.size > 16) {
       const oldest = this.#challenges.keys().next().value;
       if (oldest !== undefined) this.#challenges.delete(oldest);
     }
   }
 
-  challengeOf(deviceId: string): string | undefined {
-    return this.#challenges.get(deviceId);
+  challengeOf(deviceId: string, session: string): string | undefined {
+    return this.#challenges.get(`${deviceId}.${session}`);
   }
 
   /** Live means this exact sender session: a device that restarted must prove itself again. */
@@ -62,9 +76,9 @@ export class PeerRegistry {
   }
 
   /** The live peer for a message, or null if this session is not (or no longer) live. */
-  touch(deviceId: string, session: string, now: number): LivePeer | null {
+  touch(deviceId: string, session: string, seq: number, now: number): LivePeer | null {
     const peer = this.#live.get(deviceId);
-    if (!peer || peer.session !== session) return null;
+    if (!peer || peer.session !== session || seq < peer.floor) return null;
     peer.lastHeard = now;
     return peer;
   }

@@ -11,7 +11,8 @@ const MAX_PEER_SESSIONS = 16;
 
 export type OpenError = FrameError | DecodeError | "own-frame" | "bad-tag" | "replay";
 export type Opened =
-  { ok: true; from: string; session: string; message: Message } | { ok: false; error: OpenError };
+  | { ok: true; from: string; session: string; seq: number; message: Message }
+  | { ok: false; error: OpenError };
 
 interface PeerSession {
   key: Promise<CryptoKey>;
@@ -29,9 +30,20 @@ export class SecureChannel {
   readonly sessionId: string;
   readonly #ownKey: Promise<CryptoKey>;
   readonly #peers = new Map<string, PeerSession>();
+  readonly #isLive: (deviceId: string, session: string) => boolean;
   #seq = 0;
 
-  constructor(keys: RoomKeys, deviceId: string, sessionId: string) {
+  /**
+   * `isLive` tells which sender sessions must never lose their replay window: a relay that
+   * replays authentic frames of many old sessions could otherwise evict a live one.
+   */
+  constructor(
+    keys: RoomKeys,
+    deviceId: string,
+    sessionId: string,
+    isLive: (deviceId: string, session: string) => boolean = () => false,
+  ) {
+    this.#isLive = isLive;
     this.#keys = keys;
     this.deviceId = deviceId;
     this.sessionId = sessionId;
@@ -54,7 +66,7 @@ export class SecureChannel {
     if (frame.from === this.deviceId) return { ok: false, error: "own-frame" };
     const ciphertext = fromBase64Url(frame.c);
     if (!ciphertext) return { ok: false, error: "invalid" };
-    const id = `${frame.from}.${frame.s}`;
+    const id = `${frame.from}.${frame.s}`; // ids are base64url: "." cannot occur in them
     const peer = this.#peers.get(id) ?? newPeerSession(this.#keys, frame.from, frame.s);
     let plaintext: string | null;
     try {
@@ -72,7 +84,8 @@ export class SecureChannel {
     if (!stored.window.accept(frame.n)) return { ok: false, error: "replay" };
     const decoded = decodeMessage(plaintext);
     if (!decoded.ok) return decoded;
-    return { ok: true, from: frame.from, session: frame.s, message: decoded.message };
+    const { from, s: session, n: seq } = frame;
+    return { ok: true, from, session, seq, message: decoded.message };
   }
 
   /** Only authenticated sessions are stored, so forged headers cannot evict real ones. */
@@ -80,8 +93,8 @@ export class SecureChannel {
     const known = this.#peers.get(id);
     if (known) return known;
     if (this.#peers.size >= MAX_PEER_SESSIONS) {
-      const oldest = this.#peers.keys().next().value;
-      if (oldest !== undefined) this.#peers.delete(oldest);
+      const victim = [...this.#peers.keys()].find((key) => !this.#isLive(...splitId(key)));
+      if (victim !== undefined) this.#peers.delete(victim);
     }
     this.#peers.set(id, peer);
     return peer;
@@ -92,4 +105,9 @@ function newPeerSession(keys: RoomKeys, from: string, session: string): PeerSess
   const key = keys.sessionKey(from, session);
   key.catch(() => undefined);
   return { key, window: new ReplayWindow() };
+}
+
+function splitId(id: string): [string, string] {
+  const [deviceId = "", session = ""] = id.split(".");
+  return [deviceId, session];
 }

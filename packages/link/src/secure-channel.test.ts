@@ -88,4 +88,22 @@ describe("secure channel", () => {
     }
     expect(await b.open(first)).toEqual({ ok: false, error: "replay" });
   });
+
+  it("a live session keeps its replay window however many other sessions authenticate", async () => {
+    const keys = await deriveRoomKeys(random(32));
+    const live = new SecureChannel(keys, ids(), ids());
+    const receiver = new SecureChannel(
+      keys,
+      ids(),
+      ids(),
+      (d, s) => d === live.deviceId && s === live.sessionId,
+    );
+    const kept = await live.seal({ t: "bye" });
+    expect((await receiver.open(kept)).ok).toBe(true);
+    for (let i = 0; i < 40; i++) {
+      const old = new SecureChannel(keys, ids(), ids());
+      expect((await receiver.open(await old.seal({ t: "bye" }))).ok).toBe(true);
+    }
+    expect(await receiver.open(kept)).toEqual({ ok: false, error: "replay" });
+  });
 });

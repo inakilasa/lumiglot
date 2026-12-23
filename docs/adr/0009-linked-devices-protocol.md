@@ -62,7 +62,7 @@ negotiation in `hello` before it changes any v1 message.
 - **Offset**: NTP-style ping/pong through the relay; the sample with the smallest round trip
   wins, error bound = half its round trip + 100 ppm drift since. A burst of 4 pings when a peer
   becomes live (or after any reconnection, which also forgets old samples), then one every
-  2 minutes, **only to the source**.
+  2 minutes to the source (to every live peer only while no source is known).
 - **Anchors** (`positionMs`, `rate`, `playing`, `at` on the source clock, `term`, `rev`,
   capabilities, track ref) are sent **on change** (play/pause, rate, seek or a jump, drift of
   the observed position beyond 200 ms) plus one keep-alive every 30 s. No tick per second.
@@ -81,6 +81,8 @@ remote's estimate of the source clock) and `ttlMs` (4 s). The source applies a c
 it is the source of that term, declared the capability, the `seq` is newer than the last from
 that remote session and the command is not older than its TTL on the source clock.
 Duplicates get "ok" again without a second effect (ids remembered, 256). Only the source acks.
+A command not acked within 0.8 s is sent again (same id and seq) until half its TTL is gone.
+Two commands reordered on the way: the older one is refused (`out-of-order`), the newer wins.
 The remote does not send when it is not linked, knows no source, the capability is missing
 or its offset to the source is uncertain beyond 1.5 s. **Commands are never queued**: after a
 loss the user taps again. A stale "pause" therefore never fires after a reconnection: late
@@ -100,9 +102,15 @@ delivery expires, and frames of a previous session are not live (below).
 - **Replay protection**: a 512-wide sliding window per sender session (each number once).
   A recorded old session replayed later still decrypts, so every session must first prove it
   is **live**: it has to echo a random challenge this device made in its current session
-  (`hello` with `echo`). Until then only its `hello` is processed. A device that restarts is a
-  new session and proves itself again. Forged frames never reach the session table (only
-  authenticated sessions are stored, so they cannot evict real ones).
+  (`hello` with `echo`). Until then only its `hello` is processed, and afterwards only frames
+  with a sequence number at or above that proving hello count (so after our own reconnection,
+  when replay windows are new, older frames of a still-live peer session cannot be replayed).
+  A device that restarts is a new session and proves itself again. Forged frames never reach
+  the session table; replayed authentic frames of old sessions can fill it (16 entries), but a
+  live session is never evicted. Hello answers are limited to one per second per device,
+  proof requests to one per 5 s.
+- Metadata the relay still sees: room id, frame sizes and timing, and the random device id,
+  which stays the same across that device's reconnections (so the relay can link them).
 - Not done on purpose: no per-device signatures (every paired device holds the room secret and
   could impersonate another; they are all the same user's devices), no forward secrecy (a
   leaked secret decrypts recorded traffic of that room).
@@ -123,7 +131,10 @@ the clock offset, discovery `hello` (repeated 3 s … 60 s while alone in the ro
 ### 8. Subtitles for a screen
 **Decision: sent encrypted in chunks** (`cues`, ≤ 24 KiB each, reassembled and validated) by a
 device that already has them, when a screen asks (`cues?` with the track id from the anchor),
-at most once per 10 s. The screen keeps them **in memory only**, for that film.
+each device answered at most once per 10 s. A screen asks again for the **missing chunks
+only** after 10 s (doubling up to 5 min while nobody answers), so a lost chunk, a provider
+that loads the subtitles later or two screens asking at once all end with the whole track.
+The screen keeps them **in memory only**, for that film.
 Why not a reference only: in the main case (TV channel, iPhone listens) there is nothing to
 reference; with OpenSubtitles the screen would need the user's key and a second download from
 their small daily quota, and a manual upload exists on one device only.
@@ -144,20 +155,24 @@ player's real position, sampled every 100 ms for 10 minutes after the first 10 s
 
 | seed | iPad p50 / p95 / max (ms) | iPhone p50 / p95 / max (ms) | frames in 10 min |
 |---|---|---|---|
-| 1 | 8 / 16 / 19 | 8 / 20 / 22 | 67 |
-| 2 | 8 / 20 / 22 | 9 / 38 / 40 | 70 |
-| 3 | 5 / 19 / 21 | 23 / 29 / 31 | 72 |
+| 1 | 8 / 19 / 21 | 7 / 15 / 16 | 77 |
+| 2 | 5 / 25 / 27 | 16 / 38 / 40 | 78 |
+| 3 | 10 / 23 / 25 | 27 / 39 / 41 | 81 |
 
 Also simulated: remote pause/seek/play applied once each, acked; a "pause" held by the relay
 and delivered 20 s late → `expired`, and again after a reconnection → not live (no effect); an
-iPhone suspended 4 min with its clock stopped → linked again 0.6 s after waking, p95 under
+iPhone suspended 4 min with its clock stopped → linked again 0.8 s after waking, p95 under
 60 ms afterwards; an iPad offline 60 s → keeps going on its own clock (max error < 60 ms),
 never goes backwards, glides back; the relay replaying every frame and injecting 200 garbage
-frames → nothing applied twice. **The error is dominated by path asymmetry, which no
+frames → nothing applied twice; 20 forced reconnections, then the relay replaying all of them
+plus the live session, also after the source itself reconnected → nothing delivered; a hidden
+page with a retry pending does not reconnect until it wakes; two screens, 6,000 cues, a
+provider that appears 25 s late and 1–2 % loss → both complete; two simultaneous claims with
+one claim lost → one source everywhere. **The error is dominated by path asymmetry, which no
 offset estimate can see.** Not modelled: screen render/decoder latency, a real browser's
 timer throttling, real Wi-Fi. T6 measures on devices.
-Relay load: ~70 frames per 10 min for 3 devices → a 2-hour film ≈ 850 incoming messages
-≈ 43 billed requests (20:1) + a few connection requests: the free plan's 100,000/day covers
+Relay load: ~80 frames per 10 min for 3 devices (with a screen that keeps asking for a track
+nobody provides) → a 2-hour film ≈ 1,000 incoming messages ≈ 50 billed requests (20:1) + a few connection requests: the free plan's 100,000/day covers
 roughly 2,000 such evenings a day.
 
 ### What later tasks must respect
