@@ -1,0 +1,14 @@
+{
+  "name": "@lumiglot/link-relay",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./protocol": "./src/room-protocol.ts"
+  },
+  "dependencies": {
+    "@lumiglot/link": "workspace:*",
+    "@lumiglot/providers": "workspace:*"
+  }
+}

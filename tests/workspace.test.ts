@@ -13,9 +13,18 @@ const expectedDirs = [
   "apps/extension",
   "apps/relay",
   "apps/pwa",
-  ...["core", "link", "llm", "nlp", "providers", "srs", "subtitles", "sync", "ui"].map(
-    (p) => `packages/${p}`,
-  ),
+  ...[
+    "core",
+    "link",
+    "link-relay",
+    "llm",
+    "nlp",
+    "providers",
+    "srs",
+    "subtitles",
+    "sync",
+    "ui",
+  ].map((p) => `packages/${p}`),
 ];
 
 describe("workspace layout", () => {

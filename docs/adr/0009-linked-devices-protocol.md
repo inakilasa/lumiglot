@@ -206,6 +206,20 @@ roughly 2,000 such evenings a day.
   really has (YouTube: all three; a site that ignores commands: none), observes on `timeupdate`
   / `play` / `pause` / `seeked`, and never sends a tick per second.
 
+### Addendum: relay rooms as built (M7c-T3, 2026-12-23)
+No deviation from the decisions above. Details T3 fixed: path `/link/v1/rooms/<id>`, the room id
+must be the canonical 22-character spelling of 16 bytes (last character A/Q/g/w); the Worker
+checks `Origin` on the upgrade (browsers skip CORS for WebSockets); close codes `4400` bad
+request, `4408` idle (no frame for 10 min), `4409` full (4 open sockets), `4413` frame over
+64 KiB, `4429` too fast (per socket 300-frame / 10 MiB bursts at 10 frames/s and 256 KiB/s; per
+room 20 joins a minute; per client 30 attempts a minute per isolate). Checked in the official
+docs: protocol pings and `setWebSocketAutoResponse` replies do not wake a hibernated object;
+browsers cannot send protocol pings, so the adapter (`@lumiglot/link-relay`) sends an app-level
+`ping` every 40 s that the runtime answers by itself; Cloudflare closes WebSockets idle in both
+directions, so this keep-alive is needed between anchors. Presence is not reported by the relay
+(liveness stays end to end). Tested on local workerd, including three `LinkDevice`s; the real
+edge (and a real hibernation, which cannot be forced locally) only after deploy.
+
 ## Consequences (good / bad)
 - Good: one small pure package for every player; the relay learns only a room id, sizes and
   timing; all failure paths are tested with a simulated network; free-plan friendly traffic.

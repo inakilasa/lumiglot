@@ -1,5 +1,5 @@
-// Deploy config for `cf deploy` (ADR-0002). Logs, traces and preview URLs stay off: the relay keeps nothing.
-import { defineConfig } from "cf/config";
+// Deploy config for `cf deploy` (ADR-0002, ADR-0009). Logs, traces and preview URLs stay off: the relay keeps nothing.
+import { defineConfig, exports } from "cf/config";
 import * as entrypoint from "./src/index" with { type: "cf-worker" };
 
 export default defineConfig({
@@ -10,6 +10,13 @@ export default defineConfig({
     workersDev: true,
     previewUrls: false,
     logpush: false,
+    // Linked-devices rooms: a SQLite-backed Durable Object class (the only backend on the Free
+    // plan). Declaring it here is the class migration: the first `cf deploy` creates the
+    // namespace. Removing it later needs `exports.durableObject({ state: "deleted" })`, and no
+    // rollback can cross that change: turn rooms off with `roomsEnabled` instead.
+    exports: {
+      LinkRoom: exports.durableObject({ storage: "sqlite" }),
+    },
     observability: {
       enabled: false,
       logs: { enabled: false, invocationLogs: false, persist: false },

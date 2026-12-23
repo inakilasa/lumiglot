@@ -275,6 +275,9 @@ importers:
 
   apps/relay:
     dependencies:
+      '@lumiglot/link-relay':
+        specifier: workspace:*
+        version: link:../../packages/link-relay
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -282,6 +285,12 @@ importers:
       '@cloudflare/vite-plugin':
         specifier: 2.0.3
         version: 2.0.3(vite@8.4.3(@types/node@26.6.12)(terser@5.51.4))(workerd@1.20261208.1)
+      '@cloudflare/workers-types':
+        specifier: 5.20261208.1
+        version: 5.20261208.1
+      '@lumiglot/link':
+        specifier: workspace:*
+        version: link:../../packages/link
       cf:
         specifier: 1.1.0
         version: 1.1.0
@@ -303,6 +312,15 @@ importers:
       zod:
         specifier: 4.6.7
         version: 4.6.7
+
+  packages/link-relay:
+    dependencies:
+      '@lumiglot/link':
+        specifier: workspace:*
+        version: link:../link
+      '@lumiglot/providers':
+        specifier: workspace:*
+        version: link:../providers
 
   packages/llm: {}
 

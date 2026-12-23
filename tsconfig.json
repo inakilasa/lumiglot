@@ -1,6 +1,12 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": { "types": ["node"] },
-  "include": ["packages/*/src", "apps/*/src", "tests", "*.config.ts", "apps/relay/*.config.ts"],
-  "exclude": ["tests/fixtures", "apps/pwa"]
+  "include": ["packages/*/src", "apps/*/src", "tests", "*.config.ts"],
+  "exclude": [
+    "tests/fixtures",
+    "apps/pwa",
+    "apps/relay/src/index.ts",
+    "apps/relay/src/worker-types.d.ts",
+    "apps/relay/src/rooms/object.ts"
+  ]
 }

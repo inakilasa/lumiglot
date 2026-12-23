@@ -55,6 +55,17 @@ module.exports = {
       to: { path: "^packages/link/src/testing/" },
     },
     {
+      name: "link-relay-imports-only-link",
+      comment:
+        "packages/link-relay is the relay-room adapter for @lumiglot/link: it may use link and the relay URL from providers, nothing else internal, never an app.",
+      severity: "error",
+      from: { path: "^packages/link-relay/" },
+      to: {
+        path: "^(packages|apps)/",
+        pathNot: "^packages/(link-relay|link|providers)/",
+      },
+    },
+    {
       name: "no-circular",
       comment: "Circular dependencies make modules impossible to reason about in isolation.",
       severity: "error",
@@ -64,15 +75,15 @@ module.exports = {
     {
       name: "not-to-unresolvable",
       comment:
-        "Every import must resolve (missing workspace dependency or typo). Vite virtual modules are exempt.",
+        "Every import must resolve (missing workspace dependency or typo). Vite virtual modules and Workers runtime modules (cloudflare:workers) are exempt.",
       severity: "error",
       from: {},
-      to: { couldNotResolve: true, pathNot: "^virtual:" },
+      to: { couldNotResolve: true, pathNot: "^(virtual|cloudflare):" },
     },
   ],
   options: {
     doNotFollow: { path: "node_modules" },
-    exclude: { path: "(^|/)(node_modules|dist|\\.output|\\.wxt)/" },
+    exclude: { path: "(^|/)(node_modules|dist|\\.output|\\.wxt|\\.cloudflare)/" },
     tsPreCompilationDeps: true,
     enhancedResolveOptions: {
       exportsFields: ["exports"],
