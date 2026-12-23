@@ -23,6 +23,10 @@ export interface AdapterSession {
   videoRect(): DOMRectReadOnly | null;
   /** Subtitle source: the cues known so far. */
   cues(): readonly Cue[];
+  /** Language of `cues()` as a tag ("en"); "en" when the adapter cannot tell. */
+  language(): string;
+  /** Optional second track in the learner's language, timed like `cues()`. Absent = none. */
+  nativeCues?(): readonly Cue[];
   title(): string | null;
   pause(): void;
   play(): void;

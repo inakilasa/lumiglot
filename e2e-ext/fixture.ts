@@ -8,7 +8,10 @@ import {
   type Worker,
 } from "@playwright/test";
 
-const EXTENSION = resolve("apps/extension/.output-e2e/chrome-mv3");
+const EXTENSIONS = {
+  open: resolve("apps/extension/.output-e2e/chrome-mv3"),
+  closed: resolve("apps/extension/.output-e2e-closed/chrome-mv3"),
+};
 export const PAGE = "http://127.0.0.1:4180/index.html";
 
 export interface Box {
@@ -19,6 +22,8 @@ export interface Box {
 }
 
 interface Fixtures {
+  /** Which test build to load: the one with an open shadow root (default) or the real, closed one. */
+  root: "open" | "closed";
   context: BrowserContext;
   worker: Worker;
   extensionId: string;
@@ -26,7 +31,9 @@ interface Fixtures {
 
 export const test = base.extend<Fixtures>({
   // biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature
-  context: async ({}, use) => {
+  root: ["open", { option: true }],
+  context: async ({ root }, use) => {
+    const EXTENSION = EXTENSIONS[root];
     const context = await chromium.launchPersistentContext("", {
       channel: "chromium",
       viewport: { width: 1280, height: 720 },

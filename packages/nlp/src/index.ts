@@ -1,5 +1,6 @@
 // Public API of @lumiglot/nlp. Export only from this file.
 
+export { type DictionaryResult, lookupSelection } from "./dictionary/entries";
 export {
   type Dictionary,
   type DictionarySense,

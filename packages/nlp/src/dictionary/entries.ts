@@ -1,5 +1,5 @@
-import type { Dictionary, DictionarySense, LanguagePack } from "@lumiglot/nlp";
-import { lookupDictionary } from "@lumiglot/nlp";
+import type { LanguagePack } from "../pack";
+import { type Dictionary, type DictionarySense, lookupDictionary } from "./format";
 
 /** One dictionary result for the word panel: the term shown and its senses. */
 export interface DictionaryResult {

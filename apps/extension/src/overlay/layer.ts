@@ -31,6 +31,8 @@ export interface Layer {
   root: ShadowRoot;
   /** Put the host back in the page and in the top layer if the page removed it or full screen buried it. */
   ensureOnTop(): void;
+  /** Something that cannot hold the box (a bare <video>) is full screen right now. */
+  bareFullscreen(): boolean;
   remove(): void;
 }
 
@@ -57,6 +59,10 @@ const CANNOT_HOLD_CHILDREN = new Set([
   "EMBED",
 ]);
 
+/** True for elements that cannot hold the box (a bare <video>): the box has no place in their full screen. */
+export const cannotHoldChildren = (element: Element | null): boolean =>
+  element !== null && CANNOT_HOLD_CHILDREN.has(element.tagName);
+
 function parentFor(doc: Document): Element {
   const full = doc.fullscreenElement;
   return full && !CANNOT_HOLD_CHILDREN.has(full.tagName) ? full : doc.documentElement;
@@ -66,8 +72,9 @@ export function createLayer(doc: Document): Layer {
   const host = doc.createElement("lumiglot-overlay");
   host.setAttribute("popover", "manual");
   host.setAttribute("style", HOST_STYLE);
-  // Open on purpose: the page can only read subtitle text it already has, and tests can see inside.
-  const root = host.attachShadow({ mode: "open" });
+  // Closed in real builds: the page cannot reach into the box or the word panel (the saved word, the
+  // dictionary entry on screen). The test builds open it so the tests can look inside.
+  const root = host.attachShadow({ mode: __OPEN_SHADOW__ ? "open" : "closed" });
   let inTopLayer = false;
 
   const ensureOnTop = () => {
@@ -92,6 +99,9 @@ export function createLayer(doc: Document): Layer {
     host,
     root,
     ensureOnTop,
+    bareFullscreen() {
+      return cannotHoldChildren(doc.fullscreenElement);
+    },
     remove() {
       doc.removeEventListener("fullscreenchange", onFullscreenChange);
       host.remove();

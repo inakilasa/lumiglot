@@ -31,6 +31,12 @@ export const BOX_CSS = `
 .box:hover, .box:focus-within, .box[data-adjusting="true"] { outline-color: rgba(255, 255, 255, 0.85); }
 .box:focus-visible { outline: 3px solid #4da3ff; }
 .line { margin: 0; }
+.line.native { font-size: 0.85em; font-weight: 500; color: #ffe9a8; margin-top: 0.15em; }
+.line.gloss { font-size: 0.75em; font-weight: 500; color: #bfe3ff; margin-top: 0.15em; }
+.notice { margin: 0.2em 0 0; font-size: 0.7em; font-weight: 500; color: #eee; }
+.w { cursor: pointer; border-radius: 0.15em; }
+.w:hover { background: rgba(255, 255, 255, 0.28); }
+.w:focus-visible { outline: 2px solid #4da3ff; outline-offset: 1px; }
 .tools { position: absolute; top: -2.2em; right: 0; display: none; gap: 4px; }
 .box:hover .tools, .box:focus-within .tools, .box[data-adjusting="true"] .tools { display: flex; }
 button {
@@ -51,4 +57,32 @@ button:focus-visible { outline: 3px solid #4da3ff; }
 .edge[data-side="left"] { left: -8px; }
 .edge[data-side="right"] { right: -8px; }
 .box:hover .edge, .box:focus-within .edge, .box[data-adjusting="true"] .edge { display: block; }
+`;
+
+export const PANEL_CSS = `
+.panel {
+  position: absolute;
+  pointer-events: auto;
+  box-sizing: border-box;
+  max-height: 60%; overscroll-behavior: contain;
+  overflow: auto;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(18, 18, 22, 0.96);
+  color: #f4f4f4;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  font: 400 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  text-align: left;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.panel[hidden] { display: none; }
+.panel-title { margin: 0 0 6px; font-size: 18px; font-weight: 700; }
+.panel h3 { margin: 8px 0 2px; font-size: 14px; }
+.panel ul { margin: 0; padding-left: 18px; }
+.panel .pos { opacity: 0.7; font-style: italic; }
+.panel .hint { margin: 4px 0; opacity: 0.8; }
+.panel-actions { display: flex; gap: 8px; margin-top: 10px; }
+.panel-actions button:disabled { opacity: 0.7; cursor: default; }
+.panel .attribution { margin: 8px 0 0; font-size: 11px; opacity: 0.6; }
 `;

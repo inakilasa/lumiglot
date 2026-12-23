@@ -1,19 +1,52 @@
 // Everything the extension remembers, in the extension's own storage. Validated on every read:
 // storage is a boundary like any other.
+import type { Profile } from "@lumiglot/core";
+import { SUBTITLE_MODES } from "@lumiglot/nlp";
 import { browser } from "wxt/browser";
 import { isValidPlacement } from "../overlay/placement";
+import { createSerial } from "./serial";
 import { z } from "./zod";
 
 const placementSchema = z
   .object({ left: z.number(), bottom: z.number(), width: z.number() })
   .refine(isValidPlacement);
 
+// The same list as core's CEFR_LEVELS; core is not imported here so the injected script stays small
+// (core also holds the database code). The type check below keeps the two in step.
+const CEFR_LEVEL_LIST = [
+  "A1",
+  "A2",
+  "B1",
+  "B2",
+  "C1",
+  "C2",
+] as const satisfies readonly Profile["cefr"][];
+const _allLevels: Profile["cefr"] extends (typeof CEFR_LEVEL_LIST)[number] ? true : never = true;
+void _allLevels;
+
 export const settingsSchema = z.object({
   textScale: z.number().min(0.6).max(2.5).catch(1),
   backgroundOpacity: z.number().min(0).max(1).catch(0),
+  /** What sits under the original line: nothing, the line in your language, or only the hard words. */
+  mode: z.enum(SUBTITLE_MODES).catch("original"),
+  level: z.enum(CEFR_LEVEL_LIST).catch("B1"),
+  /** Language of the glosses and the second line. Only a language tag, never free text. */
+  nativeLang: z
+    .string()
+    .regex(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/)
+    .catch("es"),
+  /** Pause the film while a word is open and resume it on closing. */
+  pauseOnWord: z.boolean().catch(true),
 });
 export type Settings = z.infer<typeof settingsSchema>;
-export const DEFAULT_SETTINGS: Settings = { textScale: 1, backgroundOpacity: 0 };
+export const DEFAULT_SETTINGS: Settings = {
+  textScale: 1,
+  backgroundOpacity: 0,
+  mode: "original",
+  level: "B1",
+  nativeLang: "es",
+  pauseOnWord: true,
+};
 
 const siteSchema = z.object({
   enabled: z.boolean().catch(false),
@@ -22,7 +55,8 @@ const siteSchema = z.object({
 export type SiteState = z.infer<typeof siteSchema>;
 
 export const SETTINGS_KEY = "settings";
-export const siteKey = (origin: string) => `site:${origin}`;
+export const siteKeyPrefix = "site:";
+export const siteKey = (origin: string) => `${siteKeyPrefix}${origin}`;
 
 export async function readSettings(): Promise<Settings> {
   const stored = await browser.storage.local.get(SETTINGS_KEY);
@@ -31,6 +65,12 @@ export async function readSettings(): Promise<Settings> {
 
 export async function writeSettings(settings: Settings): Promise<void> {
   await browser.storage.local.set({ [SETTINGS_KEY]: settingsSchema.parse(settings) });
+}
+
+/** Change some settings and keep the rest (the popup and the options page both write). */
+const serial = createSerial();
+export function patchSettings(patch: Partial<Settings>): Promise<void> {
+  return serial(async () => writeSettings({ ...(await readSettings()), ...patch }));
 }
 
 export function parseSite(value: unknown): SiteState {
@@ -45,4 +85,17 @@ export async function readSite(origin: string): Promise<SiteState> {
 
 export async function writeSite(origin: string, state: SiteState): Promise<void> {
   await browser.storage.local.set({ [siteKey(origin)]: state });
+}
+
+/** Change part of a site's state and keep the rest. `onlyIfEnabled`: do nothing for a site that is off (a late save must not undo "off"). */
+export function patchSite(
+  origin: string,
+  patch: Partial<SiteState>,
+  onlyIfEnabled = false,
+): Promise<void> {
+  return serial(async () => {
+    const current = await readSite(origin);
+    if (onlyIfEnabled && !current.enabled) return;
+    await writeSite(origin, { ...current, ...patch });
+  });
 }

@@ -6,8 +6,8 @@ import type { AdapterSession, ServiceAdapter } from "./adapter";
 
 const MARKER = "data-lumiglot-test-page";
 
-function readCues(doc: Document): Cue[] {
-  const text = doc.getElementById("lumiglot-vtt")?.textContent?.slice(0, 200_000) ?? "";
+function readCues(doc: Document, id = "lumiglot-vtt"): Cue[] {
+  const text = doc.getElementById(id)?.textContent?.slice(0, 200_000) ?? "";
   try {
     return parseSubtitles(text).cues;
   } catch {
@@ -22,6 +22,7 @@ export const testPageAdapter: ServiceAdapter = {
     const video = doc.querySelector("video");
     if (!video) return null;
     const cues = readCues(doc);
+    const nativeCues = readCues(doc, "lumiglot-vtt-native");
     return {
       id: "test-page",
       capabilities: { pause: true, seek: true },
@@ -31,6 +32,9 @@ export const testPageAdapter: ServiceAdapter = {
       videoElement: () => video,
       videoRect: () => (video.isConnected ? video.getBoundingClientRect() : null),
       cues: () => cues,
+      language: () => doc.documentElement.lang || "en",
+      // No second track on the page: say so (undefined), do not offer an empty one.
+      ...(nativeCues.length > 0 ? { nativeCues: () => nativeCues } : {}),
       title: () => doc.title.slice(0, 200) || null,
       pause: () => video.pause(),
       play: () => void video.play().catch(() => undefined),

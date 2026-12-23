@@ -1,65 +1,86 @@
 // Screenshots in Spanish for the PR (SHOTS_DIR=<dir>); skipped in normal runs.
-import { box, expect, openFilm, overlayBox, test, turnOn, videoBox } from "./fixture";
+import type { Page } from "@playwright/test";
+import { expect, openFilm, overlayBox, test, turnOn, videoBox } from "./fixture";
 
 const dir = process.env.SHOTS_DIR;
 test.skip(!dir, "set SHOTS_DIR to take screenshots");
 
+const shot = (page: Page, name: string) => page.screenshot({ path: `${dir}/${name}.png` });
+const seek = (page: Page, seconds: number) =>
+  page.evaluate((at) => {
+    (document.querySelector("video") as HTMLVideoElement).currentTime = at;
+  }, seconds);
+
 test("screenshots", async ({ context, worker, extensionId }) => {
-  const shot = (page: import("@playwright/test").Page, name: string) =>
-    page.screenshot({ path: `${dir}/${name}.png` });
-
-  const page = await openFilm(context);
+  const page = await openFilm(context, "", 25);
   const popup = await turnOn(context, worker, extensionId, page);
-  await popup.setViewportSize({ width: 340, height: 330 });
-  await shot(popup, "08-popup-activado");
+  await popup.setViewportSize({ width: 340, height: 430 });
+  await popup.locator("#level").selectOption("A2");
+  await shot(popup, "01-popup");
   await page.bringToFront();
-  await expect(overlayBox(page)).toBeVisible();
-  await shot(page, "01-ventana");
-
   await page.mouse.move(0, 0);
-  await page.evaluate(() => {
-    const v = document.querySelector("video") as HTMLVideoElement;
-    v.currentTime = 25;
-  });
   await expect(overlayBox(page)).toContainText("She said");
-  await shot(page, "02-dos-lineas");
+  await shot(page, "02-modo-original");
 
-  const b = await box(page);
-  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
-  await shot(page, "03-con-asas-al-pasar-el-raton");
-  await page.mouse.down();
-  await page.mouse.move(b.x + b.width / 2 - 200, b.y + b.height / 2 - 170, { steps: 6 });
-  await page.mouse.up();
-  await page.mouse.move(0, 0);
-  await shot(page, "04-movido");
-  await overlayBox(page).hover();
-  await page.locator("lumiglot-overlay button").click();
+  await popup.locator("#mode").selectOption("native");
+  await expect(page.locator("lumiglot-overlay .line.native").first()).toBeVisible();
+  await shot(page, "03-modo-mi-idioma");
+
+  await popup.locator("#mode").selectOption("hardWords");
+  await expect(page.locator("lumiglot-overlay .line.gloss").first()).toBeVisible();
+  await shot(page, "04-modo-palabras-dificiles");
+
+  await popup.locator("#mode").selectOption("native");
+  await page.bringToFront();
+  await page.locator("lumiglot-overlay .w", { hasText: /^reluctant$/ }).click();
+  await expect(page.locator("lumiglot-overlay .panel")).toContainText("renuente");
+  await shot(page, "05-panel-palabra-ventana");
+  await page.locator("lumiglot-overlay .panel button", { hasText: "Guardar palabra" }).click();
+  await expect(page.locator("lumiglot-overlay .panel")).toContainText("Guardada");
+  await shot(page, "06-palabra-guardada");
+  await page.locator("lumiglot-overlay .panel button", { hasText: "Cerrar" }).click();
 
   await page.locator("#fullscreen").click();
   await expect
     .poll(() => page.evaluate(() => document.fullscreenElement?.id ?? null))
     .toBe("player");
+  await page.locator("lumiglot-overlay .w", { hasText: /^punctual$/ }).click();
+  await expect(page.locator("lumiglot-overlay .panel")).toContainText("puntual");
   await page.mouse.move(0, 0);
-  await page.waitForTimeout(400);
-  await shot(page, "05-pantalla-completa");
-  await page.evaluate(() => document.exitFullscreen());
+  await shot(page, "07-panel-pantalla-completa");
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => document.fullscreenElement && document.exitFullscreen());
 
-  for (const scene of ["bright", "dark"]) {
-    const other = await openFilm(context, `?scene=${scene}`);
-    await expect(overlayBox(other)).toBeVisible();
-    await expect.poll(async () => (await videoBox(other)).width).toBeGreaterThan(0);
-    await shot(other, scene === "bright" ? "06-imagen-clara" : "07-imagen-oscura");
-  }
+  // A bright picture, both lines and the word panel.
+  const bright = await openFilm(context, "?scene=bright", 25);
+  await expect(overlayBox(bright)).toBeVisible();
+  await expect.poll(async () => (await videoBox(bright)).width).toBeGreaterThan(0);
+  await bright.mouse.move(0, 0);
+  await shot(bright, "08-imagen-clara-mi-idioma");
+  await bright.locator("lumiglot-overlay .w", { hasText: /^late$/ }).click();
+  await shot(bright, "09-imagen-clara-panel");
 
-  await popup.bringToFront();
-  await popup.locator("#adjust").click();
+  // Notices: no second track, and a bare video that went full screen by itself.
+  const none = await openFilm(context, "?nonative", 25);
+  await expect(overlayBox(none)).toBeVisible();
+  await expect(none.locator("lumiglot-overlay .notice")).toBeVisible();
+  await none.mouse.move(0, 0);
+  await shot(none, "10-aviso-sin-subtitulos-en-tu-idioma");
   await page.bringToFront();
-  await page.evaluate(() => {
-    const v = document.querySelector("video") as HTMLVideoElement;
-    v.currentTime = 45;
-  });
-  await page.waitForTimeout(300);
-  await shot(page, "09-ajustar-sin-subtitulo");
-  await popup.bringToFront();
-  await shot(popup, "10-popup-ajustando");
+  await page.locator("#fullscreen-video").click();
+  await expect
+    .poll(() => page.evaluate(() => document.fullscreenElement?.tagName ?? null))
+    .toBe("VIDEO");
+  await page.evaluate(() => document.exitFullscreen());
+  await popup.reload();
+  await expect(popup.locator("#bare")).toBeVisible();
+  await shot(popup, "11-popup-aviso-pantalla-completa");
+
+  const options = await context.newPage();
+  await options.setViewportSize({ width: 700, height: 560 });
+  await options.goto(`chrome-extension://${extensionId}/options.html`);
+  await expect(options.locator("#saved-count")).toHaveText("Palabras guardadas: 1");
+  await shot(options, "12-opciones");
+  await options.locator("#delete").click();
+  await shot(options, "13-opciones-confirmar-borrado");
 });

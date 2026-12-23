@@ -221,6 +221,9 @@ importers:
       '@lumiglot/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@lumiglot/nlp':
+        specifier: workspace:*
+        version: link:../../packages/nlp
       '@lumiglot/subtitles':
         specifier: workspace:*
         version: link:../../packages/subtitles

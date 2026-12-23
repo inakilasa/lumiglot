@@ -14,5 +14,6 @@ test-results/
 .claude/settings.local.json
 .cloudflare/
 .output-e2e/
+.output-e2e-closed/
 .shots/
 .output-test/

@@ -1,18 +1,24 @@
+import { CEFR_LEVELS } from "@lumiglot/core";
+import { SUBTITLE_MODES } from "@lumiglot/nlp";
 import { browser } from "wxt/browser";
 import { translator } from "../../shared/i18n";
 import type { BackgroundMessage, PageMessage, PageStatus } from "../../shared/messages";
 import {
-  DEFAULT_SETTINGS,
+  patchSettings,
+  patchSite,
   readSettings,
   readSite,
-  writeSettings,
-  writeSite,
+  settingsSchema,
 } from "../../shared/settings";
-import { originPattern, siteOrigin } from "../../shared/sites";
+import { originPattern, pendingKey, siteOrigin } from "../../shared/sites";
 import { z } from "../../shared/zod";
 
 const t = translator();
-const statusSchema = z.object({ adapter: z.string().nullable(), adjusting: z.boolean() });
+const statusSchema = z.object({
+  adapter: z.string().nullable(),
+  adjusting: z.boolean(),
+  bareFullscreen: z.boolean(),
+});
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 async function targetTab(): Promise<{ id: number; url: string | undefined } | null> {
@@ -48,6 +54,7 @@ function showStatus(on: boolean, status: PageStatus | null) {
       ? t("popup.statusReady")
       : t("popup.statusNoPlayer");
   $("settings").hidden = !on;
+  $("bare").hidden = !(on && status?.bareFullscreen);
 }
 
 function labelPopup() {
@@ -55,19 +62,38 @@ function labelPopup() {
   $("size-label").textContent = t("popup.textSize");
   $("opacity-label").textContent = t("popup.opacity");
   $("denied").textContent = t("popup.denied");
+  $("mode-label").textContent = t("popup.mode");
+  $("level-label").textContent = t("popup.level");
+  $("bare").textContent = t("popup.bareFullscreen");
+  $("options").textContent = t("popup.options");
 }
 
 type Tab = { id: number; url: string | undefined };
 
 async function turnOn(tab: Tab, origin: string, toggle: HTMLInputElement) {
   const pattern = originPattern(origin);
+  // The browser's prompt can close this popup. Say what the user wants first: the background
+  // hears "permission added" and finishes the job even if nobody is here to do it.
+  // The write is started but not awaited: Firefox only accepts `permissions.request` in the same
+  // turn as the click, and an `await` before it would lose that.
+  const intention = browser.storage.local.set({
+    [pendingKey(origin)]: { tabId: tab.id, at: Date.now() },
+  });
   // Straight from the click: the browser asks the user for this one site only.
   const granted = await browser.permissions.request({ origins: [pattern] }).catch(() => false);
-  // The flag goes first: the injected script looks at it and adds nothing when it is off.
-  if (granted) await writeSite(origin, { ...(await readSite(origin)), enabled: true });
-  const done = granted && (await send({ type: "enable-site", origin, tabId: tab.id }));
+  await intention;
+  if (!granted) {
+    await browser.storage.local.remove(pendingKey(origin));
+    toggle.checked = false;
+    $("denied").hidden = false;
+    return;
+  }
+  // The popup survived the prompt: finish here too (the background's part is safe to repeat).
+  await patchSite(origin, { enabled: true });
+  const done = await send({ type: "enable-site", origin, tabId: tab.id });
+  await browser.storage.local.remove(pendingKey(origin));
   if (!done) {
-    await writeSite(origin, { ...(await readSite(origin)), enabled: false });
+    await patchSite(origin, { enabled: false });
     toggle.checked = false;
     $("denied").hidden = false;
     return;
@@ -76,7 +102,7 @@ async function turnOn(tab: Tab, origin: string, toggle: HTMLInputElement) {
 }
 
 async function turnOff(origin: string) {
-  await writeSite(origin, { ...(await readSite(origin)), enabled: false });
+  await patchSite(origin, { enabled: false });
   await send({ type: "disable-site", origin });
   await browser.permissions.remove({ origins: [originPattern(origin)] }).catch(() => false);
   showStatus(false, null);
@@ -86,6 +112,18 @@ function bindSettings(tab: Tab) {
   const size = $<HTMLInputElement>("size");
   const opacity = $<HTMLInputElement>("opacity");
   const adjust = $<HTMLButtonElement>("adjust");
+  const mode = $<HTMLSelectElement>("mode");
+  const level = $<HTMLSelectElement>("level");
+  for (const value of SUBTITLE_MODES) mode.add(new Option(t(`mode.${value}`), value));
+  for (const value of CEFR_LEVELS) level.add(new Option(value, value));
+  mode.addEventListener(
+    "change",
+    () => void patchSettings({ mode: settingsSchema.shape.mode.parse(mode.value) }),
+  );
+  level.addEventListener(
+    "change",
+    () => void patchSettings({ level: settingsSchema.shape.level.parse(level.value) }),
+  );
   let adjusting = false;
   const label = () => {
     adjust.textContent = adjusting ? t("popup.adjustDone") : t("popup.adjust");
@@ -94,15 +132,18 @@ function bindSettings(tab: Tab) {
   void readSettings().then((settings) => {
     size.value = String(settings.textScale);
     opacity.value = String(settings.backgroundOpacity);
+    mode.value = settings.mode;
+    level.value = settings.level;
   });
+  // Sliders write only their own settings: the mode and level are changed from the same page.
   const save = () =>
-    writeSettings({
-      ...DEFAULT_SETTINGS,
-      textScale: Number(size.value),
-      backgroundOpacity: Number(opacity.value),
-    });
+    patchSettings({ textScale: Number(size.value), backgroundOpacity: Number(opacity.value) });
   size.addEventListener("input", save);
   opacity.addEventListener("input", save);
+  $("options").addEventListener("click", (event) => {
+    event.preventDefault();
+    void browser.runtime.openOptionsPage();
+  });
   adjust.addEventListener("click", async () => {
     adjusting = !adjusting;
     label();

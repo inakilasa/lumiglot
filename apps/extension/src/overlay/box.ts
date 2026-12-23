@@ -1,5 +1,7 @@
 // The subtitle box: DOM and rendering only. Text goes in with textContent, never as HTML.
+import { segmentLine } from "@lumiglot/nlp";
 import { BOX_CSS } from "./box-styles";
+import type { BoxContent } from "./content";
 import type { Layer } from "./layer";
 import type { Rect } from "./placement";
 
@@ -11,12 +13,23 @@ export interface BoxLabels {
   resizeRight: string;
 }
 
+export interface ClickedWord {
+  text: string;
+  /** The line it is in, and its offset in that line. */
+  line: string;
+  index: number;
+  element: HTMLElement;
+}
+
 export interface BoxView {
   element: HTMLElement;
   leftEdge: HTMLElement;
   rightEdge: HTMLElement;
   resetButton: HTMLButtonElement;
-  setLines(lines: readonly string[], sampleWhenEmpty: boolean): void;
+  /** Shows the content; with no original line it shows the sample while adjusting. */
+  setContent(content: BoxContent, lang: string, sampleWhenEmpty: boolean): void;
+  /** The word under a node of the box (a click, a key), if it is one. */
+  wordAt(node: EventTarget | null): ClickedWord | null;
   setLook(look: { fontSizePx: number; backgroundOpacity: number }): void;
   setAdjusting(on: boolean): void;
   setDragging(on: boolean): void;
@@ -68,6 +81,44 @@ function buildDom(layer: Layer, labels: BoxLabels): Dom {
   return { element, text, leftEdge, rightEdge, resetButton };
 }
 
+function plainRow(doc: Document, className: string, content: string): HTMLElement {
+  const row = doc.createElement("p");
+  row.className = className;
+  row.textContent = content;
+  return row;
+}
+
+/** The original line, word by word (each word is a button that opens the word panel); everything else is plain text. */
+function originalRow(doc: Document, line: string, lang: string): HTMLElement {
+  const row = doc.createElement("p");
+  row.className = "line original";
+  for (const part of segmentLine(line, lang)) {
+    if (!part.isWord) {
+      row.append(doc.createTextNode(part.text));
+      continue;
+    }
+    const word = doc.createElement("span");
+    word.className = "w";
+    word.tabIndex = 0;
+    word.setAttribute("role", "button");
+    word.dataset.index = String(part.index);
+    word.textContent = part.text;
+    row.append(word);
+  }
+  return row;
+}
+
+function renderRows(doc: Document, content: BoxContent, lang: string): HTMLElement[] {
+  const rows = content.original.map((line) => originalRow(doc, line, lang));
+  for (const line of content.native) rows.push(plainRow(doc, "line native", line));
+  if (content.glosses.length > 0) {
+    const text = content.glosses.map((g) => `${g.surface} = ${g.gloss}`).join("  ·  ");
+    rows.push(plainRow(doc, "line gloss", text));
+  }
+  if (content.notice !== null) rows.push(plainRow(doc, "notice", content.notice));
+  return rows;
+}
+
 export function createBox(layer: Layer, labels: BoxLabels): BoxView {
   const doc = layer.host.ownerDocument;
   const { element, text, leftEdge, rightEdge, resetButton } = buildDom(layer, labels);
@@ -77,17 +128,22 @@ export function createBox(layer: Layer, labels: BoxLabels): BoxView {
     leftEdge,
     rightEdge,
     resetButton,
-    setLines(lines, sampleWhenEmpty) {
-      const shown = lines.length > 0 ? lines : sampleWhenEmpty ? [labels.sample] : [];
-      text.replaceChildren(
-        ...shown.map((line) => {
-          const row = doc.createElement("p");
-          row.className = "line";
-          row.textContent = line;
-          return row;
-        }),
-      );
-      element.dataset.empty = String(shown.length === 0 && !adjusting);
+    setContent(content, lang, sampleWhenEmpty) {
+      const rows = renderRows(doc, content, lang);
+      if (rows.length === 0 && sampleWhenEmpty) rows.push(plainRow(doc, "line", labels.sample));
+      text.replaceChildren(...rows);
+      element.dataset.empty = String(rows.length === 0 && !adjusting);
+    },
+    wordAt(node) {
+      const word = node instanceof Element ? node.closest<HTMLElement>(".w") : null;
+      const line = word?.parentElement;
+      if (!word || !line || !element.contains(word)) return null;
+      return {
+        text: word.textContent ?? "",
+        line: line.textContent ?? "",
+        index: Number(word.dataset.index),
+        element: word,
+      };
     },
     setLook({ fontSizePx, backgroundOpacity }) {
       element.style.setProperty("--font-size", `${fontSizePx}px`);

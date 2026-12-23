@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Lumiglot</title>
+    <meta name="manifest.open_in_tab" content="true" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <h1 id="title">Lumiglot</h1>
+      <section>
+        <h2 id="subtitles-title">Subtitles</h2>
+        <div class="field"><label id="mode-label" for="mode">Subtitles</label><select id="mode"></select></div>
+        <div class="field"><label id="level-label" for="level">My level</label><select id="level"></select></div>
+        <div class="field"><label id="native-label" for="native">My language</label><select id="native"></select></div>
+        <div class="row"><input id="pause" type="checkbox" /><label id="pause-label" for="pause">Pause while a word is open</label></div>
+      </section>
+      <section>
+        <h2 id="saved-title">Saved words</h2>
+        <p id="saved-count" role="status"></p>
+        <div class="actions">
+          <button id="export" type="button"></button>
+          <button id="delete" type="button"></button>
+        </div>
+        <p id="export-hint" class="muted"></p>
+        <div id="confirm" role="alertdialog" aria-labelledby="confirm-text" hidden>
+          <p id="confirm-text"></p>
+          <div class="actions">
+            <button id="confirm-yes" type="button"></button>
+            <button id="confirm-no" type="button"></button>
+          </div>
+        </div>
+        <p id="message" role="status"></p>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

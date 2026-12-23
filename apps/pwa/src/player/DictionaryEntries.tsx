@@ -1,6 +1,5 @@
-import type { LanguagePack } from "@lumiglot/nlp";
+import { type LanguagePack, lookupSelection } from "@lumiglot/nlp";
 import { useMemo } from "react";
-import { lookupSelection } from "../dictionary/entries";
 import { useDictionary } from "../dictionary/useDictionary";
 import type { Translate } from "../i18n/i18n";
 
