@@ -65,7 +65,7 @@ test("it can be moved with the mouse, stays in the window and is remembered afte
   expect(edge.x).toBeGreaterThanOrEqual(video.x - 1);
   expect(edge.y).toBeGreaterThanOrEqual(video.y - 1);
 
-  await page.reload();
+  await page.reload(); // straight away: the place is written on page hide, not only after a pause
   await page.evaluate(() => {
     const v = document.querySelector("video") as HTMLVideoElement;
     v.pause();

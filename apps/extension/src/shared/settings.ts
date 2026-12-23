@@ -1,7 +1,7 @@
 // Everything the extension remembers, in the extension's own storage. Validated on every read:
 // storage is a boundary like any other.
 import { browser } from "wxt/browser";
-import { isValidPlacement, type Placement } from "../overlay/placement";
+import { isValidPlacement } from "../overlay/placement";
 import { z } from "./zod";
 
 const placementSchema = z
@@ -19,7 +19,7 @@ const siteSchema = z.object({
   enabled: z.boolean().catch(false),
   placement: placementSchema.optional().catch(undefined),
 });
-export type SiteState = { enabled: boolean; placement?: Placement | undefined };
+export type SiteState = z.infer<typeof siteSchema>;
 
 export const SETTINGS_KEY = "settings";
 export const siteKey = (origin: string) => `site:${origin}`;

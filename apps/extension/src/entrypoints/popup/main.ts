@@ -9,8 +9,10 @@ import {
   writeSite,
 } from "../../shared/settings";
 import { originPattern, siteOrigin } from "../../shared/sites";
+import { z } from "../../shared/zod";
 
 const t = translator();
+const statusSchema = z.object({ adapter: z.string().nullable(), adjusting: z.boolean() });
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 async function targetTab(): Promise<{ id: number; url: string | undefined } | null> {
@@ -25,15 +27,18 @@ async function targetTab(): Promise<{ id: number; url: string | undefined } | nu
 
 async function askPage(tabId: number, message: PageMessage): Promise<PageStatus | null> {
   try {
-    return ((await browser.tabs.sendMessage(tabId, message)) as PageStatus | undefined) ?? null;
+    const reply = statusSchema.safeParse(await browser.tabs.sendMessage(tabId, message));
+    return reply.success ? reply.data : null;
   } catch {
     return null; // nothing injected there: the site is off
   }
 }
 
 async function send(message: BackgroundMessage): Promise<boolean> {
-  const answer = (await browser.runtime.sendMessage(message)) as { ok?: boolean } | undefined;
-  return answer?.ok === true;
+  const answer = z
+    .object({ ok: z.boolean() })
+    .safeParse(await browser.runtime.sendMessage(message));
+  return answer.success && answer.data.ok;
 }
 
 function showStatus(on: boolean, status: PageStatus | null) {
@@ -45,61 +50,51 @@ function showStatus(on: boolean, status: PageStatus | null) {
   $("settings").hidden = !on;
 }
 
-async function main() {
+function labelPopup() {
   $("toggle-label").textContent = t("popup.toggle");
   $("size-label").textContent = t("popup.textSize");
   $("opacity-label").textContent = t("popup.opacity");
   $("denied").textContent = t("popup.denied");
-  const tab = await targetTab();
-  const origin = siteOrigin(tab?.url);
-  if (!tab || !origin) {
-    $("no-site").textContent = t("popup.noSite");
-    $("no-site").hidden = false;
+}
+
+type Tab = { id: number; url: string | undefined };
+
+async function turnOn(tab: Tab, origin: string, toggle: HTMLInputElement) {
+  const pattern = originPattern(origin);
+  // Straight from the click: the browser asks the user for this one site only.
+  const granted = await browser.permissions.request({ origins: [pattern] }).catch(() => false);
+  // The flag goes first: the injected script looks at it and adds nothing when it is off.
+  if (granted) await writeSite(origin, { ...(await readSite(origin)), enabled: true });
+  const done = granted && (await send({ type: "enable-site", origin, tabId: tab.id }));
+  if (!done) {
+    await writeSite(origin, { ...(await readSite(origin)), enabled: false });
+    toggle.checked = false;
+    $("denied").hidden = false;
     return;
   }
-  $("controls").hidden = false;
-  $("site").textContent = `${t("popup.site")}: ${origin}`;
+  showStatus(true, await askPage(tab.id, { type: "status" }));
+}
 
-  const toggle = $<HTMLInputElement>("toggle");
+async function turnOff(origin: string) {
+  await writeSite(origin, { ...(await readSite(origin)), enabled: false });
+  await send({ type: "disable-site", origin });
+  await browser.permissions.remove({ origins: [originPattern(origin)] }).catch(() => false);
+  showStatus(false, null);
+}
+
+function bindSettings(tab: Tab) {
   const size = $<HTMLInputElement>("size");
   const opacity = $<HTMLInputElement>("opacity");
   const adjust = $<HTMLButtonElement>("adjust");
-  const settings = await readSettings();
-  size.value = String(settings.textScale);
-  opacity.value = String(settings.backgroundOpacity);
-  const site = await readSite(origin);
-  toggle.checked = site.enabled;
   let adjusting = false;
-  const setAdjustLabel = () => {
+  const label = () => {
     adjust.textContent = adjusting ? t("popup.adjustDone") : t("popup.adjust");
   };
-  setAdjustLabel();
-  showStatus(site.enabled, site.enabled ? await askPage(tab.id, { type: "status" }) : null);
-
-  toggle.addEventListener("change", async () => {
-    $("denied").hidden = true;
-    const pattern = originPattern(origin);
-    if (toggle.checked) {
-      // Straight from the click: the browser asks the user for this one site only.
-      const granted = await browser.permissions.request({ origins: [pattern] });
-      // The flag goes first: the injected script looks at it and adds nothing when it is off.
-      if (granted) await writeSite(origin, { ...(await readSite(origin)), enabled: true });
-      const done = granted && (await send({ type: "enable-site", origin, tabId: tab.id }));
-      if (!done) {
-        await writeSite(origin, { ...(await readSite(origin)), enabled: false });
-        toggle.checked = false;
-        $("denied").hidden = false;
-        return;
-      }
-      showStatus(true, await askPage(tab.id, { type: "status" }));
-    } else {
-      await writeSite(origin, { ...(await readSite(origin)), enabled: false });
-      await send({ type: "disable-site", origin });
-      await browser.permissions.remove({ origins: [pattern] }).catch(() => false);
-      showStatus(false, null);
-    }
+  label();
+  void readSettings().then((settings) => {
+    size.value = String(settings.textScale);
+    opacity.value = String(settings.backgroundOpacity);
   });
-
   const save = () =>
     writeSettings({
       ...DEFAULT_SETTINGS,
@@ -110,8 +105,30 @@ async function main() {
   opacity.addEventListener("input", save);
   adjust.addEventListener("click", async () => {
     adjusting = !adjusting;
-    setAdjustLabel();
+    label();
     await askPage(tab.id, { type: "adjust", on: adjusting });
+  });
+}
+
+async function main() {
+  labelPopup();
+  const tab = await targetTab();
+  const origin = siteOrigin(tab?.url);
+  if (!tab || !origin) {
+    $("no-site").textContent = t("popup.noSite");
+    $("no-site").hidden = false;
+    return;
+  }
+  $("controls").hidden = false;
+  $("site").textContent = `${t("popup.site")}: ${origin}`;
+  const toggle = $<HTMLInputElement>("toggle");
+  const site = await readSite(origin);
+  toggle.checked = site.enabled;
+  bindSettings(tab);
+  showStatus(site.enabled, site.enabled ? await askPage(tab.id, { type: "status" }) : null);
+  toggle.addEventListener("change", async () => {
+    $("denied").hidden = true;
+    await (toggle.checked ? turnOn(tab, origin, toggle) : turnOff(origin));
   });
 }
 

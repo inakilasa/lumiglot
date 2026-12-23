@@ -15,3 +15,4 @@ test-results/
 .cloudflare/
 .output-e2e/
 .shots/
+.output-test/

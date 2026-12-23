@@ -4,9 +4,13 @@ import { defineConfig } from "wxt";
 // permission prompt cannot be clicked by a test. The real builds ask per site, when the user turns it on.
 const e2e = process.env.LUMIGLOT_E2E === "1";
 
+// The test-page build also knows our local test page (adapter + localhost access). Real builds do not.
+const testBuild = e2e || process.env.LUMIGLOT_TEST_PAGE === "1";
+
 export default defineConfig({
   srcDir: "src",
-  outDir: e2e ? ".output-e2e" : ".output",
+  outDir: e2e ? ".output-e2e" : testBuild ? ".output-test" : ".output",
+  vite: () => ({ define: { __TEST_PAGE__: JSON.stringify(testBuild) } }),
   imports: false,
   manifest: {
     name: "Lumiglot",
@@ -18,7 +22,10 @@ export default defineConfig({
     permissions: ["activeTab", "scripting", "storage"],
     // Asked one site at a time, when the user turns it on there. Listed here because the browser only
     // lets an extension ask for what its manifest names.
-    optional_host_permissions: ["https://*/*", "http://localhost/*", "http://127.0.0.1/*"],
+    optional_host_permissions: [
+      "https://*/*",
+      ...(testBuild ? ["http://localhost/*", "http://127.0.0.1/*"] : []),
+    ],
     ...(e2e ? { host_permissions: ["http://127.0.0.1/*"] } : {}),
     content_security_policy: {
       extension_pages:

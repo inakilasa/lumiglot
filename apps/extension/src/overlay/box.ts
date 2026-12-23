@@ -35,18 +35,24 @@ function makeEdge(doc: Document, side: "left" | "right", label: string): HTMLEle
   return edge;
 }
 
-export function createBox(layer: Layer, labels: BoxLabels): BoxView {
+interface Dom {
+  element: HTMLElement;
+  text: HTMLElement;
+  leftEdge: HTMLElement;
+  rightEdge: HTMLElement;
+  resetButton: HTMLButtonElement;
+}
+
+function buildDom(layer: Layer, labels: BoxLabels): Dom {
   const doc = layer.host.ownerDocument;
   const style = doc.createElement("style");
   style.textContent = BOX_CSS;
-
   const element = doc.createElement("div");
   element.className = "box";
   element.tabIndex = 0;
   element.setAttribute("role", "group");
   element.setAttribute("aria-label", labels.label);
   element.dataset.empty = "true";
-
   const text = doc.createElement("div");
   text.className = "text";
   const tools = doc.createElement("div");
@@ -59,7 +65,12 @@ export function createBox(layer: Layer, labels: BoxLabels): BoxView {
   const rightEdge = makeEdge(doc, "right", labels.resizeRight);
   element.append(text, tools, leftEdge, rightEdge);
   layer.root.append(style, element);
+  return { element, text, leftEdge, rightEdge, resetButton };
+}
 
+export function createBox(layer: Layer, labels: BoxLabels): BoxView {
+  const doc = layer.host.ownerDocument;
+  const { element, text, leftEdge, rightEdge, resetButton } = buildDom(layer, labels);
   let adjusting = false;
   return {
     element,

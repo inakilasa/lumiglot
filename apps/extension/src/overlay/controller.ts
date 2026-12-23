@@ -2,19 +2,12 @@
 // remembers the place per site. No page text ever becomes HTML.
 import { activeCueIndex } from "@lumiglot/subtitles";
 import type { AdapterSession } from "../services/adapter";
-import { DEFAULT_SETTINGS, type Settings, type SiteState } from "../shared/settings";
-import { type BoxLabels, type BoxView, createBox } from "./box";
+import type { Settings, SiteState } from "../shared/settings";
+import { type BoxLabels, createBox } from "./box";
 import { bindBoxInput } from "./box-input";
-import { createLayer, type Layer } from "./layer";
-import {
-  boxRect,
-  boxWidthPx,
-  type Placement,
-  placementFromRect,
-  type Rect,
-  usualPlacement,
-  visibleBounds,
-} from "./placement";
+import { createLayer } from "./layer";
+import { createLayout } from "./layout";
+import { type Placement, placementFromRect } from "./placement";
 
 export interface ControllerDeps {
   doc: Document;
@@ -25,113 +18,85 @@ export interface ControllerDeps {
 }
 
 const TICK_MS = 100;
-const FONT_FRACTION_OF_VIDEO_HEIGHT = 0.045;
+const SAVE_DELAY_MS = 300;
+const NOTHING_SHOWN = "\u0000";
 
 export interface Controller {
+  readonly adapterId: string;
   update(settings: Settings, site: SiteState): void;
   setAdjusting(on: boolean): void;
   isAdjusting(): boolean;
   dispose(): void;
 }
 
-const toRect = (rect: DOMRectReadOnly): Rect => ({
-  left: rect.left,
-  top: rect.top,
-  width: rect.width,
-  height: rect.height,
-});
-
 export function createController(deps: ControllerDeps): Controller {
   const { doc, session } = deps;
-  const win = doc.defaultView as Window;
-  const layer: Layer = createLayer(doc);
-  const view: BoxView = createBox(layer, deps.labels);
-  let settings: Settings = DEFAULT_SETTINGS;
-  let stored: Placement | undefined;
-  let preview: Rect | undefined;
+  const win = doc.defaultView ?? window;
+  const layer = createLayer(doc);
+  const view = createBox(layer, deps.labels);
+  const layout = createLayout(win, session, layer, view);
   let adjusting = false;
-  let shownText = "\u0000";
-
-  const geometry = () => {
-    const raw = session.videoRect();
-    if (!raw) return null;
-    const video = toRect(raw);
-    const bounds = visibleBounds(video, { width: win.innerWidth, height: win.innerHeight });
-    return bounds ? { video, bounds } : null;
-  };
-
-  const currentBox = (video: Rect, bounds: Rect): Rect => {
-    const placement = stored ?? usualPlacement(video);
-    const height = view.setWidth(boxWidthPx(placement, video, bounds));
-    return boxRect(placement, video, height, bounds);
-  };
-
-  const layout = () => {
-    layer.ensureOnTop();
-    const area = geometry();
-    view.setHidden(area === null);
-    if (!area) return;
-    const { video, bounds } = area;
-    view.setLook({
-      fontSizePx: Math.max(14, video.height * FONT_FRACTION_OF_VIDEO_HEIGHT) * settings.textScale,
-      backgroundOpacity: settings.backgroundOpacity,
-    });
-    if (preview) {
-      view.setWidth(preview.width);
-      view.place(preview);
-      return;
-    }
-    const box = currentBox(video, bounds);
-    view.setWidth(box.width);
-    view.place(box);
-  };
+  let shownText = NOTHING_SHOWN;
+  let saveTimer: number | undefined;
 
   const showCue = () => {
     const time = session.timeMs();
     const cues = session.cues();
     const index = time === null ? -1 : activeCueIndex(cues, time);
     const text = index >= 0 ? (cues[index]?.text ?? "") : "";
-    const key = `${text}|${adjusting}`;
-    if (key === shownText) return;
-    shownText = key;
+    if (`${text}|${adjusting}` === shownText) return;
+    shownText = `${text}|${adjusting}`;
     view.setLines(text === "" ? [] : text.split("\n"), adjusting);
-    layout();
+    layout.run();
   };
+
+  // Keys repeat fast: keep the place here and write it once the user pauses.
+  let waiting: { placement: Placement | undefined } | undefined;
+  const flush = () => {
+    win.clearTimeout(saveTimer);
+    saveTimer = undefined;
+    if (waiting) deps.savePlacement(waiting.placement);
+    waiting = undefined;
+  };
+  const remember = (placement: Placement | undefined) => {
+    layout.stored = placement;
+    waiting = { placement };
+    win.clearTimeout(saveTimer);
+    saveTimer = win.setTimeout(flush, SAVE_DELAY_MS);
+  };
+  win.addEventListener("pagehide", flush);
 
   const input = bindBoxInput(view, {
     current() {
-      const area = geometry();
-      return area ? { box: currentBox(area.video, area.bounds), ...area } : null;
+      const area = layout.area();
+      return area ? { box: layout.currentBox(area), ...area } : null;
     },
     preview(rect) {
-      preview = rect;
-      layout();
+      layout.preview = rect;
+      layout.run();
     },
     commit(rect) {
-      preview = undefined;
-      const area = geometry();
-      if (!area) return;
-      stored = placementFromRect(rect, area.video);
-      deps.savePlacement(stored);
-      layout();
+      layout.preview = undefined;
+      const area = layout.area();
+      if (area) remember(placementFromRect(rect, area.video));
+      layout.run();
     },
     reset() {
-      preview = undefined;
-      stored = undefined;
-      deps.savePlacement(undefined);
-      layout();
+      layout.preview = undefined;
+      remember(undefined);
+      layout.run();
     },
   });
 
-  const relayout = () => layout();
+  const relayout = () => layout.run();
   const opts = { capture: true, passive: true } as const;
   win.addEventListener("scroll", relayout, opts);
   win.addEventListener("resize", relayout, opts);
   doc.addEventListener("fullscreenchange", relayout);
   const unsubscribe = session.onChange(() => {
-    shownText = "\u0000";
+    shownText = NOTHING_SHOWN;
     showCue();
-    layout();
+    layout.run();
   });
   const observer = new ResizeObserver(relayout);
   const videoElement = session.videoElement();
@@ -139,26 +104,30 @@ export function createController(deps: ControllerDeps): Controller {
   // Layout shifts nobody tells us about (a player that animates, an ad): look again a few times a second.
   const timer = win.setInterval(() => {
     showCue();
-    layout();
+    layout.run();
   }, TICK_MS);
 
   return {
-    update(nextSettings, site) {
-      settings = nextSettings;
-      stored = site.placement;
-      preview = undefined;
+    adapterId: session.id,
+    update(settings, site) {
+      layout.settings = settings;
+      // While a save is waiting the local place is newer than what storage says.
+      if (saveTimer === undefined) layout.stored = site.placement;
+      layout.preview = undefined;
       showCue();
-      layout();
+      layout.run();
     },
     setAdjusting(on) {
       adjusting = on;
       view.setAdjusting(on);
-      shownText = "\u0000";
+      shownText = NOTHING_SHOWN;
       showCue();
     },
     isAdjusting: () => adjusting,
     dispose() {
       win.clearInterval(timer);
+      win.removeEventListener("pagehide", flush);
+      flush();
       observer.disconnect();
       unsubscribe();
       input();

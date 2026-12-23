@@ -50,7 +50,10 @@ export default defineBackground(() => {
         : disable(message.data.origin);
     work.then(
       () => respond({ ok: true }),
-      () => respond({ ok: false }),
+      (error) => {
+        console.error("enable/disable failed", error);
+        respond({ ok: false });
+      },
     );
     return true; // answer later
   });

@@ -7,7 +7,7 @@ import type { AdapterSession, ServiceAdapter } from "./adapter";
 const MARKER = "data-lumiglot-test-page";
 
 function readCues(doc: Document): Cue[] {
-  const text = doc.getElementById("lumiglot-vtt")?.textContent ?? "";
+  const text = doc.getElementById("lumiglot-vtt")?.textContent?.slice(0, 200_000) ?? "";
   try {
     return parseSubtitles(text).cues;
   } catch {
