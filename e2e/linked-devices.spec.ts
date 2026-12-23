@@ -111,6 +111,20 @@ test("paste: refuses an altered link, links with the right one, asks before repl
   await expect(b.getByText(/already linked to other devices/)).toBeVisible();
   await b.getByRole("button", { name: "Cancel" }).click();
   await linked(b);
+
+  // Opening another group's link on a linked device while the app is open: the fragment is
+  // taken from the address bar, it warns, and Cancel keeps the old link. After a fresh load it
+  // waits for its own link to load first, so it warns too.
+  await b.goto(other); // same page, only the fragment changes: no reload
+  await expect(b.getByText(/already linked to other devices/)).toBeVisible();
+  expect(await b.evaluate(() => location.hash)).toBe("");
+  await b.getByRole("button", { name: "Cancel" }).click();
+  await expect(b.getByRole("heading", { name: "Link a device" })).toBeFocused();
+  await linked(b);
+  const fresh = await b.context().newPage();
+  await fresh.goto(other);
+  await expect(fresh.getByText(/already linked to other devices/)).toBeVisible();
+  await fresh.close();
 });
 
 test("camera denied: says what to do, paste still works", async ({ baseURL }) => {

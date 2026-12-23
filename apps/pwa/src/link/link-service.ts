@@ -6,6 +6,7 @@ import {
   newRoomSecret,
   parseRoomSecret,
   type RandomBytes,
+  randomId,
   type TransportPort,
 } from "@lumiglot/link";
 import type { RelayCloseReason } from "@lumiglot/link-relay";
@@ -54,6 +55,7 @@ export class LinkService {
   #listeners = new Set<() => void>();
   #snapshot: LinkSnapshot;
   #generation = 0;
+  #disposed = false;
 
   constructor(link: StoredLink, deps: LinkServiceDeps) {
     this.#link = link;
@@ -80,6 +82,7 @@ export class LinkService {
   }
 
   async start(): Promise<void> {
+    if (this.#disposed) return;
     const generation = ++this.#generation;
     const secret = parseRoomSecret(this.#link.secret);
     if (!secret) throw new RangeError("stored secret is invalid");
@@ -108,8 +111,15 @@ export class LinkService {
     this.#closeReason = null;
   }
 
-  /** Says goodbye to the room, then stops. The caller deletes the stored link. */
+  /** For good: a replaced or unlinked service never restarts (a late rename cannot revive it). */
+  dispose(): void {
+    this.#disposed = true;
+    this.stop();
+  }
+
+  /** Says goodbye to the room, then stops for good. The caller deletes the stored link. */
   async leave(): Promise<void> {
+    this.#disposed = true;
     await this.#device?.peer.unlink();
     this.stop();
   }
@@ -120,13 +130,26 @@ export class LinkService {
 
   /** Unlink everything: a new secret (new room). The other devices must be linked again. */
   async replaceSecret(): Promise<boolean> {
-    await this.leave();
-    const fresh = { ...this.#link, secret: newRoomSecret(this.#deps.random), devices: [] };
-    return this.#restartWith({ ...fresh, pairedAt: this.#deps.now() });
+    if (this.#disposed) return false;
+    const fresh: StoredLink = {
+      ...this.#link,
+      secret: newRoomSecret(this.#deps.random),
+      // A new device id too, so the relay cannot tie the new room to the old one.
+      deviceId: randomId(this.#deps.random),
+      pairedAt: this.#deps.now(),
+      devices: [],
+    };
+    // Saved first: if storage fails, nothing changed and the device stays in its room.
+    if (!saveLink(fresh, this.#deps.store)) return false;
+    await this.#device?.peer.unlink();
+    this.stop();
+    this.#link = fresh;
+    await this.start();
+    return true;
   }
 
   async #restartWith(link: StoredLink): Promise<boolean> {
-    if (!saveLink(link, this.#deps.store)) return false;
+    if (this.#disposed || !saveLink(link, this.#deps.store)) return false;
     this.stop();
     this.#link = link;
     await this.start();
@@ -148,7 +171,8 @@ export class LinkService {
   #tick(): void {
     const device = this.#device;
     if (!device) return;
-    if (!this.#deps.visibility?.hidden()) device.tick();
+    if (this.#deps.visibility?.hidden()) return; // suspended: nothing to tick or remember
+    device.tick();
     if (device.peer.state.transportUp) this.#closeReason = null;
     this.#remember(device);
     this.#refresh();

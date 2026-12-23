@@ -61,6 +61,16 @@ describe("room: forwarding", () => {
     expect(b.received).toEqual([frame(1)]);
   });
 
+  it("still drops in-flight frames of a socket it closed after a hibernation", async () => {
+    const room = new FakeRoom();
+    const a = await room.join();
+    const b = await room.join();
+    room.core.message(a, "x".repeat(MAX_FRAME_CHARS + 1));
+    room.hibernate();
+    room.core.message(a, frame(1));
+    expect(b.received).toEqual([]);
+  });
+
   it("skips sockets that are closing", async () => {
     const room = new FakeRoom();
     const a = await room.join();

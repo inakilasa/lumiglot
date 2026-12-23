@@ -1,6 +1,6 @@
 import { randomId, webRandom } from "@lumiglot/link";
 import { createRelayTransport } from "@lumiglot/link-relay";
-import { currentLinkService, setLinkService } from "./link-runtime";
+import { currentLinkService, linkReady, setLinkService } from "./link-runtime";
 import { LinkService, type LinkServiceDeps } from "./link-service";
 import {
   clearLink,
@@ -56,6 +56,7 @@ export async function bootLinkService(link: StoredLink): Promise<LinkService> {
  * pairing, so the relay cannot tie the new room to the old one.
  */
 export async function pairWith(secret: string): Promise<LinkService | null> {
+  await linkReady();
   const previous = currentLinkService();
   const label =
     previous?.snapshot().label ?? defaultDeviceLabel(navigator.userAgent, navigator.maxTouchPoints);
@@ -69,11 +70,19 @@ export async function pairWith(secret: string): Promise<LinkService | null> {
     devices: [],
   };
   if (!saveLink(link, browserStore())) return null;
-  return bootLinkService(link);
+  try {
+    return await bootLinkService(link);
+  } catch {
+    // Could not start (WebCrypto missing…): forget it rather than keep a link that never works.
+    setLinkService(null);
+    clearLink(browserStore());
+    return null;
+  }
 }
 
 /** Unlink this device: goodbye to the room, the secret is deleted. */
 export async function unlinkThisDevice(): Promise<void> {
+  await linkReady();
   const service = currentLinkService();
   clearLink(browserStore());
   await service?.leave();

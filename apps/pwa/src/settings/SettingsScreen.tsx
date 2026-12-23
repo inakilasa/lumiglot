@@ -70,7 +70,8 @@ export function SettingsScreen({ t, onOpenDevices }: { t: Translate; onOpenDevic
       <p className="hint">{t("settings.devicesHelp")}</p>
       <div className="actions">
         <button type="button" onClick={onOpenDevices}>
-          {t("settings.devices")} →
+          {t("settings.devices")}
+          <span aria-hidden="true"> →</span>
         </button>
       </div>
 

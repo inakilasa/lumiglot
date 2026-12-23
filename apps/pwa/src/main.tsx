@@ -3,11 +3,11 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { startLinkIfPaired } from "./link/link-runtime";
-import { takePairFragment } from "./link/pair-fragment";
+import { watchPairFragments } from "./link/pair-fragment";
 import "./styles.css";
 
 // Before anything renders: a pairing secret in the address must leave the address bar at once.
-takePairFragment(location, history);
+watchPairFragments(window);
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Missing #root element");

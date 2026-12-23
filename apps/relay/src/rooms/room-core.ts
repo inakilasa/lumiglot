@@ -48,11 +48,14 @@ const Attachment = z.strictObject({
   seen: z.number().finite(),
   frames: Bucket,
   chars: Bucket,
+  /** Set when the room closed this socket, so a frame still in flight after a wake is dropped. */
+  closed: z.literal(true).optional(),
 });
 type Attachment = z.infer<typeof Attachment>;
 
 interface SocketState {
   id: string;
+  closed?: true;
   seen: number;
   frames: TokenBucket;
   chars: TokenBucket;
@@ -61,12 +64,6 @@ interface SocketState {
 export class RoomCore<S extends RoomSocket> {
   readonly #host: RoomHost<S>;
   readonly #state = new WeakMap<S, SocketState>();
-  /**
-   * Sockets this room closed (too fast, too big…): their frames still in flight are dropped.
-   * A socket the *client* closes is not here: its last frames (a goodbye) arrive before its
-   * close and are forwarded. Memory only: a closed socket does not survive a hibernation.
-   */
-  readonly #closedByRoom = new WeakSet<S>();
   /** Join attempts in the last minute (memory only: an empty room has no one to slow down). */
   #joins: number[] = [];
 
@@ -96,7 +93,7 @@ export class RoomCore<S extends RoomSocket> {
   message(socket: S, data: string | ArrayBuffer): void {
     // A sender this room closed may still have frames in flight: drop them. A sender that is
     // closing by itself is not dropped: its goodbye comes right before its close.
-    if (this.#closedByRoom.has(socket) || data === KEEPALIVE_PING) return;
+    if (data === KEEPALIVE_PING || this.#stateOf(socket, this.#host.now()).closed) return;
     if (typeof data !== "string") {
       this.#close(socket, "badRequest");
       return;
@@ -170,7 +167,12 @@ export class RoomCore<S extends RoomSocket> {
     if (!state) {
       const saved = Attachment.safeParse(socket.deserializeAttachment());
       state = saved.success
-        ? { id: saved.data.id, seen: saved.data.seen, ...this.#buckets(now, saved.data) }
+        ? {
+            id: saved.data.id,
+            seen: saved.data.seen,
+            ...(saved.data.closed ? { closed: true as const } : {}),
+            ...this.#buckets(now, saved.data),
+          }
         : { id: this.#host.newId(), seen: 0, ...this.#buckets(now) };
       this.#state.set(socket, state);
     }
@@ -183,12 +185,24 @@ export class RoomCore<S extends RoomSocket> {
       seen: state.seen,
       frames: state.frames.state(),
       chars: state.chars.state(),
+      ...(state.closed ? { closed: true as const } : {}),
     };
     socket.serializeAttachment(attachment);
   }
 
+  /**
+   * Marks the socket closed by the room (kept across a hibernation): frames it still has in
+   * flight are dropped. A socket the *client* closes is not marked: its last frame (a goodbye)
+   * arrives right before its close and is forwarded.
+   */
   #close(socket: S, reason: RoomCloseReason): void {
-    this.#closedByRoom.add(socket);
+    const state = this.#stateOf(socket, this.#host.now());
+    state.closed = true;
+    try {
+      this.#save(socket, state);
+    } catch {
+      // Attachment not writable any more: the in-memory mark still holds until a wake.
+    }
     try {
       socket.close(CLOSE[reason], reason);
     } catch {

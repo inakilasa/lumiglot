@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { MessageKey, Translate } from "../i18n/i18n";
 import { buildPairLink } from "./pair-link";
 import { QrCode } from "./QrCode";
@@ -20,6 +20,8 @@ export function QrPanel({
   const [link, setLink] = useState<string | null>(null);
   const [copied, setCopied] = useState<MessageKey | null>(null);
   const id = useId();
+  const title = useRef<HTMLHeadingElement>(null);
+  useEffect(() => title.current?.focus(), []);
   useEffect(() => {
     let live = true;
     void buildPairLink(appUrl(), secret).then((built) => live && setLink(built));
@@ -40,7 +42,9 @@ export function QrPanel({
 
   return (
     <section className="link-panel" aria-labelledby={`${id}-title`}>
-      <h3 id={`${id}-title`}>{t("link.qr.title")}</h3>
+      <h3 id={`${id}-title`} ref={title} tabIndex={-1}>
+        {t("link.qr.title")}
+      </h3>
       <p className="hint">{t("link.qr.help")}</p>
       {link ? <QrCode text={link} label={t("link.qr.alt")} /> : <p>{t("link.loading")}</p>}
       <p className="hint">{t("link.qr.keyWarning")}</p>

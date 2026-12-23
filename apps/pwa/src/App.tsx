@@ -1,9 +1,9 @@
 import type { StoredTrack } from "@lumiglot/core";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useProfile } from "./data/profile";
 import { useI18n } from "./i18n/useI18n";
 import { LanguageSwitcher } from "./LanguageSwitcher";
-import { hasPendingPairFragment } from "./link/pair-fragment";
+import { hasPendingPairFragment, subscribePairFragment } from "./link/pair-fragment";
 import { PlacementScreen } from "./placement/PlacementScreen";
 import { PlayerScreen } from "./player/PlayerScreen";
 import { useClock } from "./player/useClock";
@@ -25,6 +25,7 @@ export function App() {
   const [screen, setScreen] = useState<Screen>(firstScreen);
   const [track, setTrack] = useState<StoredTrack | null>(null);
   const clock = useClock(track?.id ?? null);
+  useEffect(() => subscribePairFragment(() => setScreen("devices")), []);
   const { profile, update } = useProfile(locale);
   const screens: Screen[] = track
     ? ["home", "watch", "player", "saved", "review", "placement", "settings"]

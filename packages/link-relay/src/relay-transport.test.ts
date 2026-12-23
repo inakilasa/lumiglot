@@ -199,6 +199,19 @@ describe("relay transport: one connection", () => {
     expect(t.events).toEqual(["open"]);
   });
 
+  it("closes at once when nothing was sent just before (rename, hidden page)", () => {
+    const pending: Array<() => void> = [];
+    const t = setup({ later: (_ms, fn) => pending.push(fn) });
+    const connection = t.transport.connect(ROOM, t.handlers);
+    const socket = t.sockets[0] as FakeSocket;
+    socket.open();
+    connection.send("anchor");
+    t.tick(1_000);
+    connection.close();
+    expect(pending).toEqual([]);
+    expect(socket.closedWith).toBe(1000);
+  });
+
   it("fails a bad room id without touching the network", async () => {
     const t = setup();
     t.transport.connect("not-a-room", t.handlers);

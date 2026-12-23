@@ -1,15 +1,15 @@
 # PROGRESS (agent handoff — keep under 40 lines, overwrite, don't append forever)
 
 ## Current
-- Milestone: M7c in progress. T1, T2 merged; M7c-T3 (relay rooms) PR open, NOT deployed (orchestrator deploys after merge: steps in the PR).
-- Next task: M7c-T4 (pairing). Maintainer test on the iPhone 13 (T10 model offer) still pending, before M8.
-- Branch: m7c/t3-relay-rooms
+- Milestone: M7c in progress. T1–T3 merged, relay with rooms deployed. M7c-T4 (pairing) PR open; its relay change (goodbye forwarding) needs a deploy after merge.
+- Next task: M7c-T4b (short code pairing) or M7c-T5 (screen and remote; does not need T4b). Maintainer test on the iPhone 13 (T10 model offer) still pending, before M8.
+- Branch: m7c/t4-pairing
 
 ## Last session (max 5 bullets)
-- apps/relay: `/link/v1/rooms/<22-char id>` → SQLite Durable Object `LinkRoom` (hibernation API, declared in `cloudflare.config.ts` `exports`, reached via `ctx.exports`); forwards opaque text frames to the other sockets only; stores nothing but the alarm; Origin check; limits + close codes 4400/4408/4409/4413/4429; dead sockets closed after 100 s without keep-alive; `roomsEnabled` kill switch. Subtitle routes unchanged.
-- New `packages/link-relay`: `createRelayTransport` (TransportPort over WebSocket, keep-alive `ping` answered by the runtime, no own reconnection) + `/protocol` wire contract bundled by the Worker. Not started by the app yet.
-- Tests: fake-socket room tests (forwarding, isolation, limits, flood, slow receiver, idle/dead, hibernation wake) and `room.workerd.test.ts` on real local workerd via the Vite plugin (no install scripts needed), incl. three `LinkDevice`s linking, a pause command and a 3,000-cue track through a room. A real hibernation and the real edge are only testable after deploy.
-- Reviews: code-reviewer + security-auditor, fixes applied (dead sockets, buckets across hibernation, IPv6 /64, path in relay URL).
+- PWA `src/link/`: Settings → "Linked devices" (lazy screen): Show QR (uqr, SVG) / Scan a QR (camera only after a tap; BarcodeDetector or lazy jsQR) / Paste a link; link `#link=1&k=<secret>&c=<check>` taken from the address bar before render and on hashchange; confirm tap; Safari-tab note on iOS; device list, rename, unlink, unlink all.
+- `link-store.ts` (localStorage + zod), `link-service.ts` (owns LinkDevice: connects only when paired, suspends while hidden, remembers devices, dispose/rename/replaceSecret), `link-runtime.ts` (main bundle: boots only paired devices, `linkReady()`), `link-boot.ts` (pairWith/unlink). CSP: `wss://` relay host.
+- Relay: frames of a socket the room closed are dropped (flag in attachment), a client's goodbye before its own close is forwarded; adapter lingers 300 ms after a recent frame. Short code split into T4b (ROADMAP).
+- Tests: unit (pair link, storage, flow, service with in-memory rooms, runtime races), workerd goodbye test, e2e with 2–3 contexts through local workerd relay (QR link, paste, altered link, replace warning, hashchange, camera denied, real scan via fake camera + jsQR). Manual: two contexts through the production relay linked in ~1 s.
 
 ## Blockers (needs human)
 
@@ -33,8 +33,8 @@
 - Before v1.0: re-read the Wikimedia Terms of Use attribution wording for the dictionary data (ADR-0005). At the end of development: rotate the TMDB token and OpenSubtitles API key (pasted in chat).
 
 ## Notes for next session (max 5 bullets)
-- T4/T5: use `createRelayTransport({ relayUrl: DEFAULT_RELAY_URL, onClosed })`; show `full` ("4 devices already") from `onClosed`. Add `wss://<relay host>` explicitly to `connect-src` in apps/pwa/csp.ts (CSP3 lets https sources match wss, older Safari may not). X25519 browser versions NOT confirmed (feature-detect).
-- Apps must fall back to their own sync whenever `filmTime()` is null or the link is not `linked`; call `observe()` right after applying a command. Every linked device must keep sending a real frame every few minutes (relay idle close at 10 min; ADR-0009 addendum).
-- T5 follow-up: `CueServer` sends a whole track in one loop; pace chunks (adapter drops beyond 6 MiB buffered).
+- T5: get the device with `currentLinkService()?.device` (null until paired/connected; subscribe with `subscribeLinkService` + `service.subscribe`). Roles in `hello` are `[]` today; T5 sets them. Apps must fall back to their own sync whenever `filmTime()` is null or the link is not `linked`; call `observe()` right after applying a command; keep a real frame every few minutes (relay idle close at 10 min).
+- Two tabs of the app on the same device both connect with the same device id (sessions replace each other): T5 should run the link in one tab only (Web Locks `navigator.locks`).
+- T5 follow-up: `CueServer` sends a whole track in one loop; pace chunks (adapter drops beyond 6 MiB buffered). The fake-camera e2e needs Playwright's `channel: "chromium"` (the headless shell has no fake camera).
 - Known limits: ADR-0006 (blind locks ~1 in 8 wrong), ADR-0003 addendum. `asr-runtime.ts` and `packages/link/src/device.ts` are near 300 lines: split before changing them.
 - Follow-ups: gloss in Saved list / Anki; `englishPack` for any language; version the ASR SW cache with ORT; lemmatizer "changed" → "chang"; CI check for fake ASR in `dist`.

@@ -18,6 +18,8 @@ interface Props {
 export function ScanPanel({ error, t, onText, onCameraFailed, onCancel }: Props) {
   const video = useRef<HTMLVideoElement>(null);
   const [started, setStarted] = useState(false);
+  const title = useRef<HTMLHeadingElement>(null);
+  useEffect(() => title.current?.focus(), []);
   const handlers = useRef({ onText, onCameraFailed });
   handlers.current = { onText, onCameraFailed };
 
@@ -58,7 +60,9 @@ export function ScanPanel({ error, t, onText, onCameraFailed, onCancel }: Props)
 
   return (
     <section className="link-panel" aria-labelledby="link-scan-title">
-      <h3 id="link-scan-title">{t("link.scan.title")}</h3>
+      <h3 id="link-scan-title" ref={title} tabIndex={-1}>
+        {t("link.scan.title")}
+      </h3>
       <video
         ref={video}
         className="link-video"

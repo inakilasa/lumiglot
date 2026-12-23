@@ -1,6 +1,12 @@
 import { newRoomSecret } from "@lumiglot/link";
 import { describe, expect, it } from "vitest";
-import { consumePairFragment, hasPendingPairFragment, takePairFragment } from "./pair-fragment";
+import {
+  consumePairFragment,
+  hasPendingPairFragment,
+  subscribePairFragment,
+  takePairFragment,
+  watchPairFragments,
+} from "./pair-fragment";
 import { buildPairLink, parsePairText } from "./pair-link";
 
 const SECRET = newRoomSecret(() => new Uint8Array(32).fill(7));
@@ -88,5 +94,27 @@ describe("pair fragment at start-up", () => {
     const history = { state: null, replaceState: () => expect.fail("must not rewrite") };
     expect(takePairFragment({ hash: "#top", pathname: "/", search: "" }, history)).toBe(false);
     expect(consumePairFragment()).toBeNull();
+  });
+
+  it("also takes a link that arrives while the app is open (hashchange)", () => {
+    const location = { hash: "", pathname: "/", search: "" };
+    const urls: string[] = [];
+    let onHash: () => void = () => undefined;
+    const heard: number[] = [];
+    const stop = subscribePairFragment(() => heard.push(1));
+    watchPairFragments({
+      location,
+      history: { state: null, replaceState: (_s, _u, url) => urls.push(url) },
+      addEventListener: (_type, listener) => {
+        onHash = listener;
+      },
+    });
+    expect(urls).toEqual([]);
+    location.hash = `#link=1&k=${SECRET}&c=x`;
+    onHash();
+    expect(urls).toEqual(["/"]);
+    expect(heard).toEqual([1]);
+    expect(consumePairFragment()).toContain(SECRET);
+    stop();
   });
 });

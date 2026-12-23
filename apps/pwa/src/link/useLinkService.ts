@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 import { currentLinkService, subscribeLinkService } from "./link-runtime";
 import type { LinkService, LinkSnapshot } from "./link-service";
 
@@ -10,8 +10,10 @@ const noSubscribe = () => () => undefined;
 const noSnapshot = () => null;
 
 export function useLinkSnapshot(service: LinkService | null): LinkSnapshot | null {
-  return useSyncExternalStore(
-    service ? (listener) => service.subscribe(listener) : noSubscribe,
-    service ? () => service.snapshot() : noSnapshot,
+  const subscribe = useCallback(
+    (listener: () => void) => (service ? service.subscribe(listener) : noSubscribe()),
+    [service],
   );
+  const snapshot = useCallback(() => (service ? service.snapshot() : noSnapshot()), [service]);
+  return useSyncExternalStore(subscribe, snapshot);
 }

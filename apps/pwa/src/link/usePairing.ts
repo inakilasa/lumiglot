@@ -1,9 +1,8 @@
-import { newRoomSecret } from "@lumiglot/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { MessageKey, Translate } from "../i18n/i18n";
-import { pairWith, unlinkThisDevice } from "./link-boot";
+import type { Translate } from "../i18n/i18n";
+import { currentLinkService, linkReady } from "./link-runtime";
 import type { LinkService } from "./link-service";
-import { consumePairFragment } from "./pair-fragment";
+import { consumePairFragment, subscribePairFragment } from "./pair-fragment";
 import { parsePairText } from "./pair-link";
 import {
   type CameraProblem,
@@ -13,69 +12,55 @@ import {
   type PairSource,
   pairingStep,
 } from "./pairing-flow";
+import { type Notice, usePairingActions } from "./usePairingActions";
 
 /** Drives the pairing screen: the pure flow plus the few side effects it asks for. */
 export function usePairing(service: LinkService | null, t: Translate) {
   const [view, setView] = useState<PairingView>(IDLE);
-  const [notice, setNotice] = useState<MessageKey | null>(null);
+  const [notice, setNotice] = useState<Notice | null>(null);
   const viewRef = useRef(view);
-  const secretRef = useRef(service?.secret ?? null);
-  secretRef.current = service?.secret ?? null;
+  // Set below: the actions need `dispatch`, and a confirmed pairing needs the actions.
+  const pairRef = useRef<(secret: string) => Promise<void>>(async () => undefined);
 
   const dispatch = useCallback((event: PairingEvent) => {
-    const step = pairingStep(viewRef.current, event, { currentSecret: secretRef.current });
+    // The live service, not the one of the last render: a boot may have finished since.
+    const currentSecret = currentLinkService()?.secret ?? null;
+    const step = pairingStep(viewRef.current, event, { currentSecret });
     viewRef.current = step.view;
     setView(step.view);
     if (event.type !== "parsed") setNotice(null);
-    if (step.effect) {
-      const secret = step.effect.pair;
-      void pairWith(secret).then((paired) => setNotice(paired ? null : "link.failed"));
-    }
+    if (step.view.kind === "already") setNotice({ key: "link.already", tone: "ok" });
+    if (step.effect) void pairRef.current(step.effect.pair);
   }, []);
+  const actions = usePairingActions(service, t, dispatch, setNotice);
+  pairRef.current = actions.pair;
 
   const parse = useCallback(
     async (from: PairSource, text: string) => {
-      dispatch({ type: "parsed", from, result: await parsePairText(text) });
+      const result = await parsePairText(text);
+      if (from === "opened") await linkReady(); // know whether this device is linked already
+      dispatch({ type: "parsed", from, result });
     },
     [dispatch],
   );
 
   useEffect(() => {
-    // A pairing link the app was opened with (already removed from the address bar).
-    const fragment = consumePairFragment();
-    if (fragment) void parse("opened", fragment);
+    // A pairing link the app was opened with, or that arrived while it is open (already
+    // removed from the address bar).
+    const take = () => {
+      const fragment = consumePairFragment();
+      if (fragment) void parse("opened", fragment);
+    };
+    take();
+    return subscribePairFragment(take);
   }, [parse]);
-
-  const show = async () => {
-    if (!secretRef.current && !(await pairWith(newRoomSecret()))) {
-      setNotice("link.failed");
-      return;
-    }
-    dispatch({ type: "show" });
-  };
-
-  const unlink = async () => {
-    if (!window.confirm(t("link.unlinkConfirm"))) return;
-    await unlinkThisDevice();
-    dispatch({ type: "cancel" });
-    setNotice("link.unlinked");
-  };
-
-  const replace = async () => {
-    if (!service || !window.confirm(t("link.replaceConfirm"))) return;
-    if (!(await service.replaceSecret())) {
-      setNotice("link.failed");
-      return;
-    }
-    dispatch({ type: "show" });
-  };
 
   return {
     view,
     notice,
-    show,
-    unlink,
-    replace,
+    show: actions.show,
+    unlink: actions.unlink,
+    replace: actions.replace,
     scan: () => dispatch({ type: "scan" }),
     paste: () => dispatch({ type: "paste" }),
     cancel: () => dispatch({ type: "cancel" }),

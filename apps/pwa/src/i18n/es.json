@@ -343,7 +343,7 @@
   "link.qr.help": "Abre Lumiglot en el otro dispositivo y ve a Ajustes → Dispositivos vinculados → Escanear un QR.",
   "link.qr.alt": "Código QR para vincular otro de tus dispositivos",
   "link.qr.copy": "Copiar enlace",
-  "link.qr.copied": "Copiado. Pégalo en tu otro dispositivo, en «Pegar un enlace».",
+  "link.qr.copied": "Copiado. Pégalo en tu otro dispositivo, en «Pegar un enlace», y luego copia otra cosa para que la llave no se quede en el portapapeles.",
   "link.qr.copyFailed": "No se pudo copiar. Selecciona el enlace de abajo y cópialo.",
   "link.qr.asText": "Ver el enlace como texto",
   "link.qr.linkLabel": "Enlace para tu otro dispositivo",

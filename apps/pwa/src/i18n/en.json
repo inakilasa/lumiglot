@@ -343,7 +343,7 @@
   "link.qr.help": "Open Lumiglot on the other device, go to Settings → Linked devices → Scan a QR.",
   "link.qr.alt": "QR code to link another of your devices",
   "link.qr.copy": "Copy link",
-  "link.qr.copied": "Copied. Paste it on your other device, in “Paste a link”.",
+  "link.qr.copied": "Copied. Paste it on your other device, in “Paste a link”, then copy something else so the key does not stay on the clipboard.",
   "link.qr.copyFailed": "Could not copy. Select the link below and copy it.",
   "link.qr.asText": "Show the link as text",
   "link.qr.linkLabel": "Link for your other device",

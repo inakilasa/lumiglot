@@ -40,9 +40,10 @@ export interface RelayTransportOptions {
    */
   maxBufferedBytes?: number;
   /**
-   * Runs `fn` once after `ms` (closing). A closing socket waits this long before its close frame
-   * so its last frames (the link's goodbye) reach the room first: a room deployed before M7c-T4
-   * drops frames from a socket whose close it has already read.
+   * Runs `fn` once after `ms` (closing). A socket closed right after it sent a frame (the link's
+   * goodbye) waits this long before its close frame, so that frame reaches the room first: a
+   * room deployed before M7c-T4 drops frames from a socket whose close it has already read.
+   * Without a recent frame it closes at once (a rename or a hidden page never holds a seat).
    */
   later?: (ms: number, fn: () => void) => void;
   closeLingerMs?: number;
@@ -137,6 +138,7 @@ class RelayConnection implements TransportConnection {
   #socket: SocketLike | null = null;
   #done = false;
   #lastHeard: number;
+  #lastSent = Number.NEGATIVE_INFINITY;
   #stopKeepalive: () => void = () => undefined;
 
   constructor(roomId: string, handlers: TransportHandlers, options: RelayTransportOptions) {
@@ -166,6 +168,7 @@ class RelayConnection implements TransportConnection {
     if (this.#done || !ws || ws.readyState !== OPEN || text.length > MAX_FRAME_CHARS) return;
     if (ws.bufferedAmount > (this.#options.maxBufferedBytes ?? DEFAULT_MAX_BUFFERED)) return;
     ws.send(text);
+    this.#lastSent = this.#now();
   }
 
   close(): void {
@@ -177,7 +180,8 @@ class RelayConnection implements TransportConnection {
     detach(socket);
     const linger = this.#options.closeLingerMs ?? DEFAULT_CLOSE_LINGER_MS;
     const later = this.#options.later ?? ((ms, fn) => void setTimeout(fn, ms));
-    if (socket.readyState === OPEN && linger > 0) later(linger, () => socket.close(1000, "bye"));
+    const justSent = this.#now() - this.#lastSent < linger;
+    if (socket.readyState === OPEN && justSent) later(linger, () => socket.close(1000, "bye"));
     else socket.close(1000, "bye");
   }
 

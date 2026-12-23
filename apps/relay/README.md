@@ -16,7 +16,8 @@ Cloudflare Worker with two jobs, both keeping nothing:
 - `LinkRoom` (SQLite-backed, WebSocket **hibernation** API): forwards each text frame to the *other* open sockets, never parses it, never echoes it. While nobody sends, the object leaves memory and the sockets stay open.
 - Limits (`src/rooms/limits.ts`): 64 KiB per frame, 4 devices, 600-frame / 16 MiB bursts (a whole subtitle track for 3 screens; a new socket starts with 200 frames) refilled at 2 frames/s and 64 KiB/s per socket and kept across hibernation, 20 joins a minute per room, 30 attempts a minute per client (IPv4 address or IPv6 /64) per isolate. Sockets with no frame for 10 min are closed; so are sockets with neither a frame nor a keep-alive for 100 s (a phone that dropped off), checked every 5 min and whenever a device joins, so a dead socket cannot keep a full room locked. Close codes: `4400` bad request, `4408` idle, `4409` full, `4413` too big, `4429` too fast.
 - Keep-alive: clients send `ping` every 40 s; the runtime answers `pong` by itself (`setWebSocketAutoResponse`), so it neither wakes the object nor bills duration. Protocol-level pings are free too, but browsers cannot send them.
-- Stores nothing but the idle-check alarm time; per socket only a random id, "last frame at" and its two rate buckets in the hibernation attachment. No logs.
+- A frame from a socket the room closed itself (too big, too fast, idle) is dropped, also after a hibernation (flag in the attachment); a client's last frame right before its own close (the link's goodbye) is forwarded (M7c-T4).
+- Stores nothing but the idle-check alarm time; per socket only a random id, "last frame at", its two rate buckets and a "closed by the room" flag in the hibernation attachment. No logs.
 - Kill switch: `roomsEnabled: false` in `src/config.ts` answers 404 for room paths and leaves subtitles as they are.
 
 ### Free plan

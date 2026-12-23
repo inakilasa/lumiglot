@@ -15,6 +15,7 @@ export interface HistoryLike {
 }
 
 let pending: string | null = null;
+const listeners = new Set<() => void>();
 
 /**
  * If the page was opened with a pairing link, removes the fragment from the address bar at
@@ -25,7 +26,27 @@ export function takePairFragment(location: LocationLike, history: HistoryLike): 
   if (!location.hash.startsWith(PAIR_FRAGMENT_PREFIX)) return false;
   pending = location.hash;
   history.replaceState(history.state, "", `${location.pathname}${location.search}`);
+  for (const listener of listeners) listener();
   return true;
+}
+
+/** Told whenever a pairing link arrives (also while the app is already open). */
+export function subscribePairFragment(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+/**
+ * A link opened while the app is already open in this tab only changes the fragment (no
+ * reload): take it from `hashchange` too, so it never stays in the address bar.
+ */
+export function watchPairFragments(target: {
+  location: LocationLike;
+  history: HistoryLike;
+  addEventListener(type: "hashchange", listener: () => void): void;
+}): void {
+  takePairFragment(target.location, target.history);
+  target.addEventListener("hashchange", () => takePairFragment(target.location, target.history));
 }
 
 /** The fragment taken at start-up, once: later calls return null. */

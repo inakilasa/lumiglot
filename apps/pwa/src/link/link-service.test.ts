@@ -197,4 +197,40 @@ describe("link service", () => {
     expect(loadLink(a.store)?.label).toBe("Salón");
     expect(b.service.snapshot().devices[0]?.label).toBe("Salón");
   });
+
+  it("a disposed service never restarts, even from a rename already asked for", async () => {
+    const hub = new Hub();
+    const clock = { now: 0 };
+    const a = device(hub, "PC", clock);
+    await a.service.start();
+    await settle(clock, [a], 1);
+    const renaming = a.service.rename("Late");
+    a.service.dispose();
+    await renaming;
+    expect(await a.service.rename("Later")).toBe(false);
+    expect(await a.service.replaceSecret()).toBe(false);
+    await settle(clock, [a], 2);
+    expect(a.ticks).toEqual([]);
+    expect([...hub.rooms.values()].every((room) => room.size === 0)).toBe(true);
+  });
+
+  it("unlink all also changes the device id; a failed save changes nothing", async () => {
+    const hub = new Hub();
+    const clock = { now: 0 };
+    const a = device(hub, "PC", clock);
+    await a.service.start();
+    await settle(clock, [a], 1);
+    const setItem = a.store.setItem;
+    a.store.setItem = () => {
+      throw new Error("quota");
+    };
+    expect(await a.service.replaceSecret()).toBe(false);
+    expect(a.service.secret).toBe(SECRET);
+    expect([...hub.rooms.values()][0]?.size).toBe(1); // still in its room
+    a.store.setItem = setItem;
+    expect(await a.service.replaceSecret()).toBe(true);
+    const stored = loadLink(a.store);
+    expect(stored?.secret).not.toBe(SECRET);
+    expect(stored?.deviceId).not.toBe("PC".padEnd(22, "x"));
+  });
 });
