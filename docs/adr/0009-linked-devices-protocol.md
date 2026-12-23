@@ -229,6 +229,20 @@ Follow-up for T5: `CueServer` sends a whole track in one loop; the adapter buffe
 and drops beyond, so pacing the chunks (a few per tick) would make big tracks to several
 screens smoother.
 
+### Addendum: pairing as built (M7c-T4, 2026-12-23)
+- Link: `<app url>#link=1&k=<secret, 43 chars>&c=<6 chars>`; `c` = first 36 bits of
+  SHA-256("lumiglot-link/1 check " + secret), only to catch cut or mistyped links (not a MAC).
+  The app takes the fragment before it renders and on `hashchange`, removes it with
+  `replaceState`, and links only after the user taps "Link" (scanned, pasted or opened alike).
+- Each pairing (and "unlink all") uses a new random device id, so the relay cannot tie rooms.
+- The short code route is **not** built: split into M7c-T4b (same design as above).
+- Linked devices are the ones met in the room (label from `hello`, last seen), kept locally.
+- Goodbye: the room used to drop every frame from a socket that was no longer OPEN, so a
+  `bye` sent right before the client's own close was lost (seen on workerd). The room now
+  drops only frames of sockets it closed itself (flag kept in the attachment), and the browser
+  adapter waits 300 ms before its close frame when it has just sent a frame, so the goodbye
+  also reaches rooms deployed before this change. Without a goodbye peers notice after 5 min.
+
 ## Consequences (good / bad)
 - Good: one small pure package for every player; the relay learns only a room id, sizes and
   timing; all failure paths are tested with a simulated network; free-plan friendly traffic.

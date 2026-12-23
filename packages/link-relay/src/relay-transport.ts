@@ -39,6 +39,14 @@ export interface RelayTransportOptions {
    * `@lumiglot/link`) fits.
    */
   maxBufferedBytes?: number;
+  /**
+   * Runs `fn` once after `ms` (closing). A socket closed right after it sent a frame (the link's
+   * goodbye) waits this long before its close frame, so that frame reaches the room first: a
+   * room deployed before M7c-T4 drops frames from a socket whose close it has already read.
+   * Without a recent frame it closes at once (a rename or a hidden page never holds a seat).
+   */
+  later?: (ms: number, fn: () => void) => void;
+  closeLingerMs?: number;
   /** For diagnostics and the T4/T5 UI ("room full"); the link itself only sees `close`. */
   onClosed?: (reason: RelayCloseReason) => void;
 }
@@ -47,6 +55,7 @@ const OPEN = 1;
 const NORMAL_CODES = new Set([1000, 1001]);
 const DEFAULT_KEEPALIVE_MS = 40_000;
 const DEFAULT_MAX_BUFFERED = 6 * 1024 * 1024;
+const DEFAULT_CLOSE_LINGER_MS = 300;
 /** Without a pong for this many keep-alive periods the connection is treated as dead. */
 const MISSED_PONGS = 2.5;
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
@@ -129,6 +138,7 @@ class RelayConnection implements TransportConnection {
   #socket: SocketLike | null = null;
   #done = false;
   #lastHeard: number;
+  #lastSent = Number.NEGATIVE_INFINITY;
   #stopKeepalive: () => void = () => undefined;
 
   constructor(roomId: string, handlers: TransportHandlers, options: RelayTransportOptions) {
@@ -158,15 +168,21 @@ class RelayConnection implements TransportConnection {
     if (this.#done || !ws || ws.readyState !== OPEN || text.length > MAX_FRAME_CHARS) return;
     if (ws.bufferedAmount > (this.#options.maxBufferedBytes ?? DEFAULT_MAX_BUFFERED)) return;
     ws.send(text);
+    this.#lastSent = this.#now();
   }
 
   close(): void {
     if (this.#done) return;
     this.#done = true;
     this.#stopKeepalive();
-    if (!this.#socket) return;
-    detach(this.#socket);
-    this.#socket.close(1000, "bye");
+    const socket = this.#socket;
+    if (!socket) return;
+    detach(socket);
+    const linger = this.#options.closeLingerMs ?? DEFAULT_CLOSE_LINGER_MS;
+    const later = this.#options.later ?? ((ms, fn) => void setTimeout(fn, ms));
+    const justSent = this.#now() - this.#lastSent < linger;
+    if (socket.readyState === OPEN && justSent) later(linger, () => socket.close(1000, "bye"));
+    else socket.close(1000, "bye");
   }
 
   #listen(ws: SocketLike): void {

@@ -94,6 +94,16 @@ describe("rooms on workerd", () => {
     for (const c of [a, b, other]) c.ws.close();
   });
 
+  it("forwards a goodbye sent right before the sender closes (M7c-T4)", async () => {
+    const room = freshRoom();
+    const [a, b] = [await connect(room), await connect(room)];
+    a.ws.send('{"bye":1}');
+    a.ws.close(1000, "bye");
+    await until(() => b.frames.length === 1);
+    expect(b.frames).toEqual(['{"bye":1}']);
+    b.ws.close();
+  });
+
   it("answers the keep-alive itself and does not forward it", async () => {
     const room = freshRoom();
     const [a, b] = [await connect(room), await connect(room)];

@@ -66,6 +66,7 @@ function setup(extra: RelayTransportOptions = {}) {
     },
     now: () => time,
     onClosed: (reason) => reasons.push(reason),
+    later: (_ms, fn) => fn(),
     ...extra,
   });
   const handlers: TransportHandlers = {
@@ -180,6 +181,35 @@ describe("relay transport: one connection", () => {
     expect(socket.closedWith).toBe(1000);
     expect(t.events).toEqual(["open"]);
     expect(t.timers).toHaveLength(0);
+  });
+
+  it("lets the last frame (goodbye) go out before the close frame", () => {
+    const pending: Array<{ ms: number; fn: () => void }> = [];
+    const t = setup({ later: (ms, fn) => pending.push({ ms, fn }) });
+    const connection = t.transport.connect(ROOM, t.handlers);
+    const socket = t.sockets[0] as FakeSocket;
+    socket.open();
+    connection.send("bye-frame");
+    connection.close();
+    expect(socket.sent).toContain("bye-frame");
+    expect(socket.closedWith).toBeNull();
+    expect(pending.map((p) => p.ms)).toEqual([300]);
+    pending[0]?.fn();
+    expect(socket.closedWith).toBe(1000);
+    expect(t.events).toEqual(["open"]);
+  });
+
+  it("closes at once when nothing was sent just before (rename, hidden page)", () => {
+    const pending: Array<() => void> = [];
+    const t = setup({ later: (_ms, fn) => pending.push(fn) });
+    const connection = t.transport.connect(ROOM, t.handlers);
+    const socket = t.sockets[0] as FakeSocket;
+    socket.open();
+    connection.send("anchor");
+    t.tick(1_000);
+    connection.close();
+    expect(pending).toEqual([]);
+    expect(socket.closedWith).toBe(1000);
   });
 
   it("fails a bad room id without touching the network", async () => {

@@ -15,7 +15,7 @@ import { OpenSubtitlesLogin } from "./OpenSubtitlesLogin";
 
 const TMDB_KEY = "readAccessToken";
 
-export function SettingsScreen({ t }: { t: Translate }) {
+export function SettingsScreen({ t, onOpenDevices }: { t: Translate; onOpenDevices: () => void }) {
   const [tmdbSet, setTmdbSet] = useState<string[]>([]);
   const [osSet, setOsSet] = useState<string[]>([]);
   const [session, setSession] = useState<OpenSubtitlesSession>({ loggedIn: false });
@@ -66,6 +66,15 @@ export function SettingsScreen({ t }: { t: Translate }) {
           {t("settings.error.storage")}
         </p>
       )}
+      <h3>{t("settings.devices")}</h3>
+      <p className="hint">{t("settings.devicesHelp")}</p>
+      <div className="actions">
+        <button type="button" onClick={onOpenDevices}>
+          {t("settings.devices")}
+          <span aria-hidden="true"> →</span>
+        </button>
+      </div>
+
       <p className="hint">{t("settings.privacy")}</p>
 
       <h3>TMDB</h3>

@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 4173;
+const RELAY_PORT = 8787;
 
 export default defineConfig({
   testDir: "e2e",
@@ -9,12 +10,22 @@ export default defineConfig({
   reporter: "line",
   use: { baseURL: `http://localhost:${PORT}` },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: {
-    command: "pnpm --filter @lumiglot/pwa build && pnpm --filter @lumiglot/pwa preview",
-    url: `http://localhost:${PORT}`,
-    // The e2e build swaps the on-device speech model for a fake (no model download in tests).
-    env: { VITE_FAKE_ASR: "1" },
-    reuseExistingServer: false, // always test the current build
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      command: "pnpm --filter @lumiglot/pwa build && pnpm --filter @lumiglot/pwa preview",
+      url: `http://localhost:${PORT}`,
+      // The e2e build swaps the on-device speech model for a fake (no model download in tests)
+      // and links devices through the relay below, never the production one.
+      env: { VITE_FAKE_ASR: "1", VITE_LINK_RELAY_URL: `http://localhost:${RELAY_PORT}` },
+      reuseExistingServer: false, // always test the current build
+      timeout: 120_000,
+    },
+    {
+      // The real relay Worker + linked-devices rooms on local workerd (Cloudflare Vite plugin).
+      command: `pnpm --filter @lumiglot/relay exec vite --port ${RELAY_PORT} --strictPort --host localhost`,
+      port: RELAY_PORT,
+      reuseExistingServer: false,
+      timeout: 120_000,
+    },
+  ],
 });

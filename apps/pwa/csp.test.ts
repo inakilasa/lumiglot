@@ -1,15 +1,25 @@
 import { DEFAULT_RELAY_URL } from "@lumiglot/providers";
 import { describe, expect, it } from "vitest";
-import { CONTENT_SECURITY_POLICY } from "./csp.ts";
+import { CONTENT_SECURITY_POLICY, policyWithTestRelay } from "./csp.ts";
 
 describe("CSP connect-src", () => {
   const connect =
     CONTENT_SECURITY_POLICY.split("; ").find((d) => d.startsWith("connect-src")) ?? "";
 
-  it("allows exactly self, TMDB and the default relay", () => {
+  it("allows exactly self, TMDB and the default relay (https for subtitles, wss for rooms)", () => {
+    const relay = new URL(DEFAULT_RELAY_URL);
     expect(connect.split(" ").slice(1).sort()).toEqual(
-      ["'self'", "https://api.themoviedb.org", new URL(DEFAULT_RELAY_URL).origin].sort(),
+      ["'self'", "https://api.themoviedb.org", relay.origin, `wss://${relay.host}`].sort(),
     );
+  });
+
+  it("adds a test relay only for a localhost http address", () => {
+    expect(policyWithTestRelay(undefined)).toBe(CONTENT_SECURITY_POLICY);
+    expect(policyWithTestRelay("http://localhost:8787")).toContain(
+      `wss://${new URL(DEFAULT_RELAY_URL).host} ws://localhost:8787;`,
+    );
+    expect(() => policyWithTestRelay("https://evil.example")).toThrow();
+    expect(() => policyWithTestRelay("http://127.0.0.1:8787")).toThrow();
   });
 });
 
