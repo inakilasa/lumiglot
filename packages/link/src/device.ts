@@ -23,9 +23,8 @@ import { SourceElection } from "./source-election.js";
 export type { PlaybackState };
 
 /**
- * Film time, roles and commands on top of a `LinkPeer`. The app reads `filmTime()` (the
- * source's time when linked, else whatever the follower last knew, going on by itself) and
- * reports its own playback with `observe()` when it is the source.
+ * Film time, roles and commands on top of a `LinkPeer`. The app reads `filmTime()` (which goes
+ * on by itself when the link drops) and, as the source, reports its playback with `observe()`.
  */
 export class LinkDevice {
   readonly peer: LinkPeer;
@@ -149,6 +148,8 @@ export class LinkDevice {
     this.#askCues();
     if (this.peer.state.phase === "linked") this.#cues.drain((m) => void this.peer.send(m));
     for (const again of this.#commands.due(now)) void this.peer.send(again);
+    const again = this.election.isSelf ? this.#anchors.takeRepeat() : null;
+    if (again) void this.peer.send(again);
     const kept = this.election.isSelf ? this.#anchors.prediction(now) : null;
     if (kept) this.observe(kept.state, kept.caps, kept.track, kept.held);
     this.#maybePing(now);
