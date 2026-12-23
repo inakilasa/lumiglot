@@ -122,7 +122,7 @@ test("captions off, no captions and live say what to do instead of an empty box"
     "Activa los subtítulos (botón CC) en el reproductor de YouTube para verlos aquí.",
   );
   await expect(overlayBox(page)).toBeVisible();
-  expect(await ownCaptionsOpacity(page)).toBe("0");
+  expect(await ownCaptionsOpacity(page)).toBe("1");
   await page.locator("#go-nocc").click();
   await expect(notice).toHaveText("Este vídeo no tiene subtítulos que mostrar aquí.");
   await page.locator("#go-live").click();

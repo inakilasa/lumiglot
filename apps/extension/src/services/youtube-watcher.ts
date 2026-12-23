@@ -92,10 +92,15 @@ export class YoutubeWatcher {
       this.track.reset();
       this.unsettle();
     }
-    if (now.ad && !this.wasAd) this.track.jump(); // the ad's time is not film time
+    if (now.ad !== this.wasAd) {
+      this.track.jump(); // the ad's time is not film time; its captions must not become film cues
+      this.unsettle(SETTLED_AFTER_LOAD_MS);
+    }
     this.wasAd = now.ad;
     this.bindVideo(now.video);
-    this.setHidden(now.active && !now.live);
+    this.setHidden(
+      now.active && !now.live && now.player !== null && captionButton(now.player) === "on",
+    );
     this.record(now);
     const key = `${now.id}|${now.active}|${this.notice(now)}`;
     if (key !== this.lastKey) {
@@ -118,10 +123,15 @@ export class YoutubeWatcher {
     this.unsettle();
     if (!video) {
       this.unbindVideo = () => undefined;
-      return this.emit();
+      this.emit();
+      return;
     }
     const onLoad = () => this.unsettle(SETTLED_AFTER_LOAD_MS);
-    const onJump = () => this.track.jump();
+    const onJump = () => {
+      this.track.jump();
+      this.unsettle(SETTLED_AFTER_LOAD_MS); // the page may still draw the old line for a moment
+    };
+    video.addEventListener("seeked", onJump);
     video.addEventListener("loadedmetadata", onLoad);
     video.addEventListener("emptied", onLoad);
     video.addEventListener("seeking", onJump);
@@ -129,6 +139,7 @@ export class YoutubeWatcher {
       video.removeEventListener("loadedmetadata", onLoad);
       video.removeEventListener("emptied", onLoad);
       video.removeEventListener("seeking", onJump);
+      video.removeEventListener("seeked", onJump);
     };
     this.emit();
   }

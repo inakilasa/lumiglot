@@ -4,6 +4,9 @@ import type { CaptionSnapshot } from "./youtube-captions";
 
 const VIDEO_ID = /^[\w-]{6,20}$/;
 const MAX_TITLE = 200;
+const MAX_WINDOWS = 4;
+const MAX_ROWS = 4;
+const MAX_ROW_CHARS = 1_200;
 
 /** The id of the video on a watch page; null on the home page, Shorts, search... */
 export function watchVideoId(loc: { pathname: string; search: string }): string | null {
@@ -42,11 +45,13 @@ export function captionButton(player: Element): CaptionButton {
 export function readSnapshot(player: Element): CaptionSnapshot {
   const lines: string[] = [];
   let rolling = false;
-  for (const win of player.querySelectorAll(".ytp-caption-window-container .caption-window")) {
+  const windows = [...player.querySelectorAll(".ytp-caption-window-container .caption-window")];
+  for (const win of windows.slice(0, MAX_WINDOWS)) {
     rolling ||= win.classList.contains("ytp-caption-window-rollup");
     const visual = win.querySelectorAll(".caption-visual-line");
     const rows = visual.length > 0 ? [...visual] : [...win.querySelectorAll(".captions-text")];
-    for (const row of rows) lines.push(row.textContent ?? "");
+    for (const row of rows.slice(0, MAX_ROWS))
+      lines.push((row.textContent ?? "").slice(0, MAX_ROW_CHARS));
   }
   return { lines, rolling };
 }
@@ -71,7 +76,11 @@ export function hideOwnCaptions(doc: Document): () => void {
       sheet.replaceSync(HIDE_RULE);
       doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, sheet];
       return () => {
-        doc.adoptedStyleSheets = doc.adoptedStyleSheets.filter((s) => s !== sheet);
+        try {
+          doc.adoptedStyleSheets = doc.adoptedStyleSheets.filter((s) => s !== sheet);
+        } catch {
+          sheet.replaceSync(""); // cannot unlist it: an empty sheet hides nothing
+        }
       };
     } catch {
       // fall through to a <style> element

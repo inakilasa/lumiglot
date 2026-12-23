@@ -23,6 +23,7 @@ function languageGuesser(): (cues: readonly Cue[]) => string {
   let language = "en";
   let guessedAt = -GUESS_EVERY;
   return (cues) => {
+    if (cues.length < guessedAt) guessedAt = -GUESS_EVERY; // a new video: guess again
     if (cues.length - guessedAt >= GUESS_EVERY) {
       language = guessLanguage(cues.slice(0, 60).map((cue) => cue.text));
       guessedAt = cues.length;
@@ -45,10 +46,7 @@ export function createYoutubeSession(doc: Document): AdapterSession {
       const now = watcher.now();
       return now.active && now.video ? Math.round(now.video.currentTime * 1000) : null;
     },
-    playing() {
-      const v = video();
-      return v !== null && !v.paused && !v.ended;
-    },
+    playing: () => video()?.paused === false && video()?.ended === false,
     videoElement: video,
     videoRect() {
       const now = watcher.now();

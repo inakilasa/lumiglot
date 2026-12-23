@@ -32,7 +32,11 @@ const isInvisible = (char: string): boolean => {
     code < 0x20 ||
     (code >= 0x7f && code <= 0x9f) ||
     (code >= 0x200b && code <= 0x200f) ||
-    (code >= 0x2028 && code <= 0x202e)
+    (code >= 0x2028 && code <= 0x202e) ||
+    (code >= 0x2060 && code <= 0x206f) ||
+    code === 0xad ||
+    code === 0x61c ||
+    code === 0xfeff
   );
 };
 
@@ -74,7 +78,10 @@ class Track implements CaptionTrack {
     if (!this.rolling && (snapshot.rolling || scrolled(this.previous, lines))) this.rolling = true;
     this.previous = lines;
     const text = this.rolling ? (lines[lines.length - 1] ?? "") : lines.join("\n");
-    if (text === "") return this.gap(nowMs);
+    if (text === "") {
+      this.gap(nowMs);
+      return;
+    }
     this.gapSince = null;
     if (this.open && this.continues(this.open.text, text)) {
       if (text.length > this.open.text.length) this.open.text = text;
@@ -132,12 +139,14 @@ class Track implements CaptionTrack {
       this.open = known;
       return;
     }
+    const next = this.list.find((c) => c.startMs > nowMs);
     const cue: Cue = {
       id: `yt-${++this.counter}`,
       startMs: nowMs,
       endMs: nowMs + POLL_SLACK_MS,
       text,
     };
+    if (next && cue.endMs >= next.startMs) cue.endMs = next.startMs - 1;
     this.insert(cue);
     this.open = cue;
   }

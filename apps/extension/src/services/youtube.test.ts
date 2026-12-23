@@ -253,6 +253,20 @@ describe("youtube session", () => {
     expect(session.cues()).toEqual([]);
   });
 
+  it("a stale line still drawn right after a seek is not recorded", () => {
+    const { world, session, videoListeners } = opened();
+    world.time = 90;
+    world.lines = ["Line from before the jump."];
+    for (const listener of videoListeners.get("seeked") ?? []) listener();
+    tick(100);
+    expect(session.cues()).toEqual([]);
+    world.lines = []; // the page redraws within the settling time
+    tick(500);
+    world.lines = ["The real line at 90 s."];
+    tick(100);
+    expect(session.cues().map((c) => c.text)).toEqual(["The real line at 90 s."]);
+  });
+
   it("two sessions in a row leave no listener or timer behind", () => {
     const f = fake();
     watch(f.world);
