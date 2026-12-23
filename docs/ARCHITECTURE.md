@@ -17,6 +17,7 @@ packages/
   core/         domain types, storage API (Dexie), settings, clock, events
   subtitles/    SRT/VTT parse+serialize, cue math, bilingual alignment
   sync/         VAD envelope alignment + ASR verification → offset/drift
+  link/         linked devices (ADR-0009): roles, zod protocol, shared clock, E2E encryption (WebCrypto), transport port
   nlp/          tokenize, lemmatize, multi-word expressions, level estimation, LanguagePack
   srs/          FSRS scheduling (ts-fsrs), Anki export
   llm/          LlmAdapter (OpenAI-compatible, Anthropic, Ollama) + prompt templates + output schemas
@@ -24,7 +25,7 @@ packages/
   ui/           shared presentational components (subtitle line, word chip)
 data/<iso>/     frequency lists + SOURCE.md license (hand-written MWE lists live in packages/nlp/src/<iso>/)
 ```
-Dependency rules (enforced by dependency-cruiser in `pnpm verify`, see `.dependency-cruiser.cjs`): `core` imports nothing internal; `apps/*` may import any package but not each other; packages never import apps; no cycles; every import resolves.
+Dependency rules (enforced by dependency-cruiser in `pnpm verify`, see `.dependency-cruiser.cjs`): `core` and `link` import nothing internal; `link/testing` stays out of apps; `apps/*` may import any package but not each other; packages never import apps; no cycles; every import resolves.
 
 ## Key interfaces (sketch — implement in M1/M2; `Cue` lives in `@lumiglot/core` since M1-T1, provider interfaces + `ProviderCtx` in `packages/core/src/providers` since M2-T2)
 ```ts
@@ -79,6 +80,13 @@ interface SyncEngine {
 4. Re-check every 30–60 s or on mismatch; detect pause (no speech match) and freeze clock. Pure checks: `verifyLock` (last 30 s aligned within ±30 s of the lock: confirm an offset ≤ 1.5 s at margin ≥ 0.2, else mismatch hint / unsure) and `pauseEvidence` (cues expect ≥ 4 s of speech, none heard → freeze at the last speech heard); ADR-0003 "Periodic verify". `SyncEngine.follow` (M5-T4b) runs them on a media clock: offsets applied past a 250 ms dead-band when two re-checks agree, pause checks only while the lock is confirmed, resume on speech with wide re-checks; a mismatch names a suspect and the clock jumps there only when the next re-check (disjoint audio) points there too with margin ≥ 0.2 and confirms it narrowly; repeated mismatches raise `lost`, and `follow` then searches (M5-T4f): the `Listener` of `locate` on the audio heard from then on, aligned against the whole film (the margin gate keeps its calibration) but a lock counts only within ±5 min of the clock; it replaces the clock (`relocated`, `via: "locate"`), else the clock is kept after a 2 min budget. With a `Transcriber` and the film's language (M5-T4e), the words heard decide between two positions the envelope already names: lock vs a mismatch's suspect (relocate at once on a strong pick or two disjoint 8 s windows), and after each resume, the resume guess vs "the film never paused" (undo a false pause, e.g. right after an undetected seek); one transcription at a time, aborted on stop. Rate drift (M5-T4d, e.g. 23.976 vs 25 fps): each sure re-check gives where the film was at its window's middle; once 3+ disjoint windows line up on a slope 1–5 % off the clock's rate (a seek is a step, not a slope), the clock takes that rate and re-checks compare the activity resampled onto the film's timeline. ADR-0003 "Follow loop", "Acting on mismatches", "Rate drift", "ASR in the follow loop".
 5. Models downloaded once, cached, hash-verified.
 
+## Linked devices (M7c, ADR-0009)
+- `packages/link`: one device is the **source** (owns film time, declares play/pause/seek capabilities), others are **screens** or **remotes**; one device may hold several roles. One source per room: higher `term` wins, then the smaller device id; no automatic promotion.
+- `LinkPeer` (connection, encryption, liveness, reconnection with backoff, pure `linkStep` state machine) → `LinkDevice` (`filmTime()`, `observe()` for the source, `command()` for remotes, `provideCues()`/`onCues` for screens). Driven by `tick()` about once a second; sends nothing unless due.
+- Film time = anchors on change + 30 s keep-alive, offset by NTP-style pings to the source; followers glide small corrections (≤ 5 %) and snap on seeks/play/pause/errors > 1 s.
+- Linking is optional: `alone` and `standalone` keep every local feature; apps fall back to their own sync when `filmTime()` is null or the link is not `linked`.
+- Transport port: relay room (T3) first, WebRTC later. Simulated network for tests in `@lumiglot/link/testing`.
+
 ## LLM usage
 - Only for: explanations, "what just happened", stop-marker generation, quiz generation.
 - Prompt = fixed system instructions + subtitle text inside clear delimiters, marked as data. Output must match a zod schema; otherwise discard.
@@ -88,7 +96,7 @@ interface SyncEngine {
 - `ServiceAdapter` per site: detect title, read caption DOM (if exposed), control play/pause.
 - Fallback: `tabCapture` (user gesture) → offscreen document → same SyncEngine.
 - Overlay in shadow DOM. Messaging with sender checks.
-- Phone pairing: spike first (WebRTC data channel with QR-based signaling vs. no pairing).
+- Phone pairing: through `packages/link` (M8-T5): the tab is the source of a room (ADR-0009).
 
 ## Stack decisions
 See `docs/adr/0001-initial-stack.md`.

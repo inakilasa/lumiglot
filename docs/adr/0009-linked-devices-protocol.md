@@ -1,0 +1,232 @@
+# ADR-0009: Linked devices — roles, protocol, shared clock, end-to-end encryption
+- Status: accepted (simulation only; T6 tries it on the maintainer's iPad + iPhone)
+- Date: 2026-12-23
+
+## Context
+M7c-T2. The maintainer wants (2026-12-22): the PC browser plays the film and the phone, far
+away or while the PC is on HDMI, follows it in real time to look up and save words and to
+pause/seek; a TV channel or any unlinked player where the iPad shows the subtitles and the
+iPhone is the remote; and **linking is optional**: the phone works fully alone and, if the
+link, the other device or the internet drops, it goes on from its own clock, words and saving
+still work, and it rejoins by itself.
+
+Already decided (not reopened here): transport = a room on the project relay (T3, Durable
+Object) first, direct WebRTC on the same Wi-Fi maybe later; end-to-end encrypted (the relay
+never sees titles, subtitles, words or commands); no accounts, no telemetry, audio never
+leaves the device. This ADR fixes the protocol that T3 (rooms), T4 (pairing), T5 (screen and
+remote UI) and M8-T5 (extension as source) build on. Code: `packages/link` (no DOM, no
+network, no other internal package; enforced by dependency-cruiser).
+
+Platform facts checked on 2026-12-23 (Context7, official docs):
+- Durable Objects run on the Workers **Free** plan (SQLite-backed, since 2025-04-07). Free:
+  100,000 requests/day and 13,000 GB-s/day. A WebSocket connection costs one request;
+  **incoming** WebSocket messages are billed 20:1, outgoing ones and protocol pings are free.
+  With the Hibernation API (`acceptWebSocket`) an idle object leaves memory and stops billing
+  duration. Limits: 32 MiB per received message, 32,768 hibernatable sockets per object,
+  `serializeAttachment` ≤ 16 KiB, 10 tags per socket.
+- WebCrypto: HKDF, AES-GCM and `getRandomValues` everywhere we run; X25519 (`generateKey`,
+  `deriveBits`) is in the spec and MDN, browser versions were **not** confirmed here (see T4).
+- zod 4: `z.strictObject`, `z.discriminatedUnion`, `safeParse` (already used, 4.6.7).
+
+## Decision
+
+### 1. Roles
+- **source** owns film time: a browser player (PC, M8-T5 extension tab) or a phone that
+  listens to a TV (its sync engine's lock is the time). It declares **capabilities**
+  (`play`, `pause`, `seek`); a TV channel declares none.
+- **screen** shows subtitles; **remote** taps, looks up, saves words and sends commands.
+- One device may hold several roles (the iPhone listens = source, and is the remote, while the
+  iPad is the screen). Roles in `hello` are informative; only `claim` makes a source.
+- **Two claims**: a claim carries `term = highest term seen + 1`; the higher term wins, equal
+  terms go to the smaller device id (every device decides alike, no coordinator). A source
+  that hears a better claim (or an anchor of a better term) steps down and follows.
+- **Source leaves** (`release`, or silent for 75 s): followers mark it `lost` and go on from
+  their own clock with the last anchor. **Nobody is promoted automatically**: only a device
+  that really knows the film time (a player, or a phone that listens) may claim. A lost source
+  no longer blocks a newcomer's lower term.
+
+### 2. Messages
+Plaintext JSON `{"v":1,"t":...}` inside an encrypted frame, validated with `z.strictObject`
+(unknown keys refused), numbers bounded, strings capped. Types: `hello` (challenge, optional
+`to`/`echo`, `live`, roles, label ≤ 40), `ping`/`pong`, `claim`/`release`, `anchor`, `cmd`,
+`ack`, `cues?`/`cues`, `bye`. Limits: 40 KiB plaintext (UTF-8), 64 KiB frame, 4 devices per
+room, 10,000 cues and 3 MiB per track.
+Version is read **before** the schema: newer → `newer-version`, older → `older-version`, an
+unknown type → `unknown-type`, anything else wrong → `invalid`. Decoding never throws; the
+peer reports the reason (`onRejected`) and ignores the frame. A future v2 must add a version
+negotiation in `hello` before it changes any v1 message.
+
+### 3. Shared clock
+- Each device uses its own clock (the app passes `Date.now`: it keeps running while a phone
+  sleeps; a wrong wall clock does not matter, only the offset is used).
+- **Offset**: NTP-style ping/pong through the relay; the sample with the smallest round trip
+  wins, error bound = half its round trip + 100 ppm drift since. A burst of 4 pings when a peer
+  becomes live (or after any reconnection, which also forgets old samples), then one every
+  2 minutes to the source (to every live peer only while no source is known).
+- **Anchors** (`positionMs`, `rate`, `playing`, `at` on the source clock, `term`, `rev`,
+  capabilities, track ref) are sent **on change** (play/pause, rate, seek or a jump, drift of
+  the observed position beyond 200 ms) plus one keep-alive every 30 s. No tick per second.
+- **Receivers compute film time locally**: `position + rate × (local + offset − at)`. Small
+  corrections glide (at most 5 % faster/slower, so subtitles never jump back and forth);
+  seeks, play/pause, rate changes and errors over 1 s snap once. A reordered older anchor never
+  undoes a newer one (`rev`).
+- **Rejoin rule**: the source's time always wins; while linked-but-lost a follower extrapolates
+  from the last anchor and its last offset. After rejoining it measures the offset again and
+  applies the next anchor with the same glide/snap rule: at most one correction, never a
+  back-and-forth, because there is only one authority.
+
+### 4. Commands
+`cmd` = random id, per-remote-session `seq`, `term`, kind, optional position, `issuedAt` (the
+remote's estimate of the source clock) and `ttlMs` (4 s). The source applies a command only if
+it is the source of that term, declared the capability, the `seq` is newer than the last from
+that remote session and the command is not older than its TTL on the source clock.
+Duplicates get "ok" again without a second effect (ids remembered, 256). Only the source acks.
+A command not acked within 0.8 s is sent again (same id and seq) until half its TTL is gone.
+Two commands reordered on the way: the older one is refused (`out-of-order`), the newer wins.
+The remote does not send when it is not linked, knows no source, the capability is missing
+or its offset to the source is uncertain beyond 1.5 s. **Commands are never queued**: after a
+loss the user taps again. A stale "pause" therefore never fires after a reconnection: late
+delivery expires, and frames of a previous session are not live (below).
+
+### 5. Encryption and keys (WebCrypto only)
+- **Pairing secret**: 32 random bytes (`getRandomValues`), base64url. It travels only between
+  the user's devices: in a link it sits in the **URL fragment** (never sent to a server; the
+  app removes it from the address bar after reading it, T4).
+- **Room id** = HKDF-SHA-256(secret, info `lumiglot-link/1 room-id`), 16 bytes. The relay only
+  sees this; it cannot recover the secret.
+- **Per sender session keys**: each connection starts a session with a random 16-byte id.
+  Key = HKDF-SHA-256(secret, salt = session id, info = `lumiglot-link/1 send ` + device id),
+  AES-256-GCM. **Nonce** = 4 zero bytes ‖ 64-bit sequence number: unique because the key is new
+  for every session and the sequence only increases. **AAD** binds version, room id, device id,
+  session id and sequence number, so a header cannot be moved.
+- **Replay protection**: a 512-wide sliding window per sender session (each number once).
+  A recorded old session replayed later still decrypts, so every session must first prove it
+  is **live**: it has to echo a random challenge this device made in its current session
+  (`hello` with `echo`). Until then only its `hello` is processed, and afterwards only frames
+  with a sequence number at or above that proving hello count (so after our own reconnection,
+  when replay windows are new, older frames of a still-live peer session cannot be replayed).
+  A device that restarts is a new session and proves itself again. Whenever a live session
+  ends (replaced by a newer session of its device, `bye`, silence) this device changes its
+  challenge, so the old session's recorded proof can never make it live again; sessions that
+  are live stay live. Forged frames never reach
+  the session table; replayed authentic frames of old sessions can fill it (16 entries), but a
+  live session is never evicted. Hello answers are limited to one per second per device,
+  proof requests to one per 5 s.
+- Metadata the relay still sees: room id, frame sizes and timing, and the random device id,
+  which stays the same across that device's reconnections (so the relay can link them).
+- Not done on purpose: no per-device signatures (every paired device holds the room secret and
+  could impersonate another; they are all the same user's devices), no forward secrecy (a
+  leaked secret decrypts recorded traffic of that room).
+
+### 6. Transport port
+`TransportPort.connect(roomId, {open, frame, close}) → {send, close}`: opaque strings to every
+other device in the room, best effort; drops, duplicates, delays and reordering are handled by
+the protocol. The relay room (T3) is the first adapter; WebRTC can be another.
+
+### 7. Failure behaviour (pure state machine `linkStep`)
+`alone` (never paired: full app) → `connecting` → `linked` ↔ `standalone` (network, peers gone,
+suspended) → `rejoining` → `linked`; `unlink` → `alone` from anywhere. In `alone` and
+`standalone` everything local keeps working; only the time source changes. Reconnection:
+exponential backoff with full jitter (1 s … 30 s), reset once linked; nothing reconnects while
+the page is hidden, `resume` reconnects at once. On every new connection: new session, forget
+the clock offset, discovery `hello` (repeated 3 s … 60 s while alone in the room), pings.
+
+### 8. Subtitles for a screen
+**Decision: sent encrypted in chunks** (`cues`, ≤ 24 KiB each, reassembled and validated) by a
+device that already has them, when a screen asks (`cues?` with the track id from the anchor),
+each device answered at most once per 10 s. A screen asks again for the **missing chunks
+only** after 10 s (doubling up to 5 min while nobody answers), so a lost chunk, a provider
+that loads the subtitles later or two screens asking at once all end with the whole track.
+The screen keeps them **in memory only**, for that film.
+Why not a reference only: in the main case (TV channel, iPhone listens) there is nothing to
+reference; with OpenSubtitles the screen would need the user's key and a second download from
+their small daily quota, and a manual upload exists on one device only.
+Provider terms: ADR-0002 keeps subtitles "cached locally only for the user's own study; never
+redistributed by the project". Passing the user's own copy to the user's own second screen,
+end to end encrypted, with nothing stored on the relay, stays within that (the project never
+sees or keeps them). Not a legal doubt that blocks this task; T4 must say in the pairing UI
+that linking is for **your own devices**, and screens must not add received subtitles to the
+library or exports. If a provider's terms ever forbid it, T5 can switch that provider to
+"reference only" without a protocol change (the screen simply never asks).
+
+### Measured (simulation, not real devices)
+`packages/link/src/sim.test.ts`: discrete-event network on a virtual clock. PC (source, 12 ms
++ up to 30 ms jitter), iPad (screen, 25 + 30 ms) and iPhone (remote, 40 + 60 ms, 2 % loss,
+1 % duplicates), 3–5 % stalls of up to 400 ms (reordering), 10–20 ms up/down asymmetry, clocks
+off by minutes to hours and drifting −48…+80 ppm. Error = film time shown minus the source
+player's real position, sampled every 100 ms for 10 minutes after the first 10 s:
+
+| seed | iPad p50 / p95 / max (ms) | iPhone p50 / p95 / max (ms) | frames in 10 min |
+|---|---|---|---|
+| 1 | 8 / 19 / 21 | 7 / 15 / 16 | 77 |
+| 2 | 5 / 25 / 27 | 16 / 38 / 40 | 78 |
+| 3 | 10 / 23 / 25 | 27 / 39 / 41 | 81 |
+
+Also simulated: remote pause/seek/play applied once each, acked; a "pause" held by the relay
+and delivered 20 s late → `expired`, and again after a reconnection → not live (no effect); an
+iPhone suspended 4 min with its clock stopped → linked again 0.8 s after waking, p95 under
+60 ms afterwards; an iPad offline 60 s → keeps going on its own clock (max error < 60 ms),
+never goes backwards, glides back; the relay replaying every frame and injecting 200 garbage
+frames → nothing applied twice; 20 forced reconnections, then the relay replaying all of them
+plus the live session, also after the source itself reconnected → nothing delivered; a hidden
+page with a retry pending does not reconnect until it wakes; two screens, 6,000 cues, a
+provider that appears 25 s late and 1–2 % loss → both complete; two simultaneous claims with
+one claim lost → one source everywhere. **The error is dominated by path asymmetry, which no
+offset estimate can see.** Not modelled: screen render/decoder latency, a real browser's
+timer throttling, real Wi-Fi. T6 measures on devices.
+Relay load: ~80 frames per 10 min for 3 devices (with a screen that keeps asking for a track
+nobody provides) → a 2-hour film ≈ 1,000 incoming messages ≈ 50 billed requests (20:1) + a few connection requests: the free plan's 100,000/day covers
+roughly 2,000 such evenings a day.
+
+### What later tasks must respect
+- **T3 (relay rooms)**: forward frames as opaque text to the other sockets of the same room
+  id; never parse beyond the outer `Frame` shape (optional); store nothing (no content, no
+  logs); cap frame size (64 KiB), devices per room (4) and frames per client; room ids are
+  22-char base64url; hibernation API; check whether WebSocket auto-response pings keep
+  sockets alive without waking the object before relying on them. Presence hints from the
+  relay may be used, never trusted (liveness is proven end to end).
+- **T4 (pairing)**: QR with the secret **in the fragment** (`#…k=<43 chars>`), cleared from the
+  address bar after reading; an in-app scanner/paste because the camera may open Safari, not
+  the installed app (separate storage). A **short typed code must not be the key**: a hostile
+  relay that sees one frame could try all 8-digit codes offline in seconds. Recommendation:
+  the short code only names a 2-minute pairing room (rendezvous); the two devices exchange
+  ephemeral X25519 public keys (commit first, then reveal, as in Bluetooth numeric
+  comparison), derive the room secret with HKDF from the shared secret and the transcript, and
+  both show a **6-digit confirmation code** that the user compares; a relay in the middle has
+  one chance in a million per attempt and a failure is visible. Feature-detect X25519; where
+  missing, offer QR or copy/paste of the full secret only. No PAKE: WebCrypto has none and
+  building one means home-made group arithmetic or a new crypto dependency (rejected).
+  Unlinking a device = new secret (new room) and re-pair the others; the removed device keeps
+  only a dead room. Show linked devices (labels from `hello`). Say "your own devices".
+- **T5 (screen/remote UI)**: read `filmTime()`, fall back to the device's own sync when it is
+  null or the link is not `linked`; never block local features on the link; call `observe()`
+  right after applying a command; offer only the buttons `commandBlock` allows; received cues
+  are untrusted text (render as text), memory only.
+- **M8-T5 (extension as source)**: the tab claims the source with the capabilities its adapter
+  really has (YouTube: all three; a site that ignores commands: none), observes on `timeupdate`
+  / `play` / `pause` / `seeked`, and never sends a tick per second.
+
+## Consequences (good / bad)
+- Good: one small pure package for every player; the relay learns only a room id, sizes and
+  timing; all failure paths are tested with a simulated network; free-plan friendly traffic.
+- Good: linking can never make the phone worse: every link state has a local fallback.
+- Bad: a shared room secret means no cryptographic removal of a device without re-pairing, and
+  no forward secrecy. Accepted for a user's own devices.
+- Bad: one source at a time; no automatic failover (on purpose).
+- Bad: numbers above are a simulation; real Safari timer throttling and render latency may add
+  tens of ms.
+
+## Alternatives considered
+- **Subtitles by reference only**: rejected (TV channel case, per-device keys and quotas); kept
+  as a per-provider fallback.
+- **A tick per second from the source**: simple but 7,200 messages per film per device and a
+  wake-up every second; anchors on change are as accurate.
+- **Leader failover** (promote a screen when the source leaves): a screen does not know the
+  film time; it would invent it. Rejected.
+- **Short numeric code as the key**, or PBKDF2 over it: brute-forceable offline by the relay.
+- **A PAKE (CPace/SPAKE2/OPAQUE) library**: a new crypto dependency for one screen; the SAS
+  confirmation gives the same protection with WebCrypto only.
+- **WebRTC first**: needs signalling anyway (the relay) and fails on many networks; later
+  adapter behind the same port.
+- **Per-device signing keys (Ed25519)**: protects against a device impersonating another, a
+  threat that does not exist between one user's devices; revisit if rooms are ever shared.
