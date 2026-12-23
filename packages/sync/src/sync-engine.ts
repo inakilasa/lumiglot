@@ -44,8 +44,10 @@ export class SyncEngine {
 
   /** Listens until a lock, the end of the audio or the budget. Rejects on `signal` abort. */
   locate(cues: readonly Cue[], options: LocateOptions): Promise<LocateResult> {
-    const o = resolveLocateOptions(cues, options);
-    return new LocateRun(this.ports, cues, o).run();
+    const preferred = this.ports.transcriber?.windows;
+    const withModel =
+      preferred && !options.textWindows ? { ...options, textWindows: preferred } : options;
+    return new LocateRun(this.ports, cues, resolveLocateOptions(cues, withModel)).run();
   }
 
   /**

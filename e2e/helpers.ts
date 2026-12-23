@@ -46,7 +46,11 @@ export async function saveKey(page: Page, label: string, value: string, index: n
 
 const WAKE_UP_SRT = "1\n00:01:00,000 --> 00:01:02,000\nWake up, Neo.\n";
 
-export async function openPlayer(page: Page, { focus = false, srt = WAKE_UP_SRT } = {}) {
+/** `lang`: the subtitle language picked before the upload (the film's language). */
+export async function openPlayer(
+  page: Page,
+  { focus = false, srt = WAKE_UP_SRT, lang = "en" } = {},
+) {
   await mockApis(page);
   await page.goto("/");
   await page.getByRole("button", { name: "Settings" }).click();
@@ -55,8 +59,9 @@ export async function openPlayer(page: Page, { focus = false, srt = WAKE_UP_SRT 
   await page.getByLabel("Film or series title").fill("matrix");
   await page.getByRole("button", { name: "Search" }).click();
   await page.getByRole("button", { name: /The Matrix \(1999\)/ }).click();
+  if (lang !== "en") await page.getByLabel("Subtitle language").selectOption(lang);
   await page.getByLabel("Or upload a .srt / .vtt file from this device").setInputFiles({
-    name: "matrix.en.srt",
+    name: `matrix.${lang}.srt`,
     mimeType: "text/plain",
     buffer: Buffer.from(srt),
   });

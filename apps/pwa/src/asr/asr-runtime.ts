@@ -1,3 +1,4 @@
+import { type AsrModelId, asrModel, MOONSHINE_TEXT_WINDOWS, WHISPER_TINY } from "@lumiglot/sync";
 import { type AsrFacts, asrFacts, recentWindows } from "./asr-facts";
 import {
   ASR_IDLE_MS,
@@ -10,18 +11,20 @@ import type { BackendChoice } from "./backend-choice";
 import { initialChoice, probeWebGpu } from "./backend-probe";
 import { PROBE_CLIP, SILENT_WINDOW } from "./probe-clip";
 import { SessionIdle } from "./session-idle";
-import type { AsrBackend, WhisperTranscriber } from "./whisper";
+import { spawnTracked } from "./tracked-engine";
+import type { AsrBackend, ModelTranscriber } from "./whisper";
 import {
   AsrWorkerError,
   type AsrWorkerErrorCode,
-  WorkerEngine,
+  type WorkerEngine,
   workerErrorCode,
 } from "./worker-engine";
 
 /**
  * The speech model in its worker, shared by listening sessions (M7b-T7): loaded when a session
  * starts, freed `sessionIdleMs` after a session's last window, `idleMs` after the last session and
- * on `release`. WebGPU only if the user asked and a measurement here shows it is faster.
+ * on `release`. One model at a time (a session on another model frees the current one first).
+ * WebGPU only for Whisper, if the user asked and a measurement here shows it is faster.
  */
 export class AsrRuntime {
   private engine: Promise<WorkerEngine> | undefined;
@@ -42,6 +45,7 @@ export class AsrRuntime {
   private probing = false;
   private resetPending = false;
   private readonly sessionIdle: SessionIdle;
+  private model: AsrModelId = WHISPER_TINY; // the one sessions use (switched by a session)
 
   constructor(private readonly deps: AsrRuntimeDeps) {
     const active = () => this.hooks.size > 0 && !this.probing;
@@ -93,33 +97,45 @@ export class AsrRuntime {
     else this.reset();
   }
 
-  /** A session's transcriber: uses the shared model, `dispose` lets it go idle. */
-  createTranscriber(hooks: TranscriberHooks): WhisperTranscriber {
+  /** A session's transcriber on `model`: uses the shared worker, `dispose` lets it go idle. */
+  createTranscriber(model: AsrModelId, hooks: TranscriberHooks): ModelTranscriber {
+    if (model !== this.model) this.switchTo(model);
     this.deps.guard?.arm("session"); // before any worker starts: survives the page being killed
     this.hooks.add(hooks);
     this.brokenBy = undefined;
     this.afterSessions.cancel();
     clearTimeout(this.probeTimer);
     if (this.probing) this.release(); // a session never waits for the measurement
-    hooks.onFacts?.(asrFacts(this.choice, this.loadFacts, this.windows));
+    hooks.onFacts?.(asrFacts(this.model, this.choice, this.loadFacts, this.windows));
     this.ensure().catch((error: unknown) => {
       if (this.live.size === 0) this.deps.guard?.disarm(); // failed before or after a worker
       if (workerErrorCode(error) !== "closed" && this.hooks.has(hooks)) hooks.onUnavailable();
     });
     return {
+      ...(asrModel(model).family === "moonshine" ? { windows: MOONSHINE_TEXT_WINDOWS } : {}),
       transcribe: (pcm, language, signal) =>
-        this.sessionIdle.around(() => this.window(pcm, language, signal)),
+        this.hooks.has(hooks)
+          ? this.sessionIdle.around(() => this.window(pcm, language, signal))
+          : Promise.reject(new AsrWorkerError("closed")), // ended by a switch to another model
       dispose: async () => {
         if (!this.hooks.delete(hooks)) return;
         if (this.hooks.size > 0) return;
         this.sessionIdle.cancel();
-        // A model still in memory keeps the mark (a page killed at the load's peak must count).
-        if (this.live.size === 0) this.deps.guard?.disarm();
+        if (this.live.size === 0) this.deps.guard?.disarm(); // else a kill at the peak counts
         if (this.resetPending) this.reset();
         this.afterSessions.restart();
         this.scheduleProbe();
       },
     };
+  }
+
+  /** Never two models in memory: sessions on the old one end (`onUnavailable`) and it is freed. */
+  private switchTo(model: AsrModelId): void {
+    const ended = [...this.hooks];
+    this.hooks.clear();
+    this.reset(); // the backend choice is per model
+    this.model = model;
+    for (const hooks of ended) hooks.onUnavailable();
   }
 
   private async window(pcm: Float32Array, language: string, signal: AbortSignal) {
@@ -173,7 +189,7 @@ export class AsrRuntime {
 
   private async start(generation: number): Promise<WorkerEngine> {
     const stillWanted = () => generation === this.generation;
-    const choice = this.choice ?? (await initialChoice(this.deps));
+    const choice = this.choice ?? (await initialChoice(this.deps, this.model));
     this.choice = choice;
     const started = performance.now();
     let engine: WorkerEngine;
@@ -253,8 +269,9 @@ export class AsrRuntime {
 
   /** Loads the model and runs one window, so shaders and caches are ready for the first real one. */
   private async warmedUp(backend: AsrBackend): Promise<WorkerEngine> {
-    const engine = await this.spawnLoaded(backend);
+    const engine = this.spawn(backend);
     try {
+      await engine.load(this.model);
       if (!this.probing) this.deps.guard?.arm("first-window");
       const clip = (await this.deps.loadClip()) ?? SILENT_WINDOW;
       await engine.transcribe(clip, PROBE_CLIP.language);
@@ -270,32 +287,13 @@ export class AsrRuntime {
     this.deps.choices.save(this.choice);
   }
 
-  /** A new worker on `backend`, tracked so that `release` ends it whatever it is doing. */
   private spawn(backend: AsrBackend): WorkerEngine {
-    this.deps.guard?.arm(this.probing ? "probe" : "load"); // written before the worker exists
-    const engine = new WorkerEngine(this.deps.spawn, backend, () => this.failed(engine, "crashed"));
-    this.live.add(engine);
-    engine.onStage((stage) => !this.probing && this.deps.guard?.arm(stage));
-    engine.onEnd(() => {
-      this.live.delete(engine);
-      if (this.live.size === 0) this.deps.guard?.disarm(); // no model in memory any more
-    });
-    return engine;
-  }
-
-  private async spawnLoaded(backend: AsrBackend): Promise<WorkerEngine> {
-    const engine = this.spawn(backend);
-    try {
-      await engine.load();
-      return engine;
-    } catch (error) {
-      engine.terminate();
-      throw error;
-    }
+    const onCrash = (engine: WorkerEngine) => this.failed(engine, "crashed");
+    return spawnTracked(this.deps, backend, this.live, () => this.probing, onCrash);
   }
 
   private emit(): void {
-    const facts = asrFacts(this.choice, this.loadFacts, this.windows);
+    const facts = asrFacts(this.model, this.choice, this.loadFacts, this.windows);
     for (const hooks of this.hooks) hooks.onFacts?.(facts);
   }
 }

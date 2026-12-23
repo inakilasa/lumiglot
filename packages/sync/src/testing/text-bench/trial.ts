@@ -45,13 +45,16 @@ export class ClipMic implements AudioSource {
 /** What the transcriber of a trial is asked: the window in test-film time (ms). */
 export type Lookup = (fromMs: number, toMs: number) => string;
 
-/** A transcriber that answers from `lookup` and takes `delayMs` of audio time per window. */
+/** Audio time a transcription takes: fixed, or a function of the window's length (ms). */
+export type Delay = number | ((windowMs: number) => number);
+
+/** A transcriber that answers from `lookup` and takes `delay` of audio time per window. */
 export function delayedTranscriber(
   mic: ClipMic,
   clip: Float32Array,
   clipStartMs: number,
   lookup: Lookup,
-  delayMs: number,
+  delay: Delay,
 ): Transcriber & { calls: number } {
   const t = {
     calls: 0,
@@ -59,8 +62,9 @@ export function delayedTranscriber(
       t.calls++;
       const at = offsetOf(clip, pcm);
       const fromMs = clipStartMs + Math.round((at * 1000) / ENGINE_SAMPLE_RATE);
-      const text = lookup(fromMs, fromMs + Math.round((pcm.length * 1000) / ENGINE_SAMPLE_RATE));
-      await mic.after(delayMs, signal);
+      const windowMs = Math.round((pcm.length * 1000) / ENGINE_SAMPLE_RATE);
+      const text = lookup(fromMs, fromMs + windowMs);
+      await mic.after(typeof delay === "number" ? delay : delay(windowMs), signal);
       return text;
     },
   };
@@ -87,7 +91,7 @@ export interface TrialSpec {
   /** Film time of test-film time 0 in `cues`. */
   segmentAtMs: number;
   lookup?: Lookup;
-  delayMs: number;
+  delayMs: Delay;
   options?: Partial<LocateOptions>;
   /** Probe events with the audio heard when they happened (decision time). */
   onProbe?: (event: ProbeEvent, nowMs: number) => void;

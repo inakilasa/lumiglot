@@ -30,7 +30,7 @@ export function ListenPanel(props: Props) {
   const { cues, language, onClock, onDiagnosticsOpen, t } = props;
   const [prefs, setPrefs] = useState<MicPrefs>(loadMicPrefs);
   const [reading, setReading] = useState(false);
-  const asr = useAsrModel();
+  const asr = useAsrModel(language);
   const listening = useListening({
     cues,
     language,

@@ -1,12 +1,15 @@
-/// Same-origin module worker that runs Whisper off the main thread (M7b-T7, ADR-0004).
+/// Same-origin module worker that runs the speech model (Whisper, ADR-0004; Moonshine, ADR-0007)
+/// off the main thread (M7b-T7). One model per worker: the page starts a new worker to switch.
 /// It reads model bytes only through the verifying `ModelStore` (re-hashed on every read), never
 /// downloads, and cannot create blob: scripts or nested workers (`worker-lockdown.ts`).
 // biome-ignore assist/source/organizeImports: the lockdown must be the first module evaluated.
 import "./worker-lockdown-run";
+import { type AsrModelId, asrModel } from "@lumiglot/sync";
 import { AsrBundle } from "./asr-bundle";
 import { cacheStoragePort } from "./cache-storage";
+import { createMoonshineTranscriber } from "./moonshine";
 import { sha256Hex } from "./sha256";
-import { type AsrBackend, createWhisperTranscriber, type WhisperTranscriber } from "./whisper";
+import { type AsrBackend, createWhisperTranscriber, type ModelTranscriber } from "./whisper";
 import {
   type FromWorker,
   failureOf,
@@ -22,13 +25,13 @@ interface WorkerScope {
 const scope = globalThis as unknown as WorkerScope;
 const siteBase = new URL(import.meta.env.BASE_URL, globalThis.location.href).href;
 
-let model: Promise<WhisperTranscriber> | undefined;
+let model: Promise<ModelTranscriber> | undefined;
 /** One job at a time: onnxruntime sessions are not re-entrant. */
 let queue: Promise<unknown> = Promise.resolve();
 /** Windows the page gave up on before they started (bounded: ids are removed when reached). */
 const cancelled = new Set<number>();
 
-async function load(backend: AsrBackend): Promise<WhisperTranscriber> {
+async function load(backend: AsrBackend, id: AsrModelId): Promise<ModelTranscriber> {
   const bundle = new AsrBundle(
     {
       fetch: () => Promise.reject(new Error("the speech worker never downloads")),
@@ -40,8 +43,12 @@ async function load(backend: AsrBackend): Promise<WhisperTranscriber> {
   const build = await bundle.installedBuild();
   if (!build) throw new Error("speech runtime not downloaded");
   if (backend === "webgpu" && build !== "asyncify") throw new Error("no WebGPU runtime");
-  const files = { model: bundle.model, runtime: bundle.runtime(build) };
+  const files = { model: bundle.model(id), runtime: bundle.runtime(build) };
   const stage = (at: LoadStage) => scope.postMessage({ type: "stage", stage: at });
+  if (asrModel(id).family === "moonshine") {
+    if (backend !== "wasm") throw new Error("Moonshine runs on WASM only");
+    return createMoonshineTranscriber(files, siteBase, build, undefined, stage);
+  }
   return createWhisperTranscriber(files, siteBase, { backend, build }, undefined, stage);
 }
 
@@ -49,7 +56,7 @@ async function handle(message: Exclude<ToWorker, { type: "cancel" }>): Promise<v
   const started = performance.now();
   if (message.type === "load") {
     if (model) return; // one backend per worker: the page starts a new worker to switch
-    model = load(message.backend);
+    model = load(message.backend, message.model);
     try {
       await model;
       scope.postMessage({ type: "loaded", backend: message.backend, ms: elapsed(started) });

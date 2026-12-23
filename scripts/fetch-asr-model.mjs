@@ -1,8 +1,9 @@
 // Build-time mirror of the on-device ASR bundle (ADR-0004 decision 5, M5-T6).
 // Usage: node scripts/fetch-asr-model.mjs <outDir>   (outDir = apps/pwa/dist)
-// Downloads the pinned model files, the onnxruntime-web WASM and the licence notices, checks every
-// SHA-256 and size against packages/sync/src/asr-manifest.json, and writes them under
-// <outDir>/asr/{model,ort,licenses}. Any mismatch aborts: nothing unverified is ever published.
+// Downloads the pinned files of every speech model, the onnxruntime-web WASM and the licence
+// notices, checks every SHA-256 and size against packages/sync/src/asr-manifest.json, and writes them
+// under <outDir>/asr/<model dir> (Whisper: model/, Moonshine: models/moonshine-tiny/, ADR-0007),
+// <outDir>/asr/ort and <outDir>/asr/licenses. Any mismatch aborts: nothing unverified is published.
 // Nothing is committed to git; tests and CI test jobs never run this.
 
 import { execFileSync } from "node:child_process";
@@ -37,8 +38,18 @@ async function download(url) {
   }
 }
 
+const SAFE_DIR = /^[a-z0-9-]+(?:\/[a-z0-9.-]+)*$/;
+function safeDir(dir) {
+  if (!SAFE_DIR.test(dir) || dir.split("/").some((part) => part === "." || part === "..")) {
+    throw new Error(`unsafe model folder: ${dir}`);
+  }
+  if (["ort", "licenses"].includes(dir.split("/")[0])) throw new Error(`reserved folder: ${dir}`);
+  return dir;
+}
+
+const SAFE_PATH = /^[A-Za-z0-9_][A-Za-z0-9_.-]*(?:\/[A-Za-z0-9_][A-Za-z0-9_.-]*)*$/;
 function safeRelative(path) {
-  if (path.startsWith("/") || path.startsWith("-") || path.split("/").includes("..")) {
+  if (!SAFE_PATH.test(path) || path.split("/").includes("..")) {
     throw new Error(`unsafe manifest path: ${path}`);
   }
   return path;
@@ -56,11 +67,24 @@ function write(dir, path, bytes) {
   writeFileSync(target, bytes);
 }
 
-for (const file of manifest.model.files) {
-  const bytes = await download(file.url);
-  check(file.path, bytes, file);
-  write("model", file.path, bytes);
-  console.log(`model/${file.path} ok`);
+for (const a of manifest.models)
+  for (const b of manifest.models)
+    if (a !== b && `${b.dir}/`.startsWith(`${a.dir}/`))
+      throw new Error(`folders overlap: ${a.dir}`);
+
+for (const model of manifest.models) {
+  const dir = safeDir(model.dir);
+  for (const file of model.files) {
+    if (!file.url.includes(`/${model.repo}/resolve/${model.revision}/`)) {
+      throw new Error(
+        `${model.id}/${file.path}: URL not pinned to ${model.repo}@${model.revision}`,
+      );
+    }
+    const bytes = await download(file.url);
+    check(file.path, bytes, file);
+    write(dir, file.path, bytes);
+    console.log(`${dir}/${file.path} ok`);
+  }
 }
 
 for (const file of manifest.notices) {
@@ -101,12 +125,17 @@ try {
   rmSync(scratch, { recursive: true, force: true });
 }
 
+const whisper = manifest.models.find((m) => m.family === "whisper");
+const moonshine = manifest.models.find((m) => m.family === "moonshine");
+if (!whisper || !moonshine) throw new Error("manifest lacks a model the notice names");
 writeFileSync(
   join(outDir, "asr", "licenses", "NOTICE.txt"),
   [
     "On-device speech recognition files mirrored unmodified from their upstream releases.",
     `Whisper tiny weights: (c) 2022 OpenAI, MIT licence (whisper-LICENSE.txt); also tagged Apache-2.0 on Hugging Face (openai/whisper-tiny).`,
-    `ONNX conversion: Xenova/whisper-tiny rev ${manifest.model.revision}, Apache-2.0 (transformers.js-LICENSE.txt has the Apache text).`,
+    `ONNX conversion: Xenova/whisper-tiny rev ${whisper.revision}, Apache-2.0 (transformers.js-LICENSE.txt has the Apache text).`,
+    "Moonshine tiny (English) weights: (c) 2025 Useful Sensors, Inc. (dba Moonshine AI), MIT licence (moonshine-LICENSE.txt, SECTION 1; English Tiny is not on its Community License list; model card moonshine-tiny-README.md: license mit).",
+    `ONNX conversion: onnx-community/moonshine-tiny-ONNX rev ${moonshine.revision}, MIT (model card moonshine-tiny-ONNX-README.md: license mit, base_model UsefulSensors/moonshine-tiny).`,
     `transformers.js: (c) Hugging Face, Apache-2.0. ${manifest.runtime.package}: (c) Microsoft, MIT (onnxruntime-LICENSE.txt); third-party notices in onnxruntime-ThirdPartyNotices.txt.`,
     "",
   ].join("\n"),

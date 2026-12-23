@@ -21,6 +21,11 @@ export interface AudioSource {
 /** On-device ASR (ADR-0004), injected: text of 16 kHz mono `pcm` in `language` (BCP 47). */
 export interface Transcriber {
   transcribe(pcm: Float32Array, language: string, signal: AbortSignal): Promise<string>;
+  /**
+   * Text windows this model works best with (ADR-0007: Moonshine's cost follows the audio, so it
+   * takes shorter ones). `LocateOptions.textWindows` overrides it.
+   */
+  readonly windows?: Partial<TextWindowPolicy>;
 }
 
 export interface SyncPorts {

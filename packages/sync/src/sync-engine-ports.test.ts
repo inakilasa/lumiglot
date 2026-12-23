@@ -182,3 +182,36 @@ describe("SyncEngine: input checks", () => {
     );
   });
 });
+
+describe("SyncEngine.locate: the transcriber's own text windows (ADR-0007)", () => {
+  const trial = { clip: CLIPS[0] as ClipSpec, startMs: 45_000, durationMs: 5_000 };
+  const options = { language: "en", budgetMs: 60_000 };
+
+  it("uses the windows the transcriber carries, checked like options", async () => {
+    const audio = renderTrial(trial);
+    const transcriber = Object.assign(
+      fakeTranscriber(audio, trial.startMs, () => ""),
+      {
+        windows: { maxWindowMs: 40_000 }, // invalid: proves the engine reads them
+      },
+    );
+    const engine = new SyncEngine({ audio: fakeAudioSource(audio), transcriber });
+    expect(() => engine.locate(film.cues, options)).toThrow(RangeError); // like bad options
+  });
+
+  it("lets LocateOptions.textWindows override them", async () => {
+    const audio = renderTrial(trial);
+    const transcriber = Object.assign(
+      fakeTranscriber(audio, trial.startMs, () => ""),
+      {
+        windows: { maxWindowMs: 40_000 },
+      },
+    );
+    const engine = new SyncEngine({ audio: fakeAudioSource(audio), transcriber });
+    const result = await engine.locate(film.cues, {
+      ...options,
+      textWindows: { maxWindowMs: 8_000 },
+    });
+    expect(result.kind).toBe("undecided");
+  });
+});

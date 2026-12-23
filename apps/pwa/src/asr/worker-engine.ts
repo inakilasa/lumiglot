@@ -1,3 +1,4 @@
+import type { AsrModelId } from "@lumiglot/sync";
 import type { AsrBackend } from "./whisper";
 import {
   type FromWorker,
@@ -64,9 +65,9 @@ export class WorkerEngine {
     this.worker.addEventListener("messageerror", () => this.end("crashed"));
   }
 
-  /** Loads the model; resolves with the load time in ms. Load uses request id 0. */
-  async load(): Promise<number> {
-    const reply = await this.request(0, { type: "load", backend: this.backend }, []);
+  /** Loads `model`; resolves with the load time in ms. Load uses request id 0. */
+  async load(model: AsrModelId): Promise<number> {
+    const reply = await this.request(0, { type: "load", backend: this.backend, model }, []);
     if (reply.type === "loaded") return reply.ms;
     throw new AsrWorkerError(reply.type === "load-failed" ? reply.error : "failed");
   }

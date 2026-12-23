@@ -44,8 +44,8 @@ export async function transcribeWindows(input: {
       Math.round((w.fromMs * RATE) / 1000),
       Math.round((w.toMs * RATE) / 1000),
     );
-    const { text, ms } = await model.transcribe(pcm);
-    out.push({ ...w, text, ms: round(ms) });
+    const { text, raw, ms } = await model.transcribe(pcm);
+    out.push({ ...w, text, ...(raw === text ? {} : { raw }), ms: round(ms) });
   }
   await model.dispose();
   return out;

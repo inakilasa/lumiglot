@@ -1,3 +1,4 @@
+import { WHISPER_TINY } from "@lumiglot/sync";
 import { describe, expect, it, vi } from "vitest";
 import { setup, signal } from "./asr-runtime.fixture";
 import { PROBE_CLIP } from "./probe-clip";
@@ -8,7 +9,7 @@ describe("AsrRuntime: memory during a session", () => {
     vi.useFakeTimers();
     try {
       const { runtime, log, hooks, marks } = setup({ build: "plain", sessionIdleMs: 30_000 });
-      const transcriber = runtime.createTranscriber(hooks);
+      const transcriber = runtime.createTranscriber(WHISPER_TINY, hooks);
       await transcriber.transcribe(new Float32Array(4), "en", signal());
       await vi.advanceTimersByTimeAsync(29_000);
       expect(log).toEqual(["load wasm"]); // the follow loop may still ask soon
@@ -33,7 +34,9 @@ describe("AsrRuntime: memory during a session", () => {
         sessionIdleMs: 30_000,
         script: { wasm: { ms: 1, delayMs: 40_000 } }, // a slow phone: 40 s per answer
       });
-      const text = runtime.createTranscriber(hooks).transcribe(new Float32Array(4), "en", signal());
+      const text = runtime
+        .createTranscriber(WHISPER_TINY, hooks)
+        .transcribe(new Float32Array(4), "en", signal());
       await vi.advanceTimersByTimeAsync(120_001); // load, warm-up window, then the real one
       expect(await text).toBe(PROBE_CLIP.text);
       expect(log).toEqual(["load wasm"]);
@@ -44,7 +47,9 @@ describe("AsrRuntime: memory during a session", () => {
 
   it("marks each load stage, so a page killed mid-load says where it stopped", async () => {
     const { runtime, hooks, marks } = setup({ build: "plain" });
-    await runtime.createTranscriber(hooks).transcribe(new Float32Array(1), "en", signal());
+    await runtime
+      .createTranscriber(WHISPER_TINY, hooks)
+      .transcribe(new Float32Array(1), "en", signal());
     expect(marks).toEqual([
       "arm session",
       "arm load",

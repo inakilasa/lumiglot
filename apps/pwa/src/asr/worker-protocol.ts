@@ -1,10 +1,12 @@
+import { ASR_MODEL_IDS } from "@lumiglot/sync";
 import { z } from "zod";
 
 /**
- * Messages between the page and the speech worker (`whisper-worker.ts`). Both sides validate what
+ * Messages between the page and the speech worker (`speech-worker.ts`). Both sides validate what
  * they receive: the worker's output is treated like any port output (bounded text, known codes).
  */
 const backend = z.enum(["wasm", "webgpu"]);
+const model = z.enum(ASR_MODEL_IDS);
 const id = z.number().int().nonnegative();
 /** BCP 47-ish film language ("en", "pt-BR"); the worker keeps only the primary subtag. */
 const language = z.string().regex(/^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$/);
@@ -18,7 +20,7 @@ export const failure = z.enum(["memory", "no-webgpu", "failed"]);
 export type WorkerFailure = z.infer<typeof failure>;
 
 export const toWorker = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("load"), backend }),
+  z.object({ type: z.literal("load"), backend, model }),
   z.object({ type: z.literal("transcribe"), id, pcm, language }),
   /** The page gave up on a window: skip it if it has not started. */
   z.object({ type: z.literal("cancel"), id }),

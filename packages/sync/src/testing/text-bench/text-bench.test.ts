@@ -1,6 +1,7 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "vitest";
+import { MOONSHINE_TEXT_WINDOWS } from "../../asr-guards";
 import type { LocateOptions } from "../../engine-types";
 import {
   type BenchCase,
@@ -26,8 +27,19 @@ const parts: Part[] = process.env.LUMIGLOT_TEXT_PART
 const positions = Number(process.env.LUMIGLOT_TEXT_POSITIONS ?? 16);
 const trace = process.env.LUMIGLOT_TEXT_TRACE === "1";
 const noModelOnly = process.env.LUMIGLOT_TEXT_NO_MODEL === "1";
+// LUMIGLOT_TEXT_TRANSCRIPTS (transcript file prefix, default "transcripts"; "moonshine" for ADR-0007),
+// LUMIGLOT_TEXT_COST ('{"baseMs":…,"perSecondMs":…}': per-window cost that follows the length).
+const prefix = process.env.LUMIGLOT_TEXT_TRANSCRIPTS ?? "transcripts";
+const cost = process.env.LUMIGLOT_TEXT_COST
+  ? JSON.parse(process.env.LUMIGLOT_TEXT_COST)
+  : undefined;
 /** Lock policy variants for the blind rows, e.g. {"firstLockMs":30000,"strongMargin":0.05}. */
-const policy: Partial<LocateOptions> = JSON.parse(process.env.LUMIGLOT_TEXT_POLICY ?? "{}");
+// Moonshine's own windows (what the app's transcriber carries) unless the policy names others.
+const modelWindows = prefix === "moonshine" ? { textWindows: MOONSHINE_TEXT_WINDOWS } : {};
+const policy: Partial<LocateOptions> = {
+  ...modelWindows,
+  ...JSON.parse(process.env.LUMIGLOT_TEXT_POLICY ?? "{}"),
+};
 
 /** Never locks on words: the evidence of every window is traced up to the end of the clip. */
 const NEVER: Partial<LocateOptions> = {
@@ -51,14 +63,21 @@ async function tracedCase(data: BenchData, c: BenchCase) {
 
 describe.runIf(dir !== "")("text-first locate bench (real Whisper tiny)", () => {
   it("rows per part × subtitles × condition × transcription delay", async () => {
-    const data = loadBench(dir);
+    const data = loadBench(dir, prefix);
     const rows = [];
     const traces: Record<string, unknown> = {};
     for (const part of parts)
       for (const paraphrased of [false, true])
         for (const condition of CONDITIONS)
           for (const delayMs of [undefined, ...DELAYS_MS]) {
-            const c = { part, paraphrased, condition, positions, ...(delayMs ? { delayMs } : {}) };
+            const c = {
+              part,
+              paraphrased,
+              condition,
+              positions,
+              ...(delayMs ? { delayMs } : {}),
+              ...(cost ? { cost } : {}),
+            };
             if (trace && delayMs) {
               traces[`${part}|${paraphrased}|${condition}|${delayMs}`] = await tracedCase(data, c);
               continue;
@@ -74,7 +93,7 @@ describe.runIf(dir !== "")("text-first locate bench (real Whisper tiny)", () => 
             });
           }
     if (trace) writeFileSync(join(dir, `trace-${parts.join("-")}.json`), JSON.stringify(traces));
-    else writeFileSync(join(dir, `rows-${parts.join("-")}.json`), JSON.stringify(rows));
+    else writeFileSync(join(dir, `rows-${prefix}-${parts.join("-")}.json`), JSON.stringify(rows));
     const needed = process.env.LUMIGLOT_TEXT_NEEDED ?? "needed.json";
     writeFileSync(join(dir, needed), JSON.stringify([...data.needed.values()]));
     if (data.needed.size > 0) throw new Error(`${data.needed.size} windows lack a transcript`);

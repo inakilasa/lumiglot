@@ -11,6 +11,8 @@ const wav = process.env.ASR_SPEECH_WAV ?? "";
 const srt = process.env.ASR_SPEECH_SRT ?? "";
 const SESSION_MS = Number(process.env.ASR_SESSION_MS ?? "300000");
 const OPEN_WAIT_MS = Number(process.env.ASR_OPEN_WAIT_MS ?? "30000");
+/** `moonshine` (default for English films since ADR-0007) or `whisper` (installed first). */
+const MODEL = process.env.ASR_MODEL === "whisper" ? "whisper" : "moonshine";
 
 test.skip(!existsSync(wav) || !existsSync(srt), "set ASR_SPEECH_WAV and ASR_SPEECH_SRT");
 test.use({
@@ -117,12 +119,17 @@ test("peak memory: open the player, first load, a session, stop", async ({ page,
   await page.addInitScript(() =>
     localStorage.setItem("lumiglot.mic", '{"noticeAccepted":true,"batterySaver":false}'),
   );
-  await openPlayer(page, { srt: readFileSync(srt, "utf8") });
+  // Whisper is what a Spanish film offers; an English film then uses the installed Whisper.
+  await openPlayer(page, {
+    srt: readFileSync(srt, "utf8"),
+    lang: MODEL === "whisper" ? "es" : "en",
+  });
   const download = page.getByRole("button", { name: /Download speech model/ });
   const ready = page.getByText("Speech model ready on this device");
   await download.click();
   await page.getByRole("button", { name: "Download", exact: true }).click();
   await expect(ready).toBeVisible({ timeout: 180_000 });
+  const modelLine = MODEL === "whisper" ? "Model: Whisper tiny" : "Model: Moonshine tiny";
 
   await page.goto("about:blank"); // a fresh page, as when the phone opens the app again
   const memory = sampler();
@@ -141,6 +148,7 @@ test("peak memory: open the player, first load, a session, stop", async ({ page,
   end("blank page");
   await openPlayer(page, { srt: readFileSync(srt, "utf8") });
   await expect(ready).toBeVisible();
+  await expect(page.getByText(modelLine)).toBeVisible();
   await page.waitForTimeout(OPEN_WAIT_MS); // the old warm-up and the idle WebGPU probe
   end("open player (idle)");
 
@@ -161,6 +169,7 @@ test("peak memory: open the player, first load, a session, stop", async ({ page,
   await worker?.stop();
   const facts = text.split("\n").filter((l) => /^\s*(asr[.:]|session\.)|lock via/.test(l));
   console.log(`WORKER HEAP PEAKS ${JSON.stringify(heaps)}`);
+  console.log(`MODEL ${MODEL}`);
   console.log(`MEMORY ${JSON.stringify(steps)} windows ${windowsDone(text)}\n${facts.join("\n")}`);
   if (memory.marks().length > 0) console.log(`STAGES\n${memory.marks().join("\n")}`);
 });

@@ -1,3 +1,4 @@
+import { type AsrModelId, asrModel, WHISPER_TINY } from "@lumiglot/sync";
 import type { OrtBuild } from "./asr-bundle";
 import {
   type BackendChoice,
@@ -23,8 +24,13 @@ export interface ChoiceContext {
  * The backend to start on. WASM unless the user asked for WebGPU (never on iPhone/iPad; a saved
  * WebGPU choice is ignored otherwise). A device that could use WebGPU but has not measured it yet
  * starts on WASM (`webgpu-untested`): no session ever waits for the measurement, done when idle.
+ * Moonshine runs on WASM only (ADR-0007): no WebGPU check, no probe.
  */
-export async function initialChoice(ctx: ChoiceContext): Promise<BackendChoice> {
+export async function initialChoice(
+  ctx: ChoiceContext,
+  model: AsrModelId = WHISPER_TINY,
+): Promise<BackendChoice> {
+  if (asrModel(model).family !== "whisper") return { backend: "wasm", why: "wasm-only-model" };
   const build = await ctx.installedBuild();
   if (build !== "asyncify") return { backend: "wasm", why: "no-webgpu-runtime" };
   if (!ctx.webgpuAllowed()) return { backend: "wasm", why: "webgpu-off" };
@@ -85,7 +91,7 @@ export async function probeWebGpu(
     const own = ctx.spawnWebGpu();
     engine = own;
     const warm = async () => {
-      await own.load();
+      await own.load(WHISPER_TINY); // WebGPU is measured for Whisper only (ADR-0007)
       await own.transcribe(clip, PROBE_CLIP.language);
     };
     const ready = await within(warm(), PROBE_CAP_MS);
