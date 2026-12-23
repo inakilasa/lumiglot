@@ -52,6 +52,15 @@ describe("room: forwarding", () => {
     expect(b.received).toEqual([]);
   });
 
+  it("forwards the last frame of a sender that is closing by itself (goodbye)", async () => {
+    const room = new FakeRoom();
+    const a = await room.join();
+    const b = await room.join();
+    a.readyState = 2; // the client's close frame was read before its last message was handled
+    room.core.message(a, frame(1));
+    expect(b.received).toEqual([frame(1)]);
+  });
+
   it("skips sockets that are closing", async () => {
     const room = new FakeRoom();
     const a = await room.join();

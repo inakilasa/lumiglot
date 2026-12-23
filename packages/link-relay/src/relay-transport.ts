@@ -39,6 +39,13 @@ export interface RelayTransportOptions {
    * `@lumiglot/link`) fits.
    */
   maxBufferedBytes?: number;
+  /**
+   * Runs `fn` once after `ms` (closing). A closing socket waits this long before its close frame
+   * so its last frames (the link's goodbye) reach the room first: a room deployed before M7c-T4
+   * drops frames from a socket whose close it has already read.
+   */
+  later?: (ms: number, fn: () => void) => void;
+  closeLingerMs?: number;
   /** For diagnostics and the T4/T5 UI ("room full"); the link itself only sees `close`. */
   onClosed?: (reason: RelayCloseReason) => void;
 }
@@ -47,6 +54,7 @@ const OPEN = 1;
 const NORMAL_CODES = new Set([1000, 1001]);
 const DEFAULT_KEEPALIVE_MS = 40_000;
 const DEFAULT_MAX_BUFFERED = 6 * 1024 * 1024;
+const DEFAULT_CLOSE_LINGER_MS = 300;
 /** Without a pong for this many keep-alive periods the connection is treated as dead. */
 const MISSED_PONGS = 2.5;
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
@@ -164,9 +172,13 @@ class RelayConnection implements TransportConnection {
     if (this.#done) return;
     this.#done = true;
     this.#stopKeepalive();
-    if (!this.#socket) return;
-    detach(this.#socket);
-    this.#socket.close(1000, "bye");
+    const socket = this.#socket;
+    if (!socket) return;
+    detach(socket);
+    const linger = this.#options.closeLingerMs ?? DEFAULT_CLOSE_LINGER_MS;
+    const later = this.#options.later ?? ((ms, fn) => void setTimeout(fn, ms));
+    if (socket.readyState === OPEN && linger > 0) later(linger, () => socket.close(1000, "bye"));
+    else socket.close(1000, "bye");
   }
 
   #listen(ws: SocketLike): void {

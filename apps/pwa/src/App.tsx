@@ -1,8 +1,9 @@
 import type { StoredTrack } from "@lumiglot/core";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useProfile } from "./data/profile";
 import { useI18n } from "./i18n/useI18n";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { hasPendingPairFragment } from "./link/pair-fragment";
 import { PlacementScreen } from "./placement/PlacementScreen";
 import { PlayerScreen } from "./player/PlayerScreen";
 import { useClock } from "./player/useClock";
@@ -11,11 +12,17 @@ import { SavedScreen } from "./saved/SavedScreen";
 import { SettingsScreen } from "./settings/SettingsScreen";
 import { WatchScreen } from "./watch/WatchScreen";
 
-type Screen = "home" | "watch" | "player" | "saved" | "review" | "placement" | "settings";
+type Screen =
+  "home" | "watch" | "player" | "saved" | "review" | "placement" | "settings" | "devices";
+
+// Linked devices (M7c-T4) are optional: their code loads only when the screen opens.
+const LinkedDevicesScreen = lazy(() => import("./link/LinkedDevicesScreen"));
+/** Opened with a pairing link: start on the linked-devices screen. */
+const firstScreen = (): Screen => (hasPendingPairFragment() ? "devices" : "home");
 
 export function App() {
   const { locale, setLocale, t } = useI18n();
-  const [screen, setScreen] = useState<Screen>("home");
+  const [screen, setScreen] = useState<Screen>(firstScreen);
   const [track, setTrack] = useState<StoredTrack | null>(null);
   const clock = useClock(track?.id ?? null);
   const { profile, update } = useProfile(locale);
@@ -33,7 +40,11 @@ export function App() {
           <button
             key={option}
             type="button"
-            aria-current={screen === option ? "page" : undefined}
+            aria-current={
+              screen === option || (screen === "devices" && option === "settings")
+                ? "page"
+                : undefined
+            }
             onClick={() => setScreen(option)}
           >
             {t(`nav.${option}`)}
@@ -61,8 +72,12 @@ export function App() {
         <ReviewScreen t={t} />
       ) : screen === "placement" ? (
         <PlacementScreen profile={profile} onProfile={update} t={t} />
+      ) : screen === "devices" ? (
+        <Suspense fallback={<p role="status">{t("link.loading")}</p>}>
+          <LinkedDevicesScreen locale={locale} t={t} onBack={() => setScreen("settings")} />
+        </Suspense>
       ) : (
-        <SettingsScreen t={t} />
+        <SettingsScreen t={t} onOpenDevices={() => setScreen("devices")} />
       )}
       <LanguageSwitcher locale={locale} onChange={setLocale} t={t} />
     </main>

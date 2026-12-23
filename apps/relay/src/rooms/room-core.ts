@@ -61,6 +61,12 @@ interface SocketState {
 export class RoomCore<S extends RoomSocket> {
   readonly #host: RoomHost<S>;
   readonly #state = new WeakMap<S, SocketState>();
+  /**
+   * Sockets this room closed (too fast, too big…): their frames still in flight are dropped.
+   * A socket the *client* closes is not here: its last frames (a goodbye) arrive before its
+   * close and are forwarded. Memory only: a closed socket does not survive a hibernation.
+   */
+  readonly #closedByRoom = new WeakSet<S>();
   /** Join attempts in the last minute (memory only: an empty room has no one to slow down). */
   #joins: number[] = [];
 
@@ -88,8 +94,9 @@ export class RoomCore<S extends RoomSocket> {
   }
 
   message(socket: S, data: string | ArrayBuffer): void {
-    // A sender already closed (too fast, too big…) may still have frames in flight: drop them.
-    if (socket.readyState !== OPEN || data === KEEPALIVE_PING) return;
+    // A sender this room closed may still have frames in flight: drop them. A sender that is
+    // closing by itself is not dropped: its goodbye comes right before its close.
+    if (this.#closedByRoom.has(socket) || data === KEEPALIVE_PING) return;
     if (typeof data !== "string") {
       this.#close(socket, "badRequest");
       return;
@@ -181,6 +188,7 @@ export class RoomCore<S extends RoomSocket> {
   }
 
   #close(socket: S, reason: RoomCloseReason): void {
+    this.#closedByRoom.add(socket);
     try {
       socket.close(CLOSE[reason], reason);
     } catch {

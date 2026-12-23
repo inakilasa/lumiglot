@@ -17,7 +17,7 @@ export default defineConfig({
   base: resolveBase(process.env.PWA_BASE),
   plugins: [
     react(),
-    cspMetaTag(),
+    cspMetaTag(process.env.VITE_LINK_RELAY_URL),
     dropBundledWasm(),
     VitePWA({
       registerType: "autoUpdate",
