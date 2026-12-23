@@ -1,0 +1,59 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+}
+body {
+  margin: 0;
+  min-width: 300px;
+}
+main {
+  padding: 14px 16px 16px;
+  display: grid;
+  gap: 10px;
+}
+h1 {
+  font-size: 16px;
+  margin: 0;
+}
+p {
+  margin: 0;
+  font-size: 13px;
+}
+.muted {
+  opacity: 0.75;
+  overflow-wrap: anywhere;
+}
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+.row input {
+  width: 18px;
+  height: 18px;
+}
+.field {
+  display: grid;
+  gap: 4px;
+  font-size: 13px;
+}
+#settings {
+  display: grid;
+  gap: 10px;
+}
+button {
+  font: inherit;
+  font-size: 13px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+#denied {
+  color: #c0392b;
+}
+[hidden],
+#settings[hidden] {
+  display: none;
+}

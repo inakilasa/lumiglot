@@ -1,0 +1,100 @@
+// The element that carries the overlay: a custom element in the page's own document, in the TOP
+// LAYER (popover), so it sits above the full-screen element too. All its layout is inline
+// `!important`, which wins over any page stylesheet; what is inside lives in a shadow root.
+
+const HOST_STYLE = [
+  "all: initial",
+  "display: block",
+  "position: fixed",
+  "inset: 0",
+  "width: 100%",
+  "height: 100%",
+  "margin: 0",
+  "padding: 0",
+  "border: 0",
+  "background: none",
+  "overflow: visible",
+  "pointer-events: none",
+  "visibility: visible",
+  "opacity: 1",
+  "transform: none",
+  "filter: none",
+  "clip-path: none",
+  "contain: none",
+  "z-index: 2147483647",
+]
+  .map((rule) => `${rule} !important`)
+  .join("; ");
+
+export interface Layer {
+  host: HTMLElement;
+  root: ShadowRoot;
+  /** Put the host back in the page and in the top layer if the page removed it or full screen buried it. */
+  ensureOnTop(): void;
+  remove(): void;
+}
+
+function showInTopLayer(host: HTMLElement): void {
+  if (typeof host.showPopover !== "function") return;
+  try {
+    if (host.matches(":popover-open")) host.hidePopover();
+    host.showPopover();
+  } catch {
+    // Not connected yet or already shown: the next call tries again.
+  }
+}
+
+// While something is full screen the browser leaves only that element and its descendants
+// interactive: our host must live inside it. A bare <video> or <iframe> cannot hold children;
+// then the box stays in the document (visible, not clickable) rather than disappearing.
+const CANNOT_HOLD_CHILDREN = new Set([
+  "VIDEO",
+  "IFRAME",
+  "IMG",
+  "CANVAS",
+  "AUDIO",
+  "OBJECT",
+  "EMBED",
+]);
+
+function parentFor(doc: Document): Element {
+  const full = doc.fullscreenElement;
+  return full && !CANNOT_HOLD_CHILDREN.has(full.tagName) ? full : doc.documentElement;
+}
+
+export function createLayer(doc: Document): Layer {
+  const host = doc.createElement("lumiglot-overlay");
+  host.setAttribute("popover", "manual");
+  host.setAttribute("style", HOST_STYLE);
+  // Open on purpose: the page can only read subtitle text it already has, and tests can see inside.
+  const root = host.attachShadow({ mode: "open" });
+  let inTopLayer = false;
+
+  const ensureOnTop = () => {
+    const parent = parentFor(doc);
+    if (host.parentNode !== parent) {
+      parent.append(host);
+      inTopLayer = false;
+    }
+    if (host.getAttribute("style") !== HOST_STYLE) host.setAttribute("style", HOST_STYLE);
+    if (!inTopLayer) {
+      showInTopLayer(host);
+      inTopLayer = true;
+    }
+  };
+  // A full-screen element is added to the top layer after us and would cover us: show us again.
+  const onFullscreenChange = () => {
+    inTopLayer = false;
+    ensureOnTop();
+  };
+  doc.addEventListener("fullscreenchange", onFullscreenChange);
+  return {
+    host,
+    root,
+    ensureOnTop,
+    remove() {
+      doc.removeEventListener("fullscreenchange", onFullscreenChange);
+      host.remove();
+    },
+  };
+}
