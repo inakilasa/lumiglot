@@ -42,6 +42,8 @@ for (const size of [
     await pick(page, /^Original \+ my language/);
     await expect(original(page)).toContainText("Il faut se réveiller");
     await expect(native).toContainText("You must wake up");
+    await expect(native.locator(".blurred")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Show translation" })).toHaveCount(0);
     await shot(page, `${size.name}-2-native`);
 
     // Mode 3 has no dictionary for French: it says so and still shows the original.
@@ -101,6 +103,8 @@ test("black view follows the mode and stays manual", async ({ page }) => {
   await page.getByRole("button", { name: "Black view (hide the controls)" }).click();
   await expect(page.locator("html[data-focus=hidden]")).toBeAttached();
   await expect(page.locator(".native-line")).toContainText("You must wake up");
+  await expect(page.locator(".native-line .blurred")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Show translation" })).toHaveCount(0);
   await shot(page, "iphone13-black-native");
 
   await page.locator(".player").click({ position: { x: 2, y: 2 } });
@@ -120,4 +124,24 @@ test("black view shows the translated hard words", async ({ page }) => {
   await page.getByRole("button", { name: "Black view (hide the controls)" }).click();
   await expect(page.locator(".glossary")).toContainText("meticuloso");
   await shot(page, "iphone13-black-hard-words");
+});
+
+test("a later Display choice for the native line survives leaving and coming back", async ({
+  page,
+}) => {
+  await openPlayer(page, { lang: "fr", srt: FR, nativeSrt: FR_NATIVE });
+  await startPlaying(page);
+  await pick(page, /^Original \+ my language/);
+  await expect(page.locator(".native-line .blurred")).toHaveCount(0);
+
+  await page.getByText("Display", { exact: true }).click();
+  await page.getByLabel("Native-language line").selectOption("blur");
+  await expect(page.locator(".native-line .blurred")).toHaveCount(1);
+
+  // Clicking the radio that is already selected must not overwrite it.
+  await pick(page, /^Original \+ my language/);
+  await expect(page.locator(".native-line .blurred")).toHaveCount(1);
+  await page.getByRole("button", { name: "Home" }).click();
+  await page.getByRole("button", { name: "Player" }).click();
+  await expect(page.locator(".native-line .blurred")).toHaveCount(1);
 });

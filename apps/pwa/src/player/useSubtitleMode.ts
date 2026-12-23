@@ -44,9 +44,10 @@ export function useSubtitleMode(
         });
   const pick = (subtitleMode: SubtitleMode) => {
     if (display.subtitleMode === subtitleMode) return;
-    // The old "off" would hide the line the learner has just asked for.
-    const nativeMode =
-      subtitleMode === "native" && display.nativeMode === "off" ? "auto" : display.nativeMode;
+    // Asking for both lines at once means readable at every level (never blurred or hidden by
+    // "auto", never the old "off"). Display can still change it afterwards; that choice is kept
+    // because picking the mode that is already stored returns above.
+    const nativeMode = subtitleMode === "native" ? "always" : display.nativeMode;
     onProfile({ display: { ...display, subtitleMode, nativeMode } });
   };
   return {
