@@ -12,22 +12,28 @@ test.use({
 
 const prefs = '{"noticeAccepted":true,"batterySaver":false}';
 
-test("asks before downloading, shows progress, reuse after reload, delete", async ({
+test("shows the pick with its reason before any download, one tap, progress, reuse, delete", async ({
   page,
-  context,
 }) => {
   await page.addInitScript((value) => localStorage.setItem("lumiglot.mic", value), prefs);
   await openPlayer(page);
 
+  const offer = page.locator(".asr-offer");
+  await expect(offer).toContainText("Recommended for this film on this device:");
+  await expect(offer).toContainText("Moonshine tiny");
+  await expect(offer).toContainText("Download: 69 MB. Use Wi-Fi if you can.");
+  await expect(offer).toContainText("Memory: should fit.");
+  await expect(offer).toContainText("Speed: should keep up easily.");
+  await expect(offer).toContainText(
+    "Why: it is the fastest and most accurate model for English films.",
+  );
+  await expect(offer).toContainText("This is an estimate, not a guarantee.");
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => localStorage.getItem("lumiglot.fake-asr-moonshine"))).toBeNull();
+
   const download = page.getByRole("button", { name: /Download speech model/ });
   await expect(download).toContainText("69 MB");
   await download.click();
-  await expect(page.getByText("Use Wi-Fi if you can")).toBeVisible();
-  await page.getByRole("button", { name: "Not now" }).click();
-  await expect(download).toBeVisible();
-
-  await download.click();
-  await page.getByRole("button", { name: "Download", exact: true }).click();
   await expect(
     page.getByRole("progressbar", { name: "Downloading the speech model" }),
   ).toBeVisible();
@@ -35,8 +41,8 @@ test("asks before downloading, shows progress, reuse after reload, delete", asyn
   await expect(download).toBeVisible();
 
   await download.click();
-  await page.getByRole("button", { name: "Download", exact: true }).click();
   await expect(page.getByText("Speech model ready on this device")).toBeVisible();
+  await expect(page.getByText("In use: Moonshine tiny.")).toBeVisible();
 
   // Reuse after a reload: nothing is downloaded again (the fake model lives on this device).
   await page.reload();
@@ -114,36 +120,40 @@ test("opening the player with a downloaded model loads nothing until Start", asy
   await expect
     .poll(() => page.evaluate(() => sessionStorage.getItem("fake-asr-created")))
     .toBe("1");
-  expect(await page.evaluate(() => localStorage.getItem("lumiglot.asr-active"))).toBe("session");
+  expect(await page.evaluate(() => localStorage.getItem("lumiglot.asr-active"))).toBe(
+    '{"m":"whisper-tiny-fp32enc-q8dec","s":"session"}',
+  );
   // A normal reload while listening is a clean end: no crash note afterwards.
   await page.reload();
   await openPlayer(page);
   await expect(page.getByText("Speech model ready on this device")).toBeVisible();
-  await expect(page.getByText(/sound pattern only/)).toHaveCount(0);
+  await expect(page.getByText(/no longer picks it/)).toHaveCount(0);
 });
 
-test("after a page died with the model in memory: sound only, says so, try again or delete", async ({
+test("after a page died with Whisper in memory (old mark): not picked by itself, try again or delete", async ({
   page,
 }) => {
   await page.addInitScript((value) => {
     localStorage.setItem("lumiglot.mic", value);
     if (!sessionStorage.getItem("crash-seeded")) {
       localStorage.setItem("lumiglot.fake-asr", "1");
-      localStorage.setItem("lumiglot.asr-active", "session"); // left by a page iOS killed
+      localStorage.setItem("lumiglot.asr-active", "session"); // left by a page iOS killed (pre-T10)
       sessionStorage.setItem("crash-seeded", "1");
     }
   }, prefs);
   await openPlayer(page);
-  const note = page.getByRole("alert").filter({ hasText: "listening uses the sound pattern only" });
-  await expect(note).toBeVisible();
+  const note = page.getByRole("alert").filter({ hasText: "no longer picks it by itself" });
+  await expect(note).toContainText("Whisper tiny");
+  await expect(page.locator(".asr-offer")).toContainText("Moonshine tiny"); // the other one fits
   await page.getByRole("button", { name: "Start listening" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Listening" })).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.getItem("fake-asr-created"))).toBeNull();
-  // The report says where the previous page stopped (stage only, nothing personal).
+  // The report says where the previous page stopped (stage and model, nothing personal).
   await page.getByText("Sync diagnostics").click();
   await page.locator(".sync-diagnostics").getByRole("button", { name: "Copy report" }).click();
   const report = await page.evaluate(() => navigator.clipboard.readText());
-  expect(report).toContain("asr.previousCrash: session");
+  expect(report).toContain("asr.previousCrash: session (whisper-tiny");
+  expect(report).toContain("asr.fit.choice: moonshine-tiny");
   await page.getByRole("button", { name: "Stop listening" }).click();
 
   // Still there on the next visit: one crash must not become a crash on every other visit.
@@ -152,6 +162,7 @@ test("after a page died with the model in memory: sound only, says so, try again
   await expect(note).toBeVisible();
   await page.getByRole("button", { name: "Try the speech model again" }).click();
   await expect(note).toHaveCount(0);
+  await expect(page.locator(".asr-model")).toContainText("In use: Whisper tiny");
   await page.getByRole("button", { name: "Start listening" }).click();
   await expect
     .poll(() => page.evaluate(() => sessionStorage.getItem("fake-asr-created")))
@@ -161,10 +172,10 @@ test("after a page died with the model in memory: sound only, says so, try again
   await page.evaluate(() => localStorage.setItem("lumiglot.asr-active", "load"));
   await page.reload();
   await openPlayer(page);
-  await expect(note).toBeVisible();
+  await expect(note).toBeVisible(); // a crash after "try again" wins over the user's choice
   await note.getByRole("button", { name: "Delete speech model" }).click();
-  await expect(page.getByRole("button", { name: /Download speech model/ })).toBeVisible();
   await expect(note).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Download speech model/ })).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("lumiglot.asr-active"))).toBeNull();
 });
 

@@ -537,6 +537,38 @@ button.primary {
   width: 100%;
 }
 
+.asr-offer p,
+.asr-none p {
+  margin: 0;
+}
+
+.asr-none {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.asr-manual {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.asr-manual summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+.asr-manual[open] {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.asr-manual-item {
+  display: grid;
+  gap: 0.25rem;
+}
+
 .native-line {
   margin: 0;
   color: var(--muted);

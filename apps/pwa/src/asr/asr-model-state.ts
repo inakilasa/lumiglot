@@ -1,6 +1,7 @@
-import { type AsrModelId, asrModel, ModelStoreError } from "@lumiglot/sync";
+import { ASR_MODEL_IDS, type AsrModelId, asrModel, ModelStoreError } from "@lumiglot/sync";
 import type { AsrService } from "./asr-types";
-import { chooseAsrModel } from "./model-choice";
+import type { DeviceFacts } from "./fit/estimate";
+import { chooseAsrModel, type ModelChoice } from "./model-choice";
 
 export type AsrErrorCode = "network" | "storage" | "unavailable";
 
@@ -18,8 +19,10 @@ export interface AsrOffer {
   readonly bytes: number;
 }
 
-/** What this device holds, seen from one film. */
+/** What this device holds and what the chooser decided, seen from one film (ADR-0008). */
 export interface Installed {
+  readonly choice: ModelChoice;
+  readonly device: DeviceFacts;
   /** The installed model sessions use for this film. */
   readonly use?: AsrModelId;
   readonly offer?: AsrOffer;
@@ -34,19 +37,34 @@ export function errorCode(error: unknown): AsrErrorCode {
   return "unavailable";
 }
 
-/** What is installed, what a film in `language` uses and what it offers (`chooseAsrModel`). */
+/** Gathers the chooser's inputs (no download, no model loaded) and runs it. */
 export async function look(
-  service: Pick<AsrService, "installed" | "status">,
+  service: Pick<AsrService, "installed" | "status" | "history">,
   language: string,
+  device: DeviceFacts,
 ): Promise<Installed> {
-  const installed = await service.installed();
-  const choice = chooseAsrModel(language, installed);
-  const others = installed.filter((id) => id !== choice.use);
-  const use = choice.use ? { use: choice.use } : {};
-  if (!choice.offer) return { ...use, others };
-  const { missingBytes } = await service.status(choice.offer);
-  const offer = { id: choice.offer, family: asrModel(choice.offer).family, bytes: missingBytes };
-  return { ...use, offer, others };
+  const [installed, history] = await Promise.all([service.installed(), service.history()]);
+  const missingBytes: Partial<Record<AsrModelId, number>> = {};
+  for (const id of ASR_MODEL_IDS.filter((m) => !installed.includes(m))) {
+    missingBytes[id] = (await service.status(id)).missingBytes;
+  }
+  const choice = chooseAsrModel({
+    language,
+    device,
+    installed,
+    missingBytes,
+    history: history.view(),
+    manual: history.manual(language),
+  });
+  const base = {
+    choice,
+    device,
+    others: choice.others,
+    ...(choice.use ? { use: choice.use } : {}),
+  };
+  if (!choice.offer) return base;
+  const bytes = missingBytes[choice.offer] ?? 0;
+  return { ...base, offer: { id: choice.offer, family: asrModel(choice.offer).family, bytes } };
 }
 
 /** `ready` as soon as a model is usable; a download beside it is shown as `transfer`. */

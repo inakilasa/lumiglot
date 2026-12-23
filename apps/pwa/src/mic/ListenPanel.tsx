@@ -36,7 +36,7 @@ export function ListenPanel(props: Props) {
     language,
     batterySaver: prefs.batterySaver,
     createTranscriber: asr.createTranscriber,
-    asrCrash: asr.crashed,
+    asrCrash: asr.previousCrash,
     onClock,
     clockNow: props.clockNow,
     hasModel: asr.state.phase === "ready",
@@ -58,8 +58,8 @@ export function ListenPanel(props: Props) {
     start();
   };
   const begin = () => (prefs.noticeAccepted ? start() : setReading(true));
-  // Before the first search the download is offered above Start (never automatic).
-  const offer = phase === "idle" && !reading && asr.state.phase === "absent";
+  // Before the first search the picked model is offered above Start (never automatic).
+  const offer = phase === "idle" && !reading && asr.state.phase === "absent" && !!asr.offer;
   const modelPanel = <AsrModelPanel model={asr} busy={phase !== "idle"} t={t} />;
 
   return (

@@ -1,3 +1,4 @@
+import { ASR_MODEL_IDS, type AsrModelId } from "@lumiglot/sync";
 import { z } from "zod";
 
 /** localStorage key of the "speech model loading or running" mark (no personal data). */
@@ -15,21 +16,29 @@ export const crashStage = z.enum([
 ]);
 export type CrashStage = z.infer<typeof crashStage>;
 
+/** The mark since M7b-T10: which model, at which stage. Before, only the stage (`legacy`). */
+const markSchema = z.object({ m: z.enum(ASR_MODEL_IDS), s: crashStage }).strict();
+
+/** The previous page died here. `model` is absent for a mark written before marks named the model. */
+export interface PreviousCrash {
+  readonly model?: AsrModelId;
+  readonly stage: CrashStage;
+}
+
 /**
- * iOS Safari kills and reloads a page that uses too much memory, without any event. A mark is
- * written synchronously before the model loads or runs and removed once no model is in memory
- * (idle release after Stop, release, page hidden, pagehide: a reload or navigation never trips
- * it). A mark found at page load means the previous page probably died with the model in
- * memory: the model is not loaded again until the user asks (`clear`), so a crash cannot repeat
- * on every visit.
+ * iOS Safari kills and reloads a page that uses too much memory, without any event. A mark naming
+ * the model is written synchronously before it loads or runs and removed once no model is in
+ * memory (idle release, release, page hidden, pagehide: a reload or navigation never trips it).
+ * A mark found at page load means the previous page probably died with that model in memory: it
+ * is handed over once (`previous`) to the device history (ADR-0008), which keeps it per model,
+ * and then removed (`settle`).
  */
 export interface CrashGuard {
-  /** The stage the previous page died in, or undefined when it ended cleanly. */
-  tripped(): CrashStage | undefined;
-  arm(stage: Exclude<CrashStage, "unknown">): void;
+  previous(): PreviousCrash | undefined;
+  /** The previous mark is recorded elsewhere: remove it from storage. */
+  settle(): void;
+  arm(model: AsrModelId, stage: Exclude<CrashStage, "unknown">): void;
   disarm(): void;
-  /** The user tries the model again (or deleted it): forget the previous page's mark. */
-  clear(): void;
 }
 
 export interface CrashGuardDeps {
@@ -46,14 +55,22 @@ const quietly = <T>(run: () => T): T | undefined => {
   }
 };
 
+/** Reads a stored mark: `{m, s}` JSON, a legacy stage-only string, or anything else (`unknown`). */
+export function parseMark(left: string): PreviousCrash {
+  const legacy = crashStage.safeParse(left);
+  if (legacy.success) return { stage: legacy.data };
+  const parsed = markSchema.safeParse(quietly(() => JSON.parse(left) as unknown));
+  return parsed.success ? { model: parsed.data.m, stage: parsed.data.s } : { stage: "unknown" };
+}
+
 export function createCrashGuard(deps: CrashGuardDeps): CrashGuard {
   const { storage } = deps;
   const left = quietly(() => storage.getItem(CRASH_MARK_KEY));
-  let previous: CrashStage | undefined =
-    left == null ? undefined : (crashStage.safeParse(left).data ?? "unknown");
+  const previous = left == null ? undefined : parseMark(left);
+  let pending = previous !== undefined; // the previous page's mark is still in storage
   let armedHere = false;
   const disarm = () => {
-    if (!armedHere) return; // a tripped page keeps the previous page's mark
+    if (!armedHere) return; // an unsettled previous mark stays until recorded
     armedHere = false;
     quietly(() => storage.removeItem(CRASH_MARK_KEY));
   };
@@ -62,18 +79,18 @@ export function createCrashGuard(deps: CrashGuardDeps): CrashGuard {
     if (deps.visibility() === "hidden") disarm();
   });
   return {
-    tripped: () => previous,
-    arm(stage) {
-      if (previous) return; // nothing loads on a tripped page; keep its mark
-      armedHere = true;
-      quietly(() => storage.setItem(CRASH_MARK_KEY, stage));
-    },
-    disarm,
-    clear() {
-      previous = undefined;
-      armedHere = false;
+    previous: () => previous,
+    settle() {
+      if (!pending) return;
+      pending = false; // nothing was armed meanwhile (`arm` waits for this)
       quietly(() => storage.removeItem(CRASH_MARK_KEY));
     },
+    arm(model, stage) {
+      if (pending) return; // nothing overwrites a mark not yet recorded
+      armedHere = true;
+      quietly(() => storage.setItem(CRASH_MARK_KEY, JSON.stringify({ m: model, s: stage })));
+    },
+    disarm,
   };
 }
 

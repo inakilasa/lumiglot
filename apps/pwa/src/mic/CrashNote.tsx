@@ -1,5 +1,6 @@
 import type { useAsrModel } from "../asr/useAsrModel";
 import type { Translate } from "../i18n/i18n";
+import { modelName } from "./asr-words";
 
 interface Props {
   model: ReturnType<typeof useAsrModel>;
@@ -9,22 +10,47 @@ interface Props {
 }
 
 /**
- * The previous page died with the speech model in memory (iOS kills pages that use too much):
- * listening goes on with the sound pattern only until the user tries the model again or deletes it.
+ * A page probably died with this installed model in memory (iOS kills pages that use too much):
+ * the app no longer picks it by itself (ADR-0008) and uses another model that fits, or the sound
+ * pattern only. The user may try it again (then it is their choice) or delete it.
  */
 export function CrashNote({ model, busy, t }: Props) {
-  if (!model.crashed || model.state.phase !== "ready") return null;
+  const crashed = model.choice?.candidates.filter((c) => c.skip === "crashed" && c.installed) ?? [];
+  return (
+    <>
+      {crashed.map((c) => (
+        <div className="listen-note" role="alert" key={c.id}>
+          <p>
+            {t("listen.crash.model")} <strong>{modelName(t, c.id)}</strong>.
+          </p>
+          <div className="actions">
+            <button type="button" disabled={busy} onClick={() => void model.retry(c.id)}>
+              {t("listen.crash.retry")}
+            </button>
+            <button type="button" disabled={busy} onClick={() => void model.remove(c.id)}>
+              {t("asr.delete")}
+            </button>
+          </div>
+        </div>
+      ))}
+    </>
+  );
+}
+
+/** Real windows showed the model could not keep up here: say so once, with the measured number. */
+export function SlowNote({ model, t }: Omit<Props, "busy">) {
+  const { slow } = model;
+  if (!slow) return null;
+  const chosen = model.choice?.reason === "manual" && model.choice.pick === slow.model;
   return (
     <div className="listen-note" role="alert">
-      <p>{t("listen.crash.note")}</p>
-      <div className="actions">
-        <button type="button" onClick={model.retry}>
-          {t("listen.crash.retry")}
-        </button>
-        <button type="button" disabled={busy} onClick={() => void model.remove()}>
-          {t("asr.delete")}
-        </button>
-      </div>
+      <p>
+        <strong>{modelName(t, slow.model)}</strong> {t("asr.slow.note")} {slow.median}{" "}
+        {t(chosen ? "asr.slow.unitManual" : "asr.slow.unit")}
+      </p>
+      <button type="button" onClick={model.dismissSlow}>
+        {t("asr.slow.ok")}
+      </button>
     </div>
   );
 }

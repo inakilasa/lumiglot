@@ -54,7 +54,7 @@ text with the copyright line is mirrored next to the files. Moonshine's per-lang
    window's length (desktop, 4 threads: **34 ms + 45 ms per second of audio**, fitted on 1,380
    windows; Whisper ~1.3 s per window whatever its length), so short windows now pay off.
    Chosen on the tune part (table below).
-6. **Selection, simple and explicit** (`chooseAsrModel`, one pure function that M7b-T10 replaces):
+6. **Selection, simple and explicit** (superseded by ADR-0008, M7b-T10: the app now estimates what fits):
    English film → Moonshine offered; any other language → Whisper offered. An installed model that
    transcribes the film's language is used (Moonshine first for English), so an installed Whisper
    keeps working on English films and Moonshine is offered beside it. Nothing is downloaded
@@ -201,7 +201,7 @@ and accounting differ: compare the two models with these numbers, not against a 
   held on tune and on the fresh hold-out, not on the first hold-out with long windows.
 - Bad: shorter windows give slightly more locks that are 0.5–2.2 s off (the follow loop corrects
   them; ADR-0006).
-- Bad: the crash mark is one for both models. If Moonshine makes the page die, Whisper is held
+- Bad (fixed by ADR-0008: crash marks per model): the crash mark is one for both models. If Moonshine makes the page die, Whisper is held
   back too until the user taps retry, and retry tries Moonshine again. Crash memory per model
   (fall back to an installed Whisper) belongs to M7b-T10's estimate of what fits.
 - A session on another model ends the sessions still running on the loaded one (they are told the
