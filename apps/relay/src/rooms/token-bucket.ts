@@ -1,3 +1,9 @@
+/** What a bucket needs to resume after the Durable Object hibernated. */
+export interface BucketState {
+  tokens: number;
+  at: number;
+}
+
 /** Classic token bucket: `size` tokens at most, refilled at `perSecond`. Starts full. */
 export class TokenBucket {
   readonly #size: number;
@@ -5,11 +11,11 @@ export class TokenBucket {
   #tokens: number;
   #at: number;
 
-  constructor(size: number, perSecond: number, now: number) {
+  constructor(size: number, perSecond: number, now: number, saved?: BucketState) {
     this.#size = size;
     this.#perMs = perSecond / 1_000;
-    this.#tokens = size;
-    this.#at = now;
+    this.#tokens = saved ? Math.min(size, Math.max(0, saved.tokens)) : size;
+    this.#at = saved ? Math.min(now, saved.at) : now;
   }
 
   /** Takes `cost` tokens if there are enough; false (and nothing taken) otherwise. */
@@ -20,5 +26,9 @@ export class TokenBucket {
     if (cost > this.#tokens) return false;
     this.#tokens -= cost;
     return true;
+  }
+
+  state(): BucketState {
+    return { tokens: this.#tokens, at: this.#at };
   }
 }

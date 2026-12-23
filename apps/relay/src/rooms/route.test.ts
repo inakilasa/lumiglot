@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { defaultConfig, LINK_EXTENSION_ORIGINS } from "../config";
-import { ClientAttempts } from "./client-attempts";
+import { ClientAttempts, clientKey } from "./client-attempts";
 import { CLIENT_LIMITS } from "./limits";
 import { isRoomRequest, roomDecision } from "./route";
 
@@ -102,11 +102,27 @@ describe("rooms: which upgrades reach a room", () => {
 });
 
 describe("rooms: client attempt table", () => {
-  it("never grows without bound", () => {
+  it("counts IPv4 addresses one by one and IPv6 by /64", () => {
+    expect(clientKey("203.0.113.7")).toBe("203.0.113.7");
+    expect(clientKey("2001:db8:1:2:aaaa::1")).toBe("2001:db8:1:2::/64");
+    expect(clientKey("2001:DB8:1:2:ffff:0:0:9")).toBe("2001:db8:1:2::/64");
+    expect(clientKey("2001:db8::1")).toBe("2001:db8:0:0::/64");
+    expect(clientKey("::1")).toBe("0:0:0:0::/64");
     const attempts = new ClientAttempts();
-    for (let i = 0; i < CLIENT_LIMITS.maxTrackedClients + 10; i++) {
-      expect(attempts.allow(`client-${i}`, 0)).toBe(true);
+    for (let i = 0; i < CLIENT_LIMITS.attemptsPerMinute; i++) {
+      expect(attempts.allow(`2001:db8:1:2::${i.toString(16)}`, 0)).toBe(true);
     }
-    expect(attempts.allow("client-0", 0)).toBe(true); // table was cleared, nothing remembered
+    expect(attempts.allow("2001:db8:1:2:9999::1", 0)).toBe(false);
+  });
+
+  it("stays bounded: forgets expired windows first, then the oldest", () => {
+    const attempts = new ClientAttempts();
+    for (let i = 0; i <= CLIENT_LIMITS.attemptsPerMinute; i++) attempts.allow("198.51.100.9", 0);
+    expect(attempts.allow("198.51.100.9", 0)).toBe(false);
+    for (let i = 0; i < CLIENT_LIMITS.maxTrackedClients; i++)
+      attempts.allow(`10.0.${i >> 8}.${i & 255}`, 1);
+    expect(attempts.allow("10.0.0.0", 1)).toBe(true);
+    for (let i = 0; i < 100; i++) attempts.allow(`10.200.${i >> 8}.${i & 255}`, 2);
+    expect(attempts.allow("10.0.0.0", 2)).toBe(true);
   });
 });

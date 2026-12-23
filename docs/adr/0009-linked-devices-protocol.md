@@ -210,15 +210,23 @@ roughly 2,000 such evenings a day.
 No deviation from the decisions above. Details T3 fixed: path `/link/v1/rooms/<id>`, the room id
 must be the canonical 22-character spelling of 16 bytes (last character A/Q/g/w); the Worker
 checks `Origin` on the upgrade (browsers skip CORS for WebSockets); close codes `4400` bad
-request, `4408` idle (no frame for 10 min), `4409` full (4 open sockets), `4413` frame over
-64 KiB, `4429` too fast (per socket 300-frame / 10 MiB bursts at 10 frames/s and 256 KiB/s; per
-room 20 joins a minute; per client 30 attempts a minute per isolate). Checked in the official
-docs: protocol pings and `setWebSocketAutoResponse` replies do not wake a hibernated object;
-browsers cannot send protocol pings, so the adapter (`@lumiglot/link-relay`) sends an app-level
-`ping` every 40 s that the runtime answers by itself; Cloudflare closes WebSockets idle in both
-directions, so this keep-alive is needed between anchors. Presence is not reported by the relay
-(liveness stays end to end). Tested on local workerd, including three `LinkDevice`s; the real
-edge (and a real hibernation, which cannot be forced locally) only after deploy.
+request, `4408` idle or dead, `4409` full (4 open sockets), `4413` frame over 64 KiB, `4429` too
+fast (per socket 600-frame / 16 MiB bursts at 2 frames/s and 64 KiB/s, kept across
+hibernation; per room 20 joins a minute; per client 30 attempts a minute per isolate).
+Checked in the official docs: protocol pings and `setWebSocketAutoResponse` replies do not
+wake a hibernated object; browsers cannot send protocol pings, so the adapter
+(`@lumiglot/link-relay`) sends an app-level `ping` every 40 s that the runtime answers by
+itself; Cloudflare closes WebSockets idle in both directions, so this keep-alive is needed
+between anchors. The room closes a socket with no frame for 10 min, or with neither a frame nor
+a keep-alive for 100 s (`getWebSocketAutoResponseTimestamp`). **Later tasks must keep a real
+frame at least every few minutes from every linked device** (today: anchors every 30 s from
+the source, clock pings every 2 min to it, discovery hellos ≤ 60 s while alone); a change to
+the pinger must not go quieter than that. Presence is not reported by the relay (liveness stays
+end to end). Tested on local workerd, including three `LinkDevice`s; the real edge (and a real
+hibernation, which cannot be forced locally) only after deploy.
+Follow-up for T5: `CueServer` sends a whole track in one loop; the adapter buffers up to 4 MiB
+and drops beyond, so pacing the chunks (a few per tick) would make big tracks to several
+screens smoother.
 
 ## Consequences (good / bad)
 - Good: one small pure package for every player; the relay learns only a room id, sizes and

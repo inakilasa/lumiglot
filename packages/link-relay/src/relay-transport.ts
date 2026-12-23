@@ -33,7 +33,10 @@ export interface RelayTransportOptions {
   every?: (ms: number, fn: () => void) => () => void;
   now?: () => number;
   keepaliveMs?: number;
-  /** Frames are dropped (the protocol copes) while this much is still waiting to go out. */
+  /**
+   * Frames are dropped (the protocol copes) while this much is still waiting to go out.
+   * Default 4 MiB: one whole subtitle track (sent in one go by `@lumiglot/link`) fits.
+   */
   maxBufferedBytes?: number;
   /** For diagnostics and the T4/T5 UI ("room full"); the link itself only sees `close`. */
   onClosed?: (reason: RelayCloseReason) => void;
@@ -42,6 +45,7 @@ export interface RelayTransportOptions {
 const OPEN = 1;
 const NORMAL_CODES = new Set([1000, 1001]);
 const DEFAULT_KEEPALIVE_MS = 40_000;
+const DEFAULT_MAX_BUFFERED = 4 * 1024 * 1024;
 /** Without a pong for this many keep-alive periods the connection is treated as dead. */
 const MISSED_PONGS = 2.5;
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
@@ -59,7 +63,9 @@ export function roomUrl(relayUrl: string, roomId: string): string | null {
   } catch {
     return null;
   }
-  if (relay.username !== "" || relay.password !== "") return null;
+  const clean = relay.username === "" && relay.password === "" && relay.search === "";
+  // A relay at a sub-path would get rooms at its root: refuse rather than guess.
+  if (!clean || relay.pathname !== "/" || relay.hash !== "") return null;
   const local = LOCAL_HOSTS.has(relay.hostname);
   if (relay.protocol === "https:" && (relay.port === "" || local)) {
     return `wss://${relay.host}${ROOM_PATH_PREFIX}${roomId}`;
@@ -147,7 +153,7 @@ class RelayConnection implements TransportConnection {
   send(text: string): void {
     const ws = this.#socket;
     if (this.#done || !ws || ws.readyState !== OPEN || text.length > MAX_FRAME_CHARS) return;
-    if (ws.bufferedAmount > (this.#options.maxBufferedBytes ?? 4 * MAX_FRAME_CHARS)) return;
+    if (ws.bufferedAmount > (this.#options.maxBufferedBytes ?? DEFAULT_MAX_BUFFERED)) return;
     ws.send(text);
   }
 

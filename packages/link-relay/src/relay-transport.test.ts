@@ -111,6 +111,8 @@ describe("relay transport: wire contract", () => {
       "http://relay.test",
       "https://u:p@relay.test",
       "https://relay.test:8443",
+      "https://relay.test/sub/",
+      "https://relay.test/?x=1",
       "nope",
     ]) {
       expect(roomUrl(bad, ROOM)).toBeNull();

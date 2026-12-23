@@ -22,6 +22,7 @@ import {
 } from "@lumiglot/link-relay/protocol";
 import { createServer, type ViteDevServer } from "vite";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { ROOM_LIMITS } from "./limits";
 
 const ORIGIN = "https://inakilasa.github.io";
 const relayRoot = fileURLToPath(new URL("../..", import.meta.url));
@@ -135,11 +136,12 @@ describe("rooms on workerd", () => {
   it("closes a flooding sender; the receiver got the burst before that", async () => {
     const room = freshRoom();
     const [flooder, receiver] = [await connect(room), await connect(room)];
-    for (let n = 0; n < 400; n++) flooder.ws.send(`{"n":${n}}`);
+    const sent = ROOM_LIMITS.frameBurst + 100;
+    for (let n = 0; n < sent; n++) flooder.ws.send(`{"n":${n}}`);
     expect((await flooder.closed).code).toBe(CLOSE.tooFast);
-    await settle();
-    expect(receiver.frames.length).toBeGreaterThanOrEqual(300);
-    expect(receiver.frames.length).toBeLessThan(400);
+    await until(() => receiver.frames.length >= ROOM_LIMITS.frameBurst);
+    await settle(); // nothing after the close may follow
+    expect(receiver.frames.length).toBeLessThan(ROOM_LIMITS.frameBurst + 5);
     receiver.ws.close();
   });
 

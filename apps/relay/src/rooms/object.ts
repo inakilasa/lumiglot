@@ -16,12 +16,14 @@ export class LinkRoom extends DurableObject<unknown> {
     const storage = ctx.storage;
     const host: RoomHost<WebSocket> = {
       sockets: () => ctx.getWebSockets(),
+      lastPing: (ws) => ctx.getWebSocketAutoResponseTimestamp(ws)?.getTime() ?? null,
       ensureAlarm: async (at) => {
         if ((await storage.getAlarm()) === null) await storage.setAlarm(at);
       },
       setAlarm: (at) => storage.setAlarm(at),
       deleteAlarm: () => storage.deleteAlarm(),
       now: () => Date.now(),
+      newId: () => crypto.randomUUID(),
     };
     this.#core = new RoomCore(host);
   }
