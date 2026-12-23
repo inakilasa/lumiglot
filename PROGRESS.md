@@ -1,16 +1,15 @@
 # PROGRESS (agent handoff — keep under 40 lines, overwrite, don't append forever)
 
 ## Current
-- Milestone: M7b done except human tasks (M0–M7 done except M3-T8, M5-T7). T10 (the app picks the speech model that fits) PR open.
-- Next task: M7c-T1 (subtitle modes shared by every surface). Maintainer test on the iPhone 13 still pending, before M8.
-- Branch: m7b/t10-model-fit
+- Milestone: M7c in progress. M7c-T1 (subtitle modes) PR open.
+- Next task: M7c-T2 (ADR + packages/link). Maintainer test on the iPhone 13 (T10 model offer) still pending, before M8.
+- Branch: m7c/t1-subtitle-modes
 
 ## Last session (max 5 bullets)
-- T10 (ADR-0008): `chooseAsrModel(inputs)` is pure: language, platform class, memory/core hints, free storage, a ≤150 ms CPU timing in slices, installed models, device history, manual choice → pick or none + reason + per-model estimate. iPhone/iPad: Whisper never by itself; non-English films there get no model, said plainly.
-- Offer card before any download (model, size, fit and speed in words, why, "estimate, not a guarantee"), one tap. "Choose another model" with honest warnings; "sound pattern only" and "let the app choose again".
-- Crash mark per model (`{m, s}`), recorded once into `lumiglot.asr-history` (zod, bounded); legacy stage-only mark → Whisper if installed, else the only installed model. "Try again" per model. Deleting keeps the crash.
-- Speed check: median window time ÷ audio over ≥ 8 windows > 1 → marked too slow (per model + speech-code version), told once with the number, re-chosen. Diagnostics: `asr.fit.inputs/choice/estimate/measured` (coarse).
-- Numbers: measured (desktop Chromium peaks, window times, CPU reference 5.2 ms) vs assumed (budgets, thresholds) are listed in ADR-0008. E2E build uses a fixed CPU timing (`lumiglot.fake-cpu-slice-ms`).
+- T1: pure `packages/nlp/src/subtitle-modes.ts` (modes original / native / hardWords, `modeLayers`, `effectiveMode`, `modeNotice`); in nlp because it already holds glossary, level, native-mode and the dictionary format, and core must stay free of NLP. Stored as optional `display.subtitleMode` (zod); absent = old behaviour (native line unless "off" + glossary strip while highlighting is on).
+- PWA: `ModePicker` (radios, always visible in the controls, so hidden in the black view, which stays manual and has no new controls); the old native-line select and glossary strip are now parts of modes 2 and 3. Notices for no native track, no/failed/loading dictionary (with "Try again") and glosses only in Spanish. Original line never removed.
+- Known-word profile (M4-T4) is still not wired into the player: mode 3 uses the level rule like highlighting does. Words without a gloss are not invented (they stay highlighted only).
+- E2E `e2e/subtitle-modes.spec.ts` (6 tests, desktop + 360/390 px, black view); screenshots in the session scratchpad.
 
 ## Blockers (needs human)
 

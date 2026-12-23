@@ -1,8 +1,15 @@
 import type { Cue } from "@lumiglot/core";
-import { type GlossaryItem, glossaryItems, type LanguagePack, pushGlossary } from "@lumiglot/nlp";
+import {
+  DICTIONARY_GLOSS_LANG,
+  type GlossaryItem,
+  glossaryItems,
+  type LanguagePack,
+  type ModeNotice,
+  pushGlossary,
+} from "@lumiglot/nlp";
 import { activeCueIndex } from "@lumiglot/subtitles";
 import { useEffect, useState } from "react";
-import { useDictionary } from "../dictionary/useDictionary";
+import type { DictionaryState } from "../dictionary/useDictionary";
 import type { Translate } from "../i18n/i18n";
 
 interface Props {
@@ -10,19 +17,30 @@ interface Props {
   lang: string;
   timeMs: number;
   pack: LanguagePack | null;
+  dictionary: DictionaryState;
+  /** What the chosen mode lacks, said here too so the black view stays honest. */
+  notice?: ModeNotice;
   /** Highlight rule; absent while highlighting is off or the frequency list is loading. */
   isHard?: ((word: string) => boolean) | undefined;
   t: Translate;
 }
 
-const GLOSS_LANG = "es";
+const GLOSS_LANG = DICTIONARY_GLOSS_LANG;
 
 /**
  * Fixed area under the subtitles with the last two highlighted words and their offline gloss.
  * Words stay after their line has gone, until newer ones replace them. Text only.
  */
-export function GlossaryStrip({ cues, lang, timeMs, pack, isHard, t }: Props) {
-  const dictionary = useDictionary(lang);
+export function GlossaryStrip({
+  cues,
+  lang,
+  timeMs,
+  pack,
+  dictionary,
+  notice = null,
+  isHard,
+  t,
+}: Props) {
   const [items, setItems] = useState<readonly GlossaryItem[]>([]);
   const index = activeCueIndex(cues, timeMs);
   const cue = cues[index];
@@ -37,6 +55,13 @@ export function GlossaryStrip({ cues, lang, timeMs, pack, isHard, t }: Props) {
     setItems((now) => pushGlossary(now, glossaryItems(cue.text, pack, ready, isHard)));
   }, [cue, pack, ready, isHard]);
 
+  if (notice !== null && notice !== "glossLangDiffers") {
+    return (
+      <section className="glossary" aria-label={t("glossary.title")}>
+        <p className="glossary-empty">{t(`mode.notice.${notice}`)}</p>
+      </section>
+    );
+  }
   if (!isHard || dictionary.status === "unavailable") return null;
   return (
     <section className="glossary" aria-label={t("glossary.title")}>

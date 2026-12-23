@@ -656,3 +656,31 @@ button.primary {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+/* Subtitle modes (M7c-T1): one option per row, hint under the name, wraps at 360 px. */
+.mode-picker {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+  min-width: 0;
+}
+
+.mode-picker label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.5rem;
+  align-items: start;
+}
+
+.mode-picker label input {
+  grid-row: span 2;
+  margin-top: 0.3rem;
+}
+
+.mode-picker label .hint {
+  grid-column: 2;
+}
+
+.mode-picker p {
+  margin: 0;
+}

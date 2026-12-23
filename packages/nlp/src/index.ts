@@ -71,4 +71,17 @@ export {
   scorePlacement,
 } from "./placement";
 export { type Segment, type Selection, segmentLine, selectionText } from "./segment";
+export {
+  DICTIONARY_GLOSS_LANG,
+  type DictionaryStatus,
+  effectiveMode,
+  type LegacyDisplay,
+  type ModeContext,
+  type ModeLayers,
+  type ModeNotice,
+  modeLayers,
+  modeNotice,
+  SUBTITLE_MODES,
+  type SubtitleMode,
+} from "./subtitle-modes";
 export type { Token } from "./token";

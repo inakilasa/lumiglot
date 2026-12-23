@@ -1,7 +1,13 @@
 import { profileSchema } from "@lumiglot/core";
+import { modeLayers } from "@lumiglot/nlp";
 import { describe, expect, it } from "vitest";
 import { defaultProfile } from "../data/profile";
 import { displayWithDefaults } from "./DisplayPrefs";
+
+const legacyOf = (display: Parameters<typeof displayWithDefaults>[0]) => {
+  const d = displayWithDefaults(display);
+  return { nativeLineOff: d.nativeMode === "off", highlight: d.highlight };
+};
 
 describe("display settings", () => {
   it("turns highlighting and the previous line on when a profile predates them", () => {
@@ -48,5 +54,28 @@ describe("display settings", () => {
     });
     expect(profileSchema.safeParse(withMode("hidden")).success).toBe(true);
     expect(profileSchema.safeParse(withMode("sideways")).success).toBe(false);
+  });
+
+  describe("subtitle mode (M7c-T1)", () => {
+    const base = defaultProfile("es");
+    const withDisplay = (display: Record<string, unknown>) =>
+      profileSchema.safeParse({ ...base, display: { ...base.display, ...display } });
+
+    it("leaves old profiles without a mode, so they keep what they had", () => {
+      const parsed = profileSchema.parse({ ...base, display: { bilingual: false, fontScale: 1 } });
+      expect(displayWithDefaults(parsed.display).subtitleMode).toBeUndefined();
+      expect(modeLayers(parsed.display.subtitleMode, legacyOf(parsed.display))).toEqual({
+        nativeLine: true,
+        wordGlosses: true,
+      });
+    });
+
+    it("keeps a stored mode and accepts only the three known ones", () => {
+      for (const mode of ["original", "native", "hardWords"]) {
+        const parsed = withDisplay({ subtitleMode: mode });
+        expect(parsed.success && displayWithDefaults(parsed.data.display).subtitleMode).toBe(mode);
+      }
+      expect(withDisplay({ subtitleMode: "everything" }).success).toBe(false);
+    });
   });
 });
