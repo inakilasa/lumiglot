@@ -10,12 +10,16 @@ export type CameraProblem = "denied" | "missing" | "unsupported";
 export type PairingView =
   | { kind: "idle" }
   | { kind: "showing" }
+  /** Short code (M7c-T4b): this device shows a code, or the user types the other's code. */
+  | { kind: "code"; role: CodeRole }
   | { kind: "scanning"; error: PairLinkError | null }
   | { kind: "camera"; problem: CameraProblem }
   | { kind: "pasting"; error: PairLinkError | null }
   | { kind: "confirm"; secret: string; replaces: boolean; from: PairSource }
   | { kind: "already" }
   | { kind: "opened-bad"; error: PairLinkError };
+
+export type CodeRole = "show" | "enter";
 
 /** Where a link came from: the scanner, the paste box, or the address the app was opened with. */
 export type PairSource = "scan" | "paste" | "opened";
@@ -24,6 +28,7 @@ export type PairingEvent =
   | { type: "show" }
   | { type: "scan" }
   | { type: "paste" }
+  | { type: "code"; role: CodeRole }
   | { type: "cancel" }
   | { type: "camera-failed"; problem: CameraProblem }
   | { type: "parsed"; from: PairSource; result: PairLinkParse }
@@ -51,6 +56,8 @@ export function pairingStep(
       return to({ kind: "scanning", error: null });
     case "paste":
       return to({ kind: "pasting", error: null });
+    case "code":
+      return to({ kind: "code", role: event.role });
     case "cancel":
       return to(IDLE);
     case "camera-failed":

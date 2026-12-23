@@ -4,6 +4,12 @@ Qué probamos: la tele pone la película (no vinculada), el iPhone es el mando (
 
 1. En el iPhone y en el iPad abre Lumiglot (la app de la pantalla de inicio, no Safari). Si ya estaban vinculados de antes, salta al paso 3.
 2. En el iPhone: Ajustes → Dispositivos vinculados → Mostrar QR. En el iPad: Ajustes → Dispositivos vinculados → Escanear un QR (o «Pegar un enlace»). Acepta en el iPad y espera a ver «Vinculado y funcionando» en los dos.
+   **Sin cámara, con código corto** (pruébalo también, desvinculando antes los dos con «Desvincular este dispositivo»):
+   a. En el iPhone: Dispositivos vinculados → «Mostrar un código». Sale un código de 10 cifras (por ejemplo «482 177 3050») y una cuenta atrás de 2 minutos.
+   b. En el iPad: Dispositivos vinculados → «Escribir un código». Debe salir el teclado de números. Escríbelo (con o sin espacios) y toca «Continuar». Prueba también a equivocarte en una cifra: debe decir al momento que hay una errata.
+   c. Los dos enseñan el mismo número de 6 cifras y preguntan «¿Ves el mismo número en el otro dispositivo?». Compáralos de verdad. Toca «Sí, es el mismo» en los dos (en cualquier orden). Deben decir «Vinculado. El otro dispositivo ya está en la lista.» y luego «Vinculado y funcionando».
+   d. Repite con un código nuevo y toca «No, es distinto» en uno: los dos deben pararse y decir que no se ha compartido nada.
+   e. Anota si en el iPhone o en el iPad salió «Este navegador no puede vincular con un código corto» (entonces usa el QR). Nadie lo ha probado aún en un iPhone ni en un iPad de verdad.
 3. En el iPhone abre la película (Ver → título → subtítulos) y dile dónde va: «Oigo esta frase ahora», o salta al minuto que ves en la tele, o «Empezar a escuchar» (solo en el iPhone; el micrófono se usa en un solo aparato).
 4. En el iPad, en Inicio, debe aparecer un aviso con el título de la película. Toca «Usar este dispositivo como pantalla de subtítulos». Deja el iPad encendido y delante (si lo mandas a segundo plano, los subtítulos se paran).
    En el iPad los subtítulos salen centrados y lo más grandes que caben (vertical y horizontal, también las frases largas de dos líneas y la línea en tu idioma). Lo primero que ves son las frases; el título de la app y el menú quedan abajo. Si cambias el tamaño en el iPad («Visualización» → «Tamaño de los subtítulos»), el iPhone no cambia el suyo.

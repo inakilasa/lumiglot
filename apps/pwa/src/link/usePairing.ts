@@ -12,7 +12,14 @@ import {
   type PairSource,
   pairingStep,
 } from "./pairing-flow";
+import type { CodeOutcome } from "./useCodePairing";
 import { type Notice, usePairingActions } from "./usePairingActions";
+
+const CODE_NOTICES: Record<CodeOutcome, Notice> = {
+  linked: { key: "link.code.linked", tone: "ok" },
+  already: { key: "link.already", tone: "ok" },
+  failed: { key: "link.failed", tone: "error" },
+};
 
 /** Drives the pairing screen: the pure flow plus the few side effects it asks for. */
 export function usePairing(service: LinkService | null, t: Translate) {
@@ -63,6 +70,12 @@ export function usePairing(service: LinkService | null, t: Translate) {
     replace: actions.replace,
     scan: () => dispatch({ type: "scan" }),
     paste: () => dispatch({ type: "paste" }),
+    showCode: () => dispatch({ type: "code", role: "show" }),
+    enterCode: () => dispatch({ type: "code", role: "enter" }),
+    codeFinished: (outcome: CodeOutcome) => {
+      dispatch({ type: "cancel" });
+      setNotice(CODE_NOTICES[outcome]);
+    },
     cancel: () => dispatch({ type: "cancel" }),
     confirm: () => dispatch({ type: "confirmed" }),
     cameraFailed: (problem: CameraProblem) => dispatch({ type: "camera-failed", problem }),

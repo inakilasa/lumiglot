@@ -196,7 +196,7 @@ roughly 2,000 such evenings a day.
   comparison), derive the room secret with HKDF from the shared secret and the transcript, and
   both show a **6-digit confirmation code** that the user compares; a relay in the middle has
   one chance in a million per attempt and a failure is visible. Feature-detect X25519; where
-  missing, offer QR or copy/paste of the full secret only. No PAKE: WebCrypto has none and
+  missing, offer QR or copy/paste of the full secret only. (Built in M7c-T4b: see its addendum.) No PAKE: WebCrypto has none and
   building one means home-made group arithmetic or a new crypto dependency (rejected).
   Unlinking a device = new secret (new room) and re-pair the others; the removed device keeps
   only a dead room. Show linked devices (labels from `hello`). Say "your own devices".
@@ -244,6 +244,62 @@ screens smoother.
   drops only frames of sockets it closed itself (flag kept in the attachment), and the browser
   adapter waits 300 ms before its close frame when it has just sent a frame, so the goodbye
   also reaches rooms deployed before this change. Without a goodbye peers notice after 5 min.
+
+### Addendum: pairing with a short code as built (M7c-T4b, 2026-12-23)
+Code in `packages/link/src/pairing/` (pure; transport, clock, randomness and the X25519 factory
+injected), UI in `apps/pwa/src/link/Code*.tsx`. Follows the T4 recommendation, with one change.
+- **Code**: 9 digits from `getRandomValues` (rejection sampling) + a Luhn check digit, shown
+  "482 177 3050". Digits only (iPhone number pad, nothing ambiguous); the check digit catches
+  every single-digit typo before anything goes to the network. One use: the shower makes a new
+  code each time and leaves the room when the pairing ends.
+- **Rendezvous room** = HKDF-SHA-256(code, info `lumiglot-pair/1 rendezvous`), 16 bytes: the
+  same shape as a link room, so **the relay is unchanged** (same rooms, limits, kill switch; no
+  deploy for this task). A relay without rooms gives the calm "cannot reach the link server"
+  after 15 s.
+- **Messages** (plaintext JSON, zod strict, ≤ 512 chars): `commit`, `key`, `reveal`, `confirm`,
+  `secret`, `done`, `abort`; every device uses a fresh random 16-byte id per pairing.
+  1. Shower: ephemeral X25519 key, `commit` c = SHA-256(fields("lumiglot-pair/1 commit", room,
+     shower id, pkS)), repeated every 2 s **for the whole pairing** (so a late third device is seen).
+  2. Enterer: answers the first commitment with `key` pkE (never before seeing one).
+  3. Shower takes the first key, sends `reveal` pkS; the enterer checks it against c and that it
+     is not its own key. Both compute X25519, refuse an all-zero result (also when the browser
+     already refused small-order points), and derive with HKDF-SHA-256, ikm = shared secret,
+     salt = SHA-256(fields("lumiglot-pair/1 transcript", room, "shower", id, "enterer", id, c, pkS,
+     pkE)) (2-byte length before each field), info `lumiglot-pair/1 digits|mac|box`: 64 bits → 6
+     digits (mod 10⁶), an HMAC-SHA-256 key and an AES-256-GCM key.
+  4. Each user compares the 6 digits; "yes" sends `confirm` (HMAC of "confirm shower|enterer").
+- **Change from the recommendation (why)**: the HKDF output is **not** the room secret. The
+  shower may already be linked to other devices; the new device must join *that* room, not make
+  the shower leave it. So once the shower's user said yes **and** a valid `confirm` came from the
+  enterer, the shower seals its current room secret (or a new one if it was not linked, created
+  only at that moment) under the box key (single plaintext per key, zero IV, fixed AAD) and sends
+  `secret`. The enterer opens it only after its own user's yes (a `secret` before that is a
+  protocol break → stop), stores it, and answers `done` (HMAC); the shower stores a new secret
+  only on a valid `done`. Neither device stores or uses a room secret before both users said yes.
+  From there it is the existing pairing (`pairWith`, new device id, roles, unlink, list).
+- **Ends**: "No" or "Cancel" sends `abort` (best effort, repeated for 10 s) and both stop with a
+  clear message. A second commitment, a key from another device, or a `crowded` abort from
+  anyone → "another device used this code", on both. Changed commitment/reveal, a MAC that does
+  not verify, a box that does not open, a bad key → "messages were changed" (stop). Reflected own
+  frames are ignored (own id), old frames addressed to other ids are ignored.
+- **Timers**: code 2 min (shower) / 2 min after typing (enterer); enterer with no commitment for
+  20 s → "no device shows this code"; once the digits show, 90 s to answer; no relay contact in
+  15 s → network. Re-sends every 2 s (the relay keeps nothing).
+- **Guessing odds**: 10⁹ codes. The room is open for at most 2 min + 90 s; the relay lets one
+  client network try 30 rooms a minute per isolate (best effort), so ≈ 105 tries ≈ 10⁻⁷ for one
+  pairing per address and isolate (a 10,000-address botnet ≈ 10⁻³). A hit only makes the
+  attacker a third device: both sides stop, or (if the real device never comes) the user sees
+  digits on one screen only. A relay can find the code from the room id offline; that gives it
+  nothing more than being in the middle, which the 6 digits catch (1 in 10⁶ per attempt; the
+  commitment stops it from choosing keys until the digits match).
+- **Accepted**: aborts are not authenticated (anyone in the room can stop a pairing). If a
+  hostile relay is in the middle and one user taps "yes" on mismatching digits, that device
+  trusts the relay; the other device's "no" cannot reach it. X25519 is not post-quantum: a
+  recorded rendezvous could later reveal the room secret to a quantum attacker (browsers offer no
+  ML-KEM in WebCrypto yet; there is no forward secrecy anyway, §5); the QR route has no such step.
+- **Feature detection**: `x25519Supported()` really generates two keys and agrees; where it fails
+  the screen says so and keeps QR / scan / paste. Tested in Chromium only (unit tests on Node's
+  WebCrypto, e2e with Playwright); not on a real iPhone or iPad.
 
 ## Consequences (good / bad)
 - Good: one small pure package for every player; the relay learns only a room id, sizes and
