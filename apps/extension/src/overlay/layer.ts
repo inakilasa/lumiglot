@@ -26,6 +26,25 @@ const HOST_STYLE = [
   .map((rule) => `${rule} !important`)
   .join("; ");
 
+// Everything that happens inside the box stays inside it: a player (YouTube) listens for clicks, double
+// clicks and keys on its own container, which holds our host while full screen. Handlers inside the box
+// run first (they are deeper); this only stops what is left from travelling on to the page.
+const KEPT_FROM_PAGE = [
+  "click",
+  "dblclick",
+  "mousedown",
+  "mouseup",
+  "pointerdown",
+  "pointerup",
+  "touchstart",
+  "touchend",
+  "contextmenu",
+  "keydown",
+  "keyup",
+  "keypress",
+] as const;
+const keepFromPage = (event: Event) => event.stopPropagation();
+
 export interface Layer {
   host: HTMLElement;
   root: ShadowRoot;
@@ -95,6 +114,7 @@ export function createLayer(doc: Document): Layer {
     ensureOnTop();
   };
   doc.addEventListener("fullscreenchange", onFullscreenChange);
+  for (const type of KEPT_FROM_PAGE) root.addEventListener(type, keepFromPage);
   return {
     host,
     root,
@@ -104,6 +124,7 @@ export function createLayer(doc: Document): Layer {
     },
     remove() {
       doc.removeEventListener("fullscreenchange", onFullscreenChange);
+      for (const type of KEPT_FROM_PAGE) root.removeEventListener(type, keepFromPage);
       host.remove();
     },
   };
