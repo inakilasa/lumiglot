@@ -171,14 +171,40 @@ Before the extension: make the phone view work the way it is actually used next 
 - [ ] M7b-T10 · The app estimates what fits and picks the speech model before downloading · M · opus · T9
   Maintainer: estimate before downloading, let the app decide which model, prefer the fastest and most reliable one that fits and runs well. Pure, tested chooser: film language, platform, memory hints where the browser gives them, a short CPU timing, free storage, and what happened before on this device (a model that killed the page is never picked again by itself). Shows the choice, size and reason before the tap; no model is a valid answer. After the first real windows it checks the estimate and steps down if it runs badly.
 
+## M7c · Linked devices and subtitle modes (maintainer plan 2026-12-22)
+One shared piece for every player: a room where one device is the source (it owns the film time), others are screens (they show subtitles) or remotes (tap, look up and save words, pause when the source can). Goes before the extension, which then reuses it.
+- [ ] M7c-T1 · Subtitle modes shared by every surface · M · sonnet · M6, M7
+  Original only; original + native line; original + only the words probably above the learner's level, translated. Pure logic in packages, so the PWA, the extension and exported tracks behave the same. Today's dual view and glossary strip become settings of these modes.
+- [ ] M7c-T2 · ADR + `packages/link`: roles, messages, shared clock · M · opus · T1
+  zod-validated protocol with versions, clock offset between devices, commands (play, pause, seek) with the source's capabilities, reconnection after a phone was locked. Transport behind a port: room on the project relay first, direct WebRTC on the same Wi-Fi as a later option. End-to-end encrypted: the relay sees neither titles, subtitles nor words. Threat model in SECURITY-MODEL.
+- [ ] M7c-T3 · Rooms on the relay (Durable Object, WebSocket hibernation) · M · opus · T2 · security-auditor required
+  Forwards ciphertext only, stores no content, no logs, short-lived rooms, limits per room and per client, sends changes instead of a tick per second so it stays inside the free plan. Self-hostable like the rest of the relay.
+- [ ] M7c-T4 · Pairing with QR or code, without accounts · M · opus · T3
+  The camera may open the link in Safari instead of the installed app (separate storage): also offer pairing from inside the app. Show linked devices, unlink at any time.
+- [ ] M7c-T5 · Screen mode and remote mode · M · sonnet · T4
+  First real case: TV channel or any unlinked player, the iPad shows the subtitles, the iPhone is the remote (sync, tap, save). One device listens; the others follow it.
+- [ ] M7c-T6 · HUMAN · Try iPad + iPhone next to the TV
+
 ## M8 · Browser extension
-- [ ] M8-T1 · WXT skeleton + overlay in shadow DOM · M · sonnet · M3
+- [ ] M8-T1 · WXT skeleton + overlay in shadow DOM · M · sonnet · M7c-T1
+  Transparent subtitle box, by default at the usual place (bottom centre, clear of the player's controls), can be moved and resized, position remembered per site, works in full screen. Same subtitle modes and word panel as the phone.
 - [ ] M8-T2 · YouTube adapter (caption track read, title detect, play/pause) · M · sonnet · T1
+- [ ] M8-T2b · Generic HTML5 video adapter (sites the user enables one by one, incl. Jellyfin web) · M · opus · T1
 - [ ] M8-T3 · Netflix adapter (on-screen captions only, title detect) · M · opus · T1
 - [ ] M8-T4 · Tab-audio sync fallback (tabCapture + offscreen) · M · opus · M5, T1
-- [ ] M8-T5 · Spike: phone pairing · S · opus · T1
+- [ ] M8-T5 · The phone as remote for the extension · M · opus · T2, M7c
+  The tab is the source of a room: exact time, play/pause/seek from the phone, tap and save words on the phone while the film goes on.
 - [ ] M8-T6 · Permissions review + store listing texts · S · sonnet · T2–T4 · security-auditor required
 - [ ] M8-T7 · HUMAN · Publish to Chrome Web Store / Firefox AMO
+
+## M8b · Jellyfin and Kodi
+- [ ] M8b-T1 · Subtitle track export for TVs (dual, or hard words only) · M · sonnet · M7c-T1
+  Check first that the subtitle provider's terms allow it; own uploads always work.
+- [ ] M8b-T2 · Jellyfin as source: session time and playback commands from the phone · M · opus · M7c
+  Through the user's own server; some clients ignore remote commands, so read the capabilities and say so.
+- [ ] M8b-T3 · Spike: Kodi add-on (time, commands, own subtitle box) · S · opus · M7c
+- [ ] M8b-T4 · Kodi add-on · M · opus · T3
+- [ ] M8b-T5 · HUMAN · Try both on the maintainer's devices
 
 ## M9 · Modes & polish
 - [ ] M9-T1 · Shadowing mode (record, compare, local only) · M · opus
@@ -193,6 +219,9 @@ Before the extension: make the phone view work the way it is actually used next 
 - [ ] M10-T3 · Publish `@lumiglot/subtitles` and `@lumiglot/sync` to npm with provenance · S · sonnet · HUMAN publish
 - [ ] M10-T4 · release-please automation · S · sonnet
 - [ ] M10-T5 · HUMAN · Launch: Show HN, r/languagelearning, r/Anki, r/selfhosted, Product Hunt
+
+## Later · Stremio — deferred
+Maintainer decision 2026-12-22. Its add-ons provide data such as subtitles; no documented way was found to change the player or follow its time. In the browser, M8-T2b could cover Stremio Web.
 
 ## Later · LLM layer (bring your own model) — deferred
 Deferred to a future version (maintainer decision 2026-12-21): the core stays local, free and key-less. Task ids renamed `LLM-T*`.
