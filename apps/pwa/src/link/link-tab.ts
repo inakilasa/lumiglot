@@ -38,7 +38,11 @@ export async function claimTab(
     if (!current()) return granted();
     hooks.keep(granted);
     hooks.waiting(false);
-    await hooks.granted();
+    try {
+      await hooks.granted();
+    } catch {
+      granted(); // could not start: do not sit on the lock of a service that is not running
+    }
   });
   return false;
 }

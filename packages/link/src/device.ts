@@ -61,7 +61,9 @@ export class LinkDevice {
 
   /** True while the source is looking for the film position again (subtitles must be held). */
   get held(): boolean {
-    return this.election.isSelf ? this.#anchors.held : this.#sourceAnchor()?.held === true;
+    if (this.election.isSelf) return this.#anchors.held;
+    // A source that went quiet cannot say "still looking": the screen goes on by its own clock.
+    return this.election.status.kind === "peer" && this.#sourceAnchor()?.held === true;
   }
 
   /** The track the source announces (title and language), when there is a source. */

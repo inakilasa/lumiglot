@@ -420,5 +420,6 @@
   "link.facts.copy": "Copy link report",
   "link.facts.copied": "Copied.",
   "link.facts.failed": "Could not copy. Select the text below and copy it.",
-  "link.facts.none": "Not connected yet."
+  "link.facts.none": "Not connected yet.",
+  "link.screen.isSource": "This device is the one with the film open, so it is the remote. Open the screen mode on your other device."
 }

@@ -1,5 +1,5 @@
 import type { StoredTrack } from "@lumiglot/core";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import type { PlayerClock } from "../player/useClock";
 import type { LinkService } from "./link-service";
 import { useLinkSnapshot } from "./useLinkService";
@@ -20,16 +20,21 @@ export function useLinkSource(
   held: boolean,
 ): void {
   const snapshot = useLinkSnapshot(service);
+  // A new connection changes the snapshot (its epoch), so the device read here is never stale.
   const device = snapshot ? service?.device : null;
+  const trackRef = useRef(track);
+  trackRef.current = track;
   const known = clock.known;
   const trackId = known && track ? track.id.slice(0, 64) : null;
 
+  // Keyed on the film's id, not the track object: a re-render must never restart the election.
   useEffect(() => {
-    if (!device || !track || trackId === null) return;
+    const film = trackRef.current;
+    if (!device || !film || trackId === null) return;
     device.claimSource();
     device.peer.setRoles(["source", "remote"]);
     try {
-      device.provideCues(trackId, wireCues(track));
+      device.provideCues(trackId, wireCues(film));
     } catch {
       // Too large to send: the screens simply never get subtitles from this film.
     }
@@ -37,7 +42,7 @@ export function useLinkSource(
       device.peer.setRoles([]);
       void device.releaseSource();
     };
-  }, [device, track, trackId]);
+  }, [device, trackId]);
 
   const { timeMs, running } = clock;
   useEffect(() => {

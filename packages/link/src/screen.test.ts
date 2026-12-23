@@ -72,6 +72,35 @@ describe("screen mode (simulated)", () => {
     expect(ipad?.device.held).toBe(false);
   });
 
+  it("a source that went quiet while held no longer holds the screen", async () => {
+    const setup = await threeDevices(46);
+    const [pc, ipad] = setup.handles;
+    await setup.net.runUntil(15_000, setup.settle);
+    setup.player.held = true;
+    await setup.net.runUntil(20_000, setup.settle);
+    expect(ipad?.device.held).toBe(true);
+    void pc?.device.releaseSource(); // the phone leaves while it was still "looking"
+    setup.net.at(21_000, () => setup.net.setOnline("pc", false));
+    await setup.net.runUntil(60_000, setup.settle);
+    expect(ipad?.device.election.status.kind).toBe("lost");
+    expect(ipad?.device.held).toBe(false);
+    expect(ipad?.device.filmTime()).not.toBeNull();
+  });
+
+  it("leaving screen mode drops a half-received track", async () => {
+    const setup = await threeDevices(47);
+    const [pc, ipad] = setup.handles;
+    pc?.device.provideCues("track-1", lines(6_000));
+    ipad?.device.setScreen(true);
+    await setup.net.runUntil(12_000, setup.settle);
+    ipad?.device.setScreen(false);
+    let done = 0;
+    if (ipad) ipad.device.onCues = (_t, r) => r.status === "done" && done++;
+    ipad?.device.setScreen(true);
+    await setup.net.runUntil(120_000, setup.settle);
+    expect(done).toBe(1); // a full new transfer, not a mix of old and new chunks
+  });
+
   it("facts say state, role and correction, never text or ids", async () => {
     const setup = await threeDevices(45);
     await setup.net.runUntil(30_000, setup.settle);

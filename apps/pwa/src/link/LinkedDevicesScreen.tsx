@@ -83,7 +83,7 @@ export default function LinkedDevicesScreen({ locale, t, onBack, onOpenScreen }:
               onReplace={() => void pairing.replace()}
             />
           )}
-          {service && (
+          {service && snapshot?.source !== "self" && (
             <section className="link-panel" aria-labelledby="link-screen-title">
               <h3 id="link-screen-title">{t("link.screen.title")}</h3>
               <p className="hint">{t("link.screen.help")}</p>

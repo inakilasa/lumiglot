@@ -20,9 +20,9 @@ type Received = { track: string; cues: Cue[]; native: Map<string, string> };
  * film time, read 5 times a second from the link device's own clock, which keeps going by
  * itself when the link or the phone is gone.
  */
-export function useScreenFeed(service: LinkService | null): ScreenFeed {
+export function useScreenFeed(service: LinkService | null, filmId: string | null): ScreenFeed {
   const [received, setReceived] = useState<Received | null>(null);
-  const [rejected, setRejected] = useState(false);
+  const [rejected, setRejected] = useState<{ track: string | null }>({ track: null });
   const [live, setLive] = useState<{ timeMs: number | null; held: boolean }>({
     timeMs: null,
     held: false,
@@ -31,14 +31,14 @@ export function useScreenFeed(service: LinkService | null): ScreenFeed {
   useEffect(() => {
     if (!service) return;
     const stop = service.startScreen((track, result) => {
-      if (result.status === "rejected") return setRejected(true);
+      if (result.status === "rejected") return setRejected({ track });
       if (result.status !== "done") return;
       const native = new Map<string, string>();
       const cues = result.cues.map((cue, i) => {
         if (cue.n) native.set(`c${i}`, cue.n);
         return { id: `c${i}`, startMs: cue.s, endMs: cue.e, text: cue.text };
       });
-      setRejected(false);
+      setRejected({ track: null });
       setReceived({ track, cues, native });
     });
     return () => {
@@ -59,11 +59,13 @@ export function useScreenFeed(service: LinkService | null): ScreenFeed {
     return () => clearInterval(timer);
   }, [service]);
 
+  // Subtitles of the film that was open before are never shown against the new film's clock.
+  const current = received !== null && received.track === filmId ? received : null;
   const none = useMemo(() => new Map<string, string>(), []);
   return {
-    cues: received?.cues ?? null,
-    native: received?.native ?? none,
-    rejected,
+    cues: current?.cues ?? null,
+    native: current?.native ?? none,
+    rejected: rejected.track === filmId,
     timeMs: live.timeMs,
     held: live.held,
   };

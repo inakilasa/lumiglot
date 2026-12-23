@@ -1,5 +1,6 @@
 import type { CueAssembly } from "@lumiglot/link";
 import { describe, expect, it } from "vitest";
+import { clearLink, loadLink } from "./link-store";
 import { claimTab, type TabLock } from "./link-tab";
 import { device, Hub, settle } from "./link-test-kit";
 import { wireCues } from "./wire-cues";
@@ -105,6 +106,22 @@ describe("a phone as source, a tablet as screen (in-memory room)", () => {
     await settle(clock, [second], 2);
     expect(second.service.device).not.toBeNull();
     expect(second.service.snapshot().problem).toBeNull();
+  });
+});
+
+describe("a stale tab", () => {
+  it("never writes an unlinked or replaced link back, and stops", async () => {
+    const hub = new Hub();
+    const clock = { now: 0 };
+    const a = device(hub, "PC", clock);
+    const b = device(hub, "iPad", clock);
+    await a.service.start();
+    await b.service.start();
+    await settle(clock, [a, b], 2);
+    clearLink(a.store); // another tab of the same device unlinked it
+    await settle(clock, [a, b], 70);
+    expect(loadLink(a.store)).toBeNull();
+    expect(a.service.device).toBeNull();
   });
 });
 

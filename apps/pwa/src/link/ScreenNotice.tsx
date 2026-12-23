@@ -7,6 +7,7 @@ export function screenNoticeKey(
   snapshot: LinkSnapshot | null,
   feed: ScreenFeed,
 ): MessageKey | null {
+  if (snapshot?.source === "self") return "link.screen.isSource";
   if (feed.held) return "link.screen.held";
   if (feed.timeMs === null) return "link.screen.waitingPhone";
   if (snapshot?.problem === "offline" || snapshot?.problem === "network") {

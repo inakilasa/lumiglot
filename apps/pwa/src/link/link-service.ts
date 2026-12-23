@@ -15,6 +15,7 @@ import type { RelayCloseReason } from "@lumiglot/link-relay";
 import {
   type KeyValueStore,
   type KnownDevice,
+  loadLink,
   rememberDevices,
   type StoredLink,
   saveLink,
@@ -31,12 +32,15 @@ export interface LinkedDeviceView extends KnownDevice {
 
 /** The film a linked device is showing (from its anchor): what the banner offers a screen for. */
 export interface LinkFilm {
+  id: string;
   title: string;
   lang: string;
 }
 
 export interface LinkSnapshot {
   phase: LinkPhase;
+  /** Counts connections: the app's hooks rebind when the device behind the service changed. */
+  epoch: number;
   /** Who owns film time: this device, another one, one that went quiet, or nobody. */
   source: "self" | "peer" | "lost" | "none";
   /** What another device is showing, when it is (never when this device is the source). */
@@ -78,6 +82,7 @@ export class LinkService {
   #snapshot: LinkSnapshot;
   #screenListener: ((track: string, result: CueAssembly) => void) | null = null;
   #generation = 0;
+  #epoch = 0;
   #otherTab = false;
   #disposed = false;
 
@@ -151,6 +156,7 @@ export class LinkService {
     if (!secret) throw new RangeError("stored secret is invalid");
     const keys = await deriveRoomKeys(secret);
     if (generation !== this.#generation) return; // stopped (or restarted) meanwhile
+    if (this.#stale()) return void this.stop(); // unlinked or re-linked elsewhere: never revive it
     const deps = this.#deps;
     const transport = deps.createTransport((reason) => {
       if (generation === this.#generation) this.#closeReason = reason;
@@ -169,6 +175,7 @@ export class LinkService {
     device.onCues = (track, result) => this.#screenListener?.(track, result);
     device.setScreen(this.#screenListener !== null);
     this.#device = device;
+    this.#epoch += 1;
     this.#stops.push(deps.every(TICK_MS, () => this.#tick()));
     if (deps.visibility) this.#stops.push(deps.visibility.onChange(() => this.#onVisibility()));
     peer.pair();
@@ -251,10 +258,22 @@ export class LinkService {
 
   /** Adds or updates the devices met in the room (label from their hello, last seen). */
   #remember(device: LinkDevice): void {
+    if (this.#stale()) {
+      this.stop();
+      return;
+    }
     const next = rememberDevices(this.#link, device.peer.peers.list(), this.#deps.now());
     if (!next) return;
     this.#link = next;
     saveLink(this.#link, this.#deps.store);
+  }
+
+  /** The stored link is no longer ours (another tab unlinked or replaced it): do not write it back. */
+  #stale(): boolean {
+    const stored = loadLink(this.#deps.store);
+    return (
+      !stored || stored.secret !== this.#link.secret || stored.deviceId !== this.#link.deviceId
+    );
   }
 
   #refresh(): void {
@@ -274,8 +293,9 @@ export class LinkService {
     const film = facts && facts.source !== "self" ? this.#device?.film : null;
     return {
       phase: state?.phase ?? "connecting",
+      epoch: this.#epoch,
       source: facts?.source ?? "none",
-      film: film ? { title: film.title, lang: film.lang } : null,
+      film: film ? { id: film.id, title: film.title, lang: film.lang } : null,
       problem: state?.transportUp ? null : this.#problem(),
       label: this.#link.label,
       devices,

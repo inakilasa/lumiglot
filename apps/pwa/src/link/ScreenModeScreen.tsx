@@ -32,7 +32,7 @@ interface Props {
 export default function ScreenModeScreen({ profile, onProfile, t, onLeave }: Props) {
   const service = useLinkService();
   const snapshot = useLinkSnapshot(service);
-  const feed = useScreenFeed(service);
+  const feed = useScreenFeed(service, snapshot?.film?.id ?? null);
   const lang = snapshot?.film?.lang ?? "und";
   const display = displayWithDefaults(profile.display);
   const { cues, native, timeMs } = feed;

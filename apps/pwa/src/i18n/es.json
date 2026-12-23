@@ -420,5 +420,6 @@
   "link.facts.copy": "Copiar informe del enlace",
   "link.facts.copied": "Copiado.",
   "link.facts.failed": "No se ha podido copiar. Selecciona el texto de abajo y cópialo.",
-  "link.facts.none": "Aún sin conexión."
+  "link.facts.none": "Aún sin conexión.",
+  "link.screen.isSource": "Este dispositivo es el que tiene la película abierta, así que es el mando. Abre el modo pantalla en tu otro dispositivo."
 }

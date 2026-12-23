@@ -1,7 +1,7 @@
 import { newRoomSecret, type TransportHandlers, type TransportPort } from "@lumiglot/link";
 import type { RelayCloseReason } from "@lumiglot/link-relay";
 import { LinkService, type LinkServiceDeps } from "./link-service";
-import type { KeyValueStore, StoredLink } from "./link-store";
+import { type KeyValueStore, type StoredLink, saveLink } from "./link-store";
 
 /** Rooms in memory, like the relay: frames go to the other sockets of the same room. */
 export class Hub {
@@ -86,6 +86,7 @@ export function device(
   };
   const id = name.padEnd(22, "x");
   const link: StoredLink = { v: 1, secret, deviceId: id, label: name, pairedAt: 0, devices: [] };
+  saveLink(link, store);
   const service = new LinkService(link, deps);
   const setHidden = (hidden: boolean) => {
     page.hidden = hidden;

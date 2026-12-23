@@ -39,7 +39,8 @@ export function App() {
   const clock = useClock(track?.id ?? null);
   // The subtitles are held while the phone looks for the film again; linked screens hold too.
   const [held, setHeld] = useState(false);
-  useLinkSource(useLinkService(), track, clock, held);
+  // A subtitle screen never claims the film, even if a film was opened on it earlier.
+  useLinkSource(useLinkService(), screen === "screen" ? null : track, clock, held);
   useEffect(() => subscribePairFragment(() => setScreen("devices")), []);
   const { profile, update } = useProfile(locale);
   const screens: Exclude<Screen, "devices" | "screen">[] = track

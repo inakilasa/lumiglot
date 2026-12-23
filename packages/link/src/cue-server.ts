@@ -75,7 +75,6 @@ export class CueClient {
     return missing ? { t: "cues?", track, parts: missing } : { t: "cues?", track };
   }
 
-  /** Someone (new) is there to answer: ask again at the next call, backoff reset. */
   /** Back to nothing known: this device leaves screen mode and its memory is cleared. */
   forget(): void {
     this.#assembler = null;
@@ -83,6 +82,7 @@ export class CueClient {
     this.retrySoon();
   }
 
+  /** Someone (new) is there to answer: ask again at the next call, backoff reset. */
   retrySoon(): void {
     this.#askedAt = Number.NEGATIVE_INFINITY;
     this.#askedTrack = null;
@@ -113,7 +113,7 @@ export class CueLink extends CueServer {
   setScreen(on: boolean): boolean {
     if (on === this.#screen) return false;
     this.#screen = on;
-    if (on) this.#client.forget();
+    this.#client.forget(); // entering starts clean, leaving drops what was assembled
     return true;
   }
 
