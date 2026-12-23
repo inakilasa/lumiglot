@@ -64,7 +64,7 @@ test("identify again holds the screen's subtitles until the phone knows the time
     timeout: 75_000,
   });
   await expect(tablet.locator(".current-line")).not.toBeEmpty({ timeout: 20_000 });
-  await expect(tablet.locator(".clock time")).toBeVisible();
+  await expect(tablet.locator(".screen-clock time")).toBeVisible();
 
   await phone.getByRole("button", { name: "Identify again" }).click();
   await expect(
@@ -73,9 +73,11 @@ test("identify again holds the screen's subtitles until the phone knows the time
     timeout: 15_000,
   });
   await expect(tablet.locator(".subtitles")).toHaveCount(0);
-  const held = await tablet.locator(".clock time").textContent();
+  // The phone says the linked screen waits too (only because a screen follows).
+  await expect(phone.getByText("The linked screen waits too.")).toBeVisible();
+  const held = await tablet.locator(".screen-clock time").textContent();
   await tablet.waitForTimeout(2_500);
-  await expect(tablet.locator(".clock time")).toHaveText(held ?? "");
+  await expect(tablet.locator(".screen-clock time")).toHaveText(held ?? "");
 
   // A manual sync on the phone ends the search: the screen shows lines again.
   await phone.getByRole("button", { name: "I hear this line now" }).click();

@@ -185,7 +185,7 @@ One shared piece for every player: a room where one device is the source (it own
   As ADR-0009 recommends: the code only names a 2-minute rendezvous room; X25519 commit-then-reveal; both devices show a 6-digit confirmation the user compares; HKDF of the shared secret and transcript gives the room secret. Feature-detect X25519 (Chrome 133, Safari 17, Firefox 130 per MDN), else QR/paste only.
 - [x] M7c-T5a · Screen mode, phone as source, loss and return · M · sonnet · T4
   First real case: TV channel or any unlinked player, the iPad shows the subtitles, the iPhone is the remote (sync, tap, save). A paired phone with a film open and a known position claims the source with no controls; the other device shows the subtitles (own mode, both languages, held on "Identify again", calm notices, one tab per device, link report in diagnostics). Test steps: `docs/prueba-t6-pantalla-y-mando.md`.
-- [ ] M7c-T5b · Remote refinements on the phone · S · sonnet · T5a
+- [x] M7c-T5b · Remote refinements on the phone · S · sonnet · T5a
   A short list of the last lines on the phone so a word just heard is still reachable, "use it here" for a second tab that holds the link, a bigger default size on a screen, remote side of the held notice.
 - [ ] M7c-T6 · HUMAN · Try iPad + iPhone next to the TV
 

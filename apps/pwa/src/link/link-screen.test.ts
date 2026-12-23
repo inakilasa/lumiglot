@@ -2,7 +2,7 @@ import type { CueAssembly } from "@lumiglot/link";
 import { describe, expect, it } from "vitest";
 import { clearLink, loadLink } from "./link-store";
 import { claimTab, type TabLock } from "./link-tab";
-import { device, Hub, settle } from "./link-test-kit";
+import { device, FakeLock, Hub, settle } from "./link-test-kit";
 import { wireCues } from "./wire-cues";
 
 const track = {
@@ -70,6 +70,42 @@ describe("a phone as source, a tablet as screen (in-memory room)", () => {
     expect(tablet.store.getItem("lumiglot.link") ?? "").not.toContain("Wake up");
   });
 
+  it("the snapshot follows the source and the film at once, not on the next second", async () => {
+    const { clock, phone, tablet, all } = await pair();
+    const seen: string[] = [];
+    const watch = () => {
+      const device = tablet.service.device;
+      const snap = tablet.service.snapshot();
+      if (device?.filmTime() == null) return;
+      seen.push(`${snap.source}/${snap.film?.title ?? "-"}/${snap.sourceLeft}`);
+    };
+    tablet.service.subscribe(watch);
+    const pd = phone.service.device;
+    pd?.claimSource();
+    pd?.provideCues("t1", wireCues(track as never));
+    pd?.observe({ positionMs: 10_000, rate: 1, playing: true }, none, ref, false);
+    for (let i = 0; i < 40; i++) {
+      await settle(clock, [], 0.25); // a quarter of a second, no one-second tick
+      if (i % 4 === 3) await settle(clock, all, 0); // ticks only
+      for (const d of all) if (i % 4 === 3) for (const t of [...d.ticks]) t();
+      watch();
+    }
+    expect(seen.length).toBeGreaterThan(0);
+    expect(new Set(seen)).toEqual(new Set(["peer/Film/false"]));
+  });
+
+  it("nobody 'left' before there was a source", async () => {
+    const { clock, phone, tablet, all } = await pair();
+    expect(tablet.service.snapshot()).toMatchObject({ source: "none", sourceLeft: false });
+    const pd = phone.service.device;
+    pd?.claimSource();
+    pd?.observe({ positionMs: 1_000, rate: 1, playing: true }, none, ref, false);
+    await settle(clock, all, 5);
+    await pd?.releaseSource();
+    await settle(clock, all, 3);
+    expect(tablet.service.snapshot()).toMatchObject({ source: "lost", sourceLeft: false });
+  });
+
   it("a restart of the service (a rename) keeps the screen role", async () => {
     const { clock, tablet, all } = await pair();
     tablet.service.startScreen(() => undefined);
@@ -81,21 +117,9 @@ describe("a phone as source, a tablet as screen (in-memory room)", () => {
   it("a second tab waits for the first, then links by itself", async () => {
     const hub = new Hub();
     const clock = { now: 0 };
-    let holder: (() => void) | null = null;
-    const waiting: Array<(release: (() => void) | null) => void> = [];
-    const lock: TabLock = {
-      tryAcquire: async () => {
-        if (holder) return null;
-        holder = () => {
-          holder = null;
-          waiting.shift()?.(() => undefined);
-        };
-        return holder;
-      },
-      acquire: () => new Promise((resolve) => waiting.push(resolve)),
-    };
-    const first = device(hub, "PC", clock, undefined, { tabLock: lock });
-    const second = device(hub, "PC2", clock, undefined, { tabLock: lock });
+    const lock = new FakeLock();
+    const first = device(hub, "PC", clock, undefined, { tabLock: lock.tabs() });
+    const second = device(hub, "PC2", clock, undefined, { tabLock: lock.tabs() });
     await first.service.start();
     await second.service.start();
     await settle(clock, [first, second], 1);
@@ -106,6 +130,68 @@ describe("a phone as source, a tablet as screen (in-memory room)", () => {
     await settle(clock, [second], 2);
     expect(second.service.device).not.toBeNull();
     expect(second.service.snapshot().problem).toBeNull();
+  });
+
+  describe("two tabs of one device", () => {
+    async function twoTabs() {
+      const hub = new Hub();
+      const clock = { now: 0 };
+      const lock = new FakeLock();
+      const a = device(hub, "PC", clock, undefined, { tabLock: lock.tabs() });
+      const b = device(hub, "PC2", clock, undefined, { tabLock: lock.tabs() });
+      await a.service.start();
+      await b.service.start();
+      await settle(clock, [a, b], 1);
+      return { clock, a, b };
+    }
+
+    it("'use it here' takes the link; the other tab waits and does not take it back", async () => {
+      const { clock, a, b } = await twoTabs();
+      await b.service.takeOverTab();
+      await settle(clock, [a, b], 3);
+      expect(b.service.device).not.toBeNull();
+      expect(b.service.snapshot().problem).toBeNull();
+      expect(a.service.device).toBeNull();
+      expect(a.service.snapshot().problem).toBe("other-tab");
+      await settle(clock, [a, b], 90); // no ping-pong
+      expect(b.service.device).not.toBeNull();
+      expect(a.service.device).toBeNull();
+    });
+
+    it("a tab hidden for long yields to a visible one that waits", async () => {
+      const { clock, a, b } = await twoTabs();
+      a.setHidden(true);
+      await settle(clock, [a, b], 20);
+      expect(a.service.device).not.toBeNull(); // not long enough yet
+      await settle(clock, [a, b], 20);
+      expect(a.service.device).toBeNull();
+      expect(b.service.device).not.toBeNull();
+      expect(b.service.snapshot().problem).toBeNull();
+    });
+
+    it("a hidden tab holding the link keeps it when nobody waits, and a hidden waiter does not queue", async () => {
+      const { clock, a, b } = await twoTabs();
+      b.setHidden(true); // the waiter hides: it leaves the line
+      a.setHidden(true);
+      await settle(clock, [a, b], 60);
+      expect(a.service.device).not.toBeNull();
+      expect(b.service.device).toBeNull();
+      b.setHidden(false); // visible again, it waits; the long-hidden holder lets go to it
+      await settle(clock, [a, b], 3);
+      expect(b.service.device).not.toBeNull();
+      expect(a.service.device).toBeNull();
+    });
+
+    it("a tab that yielded comes back when it is visible and the link is free", async () => {
+      const { clock, a, b } = await twoTabs();
+      a.setHidden(true);
+      await settle(clock, [a, b], 40);
+      expect(a.service.device).toBeNull();
+      b.service.stop(); // the visible tab closes
+      a.setHidden(false);
+      await settle(clock, [a, b], 3);
+      expect(a.service.device).not.toBeNull();
+    });
   });
 });
 
@@ -131,12 +217,15 @@ describe("claimTab", () => {
       keep: () => undefined,
       waiting: () => undefined,
       granted: async () => undefined,
+      lost: () => undefined,
     };
     expect(await claimTab(undefined, () => true, hooks)).toBe(true);
     let released = 0;
     const lock: TabLock = {
       tryAcquire: async () => () => void released++,
       acquire: async () => null,
+      steal: async () => null,
+      contended: async () => false,
     };
     expect(await claimTab(lock, () => false, hooks)).toBe(false);
     expect(released).toBe(1);

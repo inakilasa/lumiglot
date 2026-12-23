@@ -408,7 +408,7 @@
   "link.screen.lost": "Tu móvil ha dejado de dar señales. Los subtítulos siguen desde el último momento que tenían; pueden ir desfasados si la película se paró.",
   "link.screen.offline": "Sin conexión. Los subtítulos siguen solos y se corrigen cuando vuelva la conexión.",
   "link.screen.noSource": "El dispositivo que seguía la película se ha ido. Vuelve a abrirla en tu móvil.",
-  "link.screen.noTrack": "El móvil no ha podido enviar los subtítulos de esta película.",
+  "link.screen.noTrack": "El móvil no ha podido enviar los subtítulos de esta película (puede que sean demasiado grandes).",
   "link.screen.memory": "Los subtítulos solo viven en la memoria de esta pantalla. No se guardan ni se exportan.",
   "link.screen.keepOpen": "Deja esta pantalla encendida y delante: si el sistema manda la app a segundo plano, los subtítulos se paran hasta que vuelvas.",
   "link.screen.lookupOnly": "Toca una palabra para buscarla. Para guardarla, usa tu móvil.",
@@ -421,5 +421,10 @@
   "link.facts.copied": "Copiado.",
   "link.facts.failed": "No se ha podido copiar. Selecciona el texto de abajo y cópialo.",
   "link.facts.none": "Aún sin conexión.",
-  "link.screen.isSource": "Este dispositivo es el que tiene la película abierta, así que es el mando. Abre el modo pantalla en tu otro dispositivo."
+  "link.screen.isSource": "Este dispositivo es el que tiene la película abierta, así que es el mando. Abre el modo pantalla en tu otro dispositivo.",
+  "player.recent.title": "Últimas líneas",
+  "player.recent.empty": "Aún no hay líneas. Aparecen según avanza la película.",
+  "link.useHere": "Usarlo aquí",
+  "link.remote.held": "Buscando la película otra vez. La pantalla vinculada espera también.",
+  "link.remote.tooLarge": "Los subtítulos de esta película son demasiado grandes para enviarlos a la pantalla. Aquí todo lo demás funciona."
 }

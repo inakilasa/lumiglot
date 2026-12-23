@@ -33,7 +33,7 @@ interface Props {
 }
 
 /** First tap selects a word; a second tap extends it to a phrase (up to that word); a third starts over. */
-function nextSelection(
+export function nextSelection(
   frozen: FrozenSelection | null,
   cueIndex: number,
   offset: number,

@@ -34,18 +34,20 @@ test("the tablet shows the phone's line in both languages, follows pause and jum
 
   // Pause on the phone: the screen stops too (its film time stops).
   await phone.getByRole("button", { name: "Pause", exact: true }).click();
-  const frozen = await tablet.locator(".clock time").textContent();
+  const frozen = await tablet.locator(".screen-clock time").textContent();
   await tablet.waitForTimeout(2_500);
-  await expect(tablet.locator(".clock time")).toHaveText(frozen ?? "");
+  await expect(tablet.locator(".screen-clock time")).toHaveText(frozen ?? "");
   await phone.getByRole("button", { name: "Start", exact: true }).click();
-  await expect(tablet.locator(".clock time")).not.toHaveText(frozen ?? "", { timeout: 8_000 });
+  await expect(tablet.locator(".screen-clock time")).not.toHaveText(frozen ?? "", {
+    timeout: 8_000,
+  });
 });
 
 test("a tap on a word saves it on the phone and does not move the screen", async ({ browser }) => {
   const { phone, tablet } = await phoneAndScreen(browser, { phone: PHONE, tablet: IPAD });
   await becomeScreen(tablet);
   await expect(line(tablet)).toContainText("Il faut se réveiller", { timeout: 20_000 });
-  await phone.getByRole("button", { name: "Neo", exact: true }).click();
+  await phone.locator(".current-line").getByRole("button", { name: "Neo", exact: true }).click();
   await phone.getByRole("button", { name: "Save word" }).click();
   await expect(phone.getByRole("button", { name: "Saved ✓" })).toBeVisible();
   // The phone's lines are frozen for the lookup, the screen is not touched.
@@ -87,9 +89,9 @@ test("the link is cut: the phone keeps working, the screen goes on and rejoins",
     timeout: 20_000,
   });
   // On its own clock the line is still there and time still runs.
-  const before = await tablet.locator(".clock time").textContent();
+  const before = await tablet.locator(".screen-clock time").textContent();
   await tablet.waitForTimeout(2_500);
-  await expect(tablet.locator(".clock time")).not.toHaveText(before ?? "");
+  await expect(tablet.locator(".screen-clock time")).not.toHaveText(before ?? "");
   await expect(line(tablet)).toContainText("Il faut se réveiller");
 
   // The phone, meanwhile, is not stopped by the screen's loss: it still pauses and nudges.

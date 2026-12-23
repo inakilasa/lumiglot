@@ -5,6 +5,7 @@ import { studyDb } from "../data/db";
 import type { ProfilePatch } from "../data/profile";
 import type { Translate } from "../i18n/i18n";
 import { LinkStatusLine } from "../link/LinkStatusLine";
+import { useLinkService, useLinkSnapshot } from "../link/useLinkService";
 import { ListenPanel } from "../mic/ListenPanel";
 import { saveItem } from "../saved/store";
 import { ClockButtons } from "./ClockButtons";
@@ -15,6 +16,7 @@ import { GlossaryStrip } from "./GlossaryStrip";
 import { LevelPicker } from "./LevelPicker";
 import { ModePicker } from "./ModePicker";
 import { nativeByCue } from "./nativeLines";
+import { RecentLines } from "./RecentLines";
 import { SubtitleView } from "./SubtitleView";
 import { SyncControls } from "./SyncControls";
 import type { PlayerClock } from "./useClock";
@@ -30,6 +32,8 @@ export function PlayerScreen({
   profile,
   onProfile,
   onHold,
+  held = false,
+  cuesRefused = false,
   t,
 }: {
   track: StoredTrack;
@@ -38,6 +42,10 @@ export function PlayerScreen({
   onProfile: (patch: ProfilePatch) => void;
   /** The subtitles are held while a new lock is searched (linked screens hold too). */
   onHold?: (held: boolean) => void;
+  /** The subtitles are held now (a linked screen waits too). */
+  held?: boolean;
+  /** This film is too large to send to a linked screen. */
+  cuesRefused?: boolean;
   t: Translate;
 }) {
   useWakeLock(clock.running);
@@ -70,6 +78,7 @@ export function PlayerScreen({
   };
   const seconds = Math.floor(clock.timeMs / 1000);
   const { manualSyncs, manual } = useManualSyncs();
+  const linked = useLinkSnapshot(useLinkService())?.phase === "linked";
   const [slot, setSlot] = useState<HTMLElement | null>(null);
 
   return (
@@ -127,6 +136,20 @@ export function PlayerScreen({
           )}
         </div>
       </div>
+      {!focus && (
+        <RecentLines
+          key={track.id}
+          cues={track.cues}
+          lang={track.lang}
+          timeMs={clock.timeMs}
+          t={t}
+          isHard={frequency && display.highlight ? isHard : undefined}
+          pack={pack}
+          learnerLang={profile.nativeLang}
+          onSave={save}
+          defaultOpen={linked}
+        />
+      )}
       <FocusControls enabled={focus} hidden={hidden} reveal={reveal}>
         <button type="button" className="primary focus-toggle" onClick={toggleFocus}>
           {t(focus ? "player.focusLeave" : "player.focusEnter")}
@@ -148,7 +171,7 @@ export function PlayerScreen({
           onChange={(changed) => onProfile({ display: changed })}
           t={t}
         />
-        <LinkStatusLine t={t} />
+        <LinkStatusLine t={t} held={held} cuesRefused={cuesRefused} />
         <ClockButtons
           running={clock.running}
           onNudge={manual(clock.nudge)}

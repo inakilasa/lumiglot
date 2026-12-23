@@ -15,6 +15,7 @@ const snap = (over: Partial<LinkSnapshot> = {}): LinkSnapshot => ({
   phase: "linked",
   epoch: 1,
   source: "peer",
+  sourceLeft: false,
   film: { id: "t", title: "Film", lang: "en" },
   problem: null,
   label: "iPad",
@@ -29,6 +30,15 @@ describe("screen notice", () => {
   it("waits for the phone before inventing a time", () => {
     expect(screenNoticeKey(snap({ source: "none", film: null }), feed({ timeMs: null }))).toBe(
       "link.screen.waitingPhone",
+    );
+  });
+  it("'the device left' only when a source really left; otherwise it is waiting", () => {
+    const quiet = feed({ timeMs: 5_000 });
+    expect(screenNoticeKey(snap({ source: "none", film: null }), quiet)).not.toBe(
+      "link.screen.noSource",
+    );
+    expect(screenNoticeKey(snap({ source: "none", sourceLeft: true, film: null }), quiet)).toBe(
+      "link.screen.noSource",
     );
   });
   it("held beats everything but being the source itself", () => {

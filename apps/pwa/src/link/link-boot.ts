@@ -26,18 +26,26 @@ const TAB_LOCK = "lumiglot-link";
 /** Web Locks: the page that holds it is the only tab in the room. Absent = no check. */
 function browserTabLock(): LinkServiceDeps["tabLock"] {
   if (typeof navigator === "undefined" || !navigator.locks) return undefined;
-  const hold = (options: LockOptions) =>
+  const hold = (options: LockOptions, onLost: () => void) =>
     new Promise<(() => void) | null>((resolve) => {
+      let held = false;
       navigator.locks
         .request(TAB_LOCK, options, (lock) => {
           if (!lock) return resolve(null);
-          return new Promise<void>((release) => resolve(release));
+          held = true;
+          return new Promise<void>((release) => resolve(() => release()));
         })
-        .catch(() => resolve(null));
+        // A stolen lock rejects its holder's request: that is how this tab learns it lost it.
+        .catch(() => (held ? onLost() : resolve(null)));
     });
   return {
-    tryAcquire: () => hold({ ifAvailable: true }),
-    acquire: (signal) => hold({ signal }),
+    tryAcquire: (onLost) => hold({ ifAvailable: true }, onLost),
+    acquire: (signal, onLost) => hold({ signal }, onLost),
+    steal: (onLost) => hold({ steal: true }, onLost),
+    contended: async () => {
+      const state = await navigator.locks.query();
+      return (state.pending ?? []).some((request) => request.name === TAB_LOCK);
+    },
   };
 }
 

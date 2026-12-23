@@ -116,3 +116,122 @@
 .link-danger .danger {
   margin-top: 0.5rem;
 }
+
+/* Subtitle screen (M7c-T5b): the lines come first, as large as the window allows. */
+.shell.screen-first {
+  display: flex;
+  flex-direction: column;
+  max-width: none;
+  padding: max(0.75rem, env(safe-area-inset-top)) 1rem 1.5rem;
+}
+
+.shell.screen-first > * {
+  order: 5;
+}
+
+.shell.screen-first > .player {
+  order: 0;
+}
+
+.shell.screen-first > .top-nav {
+  order: 8;
+  margin: 1.5rem 0 0.5rem;
+}
+
+.shell.screen-first > .app-title {
+  order: 9;
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.shell.screen-first > .language-switcher {
+  order: 10;
+}
+
+.screen-mode .fit-box {
+  --fit: 48px;
+  display: grid;
+  place-items: center;
+  height: clamp(12rem, 64dvh, 90dvh);
+  overflow: hidden;
+}
+
+.screen-mode.focus .fit-box {
+  height: calc(100dvh - 5rem);
+}
+
+/* A looked-up word needs room: the box grows and the text keeps its size. */
+.screen-mode .fit-box:has(.word-panel) {
+  height: auto;
+  min-height: 12rem;
+  overflow: visible;
+}
+
+.screen-mode .fit-inner,
+.screen-mode .subtitles {
+  width: 100%;
+  min-width: 0;
+}
+
+.screen-mode .lines {
+  min-height: 0;
+  gap: 0.4em;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.screen-mode .current-line {
+  min-height: 0;
+  font-size: var(--fit);
+  line-height: 1.25;
+}
+
+.screen-mode .previous-line {
+  font-size: calc(var(--fit) * 0.55);
+  line-height: 1.25;
+}
+
+.screen-mode .native-line {
+  color: var(--fg);
+  opacity: 0.85;
+  font-size: calc(var(--fit) * 0.7);
+  line-height: 1.25;
+}
+
+.screen-mode .glossary {
+  min-height: 0;
+  margin-top: 0.5em;
+  font-size: calc(var(--fit) * 0.5);
+  text-align: center;
+}
+
+.screen-mode .word-panel {
+  font-size: 1rem;
+  text-align: start;
+}
+
+.screen-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  margin: 0.5rem 0;
+}
+
+.screen-meta h2,
+.screen-clock {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.screen-clock {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.use-here {
+  margin: 0.5rem 0;
+}

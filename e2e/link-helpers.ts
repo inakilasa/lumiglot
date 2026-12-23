@@ -1,3 +1,4 @@
+import { mkdirSync } from "node:fs";
 import { type Browser, expect, type Page } from "@playwright/test";
 import { openPlayer } from "./helpers";
 
@@ -117,4 +118,32 @@ export async function expectNoOverlap(page: Page, a: string, b: string) {
   if (!x || !y) return;
   const apart = x.y + x.height <= y.y + 1 || y.y + y.height <= x.y + 1;
   expect(apart).toBe(true);
+}
+
+/** Both devices side by side in one picture for a human look (only when `dir` is set). */
+export async function sideBySide(
+  browser: Browser,
+  dir: string | undefined,
+  phone: Page,
+  tablet: Page,
+  name: string,
+) {
+  if (!dir) return;
+  mkdirSync(dir, { recursive: true });
+  const [a, b] = await Promise.all([phone.screenshot(), tablet.screenshot()]);
+  const pv = phone.viewportSize();
+  const tv = tablet.viewportSize();
+  const page = await browser.newPage({
+    viewport: {
+      width: (pv?.width ?? 400) + (tv?.width ?? 800) + 72,
+      height: Math.max(pv?.height ?? 0, tv?.height ?? 0) + 48,
+    },
+  });
+  const img = (png: Buffer) =>
+    `<img src="data:image/png;base64,${png.toString("base64")}" style="border:1px solid #666">`;
+  await page.setContent(
+    `<body style="margin:0;background:#333;display:flex;gap:24px;padding:24px;align-items:flex-start">${img(a)}${img(b)}</body>`,
+  );
+  await page.screenshot({ path: `${dir}/${name}.png`, fullPage: true });
+  await page.close();
 }

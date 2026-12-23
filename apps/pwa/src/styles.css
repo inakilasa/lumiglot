@@ -684,3 +684,42 @@ button.primary {
 .mode-picker p {
   margin: 0;
 }
+
+/* Last lines on the phone (M7c-T5b): newest at the bottom, still while a finger is on it. */
+.recent-lines {
+  margin-top: 1rem;
+}
+
+.recent-lines h3 {
+  margin: 0;
+}
+
+.recent-toggle {
+  width: 100%;
+  text-align: start;
+}
+
+.recent-list {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recent-line {
+  margin: 0;
+  padding: 0.25rem 0;
+  color: var(--muted);
+  font-size: 1.1rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.recent-now {
+  color: var(--fg);
+}
+
+.nobreak {
+  white-space: nowrap;
+}

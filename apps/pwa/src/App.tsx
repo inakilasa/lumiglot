@@ -40,7 +40,12 @@ export function App() {
   // The subtitles are held while the phone looks for the film again; linked screens hold too.
   const [held, setHeld] = useState(false);
   // A subtitle screen never claims the film, even if a film was opened on it earlier.
-  useLinkSource(useLinkService(), screen === "screen" ? null : track, clock, held);
+  const { cuesRefused } = useLinkSource(
+    useLinkService(),
+    screen === "screen" ? null : track,
+    clock,
+    held,
+  );
   useEffect(() => subscribePairFragment(() => setScreen("devices")), []);
   const { profile, update } = useProfile(locale);
   const screens: Exclude<Screen, "devices" | "screen">[] = track
@@ -51,7 +56,7 @@ export function App() {
     setScreen("player");
   };
   return (
-    <main className="shell">
+    <main className={screen === "screen" ? "shell screen-first" : "shell"}>
       <nav className="top-nav" aria-label={t("nav.label")}>
         {screens.map((option) => (
           <button
@@ -91,6 +96,8 @@ export function App() {
           profile={profile}
           onProfile={update}
           onHold={setHeld}
+          held={held}
+          cuesRefused={cuesRefused}
           t={t}
         />
       ) : screen === "saved" ? (

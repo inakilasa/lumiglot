@@ -1,8 +1,8 @@
 import { formatClock, type Profile } from "@lumiglot/core";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { ProfilePatch } from "../data/profile";
 import type { Translate } from "../i18n/i18n";
-import { DisplayPrefs, displayWithDefaults } from "../player/DisplayPrefs";
+import { DisplayPrefs, displayWithDefaults, FONT_SCALE } from "../player/DisplayPrefs";
 import { FocusControls, isInteractive } from "../player/FocusControls";
 import { GlossaryStrip } from "../player/GlossaryStrip";
 import { LevelPicker } from "../player/LevelPicker";
@@ -14,6 +14,8 @@ import { useSubtitleMode } from "../player/useSubtitleMode";
 import { useWakeLock } from "../player/useWakeLock";
 import { LinkFactsPanel } from "./LinkFactsPanel";
 import { ScreenNotice } from "./ScreenNotice";
+import { UseHere } from "./UseHereButton";
+import { useFitText } from "./useFitText";
 import { useLinkService, useLinkSnapshot } from "./useLinkService";
 import { useScreenFeed } from "./useScreenFeed";
 
@@ -46,6 +48,13 @@ export default function ScreenModeScreen({ profile, onProfile, t, onLeave }: Pro
     hide();
     setFocus((on) => !on);
   };
+  // The size here is the screen's own: the phone's player keeps its size.
+  const screenScale = Math.min(
+    FONT_SCALE.max,
+    Math.max(FONT_SCALE.min, display.screenFontScale ?? 1),
+  );
+  const fitBox = useRef<HTMLDivElement>(null);
+  useFitText(fitBox, screenScale);
   const showLines = cues !== null && timeMs !== null && !feed.held;
 
   return (
@@ -59,49 +68,56 @@ export default function ScreenModeScreen({ profile, onProfile, t, onLeave }: Pro
         if (focus && event.key === "Escape") hide();
       }}
     >
-      <FocusControls enabled={focus} hidden={hidden} reveal={reveal}>
-        <h2 id="screen-title">{snapshot?.film?.title || t("link.screen.title")}</h2>
-        {timeMs !== null && (
-          <p className="clock">
-            <span className="visually-hidden">{t("player.time")}: </span>
-            <time dateTime={`PT${Math.floor(timeMs / 1000)}S`}>{formatClock(timeMs)}</time>
-          </p>
-        )}
-      </FocusControls>
       <div className="stage-wrap">
         <div className="stage">
-          {showLines && (
-            <SubtitleView
-              cues={cues}
-              lang={lang}
-              timeMs={timeMs}
-              t={t}
-              isHard={frequency && display.highlight ? isHard : undefined}
-              showPrevious={display.previousLine}
-              fontScale={display.fontScale}
-              native={native}
-              nativeLang={profile.nativeLang}
-              nativeMode={layers.nativeLine ? display.nativeMode : "off"}
-              autoMode={autoMode}
-              pack={pack}
-              learnerLang={profile.nativeLang}
-            />
-          )}
-          {showLines && layers.wordGlosses && (
-            <GlossaryStrip
-              cues={cues}
-              lang={lang}
-              timeMs={timeMs}
-              pack={pack}
-              dictionary={dictionary}
-              notice={notice}
-              isHard={frequency ? isHard : undefined}
-              t={t}
-            />
-          )}
+          <div className="fit-box" ref={fitBox}>
+            <div className="fit-inner">
+              {showLines && (
+                <SubtitleView
+                  cues={cues}
+                  lang={lang}
+                  timeMs={timeMs}
+                  t={t}
+                  isHard={frequency && display.highlight ? isHard : undefined}
+                  showPrevious={display.previousLine}
+                  fontScale={1}
+                  native={native}
+                  nativeLang={profile.nativeLang}
+                  nativeMode={layers.nativeLine ? display.nativeMode : "off"}
+                  autoMode={autoMode}
+                  pack={pack}
+                  learnerLang={profile.nativeLang}
+                />
+              )}
+              {showLines && layers.wordGlosses && (
+                <GlossaryStrip
+                  cues={cues}
+                  lang={lang}
+                  timeMs={timeMs}
+                  pack={pack}
+                  dictionary={dictionary}
+                  notice={notice}
+                  isHard={frequency ? isHard : undefined}
+                  t={t}
+                />
+              )}
+            </div>
+          </div>
           <ScreenNotice snapshot={snapshot} feed={feed} t={t} />
+          <UseHere t={t} />
         </div>
       </div>
+      <FocusControls enabled={focus} hidden={hidden} reveal={reveal}>
+        <div className="screen-meta">
+          <h2 id="screen-title">{snapshot?.film?.title || t("link.screen.title")}</h2>
+          {timeMs !== null && (
+            <p className="screen-clock">
+              <span className="visually-hidden">{t("player.time")}: </span>
+              <time dateTime={`PT${Math.floor(timeMs / 1000)}S`}>{formatClock(timeMs)}</time>
+            </p>
+          )}
+        </div>
+      </FocusControls>
       <FocusControls enabled={focus} hidden={hidden} reveal={reveal}>
         <button type="button" className="primary focus-toggle" onClick={toggleFocus}>
           {t(focus ? "player.focusLeave" : "player.focusEnter")}
@@ -117,10 +133,18 @@ export default function ScreenModeScreen({ profile, onProfile, t, onLeave }: Pro
           <LevelPicker level={profile.cefr} onChange={(cefr) => onProfile({ cefr })} t={t} />
         )}
         <DisplayPrefs
-          display={profile.display}
+          display={{ ...profile.display, fontScale: screenScale }}
           canHighlight={frequency !== null}
           hasNative={native.size > 0 && (layers.nativeLine || display.subtitleMode === undefined)}
-          onChange={(changed) => onProfile({ display: changed })}
+          onChange={(changed) =>
+            onProfile({
+              display: {
+                ...changed,
+                fontScale: profile.display.fontScale,
+                screenFontScale: changed.fontScale,
+              },
+            })
+          }
           t={t}
         />
         <p className="hint">{t("link.screen.lookupOnly")}</p>

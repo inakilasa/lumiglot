@@ -1,6 +1,7 @@
 import type { MessageKey, Translate } from "../i18n/i18n";
 import type { LinkSnapshot } from "./link-service";
 import { RenameField } from "./RenameField";
+import { UseHere } from "./UseHereButton";
 
 interface Props {
   snapshot: LinkSnapshot;
@@ -25,9 +26,13 @@ export function DevicePanel({ snapshot, locale, t, onRename, onUnlink, onReplace
   const when = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
   return (
     <section className="link-panel" aria-labelledby="link-devices-title">
-      <p role="status" className={`link-status ${statusTone(snapshot)}`}>
-        {t(statusKey(snapshot))}
-      </p>
+      {snapshot.problem === "other-tab" ? (
+        <UseHere t={t} />
+      ) : (
+        <p role="status" className={`link-status ${statusTone(snapshot)}`}>
+          {t(statusKey(snapshot))}
+        </p>
+      )}
       <h3 id="link-devices-title">{t("link.devices.title")}</h3>
       {snapshot.devices.length === 0 ? (
         <p className="hint">{t("link.devices.none")}</p>
