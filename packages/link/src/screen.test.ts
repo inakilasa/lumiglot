@@ -86,6 +86,26 @@ describe("screen mode (simulated)", () => {
     expect(ipad?.device.held).toBe(false);
   });
 
+  it("a lost pause or hold reaches the screen a second later, not at the next keep-alive", async () => {
+    const setup = await threeDevices(49);
+    const [pc, ipad] = setup.handles;
+    await setup.net.runUntil(15_500, setup.settle);
+    if (!pc || !ipad) throw new Error("no devices");
+    const send = pc.device.peer.send.bind(pc.device.peer);
+    let dropped = 0;
+    pc.device.peer.send = async (message) => {
+      if (message.t === "anchor" && dropped === 0) {
+        dropped += 1; // the frame that says "held" never arrives
+        return true;
+      }
+      return send(message);
+    };
+    setup.player.held = true;
+    await setup.net.runUntil(19_500, setup.settle);
+    expect(dropped).toBe(1);
+    expect(ipad.device.held).toBe(true);
+  });
+
   it("a source that went quiet while held no longer holds the screen", async () => {
     const setup = await threeDevices(46);
     const [pc, ipad] = setup.handles;

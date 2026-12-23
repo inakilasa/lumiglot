@@ -17,6 +17,7 @@ export interface AnchorMeta {
 export class AnchorPublisher {
   #last: AnchorMessage | null = null;
   #caps: Capabilities = NO_CAPABILITIES;
+  #unrepeated: AnchorMessage | null = null;
 
   get last(): AnchorMessage | null {
     return this.#last;
@@ -42,6 +43,18 @@ export class AnchorPublisher {
   /** A new claim starts a new numbering. */
   reset(): void {
     this.#last = null;
+    this.#unrepeated = null;
+  }
+
+  /**
+   * An anchor that said something new (pause, seek, held, film), to be sent once more: if its
+   * frame was lost, followers would otherwise wait for the keep-alive. Those that did get it
+   * ignore the copy (same `rev`).
+   */
+  takeRepeat(): AnchorMessage | null {
+    const again = this.#unrepeated;
+    this.#unrepeated = null;
+    return again;
   }
 
   /** The anchor to send now, or null while the last one still predicts the player. */
@@ -64,6 +77,7 @@ export class AnchorPublisher {
       track: meta.track,
       ...(meta.held ? { held: true } : {}),
     };
+    this.#unrepeated = changedMeta || this.#last.jump ? this.#last : null;
     return this.#last;
   }
 }

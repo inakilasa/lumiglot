@@ -66,6 +66,8 @@ negotiation in `hello` before it changes any v1 message.
 - **Anchors** (`positionMs`, `rate`, `playing`, `at` on the source clock, `term`, `rev`,
   capabilities, track ref) are sent **on change** (play/pause, rate, seek or a jump, drift of
   the observed position beyond 200 ms) plus one keep-alive every 30 s. No tick per second.
+  An anchor that says something new (play/pause, seek, held, film) is sent once more on the next
+  tick with the same `rev` (added 2026-12-23): a lost frame no longer waits for the keep-alive.
 - **Receivers compute film time locally**: `position + rate × (local + offset − at)`. Small
   corrections glide (at most 5 % faster/slower, so subtitles never jump back and forth);
   seeks, play/pause, rate changes and errors over 1 s snap once. A reordered older anchor never
