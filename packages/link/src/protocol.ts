@@ -72,6 +72,8 @@ const Anchor = z.strictObject({
   jump: z.boolean(),
   caps: Capabilities,
   track: TrackRef.nullable(),
+  /** The source is looking for the film position again: screens hold their subtitles. */
+  held: z.boolean().optional(),
 });
 
 export const COMMAND_KINDS = ["play", "pause", "seek"] as const;
@@ -107,6 +109,8 @@ export const WireCue = z.strictObject({
   s: filmMs,
   e: filmMs,
   text: z.string().max(MAX_CUE_TEXT),
+  /** The same line in the learner's language, when the source has it (M7c-T5; optional). */
+  n: z.string().max(MAX_CUE_TEXT).optional(),
 });
 export type WireCue = z.infer<typeof WireCue>;
 

@@ -12,6 +12,7 @@ export {
   SECRET_BYTES,
   webRandom,
 } from "./crypto.js";
+export { CHUNKS_PER_TICK } from "./cue-server.js";
 export { CueAssembler, type CueAssembly, chunkCues } from "./cue-transfer.js";
 export { LinkDevice, type PlaybackState } from "./device.js";
 export {
@@ -23,6 +24,7 @@ export {
 } from "./film-clock.js";
 export { type Frame, type FrameError, parseFrame } from "./frame.js";
 export * as LIMITS from "./limits.js";
+export { formatLinkFacts, type LinkFacts } from "./link-facts.js";
 export {
   INITIAL_LINK,
   type LinkEffect,

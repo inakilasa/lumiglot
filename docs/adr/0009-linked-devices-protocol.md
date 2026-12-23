@@ -267,3 +267,11 @@ screens smoother.
   adapter behind the same port.
 - **Per-device signing keys (Ed25519)**: protects against a device impersonating another, a
   threat that does not exist between one user's devices; revisit if rooms are ever shared.
+
+### Addendum: screen mode as built (M7c-T5a, 2026-12-23)
+- Two optional fields, compatible with the rest of v1: `WireCue.n` (the same line in the learner's language) and `anchor.held` (the source is looking for the position again). A build from before this change refuses frames that carry them (`invalid`); nobody had paired such builds beyond tests. `MAX_TRACK_BYTES` is 5 MiB (a track and its twin).
+- A device only asks for and keeps subtitles after `setScreen(true)`; leaving forgets the track. `CueServer` queues chunks and sends 4 per tick (about a second), the same chunk is never queued twice.
+- Source = a paired phone with a film open and a known clock; capabilities are all false (a TV cannot be controlled), its own play/pause/nudge/sync/jump travel as anchors. Held = `searchVisible` of the listening session.
+- The subtitle mode of a screen is the screen's own (its dictionary, level and size live there; the learner sits in front of it). Screens look words up but never save, and keep subtitles in memory only.
+- One tab per device holds a Web Lock (`lumiglot-link`); a second tab says so and takes over by itself when the first closes.
+- Diagnostics: `link.state`, `link.role`, `link.source`, `link.offsetMs`, `link.lastCorrection` (no key, room, id or text).

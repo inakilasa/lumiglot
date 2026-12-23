@@ -100,3 +100,26 @@ export function defaultDeviceLabel(userAgent: string, maxTouchPoints: number): s
   if (/CrOS/.test(userAgent)) return "Chromebook";
   return /Linux/.test(userAgent) ? "Linux PC" : "Browser";
 }
+
+/** Known devices are written back at most this often while they stay connected. */
+const SEEN_WRITE_MS = 60_000;
+
+/** The link with the devices met in the room added or refreshed; null when nothing changed. */
+export function rememberDevices(
+  link: StoredLink,
+  live: readonly { deviceId: string; label: string }[],
+  now: number,
+): StoredLink | null {
+  let changed = false;
+  const devices = [...link.devices];
+  for (const peer of live) {
+    const index = devices.findIndex((d) => d.id === peer.deviceId);
+    const known = devices[index];
+    if (known && known.label === peer.label && now - known.lastSeen < SEEN_WRITE_MS) continue;
+    const entry = { id: peer.deviceId, label: peer.label, lastSeen: now };
+    if (known) devices[index] = entry;
+    else devices.push(entry);
+    changed = true;
+  }
+  return changed ? { ...link, devices } : null;
+}

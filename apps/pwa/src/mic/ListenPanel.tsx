@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useAsrModel } from "../asr/useAsrModel";
 import type { Translate } from "../i18n/i18n";
+import { currentLinkService } from "../link/link-runtime";
 import { SearchView } from "../search/SearchView";
 import { AsrModelPanel } from "./AsrModelPanel";
 import { CrashNote } from "./CrashNote";
@@ -20,10 +21,14 @@ interface Props {
   manualSyncs: number;
   /** The diagnostics view opened/closed (focus view keeps the controls shown meanwhile). */
   onDiagnosticsOpen?: (open: boolean) => void;
+  /** The subtitles are held (searching or waiting for a new lock): linked screens hold too. */
+  onHold?: (held: boolean) => void;
   /** Where the search view takes the subtitles' place (the player's stage). */
   searchSlot?: HTMLElement | null;
   t: Translate;
 }
+
+const linkLines = () => currentLinkService()?.factsLines() ?? [];
 
 /** Listen to the TV to find and follow the film position. Manual sync below stays available. */
 export function ListenPanel(props: Props) {
@@ -43,6 +48,12 @@ export function ListenPanel(props: Props) {
   });
   const { phase, note, asrFailed, diagnostics, start, stop, canIdentify } = listening;
   useManualSyncs(props.manualSyncs, listening.manualSync);
+  const { onHold } = props;
+  const holding = listening.searchVisible;
+  useEffect(() => {
+    onHold?.(holding);
+    return () => onHold?.(false);
+  }, [holding, onHold]);
   const identify = canIdentify && (
     <button type="button" className="primary identify-again" onClick={listening.identifyAgain}>
       {t("listen.identifyAgain")}
@@ -142,6 +153,7 @@ export function ListenPanel(props: Props) {
       <DiagnosticsPanel
         diagnostics={diagnostics}
         t={t}
+        extraLines={linkLines}
         {...(onDiagnosticsOpen ? { onOpenChange: onDiagnosticsOpen } : {})}
       />
     </section>

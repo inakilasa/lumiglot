@@ -42,6 +42,8 @@ export function useClock(trackId: string | null) {
 
   return {
     running: clock.running,
+    /** The film position is known (it was started, synced or jumped to at least once). */
+    known: clock.baseWallMs !== 0,
     timeMs: mediaTime(clock, now()),
     /** Exact film time now (not the last 200 ms tick), for "Identify again". */
     now: useCallback(

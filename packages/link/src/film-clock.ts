@@ -1,5 +1,8 @@
 import { ANCHOR_KEEPALIVE_MS, DRIFT_RESEND_MS, SLEW_MS_PER_S, SNAP_MS } from "./limits.js";
 
+/** The player's state without the instant it was seen. */
+export type PlaybackState = Omit<FilmAnchor, "at">;
+
 /** Film time at one instant of the source's clock. */
 export interface FilmAnchor {
   positionMs: number;
@@ -43,9 +46,15 @@ export class FollowerClock {
   #bias = 0;
   #biasAt = 0;
   #offsetMs = 0;
+  #last: { errorMs: number; snapped: boolean; at: number } | null = null;
 
   get anchor(): FilmAnchor | null {
     return this.#anchor;
+  }
+
+  /** The last correction applied: how far off the clock was, whether it jumped, and when (local). */
+  get lastCorrection(): { errorMs: number; snapped: boolean; at: number } | null {
+    return this.#last;
   }
 
   /** New anchor or new offset estimate (peer − local). `snap` forces a jump (seek, rejoin). */
@@ -56,6 +65,7 @@ export class FollowerClock {
     const target = this.#target(localNow);
     const error = shown === null ? 0 : shown - target;
     const glide = !snap && anchor.playing && Math.abs(error) <= SNAP_MS;
+    if (shown !== null) this.#last = { errorMs: Math.round(error), snapped: !glide, at: localNow };
     this.#bias = glide ? error : 0;
     this.#biasAt = localNow;
   }

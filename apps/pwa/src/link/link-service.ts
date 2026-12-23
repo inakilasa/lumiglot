@@ -1,5 +1,7 @@
 import {
+  type CueAssembly,
   deriveRoomKeys,
+  formatLinkFacts,
   LinkDevice,
   LinkPeer,
   type LinkPhase,
@@ -10,20 +12,39 @@ import {
   type TransportPort,
 } from "@lumiglot/link";
 import type { RelayCloseReason } from "@lumiglot/link-relay";
-import { type KeyValueStore, type KnownDevice, type StoredLink, saveLink } from "./link-store";
+import {
+  type KeyValueStore,
+  type KnownDevice,
+  loadLink,
+  rememberDevices,
+  type StoredLink,
+  saveLink,
+} from "./link-store";
+import { claimTab, type TabLock } from "./link-tab";
 
 const TICK_MS = 1_000;
-/** Known devices are written back at most this often while they stay connected. */
-const SEEN_WRITE_MS = 60_000;
 
-export type LinkProblem = "full" | "offline" | "network" | null;
+export type LinkProblem = "full" | "offline" | "network" | "other-tab" | null;
 
 export interface LinkedDeviceView extends KnownDevice {
   connected: boolean;
 }
 
+/** The film a linked device is showing (from its anchor): what the banner offers a screen for. */
+export interface LinkFilm {
+  id: string;
+  title: string;
+  lang: string;
+}
+
 export interface LinkSnapshot {
   phase: LinkPhase;
+  /** Counts connections: the app's hooks rebind when the device behind the service changed. */
+  epoch: number;
+  /** Who owns film time: this device, another one, one that went quiet, or nobody. */
+  source: "self" | "peer" | "lost" | "none";
+  /** What another device is showing, when it is (never when this device is the source). */
+  film: LinkFilm | null;
   problem: LinkProblem;
   label: string;
   devices: LinkedDeviceView[];
@@ -39,6 +60,11 @@ export interface LinkServiceDeps {
   /** Page visibility: nothing reconnects while hidden (ADR-0009 §7). */
   visibility: { hidden(): boolean; onChange(fn: () => void): () => void } | null;
   online: () => boolean;
+  /**
+   * Only one tab of the app may be in the room (two would replace each other). `tryAcquire`
+   * resolves with the way to let go, or null when another tab holds it; `acquire` waits for it.
+   */
+  tabLock?: TabLock;
 }
 
 /**
@@ -54,7 +80,10 @@ export class LinkService {
   #stops: Array<() => void> = [];
   #listeners = new Set<() => void>();
   #snapshot: LinkSnapshot;
+  #screenListener: ((track: string, result: CueAssembly) => void) | null = null;
   #generation = 0;
+  #epoch = 0;
+  #otherTab = false;
   #disposed = false;
 
   constructor(link: StoredLink, deps: LinkServiceDeps) {
@@ -72,6 +101,27 @@ export class LinkService {
     return this.#device;
   }
 
+  /**
+   * This device becomes a subtitle screen: it asks the source for the subtitles and hands them
+   * to `onCues` (memory only). Returns the way back; leaving makes the device forget them.
+   */
+  startScreen(onCues: (track: string, result: CueAssembly) => void): () => void {
+    this.#screenListener = onCues;
+    this.#device?.setScreen(true);
+    this.#refresh();
+    return () => {
+      if (this.#screenListener !== onCues) return;
+      this.#screenListener = null;
+      this.#device?.setScreen(false);
+    };
+  }
+
+  /** Link facts for reports (state, role, offset, last correction); no key, room or text. */
+  factsLines(): string[] {
+    const facts = this.#device?.facts();
+    return facts ? formatLinkFacts(facts) : [];
+  }
+
   snapshot(): LinkSnapshot {
     return this.#snapshot;
   }
@@ -84,17 +134,48 @@ export class LinkService {
   async start(): Promise<void> {
     if (this.#disposed) return;
     const generation = ++this.#generation;
+    if (this.#deps.tabLock && !(await this.#takeTab(generation))) return;
+    if (generation === this.#generation) await this.#connect(generation);
+  }
+
+  /** True when this tab owns the link; otherwise waits in the background for the other to go. */
+  async #takeTab(generation: number): Promise<boolean> {
+    const current = () => generation === this.#generation;
+    return claimTab(this.#deps.tabLock, current, {
+      keep: (stop) => this.#stops.push(stop),
+      waiting: (on) => {
+        this.#otherTab = on;
+        this.#refresh();
+      },
+      granted: () => this.#connect(generation),
+    });
+  }
+
+  async #connect(generation: number): Promise<void> {
     const secret = parseRoomSecret(this.#link.secret);
     if (!secret) throw new RangeError("stored secret is invalid");
     const keys = await deriveRoomKeys(secret);
     if (generation !== this.#generation) return; // stopped (or restarted) meanwhile
+    if (this.#stale()) return void this.stop(); // unlinked or re-linked elsewhere: never revive it
     const deps = this.#deps;
     const transport = deps.createTransport((reason) => {
       if (generation === this.#generation) this.#closeReason = reason;
     });
     const { deviceId, label } = this.#link;
-    const peer = new LinkPeer({ keys, transport, deviceId, roles: [], label, ...this.#clock() });
-    this.#device = new LinkDevice(peer);
+    const peer = new LinkPeer({
+      keys,
+      transport,
+      deviceId,
+      roles: [],
+      label,
+      now: deps.now,
+      random: deps.random,
+    });
+    const device = new LinkDevice(peer);
+    device.onCues = (track, result) => this.#screenListener?.(track, result);
+    device.setScreen(this.#screenListener !== null);
+    this.#device = device;
+    this.#epoch += 1;
     this.#stops.push(deps.every(TICK_MS, () => this.#tick()));
     if (deps.visibility) this.#stops.push(deps.visibility.onChange(() => this.#onVisibility()));
     peer.pair();
@@ -109,6 +190,7 @@ export class LinkService {
     this.#device?.peer.suspend();
     this.#device = null;
     this.#closeReason = null;
+    this.#otherTab = false;
   }
 
   /** For good: a replaced or unlinked service never restarts (a late rename cannot revive it). */
@@ -156,10 +238,6 @@ export class LinkService {
     return true;
   }
 
-  #clock() {
-    return { now: this.#deps.now, random: this.#deps.random };
-  }
-
   #onVisibility(): void {
     const peer = this.#device?.peer;
     if (!peer) return;
@@ -180,21 +258,22 @@ export class LinkService {
 
   /** Adds or updates the devices met in the room (label from their hello, last seen). */
   #remember(device: LinkDevice): void {
-    const now = this.#deps.now();
-    let changed = false;
-    const devices = [...this.#link.devices];
-    for (const live of device.peer.peers.list()) {
-      const index = devices.findIndex((d) => d.id === live.deviceId);
-      const known = devices[index];
-      if (known && known.label === live.label && now - known.lastSeen < SEEN_WRITE_MS) continue;
-      const entry = { id: live.deviceId, label: live.label, lastSeen: now };
-      if (known) devices[index] = entry;
-      else devices.push(entry);
-      changed = true;
+    if (this.#stale()) {
+      this.stop();
+      return;
     }
-    if (!changed) return;
-    this.#link = { ...this.#link, devices };
+    const next = rememberDevices(this.#link, device.peer.peers.list(), this.#deps.now());
+    if (!next) return;
+    this.#link = next;
     saveLink(this.#link, this.#deps.store);
+  }
+
+  /** The stored link is no longer ours (another tab unlinked or replaced it): do not write it back. */
+  #stale(): boolean {
+    const stored = loadLink(this.#deps.store);
+    return (
+      !stored || stored.secret !== this.#link.secret || stored.deviceId !== this.#link.deviceId
+    );
   }
 
   #refresh(): void {
@@ -210,8 +289,13 @@ export class LinkService {
     const devices = [...this.#link.devices]
       .sort((a, b) => b.lastSeen - a.lastSeen)
       .map((d) => ({ ...d, connected: live.has(d.id) }));
+    const facts = this.#device?.facts();
+    const film = facts && facts.source !== "self" ? this.#device?.film : null;
     return {
       phase: state?.phase ?? "connecting",
+      epoch: this.#epoch,
+      source: facts?.source ?? "none",
+      film: film ? { id: film.id, title: film.title, lang: film.lang } : null,
       problem: state?.transportUp ? null : this.#problem(),
       label: this.#link.label,
       devices,
@@ -219,6 +303,7 @@ export class LinkService {
   }
 
   #problem(): LinkProblem {
+    if (this.#otherTab) return "other-tab";
     if (this.#closeReason === "full") return "full";
     if (!this.#deps.online()) return "offline";
     return this.#closeReason === null ? null : "network";
