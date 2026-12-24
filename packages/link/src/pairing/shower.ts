@@ -117,6 +117,7 @@ export class ShowerSession extends RendezvousSession {
     if (!keys || !peerId || this.#box) return;
     this.#secret = this.#deps.roomSecret();
     this.#box = await keys.seal(this.#secret);
+    if (!this.running) return;
     this.send({ t: "secret", from: this.myId, to: peerId, box: this.#box });
   }
 
@@ -130,8 +131,7 @@ export class ShowerSession extends RendezvousSession {
     const secret = this.#secret;
     this.#secret = null;
     this.keys = null;
-    this.finish();
-    this.#deps.onDone(secret);
+    if (this.finish()) this.#deps.onDone(secret);
   }
 
   async #sendConfirm(peer: string): Promise<void> {

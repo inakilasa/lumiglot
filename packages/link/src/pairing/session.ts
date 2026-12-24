@@ -173,9 +173,17 @@ export abstract class RendezvousSession {
     });
   }
 
-  protected finish(): void {
+  /** Ends with success unless the pairing already ended meanwhile (disposed, failed). */
+  protected finish(): boolean {
+    if (!this.#live()) return false;
     this.#endedAt = this.deps.now();
     this.set({ phase: "done" });
+    return true;
+  }
+
+  /** Still running: checked again after every await (a dispose can land in between). */
+  protected get running(): boolean {
+    return this.#live();
   }
 
   /** Ends the pairing here and tells the other side why (best effort, repeated once). */

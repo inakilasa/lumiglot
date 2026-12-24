@@ -30,10 +30,13 @@ export function useCodePairing(role: CodeRole, onFinished: (outcome: CodeOutcome
   const [state, setState] = useState<PairingState | null>(null);
   const [now, setNow] = useState(Date.now);
   const session = useRef<RendezvousSession | null>(null);
+  /** Bumped by every start/stop: a start still deriving its room after that gives up. */
+  const generation = useRef(0);
   const finished = useRef(onFinished);
   finished.current = onFinished;
 
   const stop = useCallback(() => {
+    generation.current++;
     session.current?.dispose();
     session.current = null;
   }, []);
@@ -41,10 +44,12 @@ export function useCodePairing(role: CodeRole, onFinished: (outcome: CodeOutcome
   const start = useCallback(
     async (typed?: string) => {
       stop();
+      const mine = generation.current;
       const current = role === "show" ? newPairingCode() : (typed ?? "");
       setCode(current);
       setState(null);
       const room = await rendezvousRoomId(current);
+      if (mine !== generation.current) return; // restarted, left or unmounted meanwhile
       const deps: PairingDeps = {
         transport: pairingTransport(),
         now: Date.now,

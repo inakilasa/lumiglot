@@ -121,6 +121,23 @@ describe("code pairing: honest devices", () => {
 });
 
 describe("code pairing: lifecycle", () => {
+  it("leaving the screen while the secret is being opened hands nothing over", async () => {
+    const hub = new PairingHub();
+    let leave = () => {};
+    hub.relay = ({ text }) => {
+      // Leave right after the sealed secret arrives, while WebCrypto is opening it.
+      if (JSON.parse(text).t === "secret") setImmediate(() => leave());
+      return [text];
+    };
+    const { shower, enterer } = await codePair({ hub });
+    leave = () => enterer.session.dispose();
+    shower.session.yes();
+    enterer.session.yes();
+    await settle();
+    expect(enterer.secret).toBeNull();
+    expect(last(enterer.states)).toEqual({ phase: "failed", reason: "cancelled" });
+  });
+
   it("ticks before start do not connect (found by the intruder test)", async () => {
     const hub = new PairingHub();
     const clock = new FakeClock();

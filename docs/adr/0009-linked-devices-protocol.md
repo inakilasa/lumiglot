@@ -278,8 +278,9 @@ injected), UI in `apps/pwa/src/link/Code*.tsx`. Follows the T4 recommendation, w
   only on a valid `done`. Neither device stores or uses a room secret before both users said yes.
   From there it is the existing pairing (`pairWith`, new device id, roles, unlink, list).
 - **Ends**: "No" or "Cancel" sends `abort` (best effort, repeated for 10 s) and both stop with a
-  clear message. A second commitment, a key from another device, or a `crowded` abort from
-  anyone → "another device used this code", on both. Changed commitment/reveal, a MAC that does
+  clear message. A second or changed commitment, a key from another device, or a `crowded` abort
+  from anyone → "another device used this code", on both. A reveal that does not match the
+  commitment, a MAC that does
   not verify, a box that does not open, a bad key → "messages were changed" (stop). Reflected own
   frames are ignored (own id), old frames addressed to other ids are ignored.
 - **Timers**: code 2 min (shower) / 2 min after typing (enterer); enterer with no commitment for

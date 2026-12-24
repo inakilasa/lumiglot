@@ -125,8 +125,8 @@ export class EntererSession extends RendezvousSession {
     if (secret?.length !== 32) return this.fail("tampered");
     this.#doneMac = await keys.mac("done enterer");
     this.keys = null;
+    if (!this.finish()) return; // left (disposed) while the box was opening
     this.#sendDone();
-    this.finish();
     this.#deps.onDone(secret);
   }
 
