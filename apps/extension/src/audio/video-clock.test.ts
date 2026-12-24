@@ -32,4 +32,16 @@ describe("VideoClock", () => {
     expect(clock.toVideo(6_050)).toBe(100_050);
     expect(clock.toVideo(50)).toBe(10_050);
   });
+
+  it("after a seek between two samples, the old offset reaches no frame past its last sample", () => {
+    const clock = new VideoClock();
+    clock.sample(0, playing(10));
+    clock.sample(250, playing(10.25));
+    // A seek to 100 s happened somewhere after 250 ms; the next sample sees it at 500 ms.
+    clock.sample(500, playing(100));
+    clock.sample(750, playing(100.25));
+    expect(clock.toVideo(250)).toBe(10_250);
+    expect(clock.toVideo(400)).toBeNull(); // before or after the seek: unknown, dropped
+    expect(clock.toVideo(600)).toBe(100_100);
+  });
 });

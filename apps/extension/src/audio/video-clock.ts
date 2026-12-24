@@ -59,8 +59,12 @@ export class VideoClock {
 
   /** Video time (ms) at wall time `wall`, or null when the video was not playing steadily then. */
   toVideo(wall: number): number | null {
-    for (const s of this.stretches) {
-      if (wall >= s.fromWall && wall <= s.toWall + REACH_MS) return wall + s.offset;
+    for (const [i, s] of this.stretches.entries()) {
+      // A stretch followed by a jump (a seek) reaches no further than its last sample: the seek
+      // happened somewhere after it, so a frame there may be on either side of it.
+      const next = this.stretches[i + 1];
+      const jumped = next !== undefined && Math.abs(next.offset - s.offset) >= JUMP_MS;
+      if (wall >= s.fromWall && wall <= s.toWall + (jumped ? 0 : REACH_MS)) return wall + s.offset;
     }
     return null;
   }
