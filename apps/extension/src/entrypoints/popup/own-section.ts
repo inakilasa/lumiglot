@@ -137,6 +137,16 @@ export function createOwnSection(tabId: number) {
     await loadLines();
   });
   $("own-listen").addEventListener("click", async () => {
+    const button = $<HTMLButtonElement>("own-listen");
+    if (button.disabled) return;
+    button.disabled = true; // a double press must not ask twice
+    try {
+      await listen();
+    } finally {
+      button.disabled = false;
+    }
+  });
+  const listen = async () => {
     problem = null;
     // Straight from the press, nothing awaited before: Chrome asks for the two optional permissions
     // the first time and answers at once afterwards. (The e2e build has them from the start.)
@@ -153,7 +163,7 @@ export function createOwnSection(tabId: number) {
     if (!reply.success || !reply.data.ok)
       problem = PROBLEM_TEXT[(reply.success && reply.data.problem) || "failed"];
     await control({ type: "status" });
-  });
+  };
   $("own-stop").addEventListener("click", async () => {
     await send({ type: "listen-stop", tabId });
     await control({ type: "status" });

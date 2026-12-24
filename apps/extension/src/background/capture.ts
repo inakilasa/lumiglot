@@ -11,6 +11,7 @@ import {
   type ToPage,
   toPageSchema,
 } from "../shared/audio-messages";
+import { createSerial } from "../shared/serial";
 import { readSite } from "../shared/settings";
 import { siteOrigin } from "../shared/sites";
 import { z } from "../shared/zod";
@@ -74,7 +75,44 @@ async function streamIdFor(tabId: number): Promise<string | null> {
   return browser.tabCapture.getMediaStreamId({ targetTabId: tabId });
 }
 
-export async function startListening(tabId: number): Promise<ListenStartReply> {
+type Problem = (typeof LISTEN_PROBLEMS)[number];
+
+/** Only a tab on a site the user turned on (never a refused one, docs/adr/0012); then the page
+ * checks its own state (a file, a video, not protected) and starts its side. null = go on. */
+async function pageRefuses(tabId: number): Promise<Problem | null> {
+  if (!(await siteIsOn(tabId))) return "failed";
+  const ready = z
+    .object({ ok: z.boolean(), problem: z.enum(["noFile", "protected", "noVideo"]).optional() })
+    .safeParse(await toPage(tabId, { type: "listen-begin" }).catch(() => null));
+  if (!ready.success) return "failed";
+  return ready.data.ok ? null : (ready.data.problem ?? "failed");
+}
+
+/** Opens the capture in the offscreen document; throws if it did not start or was stopped meanwhile. */
+async function openCapture(tabId: number, session: string, stillMine: () => boolean) {
+  const streamId = await streamIdFor(tabId);
+  if (!stillMine()) throw new Error("stopped while starting");
+  if (!(await offscreenOpen()))
+    await browser.offscreen.createDocument({
+      url: OFFSCREEN_URL,
+      reasons: [browser.offscreen.Reason.USER_MEDIA],
+      justification: "Hear this tab's dialogue on the device to time the user's own subtitle file.",
+    });
+  if (!stillMine()) throw new Error("stopped while starting");
+  const started = z
+    .object({ ok: z.boolean() })
+    .safeParse(
+      await browser.runtime.sendMessage({
+        target: "offscreen",
+        type: "capture-start",
+        session,
+        streamId,
+      }),
+    );
+  if (!stillMine() || !started.success || !started.data.ok) throw new Error("not started");
+}
+
+async function start(tabId: number): Promise<ListenStartReply> {
   if (!canCapture()) return { ok: false, problem: "unsupported" };
   if (active) await stopListening({ type: "listen-ended", reason: "stopped" });
   // Registered before the first await: any stop (button, tab closed, navigation) cancels this start.
@@ -85,49 +123,30 @@ export async function startListening(tabId: number): Promise<ListenStartReply> {
   );
   active = { tabId, session, timer };
   const stillMine = () => active?.session === session;
-  // Refused before anything opened: just forget this start (unless a newer one replaced it).
-  const giveUp = (problem: (typeof LISTEN_PROBLEMS)[number]): ListenStartReply => {
+  try {
+    const refused = await pageRefuses(tabId);
+    if (refused === null) {
+      await openCapture(tabId, session, stillMine);
+      return { ok: true };
+    }
     if (stillMine()) {
-      active = null;
+      active = null; // refused before anything opened: just forget this start
       clearTimeout(timer);
     }
-    return { ok: false, problem };
-  };
-  try {
-    // Only a tab on a site the user turned on (never a refused one, docs/adr/0012), and the page
-    // checks its own state (a file, a video, not protected) and starts its side first.
-    if (!(await siteIsOn(tabId))) return giveUp("failed");
-    const ready = z
-      .object({ ok: z.boolean(), problem: z.enum(["noFile", "protected", "noVideo"]).optional() })
-      .safeParse(await toPage(tabId, { type: "listen-begin" }).catch(() => null));
-    if (!ready.success || !ready.data.ok)
-      return giveUp((ready.success && ready.data.problem) || "failed");
-    const streamId = await streamIdFor(tabId);
-    if (!stillMine()) throw new Error("stopped while starting");
-    if (!(await offscreenOpen()))
-      await browser.offscreen.createDocument({
-        url: OFFSCREEN_URL,
-        reasons: [browser.offscreen.Reason.USER_MEDIA],
-        justification:
-          "Hear this tab's dialogue on the device to time the user's own subtitle file.",
-      });
-    if (!stillMine()) throw new Error("stopped while starting");
-    const started = z.object({ ok: z.boolean() }).safeParse(
-      await browser.runtime.sendMessage({
-        target: "offscreen",
-        type: "capture-start",
-        session,
-        streamId,
-      }),
-    );
-    if (!stillMine() || !started.success || !started.data.ok) throw new Error("not started");
-    return { ok: true };
+    return { ok: false, problem: refused };
   } catch {
-    // Whatever happened, nothing may stay open: close the document even if another stop ran.
+    // Whatever happened, nothing may stay open: close the document even if a stop ran meanwhile.
     if (stillMine()) await stopListening({ type: "listen-ended", reason: "lost" });
     else if (!active) await closeOffscreen();
     return { ok: false, problem: "denied" };
   }
+}
+
+// One start at a time (a double press must not open two documents); a stop is never queued.
+const oneAtATime = createSerial();
+
+export function startListening(tabId: number): Promise<ListenStartReply> {
+  return oneAtATime(() => start(tabId));
 }
 
 /** Reports from the offscreen document: frames go to the tab that is being listened to. */
