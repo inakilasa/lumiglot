@@ -10,7 +10,8 @@ import { isRoomRequest, roomDecision } from "./rooms/route";
 
 export { LinkRoom };
 
-const attempts = new ClientAttempts();
+// null in every build (deploys included); a number only on the local dev server the e2e suite starts.
+const attempts = new ClientAttempts(__E2E_CLIENT_ATTEMPTS__ ?? undefined);
 
 /** Accepts the upgrade and closes it at once with a reason the adapter can read. */
 function refuse(reason: RoomCloseReason): Response {

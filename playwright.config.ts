@@ -23,6 +23,8 @@ export default defineConfig({
     {
       // The real relay Worker + linked-devices rooms on local workerd (Cloudflare Vite plugin).
       command: `pnpm --filter @lumiglot/relay exec vite --port ${RELAY_PORT} --strictPort --host localhost`,
+      // The whole suite connects from one address: raise the per-client attempt limit on this local server only.
+      env: { LUMIGLOT_E2E_RELAY: "1" },
       port: RELAY_PORT,
       reuseExistingServer: false,
       timeout: 120_000,

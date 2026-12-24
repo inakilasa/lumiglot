@@ -6,3 +6,6 @@ declare namespace Cloudflare {
     durableNamespaces: "LinkRoom";
   }
 }
+
+/** Set by vite.config.ts: null except on the local e2e dev server. */
+declare const __E2E_CLIENT_ATTEMPTS__: number | null;

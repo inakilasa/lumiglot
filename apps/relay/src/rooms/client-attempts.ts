@@ -30,6 +30,9 @@ export function clientKey(address: string): string {
 export class ClientAttempts {
   readonly #windows = new Map<string, { start: number; count: number }>();
 
+  /** `perMinute` is only ever raised by the local end-to-end relay (vite.config.ts); deploys keep the default. */
+  constructor(private readonly perMinute: number = CLIENT_LIMITS.attemptsPerMinute) {}
+
   allow(address: string, now: number): boolean {
     const client = clientKey(address);
     const window = this.#windows.get(client);
@@ -40,7 +43,7 @@ export class ClientAttempts {
       return true;
     }
     window.count += 1;
-    return window.count <= CLIENT_LIMITS.attemptsPerMinute;
+    return window.count <= this.perMinute;
   }
 
   /** Forgets expired windows, then the oldest ones (insertion order), never everyone. */
