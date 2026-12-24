@@ -72,9 +72,15 @@ export function App() {
   const screens: Exclude<Screen, "devices" | "screen">[] = track
     ? ["home", "watch", "player", "saved", "review", "placement", "settings"]
     : ["home", "watch", "saved", "review", "placement", "settings"];
-  const openPlayer = (chosen: StoredTrack, how: WatchContext, positionMs?: number) => {
+  // `positionMs` is a saved position being resumed; `seekTo` also covers "from the beginning" (0).
+  const openPlayer = (
+    chosen: StoredTrack,
+    how: WatchContext,
+    positionMs?: number,
+    seekTo = positionMs,
+  ) => {
     recordOpened(chosen, how, positionMs);
-    setStartAt(positionMs === undefined ? null : { trackId: chosen.id, ms: positionMs });
+    setStartAt(seekTo === undefined ? null : { trackId: chosen.id, ms: seekTo });
     setTrack(chosen);
     setContext(how);
     setChanging(false);
@@ -91,7 +97,7 @@ export function App() {
   // One tap on a remembered title: no network. If its track is gone, search again for the known title.
   const resumeEntry = async (entry: HistoryEntry, positionMs?: number) => {
     const found = await loadResumable(entry);
-    if (found) openPlayer(found.track, found.context, positionMs);
+    if (found) openPlayer(found.track, found.context, positionMs, positionMs ?? 0);
     else startSearch(selectionOf(entry), entry.lang);
   };
   const history = (visible: number, full: boolean, onSeeAll?: () => void) => (

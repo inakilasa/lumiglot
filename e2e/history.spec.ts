@@ -16,9 +16,26 @@ async function openMatrix(page: Page) {
   await toWatch(page, steer);
   await pickMatrix(page);
   await page.getByRole("button", { name: "Start watching" }).click();
-  await expect(page.getByRole("heading", { name: /The Matrix/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^The Matrix/ })).toBeVisible();
   return steer;
 }
+
+/** The history row is written a moment after the player opens: wait for it before reloading. */
+const historySaved = (page: Page) =>
+  expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          new Promise<number>((resolve) => {
+            const open = indexedDB.open("lumiglot");
+            open.onsuccess = () => {
+              const count = open.result.transaction("history").objectStore("history").count();
+              count.onsuccess = () => resolve(count.result);
+            };
+          }),
+      ),
+    )
+    .toBeGreaterThan(0);
 
 const toWatchScreen = (page: Page) =>
   page.getByRole("button", { name: "Watch", exact: true }).click();
@@ -30,7 +47,7 @@ test("a title opened once is listed first, and one tap resumes it with no reques
   await page.reload();
   await toWatchScreen(page);
   const list = page.getByRole("list", { name: "Recently watched titles" });
-  await expect(list.getByRole("button", { name: /The Matrix.*1999/ })).toBeVisible();
+  await expect(list.getByRole("button", { name: /^The Matrix.*1999/ })).toBeVisible();
   // The history comes before the search box.
   const historyBox = await page.getByRole("heading", { name: "Recently watched" }).boundingBox();
   const searchBox = await page.getByLabel("Film or series title").boundingBox();
@@ -40,10 +57,12 @@ test("a title opened once is listed first, and one tap resumes it with no reques
   await page.context().setOffline(true);
   const requests: string[] = [];
   page.on("request", (r) => {
-    if (!/^(data|blob):/.test(r.url())) requests.push(r.url());
+    // The app's own code chunks come from the page's origin (cached by the service worker in use).
+    if (!/^(data|blob):/.test(r.url()) && new URL(r.url()).origin !== "http://localhost:4173")
+      requests.push(r.url());
   });
-  await list.getByRole("button", { name: /The Matrix/ }).click();
-  await expect(page.getByRole("heading", { name: /The Matrix/ })).toBeVisible();
+  await list.getByRole("button", { name: /^The Matrix/ }).click();
+  await expect(page.getByRole("heading", { name: /^The Matrix/ })).toBeVisible();
   await expect(page.getByRole("button", { name: "Change subtitles" })).toBeVisible();
   expect(requests).toEqual([]);
   await page.context().setOffline(false);
@@ -60,13 +79,14 @@ test("Change subtitles still works for a film opened from the history, after a r
   await toWatch(page, steer);
   await pickMatrix(page);
   await page.getByRole("button", { name: "Start watching" }).click();
+  await historySaved(page);
   await page.reload();
   await toWatchScreen(page);
-  await page.getByRole("button", { name: /The Matrix/ }).click();
+  await page.getByRole("button", { name: /^The Matrix/ }).click();
   await page.getByRole("button", { name: "Change subtitles" }).click();
   await expect(page.getByRole("button", { name: /In use: .*BluRay/ })).toBeVisible();
   await page.getByRole("button", { name: /WEB-DL/ }).click();
-  await expect(page.getByRole("heading", { name: /The Matrix/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^The Matrix/ })).toBeVisible();
 });
 
 test("a saved position can be continued or started from the beginning; 'Continue' only appears with one", async ({
@@ -80,9 +100,23 @@ test("a saved position can be continued or started from the beginning; 'Continue
   await jump.getByLabel("min").fill("30");
   await page.getByRole("button", { name: "Go" }).click();
   await expect(page.locator(".clock time")).toHaveText("30:00");
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          new Promise<number | undefined>((resolve) => {
+            const open = indexedDB.open("lumiglot");
+            open.onsuccess = () => {
+              const all = open.result.transaction("history").objectStore("history").getAll();
+              all.onsuccess = () => resolve(all.result[0]?.positionMs);
+            };
+          }),
+      ),
+    )
+    .toBe(1_800_000);
   await page.reload();
   await toWatchScreen(page);
-  const item = page.getByRole("button", { name: /The Matrix.*Continue/ });
+  const item = page.getByRole("button", { name: /^The Matrix.*Continue/ });
   await expect(item).toBeVisible();
   await item.click();
   await expect(page.getByRole("button", { name: "From the beginning" })).toBeVisible();
@@ -90,7 +124,7 @@ test("a saved position can be continued or started from the beginning; 'Continue
   await expect(page.locator(".clock time")).toHaveText("30:00");
 
   await toWatchScreen(page);
-  await page.getByRole("button", { name: /The Matrix/ }).click();
+  await page.getByRole("button", { name: /^The Matrix/ }).click();
   await page.getByRole("button", { name: "From the beginning" }).click();
   await expect(page.locator(".clock time")).toHaveText("0:00");
   await toWatchScreen(page);
@@ -100,7 +134,7 @@ test("a saved position can be continued or started from the beginning; 'Continue
 test("a series offers the next episode through the automatic pick; a missing one says so", async ({
   page,
 }) => {
-  const steer = steerTwo();
+  const steer = newSteer({ files: [srt(58, "Pilot line", 3)] });
   await toWatch(page, steer);
   await page.getByLabel("Film or series title").fill("breaking bad");
   await page.getByRole("button", { name: "Search", exact: true }).click();
@@ -108,7 +142,7 @@ test("a series offers the next episode through the automatic pick; a missing one
   await page.getByRole("button", { name: "1. Pilot" }).click();
   await page.getByRole("button", { name: "Start watching" }).click();
   await toWatchScreen(page);
-  await expect(page.getByRole("button", { name: /Breaking Bad.*S01E01/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Breaking Bad.*S01E01/ })).toBeVisible();
   await page.getByRole("button", { name: "Next: S01E02" }).click();
   await expect(page.getByText(/Breaking Bad · S01E02/)).toBeVisible();
   await expect(page.getByText(/Subtitles ready/)).toBeVisible();
@@ -117,7 +151,7 @@ test("a series offers the next episode through the automatic pick; a missing one
   // The season list says S01E03 exists but the mocked season has two episodes: a clear message, nothing breaks.
   await page.getByRole("button", { name: "Next: S01E03" }).click();
   await expect(page.getByText("That episode was not found.")).toBeVisible();
-  await expect(page.getByRole("button", { name: /Breaking Bad.*S01E02/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Breaking Bad.*S01E02/ })).toBeVisible();
   await expect(page.getByLabel("Film or series title")).toBeVisible();
 });
 
@@ -130,11 +164,11 @@ test("remove with undo, then clear everything after a confirmation; saved subtit
   await expect(page.getByText(/saved subtitles stay on this device/)).toBeVisible();
   await expect(page.getByRole("heading", { name: "Recently watched" })).toBeFocused();
   await page.getByRole("button", { name: "Undo" }).click();
-  await expect(page.getByRole("button", { name: /The Matrix/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^The Matrix/ })).toBeVisible();
   await page.getByRole("button", { name: "Clear the list" }).click();
   await expect(page.getByText(/saved subtitles, words and cards stay/)).toBeVisible();
   await page.getByRole("button", { name: "Cancel" }).click();
-  await expect(page.getByRole("button", { name: /The Matrix/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^The Matrix/ })).toBeVisible();
   await page.getByRole("button", { name: "Clear the list" }).click();
   await page.getByRole("button", { name: "Yes, clear it" }).click();
   await expect(page.getByText(/Nothing here yet/)).toBeVisible();
@@ -172,7 +206,7 @@ test("a very long unbroken title never causes sideways scroll at 340 px", async 
     await page.setViewportSize({ width, height: 800 });
     await page.reload();
     await toWatchScreen(page);
-    await expect(page.getByRole("button", { name: /WWWWWWWW/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /^WWWWWWWW/ })).toBeVisible();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
     );
@@ -184,5 +218,5 @@ test("the home screen shows a short list", async ({ page }) => {
   await openMatrix(page);
   await page.reload();
   await expect(page.getByRole("heading", { name: "Recently watched" })).toBeVisible();
-  await expect(page.getByRole("button", { name: /The Matrix/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^The Matrix/ })).toBeVisible();
 });

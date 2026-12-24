@@ -36,19 +36,19 @@ function meta(entry: HistoryEntry, t: Translate, locale: string, now: number): s
 /** One remembered title: one tap resumes, series also offer the next episode. Text only. */
 export function HistoryItem({ entry, t, locale, now, onOpen, onNext, onRemove }: Props) {
   const [choosing, setChoosing] = useState(false);
+  const [missing, setMissing] = useState(false);
   const { busy, error, detail, run } = useTask();
   const position = offeredPosition(entry);
   const next = nextEpisodeRef(entry);
 
   const goNext = async () => {
     if (!next || !entry.catalogId) return;
+    setMissing(false);
     const episode = await run(async () => {
-      const found = (await loadEpisodes(entry.catalogId ?? "", next.season)).find(
-        (e) => e.number === next.number,
-      );
-      if (!found) throw new Error("missing");
-      return found;
+      const list = await loadEpisodes(entry.catalogId ?? "", next.season);
+      return list.find((e) => e.number === next.number) ?? null;
     });
+    if (episode === null) setMissing(true);
     if (episode) onNext({ details: selectionOf(entry).details, episode }, entry.lang);
   };
 
@@ -88,6 +88,11 @@ export function HistoryItem({ entry, t, locale, now, onOpen, onNext, onRemove }:
         </button>
       </div>
       {(busy || error) && <TaskStatus busy={busy} error={error} detail={detail} t={t} />}
+      {missing && (
+        <p role="alert" className="feedback error">
+          {t("history.nextMissing")}
+        </p>
+      )}
     </li>
   );
 }
