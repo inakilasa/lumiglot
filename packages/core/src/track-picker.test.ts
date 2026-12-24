@@ -1,7 +1,14 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { SubtitleCandidate } from "./providers/types";
-import { rankCandidates, rerankWithRuntime, runtimeFit, scoreCandidate } from "./track-picker";
+import {
+  decideAutoPick,
+  lengthFitsRuntime,
+  rankCandidates,
+  rerankWithRuntime,
+  runtimeFit,
+  scoreCandidate,
+} from "./track-picker";
 
 const base: SubtitleCandidate = {
   providerId: "p",
@@ -88,5 +95,59 @@ describe("track picker", () => {
     [60_000, 0, 0.5],
   ])("runtimeFit(%i ms, %i min) = %d", (lastCueEndMs, runtimeMin, expected) => {
     expect(runtimeFit(lastCueEndMs, runtimeMin)).toBe(expected);
+  });
+});
+
+describe("automatic pick rule", () => {
+  const ranked = (...c: SubtitleCandidate[]) => rankCandidates(c);
+  const good = make("g", { downloads: 5000, rating: 8, hearingImpaired: false });
+
+  it("accepts a popular, plain, well-rated track in the wanted language", () => {
+    const decision = decideAutoPick(ranked(good), "en");
+    expect(decision).toEqual({ ok: true, candidate: good });
+  });
+
+  it("matches the base language (pt-BR is pt) and treats rating 0 as unrated", () => {
+    const track = make("p", { lang: "pt-BR", downloads: 900, rating: 0 });
+    expect(decideAutoPick(ranked(track), "pt").ok).toBe(true);
+  });
+
+  it("refuses weak tracks: few downloads, low rating, hearing impaired", () => {
+    expect(decideAutoPick(ranked(make("a", { downloads: 499 })), "en")).toEqual({
+      ok: false,
+      reason: "weak",
+    });
+    expect(decideAutoPick(ranked(make("b", { downloads: 9000, rating: 4 })), "en")).toEqual({
+      ok: false,
+      reason: "weak",
+    });
+    expect(
+      decideAutoPick(ranked(make("c", { downloads: 9000, hearingImpaired: true })), "en"),
+    ).toEqual({ ok: false, reason: "weak" });
+  });
+
+  it("refuses with no candidates, another language or missing download data", () => {
+    expect(decideAutoPick([], "en")).toEqual({ ok: false, reason: "no-candidates" });
+    expect(decideAutoPick(ranked(make("f", { lang: "fr", downloads: 9000 })), "en")).toEqual({
+      ok: false,
+      reason: "wrong-language",
+    });
+    expect(decideAutoPick(ranked(make("m", {})), "en")).toEqual({
+      ok: false,
+      reason: "missing-data",
+    });
+    expect(decideAutoPick(ranked(make("n", { downloads: Number.NaN })), "en").ok).toBe(false);
+  });
+
+  it("judges only the best-ranked candidate", () => {
+    const list = ranked(make("weak", { downloads: 10 }), make("strong", { downloads: 90_000 }));
+    expect(decideAutoPick(list, "en")).toMatchObject({ ok: true, candidate: { id: "strong" } });
+  });
+
+  it("checks the length against the runtime only when it is known", () => {
+    expect(lengthFitsRuntime(115 * 60_000, 120)).toBe(true);
+    expect(lengthFitsRuntime(45 * 60_000, 120)).toBe(false);
+    expect(lengthFitsRuntime(45 * 60_000, undefined)).toBe(true);
+    expect(lengthFitsRuntime(0, 120)).toBe(true);
   });
 });

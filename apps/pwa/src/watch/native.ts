@@ -9,7 +9,7 @@ import { readSubtitleUpload, type UploadLike } from "@lumiglot/providers";
 import { pairNativeTrack, parseSubtitles } from "@lumiglot/subtitles";
 import { studyDb } from "../data/db";
 import { contextFor, openSubtitles } from "../settings/access";
-import { findTracks, type Selection } from "./flow";
+import { type FetchedTrack, findTracks, type Selection } from "./flow";
 
 /** Native tracks are found like any other; the first ranked candidate is the suggested one. */
 export function findNativeTracks(
@@ -29,6 +29,14 @@ async function attach(
   const next = { ...track, native: nativeTrackSchema.parse(native) };
   await studyDb().tracks.put(next);
   return next;
+}
+
+/** Attach cues already fetched (the automatic native pick) to the saved study track. */
+export function attachFetchedNative(
+  track: StoredTrack,
+  fetched: FetchedTrack,
+): Promise<StoredTrack> {
+  return attach(track, fetched.lang, fetched.source, fetched.cues);
 }
 
 export async function downloadNativeTrack(track: StoredTrack, candidate: SubtitleCandidate) {
