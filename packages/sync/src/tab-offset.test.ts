@@ -1,13 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { ActivityRun } from "./activity-run";
+import { nextCheckpointMs } from "./lock-policy";
 import { fitTwoLocks, searchTabOffset } from "./tab-offset";
-import { CLIPS } from "./testing/clips";
+import { CLIP_RATE, CLIPS, syntheticFilm } from "./testing/clips";
+import { setLevel } from "./testing/room";
+import { renderSpeech } from "./testing/speech";
 import {
   TAB_OFFSET_TRUTHS,
   type TabOffsetTrial,
   tabOffsetGrid,
   tabOffsetTrial,
 } from "./testing/tab-offset-bench";
+import { detectSpeech } from "./vad";
 
 const BENCH = process.env.LUMIGLOT_BENCH === "1";
 
@@ -55,6 +59,37 @@ describe("searchTabOffset (simulated tab audio)", () => {
     },
     900_000,
   );
+
+  it("listens from the video's start with an early file (the match starts before the file's 0)", () => {
+    // A 90 s file of our own synthetic film whose lines are 3 s early; the user presses "listen" as
+    // the video starts (0.8 s in). The window then begins 3 s before the file's first moment.
+    const film = syntheticFilm();
+    const from = 1_200_000;
+    const clipMs = 90_000;
+    const cues = film.cues
+      .filter((c) => c.startMs >= from && c.endMs <= from + clipMs)
+      .map((c) => ({ ...c, startMs: c.startMs - from - 3_000, endMs: c.endMs - from - 3_000 }))
+      .filter((c) => c.startMs >= 0);
+    const speech = renderSpeech(film.speech, CLIP_RATE, from, (clipMs * CLIP_RATE) / 1000);
+    const frames = detectSpeech(setLevel(speech, -20), CLIP_RATE);
+    const run = new ActivityRun();
+    let previous: Parameters<typeof searchTabOffset>[2];
+    let next = nextCheckpointMs(0);
+    let lock: { offsetMs: number } | undefined;
+    for (let i = 0; i < frames.length && !lock; i++) {
+      run.push(800 + i * 20, frames[i] ?? 0);
+      if ((i + 1) * 20 < next) continue;
+      const found = searchTabOffset(
+        { startMs: run.startMs, activity: run.activity() },
+        cues,
+        previous,
+      );
+      previous = found.peak;
+      if (found.decision.kind === "lock") lock = found.decision.map;
+      else next = found.decision.nextCheckMs;
+    }
+    expect(Math.abs((lock?.offsetMs ?? Number.NaN) - 3_800)).toBeLessThan(300);
+  });
 
   it("refuses silence and keeps listening", () => {
     const run = new ActivityRun();

@@ -72,10 +72,13 @@ function alignAtScale(
   scale: number,
   o: TabOffsetOptions,
 ): ScaleResult | undefined {
+  // The window may start before the file's first moment (listening from the video's start with an
+  // early file): only a window that misses the file entirely is out of range.
+  const earliestMs = -window.length * o.frameMs;
   const found = envelopeCandidates(window, scaled(cues, scale), {
     frameMs: o.frameMs,
-    searchFromMs: Math.max(0, windowStartMs - o.searchRadiusMs),
-    searchToMs: Math.max(0, windowStartMs + o.searchRadiusMs),
+    searchFromMs: Math.max(earliestMs, windowStartMs - o.searchRadiusMs),
+    searchToMs: Math.max(earliestMs, windowStartMs + o.searchRadiusMs),
     count: DEFAULT_LOCK_POLICY.maxCandidates,
     distanceMs: DEFAULT_LOCK_POLICY.candidateDistanceMs,
   });
