@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { type LumiglotDb, TABLE_NAMES, type TableName } from "./db";
+import { HISTORY_LIMIT, historyEntrySchema } from "./history";
 import {
   analysisSchema,
   cardSchema,
@@ -22,6 +23,8 @@ const tablesSchema = z.object({
   cards: z.array(cardSchema).max(50_000),
   tracks: z.array(trackSchema).max(200),
   analyses: z.array(analysisSchema).max(2_000),
+  /** Absent in backups made before M7d-T2: they stay importable (no history). */
+  history: z.array(historyEntrySchema).max(HISTORY_LIMIT).default([]),
 });
 
 type Tables = z.infer<typeof tablesSchema>;

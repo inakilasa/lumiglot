@@ -1,4 +1,5 @@
 import Dexie, { type DexieOptions, type EntityTable, type Transaction } from "dexie";
+import type { HistoryEntry } from "./history";
 import type { Analysis, Card, Lexeme, Profile, SavedItem, StoredTrack } from "./schema";
 
 export const DEFAULT_DB_NAME = "lumiglot";
@@ -29,9 +30,19 @@ export const SCHEMA_VERSIONS: readonly {
       analyses: "id, trackId",
     },
   },
+  // M7d-T2: watch history. Only adds a table; no rows of version 1 change.
+  { version: 2, stores: { history: "id, lastOpenedAt" } },
 ];
 
-export const TABLE_NAMES = ["profiles", "lexemes", "saved", "cards", "tracks", "analyses"] as const;
+export const TABLE_NAMES = [
+  "profiles",
+  "lexemes",
+  "saved",
+  "cards",
+  "tracks",
+  "analyses",
+  "history",
+] as const;
 export type TableName = (typeof TABLE_NAMES)[number];
 
 export type LumiglotDb = Dexie & {
@@ -41,6 +52,7 @@ export type LumiglotDb = Dexie & {
   cards: EntityTable<Card, "id">;
   tracks: EntityTable<StoredTrack, "id">;
   analyses: EntityTable<Analysis, "id">;
+  history: EntityTable<HistoryEntry, "id">;
 };
 
 export function openDb(backend: StorageBackend, name: string = DEFAULT_DB_NAME): LumiglotDb {
