@@ -1,4 +1,4 @@
-import { randomId, webRandom } from "@lumiglot/link";
+import { randomId, type TransportPort, webRandom } from "@lumiglot/link";
 import { createRelayTransport } from "@lumiglot/link-relay";
 import { currentLinkService, linkReady, setLinkService } from "./link-runtime";
 import { LinkService, type LinkServiceDeps } from "./link-service";
@@ -71,6 +71,11 @@ function browserDeps(): LinkServiceDeps {
     online: () => navigator.onLine,
     ...(tabLock ? { tabLock } : {}),
   };
+}
+
+/** The relay rooms, for a short-code rendezvous (M7c-T4b): same relay, same limits. */
+export function pairingTransport(): TransportPort {
+  return createRelayTransport(RELAY_OVERRIDE ? { relayUrl: RELAY_OVERRIDE } : {});
 }
 
 export async function bootLinkService(link: StoredLink): Promise<LinkService> {

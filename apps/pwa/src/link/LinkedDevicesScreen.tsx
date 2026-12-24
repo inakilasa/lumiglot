@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import "./link.css";
 import type { Translate } from "../i18n/i18n";
+import { CodePanel } from "./CodePanel";
 import { ConfirmPanel, isSafariTabOnIos } from "./ConfirmPanel";
 import { DevicePanel } from "./DevicePanel";
 import { IdlePanel } from "./IdlePanel";
@@ -8,6 +9,7 @@ import { LinkFactsPanel } from "./LinkFactsPanel";
 import { PastePanel } from "./PastePanel";
 import { QrPanel } from "./QrPanel";
 import { ScanPanel } from "./ScanPanel";
+import { useCodeSupport } from "./useCodeSupport";
 import { useLinkService, useLinkSnapshot } from "./useLinkService";
 import { usePairing } from "./usePairing";
 
@@ -19,13 +21,14 @@ interface Props {
   onOpenScreen: () => void;
 }
 
-const PANELS = new Set(["confirm", "showing", "scanning", "pasting"]);
+const PANELS = new Set(["confirm", "showing", "scanning", "pasting", "code"]);
 
 export default function LinkedDevicesScreen({ locale, t, onBack, onOpenScreen }: Props) {
   const service = useLinkService();
   const snapshot = useLinkSnapshot(service);
   const pairing = usePairing(service, t);
   const { view, notice } = pairing;
+  const codeSupported = useCodeSupport();
   const titleRef = useRef<HTMLHeadingElement>(null);
   const actionsRef = useRef<HTMLHeadingElement>(null);
   const inPanel = PANELS.has(view.kind);
@@ -69,6 +72,14 @@ export default function LinkedDevicesScreen({ locale, t, onBack, onOpenScreen }:
           onCameraFailed={pairing.cameraFailed}
           onCancel={pairing.cancel}
         />
+      ) : view.kind === "code" ? (
+        <CodePanel
+          key={view.role}
+          role={view.role}
+          t={t}
+          onFinished={pairing.codeFinished}
+          onClose={pairing.cancel}
+        />
       ) : view.kind === "pasting" ? (
         <PastePanel error={view.error} t={t} onSubmit={pairing.pasted} onCancel={pairing.cancel} />
       ) : (
@@ -100,6 +111,9 @@ export default function LinkedDevicesScreen({ locale, t, onBack, onOpenScreen }:
             onShow={() => void pairing.show()}
             onScan={pairing.scan}
             onPaste={pairing.paste}
+            codeSupported={codeSupported}
+            onShowCode={pairing.showCode}
+            onEnterCode={pairing.enterCode}
           />
         </>
       )}

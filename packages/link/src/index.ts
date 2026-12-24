@@ -9,6 +9,7 @@ export {
   type RandomBytes,
   type RoomKeys,
   randomId,
+  roomSecretText,
   SECRET_BYTES,
   webRandom,
 } from "./crypto.js";
@@ -35,6 +36,7 @@ export {
   runsOnOwnClock,
   type StandaloneReason,
 } from "./link-state.js";
+export * from "./pairing/index.js";
 export { LinkPeer, type PeerConfig, type Rejection } from "./peer.js";
 export { type LivePeer, PEER_SILENT_MS } from "./peer-registry.js";
 export {

@@ -1,3 +1,13 @@
+export { type HubFrame, type HubSocket, PairingHub } from "./pairing-hub.js";
+export {
+  codePair,
+  entererOn,
+  FakeClock,
+  type Side,
+  settle,
+  showerOn,
+  typesSent,
+} from "./pairing-kit.js";
 export { every, PHONE_PATH, type SimHandle, stats, threeDevices } from "./scenario.js";
 export { SimClock, type SimDeviceOptions, seededBytes, simDevice } from "./sim-device.js";
 export { HOME_WIFI, type PathConditions, SimNetwork, seeded } from "./sim-network.js";

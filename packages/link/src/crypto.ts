@@ -25,6 +25,12 @@ export function newRoomSecret(random: RandomBytes = webRandom): string {
   return toBase64Url(random(SECRET_BYTES));
 }
 
+/** 32 secret bytes (e.g. received in a code pairing) in the form links and storage use. */
+export function roomSecretText(secret: Uint8Array): string {
+  if (secret.length !== SECRET_BYTES) throw new RangeError("room secret must be 32 bytes");
+  return toBase64Url(secret);
+}
+
 /** The secret as typed or scanned: exactly 32 bytes of base64url, otherwise null. */
 export function parseRoomSecret(text: string): Uint8Array | null {
   const bytes = fromBase64Url(text.trim());
