@@ -23,12 +23,10 @@ describe("chooseVideo", () => {
   });
 
   it("keeps the current one while nothing else plays, follows a swap to a playing one", () => {
-    const items = [
-      { video: "current", facts: { area: 400 * 225, playing: false } },
-      { video: "other", facts: big },
-    ];
+    const current = { video: "current", facts: { area: 400 * 225, playing: false } };
+    const items = [current, { video: "other", facts: big }];
     expect(chooseVideo(items, "current")).toBe("current");
-    const swapped = [items[0]!, { video: "other", facts: { ...big, playing: true } }];
+    const swapped = [current, { video: "other", facts: { ...big, playing: true } }];
     expect(chooseVideo(swapped, "current")).toBe("other");
   });
 
