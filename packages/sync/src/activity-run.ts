@@ -10,6 +10,7 @@ const JUMP_MS = 250;
 export class ActivityRun {
   private values: number[] = [];
   private start = 0;
+  private runs = 0;
 
   constructor(
     private readonly frameMs = 20,
@@ -32,8 +33,14 @@ export class ActivityRun {
     return Float32Array.from(this.values);
   }
 
+  /** Changes each time a new run starts (a seek, a reset). */
+  get generation(): number {
+    return this.runs;
+  }
+
   reset(): void {
     this.values = [];
+    this.runs++;
   }
 
   /** One frame heard at video time `videoMs` (null: not steady playback, the frame is dropped). */
@@ -44,6 +51,7 @@ export class ActivityRun {
     if (this.values.length === 0 || Math.abs(drift) >= JUMP_MS) {
       this.values = [v];
       this.start = videoMs;
+      this.runs++;
     } else if (drift <= -this.frameMs / 2) {
       return; // clock jitter: this moment is already counted
     } else {
