@@ -68,6 +68,12 @@ describe("cue text", () => {
     expect(plainCueText("a\u202Eb")).toBe("a b");
   });
 
+  it("drops nested tags in one pass and keeps an unclosed < as text", () => {
+    expect(plainCueText("<scr<b>ipt>Hi")).toBe("ipt>Hi");
+    expect(plainCueText("I <b>said</b> 3 < 4")).toBe("I said 3 < 4");
+    expect(plainCueText("<".repeat(5000)).length).toBeLessThanOrEqual(300);
+  });
+
   it("caps lines and length", () => {
     const text = plainCueText(Array.from({ length: 9 }, () => "x".repeat(500)).join("\n"));
     expect(text.split("\n")).toHaveLength(4);

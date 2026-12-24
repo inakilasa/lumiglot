@@ -85,12 +85,23 @@ const ENTITIES: Record<string, string> = {
   rlm: "",
 };
 
+/** Drops everything from each "<" to the next ">", in one pass. A "<" that is never closed is plain text. */
+function dropTags(text: string): string {
+  let out = "";
+  let at = 0;
+  while (at < text.length) {
+    const open = text.indexOf("<", at);
+    const close = open === -1 ? -1 : text.indexOf(">", open);
+    if (close === -1) break;
+    out += text.slice(at, open);
+    at = close + 1;
+  }
+  return out + text.slice(at);
+}
+
 /** WebVTT/HTML-ish cue text as plain lines: tags and ASS override blocks dropped, a few entities decoded. */
 export function plainCueText(raw: string): string {
-  const text = raw
-    .slice(0, MAX_RAW_CHARS)
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<[^>]*>/g, "")
+  const text = dropTags(raw.slice(0, MAX_RAW_CHARS).replace(/<br\s*\/?>/gi, "\n"))
     .replace(/\{\\[^}]*\}/g, "")
     .replace(/\\N/g, "\n")
     .replace(/&(#\d{1,6}|[a-z]{2,6});/gi, (whole, name: string) => {
