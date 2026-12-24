@@ -1,6 +1,6 @@
 import type { Cue } from "@lumiglot/core";
 import { type EnvelopeCandidates, envelopeCandidates } from "./align";
-import { alignWindowMs, DEFAULT_LOCK_POLICY, decideLock } from "./lock-policy";
+import { alignWindowMs, DEFAULT_LOCK_POLICY, decideLock, nextCheckpointMs } from "./lock-policy";
 import { smoothActivity } from "./vad";
 
 /**
@@ -134,7 +134,7 @@ export function searchTabOffset(
   const lock = decideLock(heardMs, top?.found, {}, undefined, persisted);
   // No speech model in the extension: an ambiguous full window just keeps listening.
   if (lock.kind !== "lock" || !top)
-    return { decision: { kind: "listen", nextCheckMs: lock.nextCheckMs }, peak };
+    return { decision: { kind: "listen", nextCheckMs: nextCheckpointMs(heardMs) }, peak };
   return {
     decision: {
       kind: "lock",
