@@ -54,7 +54,13 @@ export const captureCommandSchema = z.discriminatedUnion("type", [
     type: z.literal("capture-start"),
     session,
     /** null only in the end-to-end build (a fake microphone instead of the tab). */
-    streamId: z.string().min(1).max(500).nullable(),
+    // null: the e2e build's fake microphone only; refused in real builds.
+    streamId: z
+      .string()
+      .min(1)
+      .max(500)
+      .nullable()
+      .refine((id) => id !== null || __FAKE_CAPTURE__),
   }),
   z.object({ target: z.literal("offscreen"), type: z.literal("capture-stop") }),
 ]);

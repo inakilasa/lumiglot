@@ -24,7 +24,11 @@ function report(message: object): void {
 }
 
 async function openStream(streamId: string | null): Promise<MediaStream> {
-  if (streamId === null) return navigator.mediaDevices.getUserMedia({ audio: true }); // e2e build only
+  if (streamId === null) {
+    // E2E build only (a fake microphone); compiled out of real builds, which never open a microphone.
+    if (!__FAKE_CAPTURE__) throw new Error("no tab stream");
+    return navigator.mediaDevices.getUserMedia({ audio: true });
+  }
   // Chrome's tab-capture constraints (not in the standard types).
   const constraints = {
     audio: { mandatory: { chromeMediaSource: "tab", chromeMediaSourceId: streamId } },

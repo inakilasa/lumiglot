@@ -40,13 +40,16 @@ async function offscreenOpen(): Promise<boolean> {
   return contexts.length > 0;
 }
 
-/** Closes the document if one is open (also one left by a worker that was stopped). */
+/**
+ * Closes the document if one is open (also one left by a worker that was stopped). No permission
+ * check first: if one was just taken back, the document may still hold the stream.
+ */
 export async function closeOffscreen(): Promise<void> {
-  if (!canCapture() || !(await offscreenOpen().catch(() => false))) return;
   await browser.runtime
     .sendMessage({ target: "offscreen", type: "capture-stop" })
     .catch(() => undefined);
-  await browser.offscreen.closeDocument().catch(() => undefined);
+  if (typeof browser.offscreen?.closeDocument === "function")
+    await browser.offscreen.closeDocument().catch(() => undefined);
 }
 
 const toPage = (tabId: number, message: ToPage) =>
@@ -99,16 +102,14 @@ async function openCapture(tabId: number, session: string, stillMine: () => bool
       justification: "Hear this tab's dialogue on the device to time the user's own subtitle file.",
     });
   if (!stillMine()) throw new Error("stopped while starting");
-  const started = z
-    .object({ ok: z.boolean() })
-    .safeParse(
-      await browser.runtime.sendMessage({
-        target: "offscreen",
-        type: "capture-start",
-        session,
-        streamId,
-      }),
-    );
+  const started = z.object({ ok: z.boolean() }).safeParse(
+    await browser.runtime.sendMessage({
+      target: "offscreen",
+      type: "capture-start",
+      session,
+      streamId,
+    }),
+  );
   if (!stillMine() || !started.success || !started.data.ok) throw new Error("not started");
 }
 
@@ -159,7 +160,11 @@ export function onCaptureReport(raw: unknown): boolean {
 
 function forward(report: CaptureReport): void {
   const now = active;
-  if (!now || report.session !== now.session) return;
+  if (!now) {
+    void closeOffscreen(); // a capture nobody is listening to any more
+    return;
+  }
+  if (report.session !== now.session) return;
   if (__FAKE_CAPTURE__ && report.type === "capture-frames") noteFakeMicStart(report);
   if (report.type === "capture-ended") {
     void stopListening({ type: "listen-ended", reason: "lost" });

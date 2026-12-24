@@ -67,6 +67,10 @@ unknown.
 - Protected media: if the video has `mediaKeys` or the page fires an `encrypted` event, listening is
   not offered and a running one stops, with the reason in plain words. netflix.com is refused
   everywhere (`isRefusedSite`/`siteOrigin`, ADR-0012). No code for any other commercial platform.
+  The check covers every audio and video element of the top page. A protected player inside
+  ANOTHER site's frame cannot be seen from the top page (the overlay does not run in frames, M8-T2c);
+  tab capture would then hear it too. Only speech/no-speech values come out and nothing is kept, but
+  this is a known limit: to close it in M8-T2c (frames) or M8-T6 (permissions review).
 - No speech model is bundled or downloaded: only the energy-based detector already in
   `@lumiglot/sync`. Hence it works best on dialogue; long music or silence needs more listening.
 
