@@ -17,6 +17,7 @@ async function openMatrix(page: Page) {
   await pickMatrix(page);
   await page.getByRole("button", { name: "Start watching" }).click();
   await expect(page.getByRole("heading", { name: /^The Matrix/ })).toBeVisible();
+  await historySaved(page);
   return steer;
 }
 
@@ -30,7 +31,10 @@ const historySaved = (page: Page) =>
             const open = indexedDB.open("lumiglot");
             open.onsuccess = () => {
               const count = open.result.transaction("history").objectStore("history").count();
-              count.onsuccess = () => resolve(count.result);
+              count.onsuccess = () => {
+                open.result.close();
+                resolve(count.result);
+              };
             };
           }),
       ),
