@@ -25,6 +25,8 @@ The box: drag it, or focus it (Tab) and use the arrow keys (Shift = bigger steps
 
 Nothing is requested at install except `activeTab` (the popup reads the address of the tab you click it on), `scripting` (inject the box after you turn it on) and `storage` (your settings). Site access is **optional** (`https://*/*` and `http://*/*`; http is for home servers such as Jellyfin at `http://192.168.x.y:8096`, see [ADR-0011](../../docs/adr/0011-generic-video-and-http-sites.md)) and asked one site at a time (browsers match by host name, so allowing `https://example.com:8443` allows that host on every port) when you turn the box on; turning it off gives it back. No `<all_urls>`, no remote code, no `eval`; extension pages run with `script-src 'self'`.
 
+**Chrome only, optional:** `tabCapture` and `offscreen`, asked the first time you press "Find the offset by listening" for your own subtitle file. They let Lumiglot hear that one tab on your device to time your file; the sound keeps playing, only speech/no-speech values are worked out, and nothing is recorded, stored or sent. Listening ends on its own (found, 2½ minutes, long pause, tab closed or changed). Chrome 116 or newer. Firefox has no tab capture: the file and the manual buttons work there. See [ADR-0013](../../docs/adr/0013-tab-audio-offset.md).
+
 ## Modes, words, data
 
 - Modes come from `@lumiglot/nlp` (`modeLayers`, `modeNotice`), the same logic as the PWA. In *+ my language* both lines are readable at once; a missing second track is said in one short line and the original line stays. Adapters may offer `nativeCues()` (optional second track).
