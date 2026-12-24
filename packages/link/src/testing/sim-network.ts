@@ -76,6 +76,8 @@ export class SimNetwork {
 
   /** Runs events in time order until `time`; `afterEach` lets devices finish async work. */
   async runUntil(time: number, afterEach: () => Promise<void>): Promise<void> {
+    await afterEach();
+    this.#flush(); // frames sent outside an event (before this run)
     for (;;) {
       const next = this.#queue[0];
       if (!next || next.at > time) break;
@@ -158,7 +160,7 @@ export class SimNetwork {
   }
 
   /**
-   * Loss and delay are drawn after each event, senders in name order (each sender's frames in its
+   * Loss and delay are drawn after each event, senders in the order their nodes were added (each sender's frames in its
    * own order): WebCrypto finishes different devices' frames in any order, and drawing in that
    * order would hand a loss to another frame from one run to the next (a flaky test).
    */
