@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { backgroundMessageSchema, dataMessageSchema } from "./messages";
-import { originPattern, siteOrigin } from "./sites";
+import { isRefusedSite, originPattern, siteOrigin } from "./sites";
 
 describe("sites", () => {
   it("only http(s) pages are sites", () => {
@@ -8,6 +8,23 @@ describe("sites", () => {
     expect(siteOrigin("chrome://settings")).toBeNull();
     expect(siteOrigin("file:///etc/passwd")).toBeNull();
     expect(siteOrigin(undefined)).toBeNull();
+  });
+
+  it("never runs on a service whose terms are in doubt (ADR-0012)", () => {
+    for (const url of [
+      "https://www.netflix.com/watch/1",
+      "https://netflix.com",
+      "https://www.netflix.com./watch/1",
+      "https://WWW.NETFLIX.COM/browse",
+    ]) {
+      expect(siteOrigin(url)).toBeNull();
+      expect(isRefusedSite(url)).toBe(true);
+    }
+    const message = { type: "enable-site", origin: "https://www.netflix.com", tabId: 1 };
+    expect(backgroundMessageSchema.safeParse(message).success).toBe(false);
+    expect(siteOrigin("https://notnetflix.com/a")).toBe("https://notnetflix.com");
+    expect(isRefusedSite("https://example.com/netflix.com")).toBe(false);
+    expect(isRefusedSite("chrome://settings")).toBe(false);
   });
 
   it("asks for exactly one origin, never a wildcard", () => {

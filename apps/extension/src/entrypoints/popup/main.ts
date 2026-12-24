@@ -10,7 +10,7 @@ import {
   readSite,
   settingsSchema,
 } from "../../shared/settings";
-import { originPattern, pendingKey, siteOrigin } from "../../shared/sites";
+import { isRefusedSite, originPattern, pendingKey, siteOrigin } from "../../shared/sites";
 import { z } from "../../shared/zod";
 
 const t = translator();
@@ -156,7 +156,7 @@ async function main() {
   const tab = await targetTab();
   const origin = siteOrigin(tab?.url);
   if (!tab || !origin) {
-    $("no-site").textContent = t("popup.noSite");
+    $("no-site").textContent = t(isRefusedSite(tab?.url) ? "popup.refusedSite" : "popup.noSite");
     $("no-site").hidden = false;
     return;
   }

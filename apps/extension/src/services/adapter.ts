@@ -1,5 +1,5 @@
 // What the overlay needs from a streaming service or player, and nothing else. One adapter per
-// service in this folder (M8-T2 YouTube, M8-T2b generic video, M8-T3 Netflix only add adapters).
+// service in this folder (M8-T2 YouTube, M8-T2b generic video only add adapters).
 // Anything the adapter reads from the page (titles, captions) is untrusted text.
 import type { Cue } from "@lumiglot/core";
 
