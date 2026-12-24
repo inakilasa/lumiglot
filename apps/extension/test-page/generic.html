@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Plain video with two tracks</title>
+    <link rel="stylesheet" href="./generic/style.css" />
+  </head>
+  <body>
+    <!-- A plain page (no Lumiglot marker): the generic adapter. Our own clip and invented captions.
+         ?showing: the page shows its English track itself. ?notracks: no tracks at all. -->
+    <header><h1>Plain video</h1></header>
+    <div class="player" id="player">
+      <video id="video" muted loop playsinline src="./clip.webm">
+        <track id="track-en" kind="subtitles" srclang="en" label="English" src="./generic/en.vtt" />
+        <track id="track-es" kind="subtitles" srclang="es" label="Español" src="./generic/es.vtt" />
+      </video>
+      <div class="controls"><button id="fullscreen" type="button">Full screen</button></div>
+    </div>
+    <p id="log">clicks reaching the player: <span id="clicks">0</span> · keys: <span id="keys">0</span></p>
+    <script src="./generic/generic.js"></script>
+  </body>
+</html>

@@ -11,6 +11,8 @@ const types = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript",
   ".webm": "video/webm",
+  ".vtt": "text/vtt; charset=utf-8",
+  ".css": "text/css",
 };
 
 createServer((request, response) => {
