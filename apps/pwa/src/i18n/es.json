@@ -1,7 +1,7 @@
 {
   "app.title": "Lumiglot",
   "app.tagline": "Aprende un idioma con cualquier película o serie, en cualquier pantalla.",
-  "app.status": "Versión preliminar. Los subtítulos y la sincronización llegarán pronto.",
+  "app.status": "Versión preliminar: los subtítulos y la sincronización ya funcionan, pero aún puede fallar algo.",
   "language.label": "Idioma de la interfaz",
   "language.en": "English",
   "language.es": "Español",

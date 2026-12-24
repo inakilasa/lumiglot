@@ -1,7 +1,7 @@
 {
   "app.title": "Lumiglot",
   "app.tagline": "Learn a language with any film or series, on any screen.",
-  "app.status": "Early preview. Subtitles and sync are coming soon.",
+  "app.status": "Early preview: subtitles and sync work, but details may still fail or change.",
   "language.label": "Interface language",
   "language.en": "English",
   "language.es": "Español",
