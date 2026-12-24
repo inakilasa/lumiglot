@@ -11,6 +11,12 @@ main {
   display: grid;
   gap: 10px;
 }
+/* Chrome sizes a popup to its content's preferred width (up to 800 px): long notes would make it that
+   wide. A fixed width keeps it narrow; the subtitle-file page (.page) is a normal tab. */
+main:not(.page) {
+  width: 340px;
+  box-sizing: border-box;
+}
 h1 {
   font-size: 16px;
   margin: 0;
