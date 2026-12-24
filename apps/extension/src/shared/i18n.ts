@@ -1,7 +1,9 @@
 // English and peninsular Spanish. Picked from the browser's UI language.
 import { browser } from "wxt/browser";
+import { ownEn, ownEs } from "./i18n-own";
 
 const en = {
+  ...ownEn,
   "popup.title": "Lumiglot",
   "popup.site": "This site",
   "popup.noSite": "Open a web page to turn Lumiglot on there.",
@@ -85,6 +87,7 @@ const en = {
 export type MessageKey = keyof typeof en;
 
 const es: Record<MessageKey, string> = {
+  ...ownEs,
   "popup.title": "Lumiglot",
   "popup.site": "Esta web",
   "popup.noSite": "Abre una página web para activar Lumiglot en ella.",

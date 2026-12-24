@@ -1,5 +1,6 @@
 // Messages between the extension's own pages and its service worker / content script.
 
+import type { OwnStatus } from "./audio-messages";
 import { siteOrigin } from "./sites";
 import { z } from "./zod";
 
@@ -24,6 +25,8 @@ export interface PageStatus {
   adjusting: boolean;
   /** A bare <video> is full screen right now, or was on this page: the box cannot show there. */
   bareFullscreen: boolean;
+  /** The own file and listening (M8-T4); null when there is no player. */
+  own: OwnStatus | null;
 }
 
 // ── Content script -> background: dictionary lookups and saving a word ─────────────────────────

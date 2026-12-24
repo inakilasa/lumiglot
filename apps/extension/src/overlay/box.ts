@@ -11,6 +11,7 @@ export interface BoxLabels {
   reset: string;
   resizeLeft: string;
   resizeRight: string;
+  stop: string;
 }
 
 export interface ClickedWord {
@@ -26,6 +27,10 @@ export interface BoxView {
   leftEdge: HTMLElement;
   rightEdge: HTMLElement;
   resetButton: HTMLButtonElement;
+  /** The listening line's stop button (M8-T4). */
+  stopButton: HTMLButtonElement;
+  /** A short status line above the subtitles (listening); null removes it. */
+  setBanner(text: string | null, stoppable: boolean): void;
   /** Shows the content; with no original line it shows the sample while adjusting. */
   setContent(content: BoxContent, lang: string, sampleWhenEmpty: boolean): void;
   /** The word under a node of the box (a click, a key), if it is one. */
@@ -51,6 +56,8 @@ function makeEdge(doc: Document, side: "left" | "right", label: string): HTMLEle
 interface Dom {
   element: HTMLElement;
   text: HTMLElement;
+  banner: HTMLElement;
+  stopButton: HTMLButtonElement;
   leftEdge: HTMLElement;
   rightEdge: HTMLElement;
   resetButton: HTMLButtonElement;
@@ -76,9 +83,19 @@ function buildDom(layer: Layer, labels: BoxLabels): Dom {
   tools.append(resetButton);
   const leftEdge = makeEdge(doc, "left", labels.resizeLeft);
   const rightEdge = makeEdge(doc, "right", labels.resizeRight);
-  element.append(text, tools, leftEdge, rightEdge);
+  const banner = doc.createElement("div");
+  banner.className = "banner";
+  banner.setAttribute("role", "status");
+  banner.hidden = true;
+  const bannerText = doc.createElement("span");
+  const stopButton = doc.createElement("button");
+  stopButton.type = "button";
+  stopButton.className = "stop";
+  stopButton.textContent = labels.stop;
+  banner.append(bannerText, stopButton);
+  element.append(banner, text, tools, leftEdge, rightEdge);
   layer.root.append(style, element);
-  return { element, text, leftEdge, rightEdge, resetButton };
+  return { element, text, banner, stopButton, leftEdge, rightEdge, resetButton };
 }
 
 function plainRow(doc: Document, className: string, content: string): HTMLElement {
@@ -121,18 +138,34 @@ function renderRows(doc: Document, content: BoxContent, lang: string): HTMLEleme
 
 export function createBox(layer: Layer, labels: BoxLabels): BoxView {
   const doc = layer.host.ownerDocument;
-  const { element, text, leftEdge, rightEdge, resetButton } = buildDom(layer, labels);
+  const { element, text, banner, stopButton, leftEdge, rightEdge, resetButton } = buildDom(
+    layer,
+    labels,
+  );
   let adjusting = false;
+  let rowCount = 0;
+  const markEmpty = () => {
+    element.dataset.empty = String(rowCount === 0 && banner.hidden && !adjusting);
+  };
   return {
     element,
     leftEdge,
     rightEdge,
     resetButton,
+    stopButton,
+    setBanner(value, stoppable) {
+      banner.hidden = value === null;
+      const label = banner.firstElementChild;
+      if (label) label.textContent = value ?? "";
+      stopButton.hidden = !stoppable;
+      markEmpty();
+    },
     setContent(content, lang, sampleWhenEmpty) {
       const rows = renderRows(doc, content, lang);
       if (rows.length === 0 && sampleWhenEmpty) rows.push(plainRow(doc, "line", labels.sample));
       text.replaceChildren(...rows);
-      element.dataset.empty = String(rows.length === 0 && !adjusting);
+      rowCount = rows.length;
+      markEmpty();
     },
     wordAt(node) {
       const word = node instanceof Element ? node.closest<HTMLElement>(".w") : null;

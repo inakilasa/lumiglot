@@ -85,4 +85,16 @@ export const PANEL_CSS = `
 .panel-actions { display: flex; gap: 8px; margin-top: 10px; }
 .panel-actions button:disabled { opacity: 0.7; cursor: default; }
 .panel .attribution { margin: 8px 0 0; font-size: 11px; opacity: 0.6; }
+.banner {
+  display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+  margin: 0 auto 4px; padding: 3px 8px; width: fit-content; max-width: 100%;
+  border-radius: 6px; background: rgba(0, 0, 0, 0.82); color: #fff;
+  font-size: max(13px, 0.55em); font-weight: 600; line-height: 1.3;
+}
+.banner[hidden], .banner .stop[hidden] { display: none; }
+.banner .stop {
+  font: inherit; color: #fff; background: #b3261e; border: 1px solid #fff;
+  border-radius: 4px; padding: 2px 8px; cursor: pointer;
+}
+.banner .stop:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 `;

@@ -1,0 +1,140 @@
+// Listening to a tab to find the subtitle offset (M8-T4, Chrome only; docs/adr/0013). Started only
+// from the popup after the user's press; one capture at a time. The sound is opened and analysed in an
+// offscreen document that also plays it back (tab capture mutes the tab otherwise); only speech
+// activity values come out, and go to that tab's page script. Every way out closes the document.
+import { browser } from "wxt/browser";
+import {
+  type CaptureReport,
+  captureReportSchema,
+  type ListenStartReply,
+  type ToPage,
+  toPageSchema,
+} from "../shared/audio-messages";
+import { z } from "../shared/zod";
+
+const OFFSCREEN_URL = "/offscreen.html";
+/** Hard stop even if the page never answers (the page gives up at 150 s). */
+const HARD_LIMIT_MS = 180_000;
+
+interface Active {
+  tabId: number;
+  session: string;
+  timer: ReturnType<typeof setTimeout>;
+}
+let active: Active | null = null;
+
+export const canCapture = (): boolean =>
+  typeof browser.offscreen?.createDocument === "function" &&
+  (__FAKE_CAPTURE__ || typeof browser.tabCapture?.getMediaStreamId === "function");
+
+async function offscreenOpen(): Promise<boolean> {
+  const contexts = await browser.runtime.getContexts({
+    contextTypes: [browser.runtime.ContextType.OFFSCREEN_DOCUMENT],
+  });
+  return contexts.length > 0;
+}
+
+/** Closes the document if one is open (also one left by a worker that was stopped). */
+export async function closeOffscreen(): Promise<void> {
+  if (!canCapture() || !(await offscreenOpen().catch(() => false))) return;
+  await browser.runtime
+    .sendMessage({ target: "offscreen", type: "capture-stop" })
+    .catch(() => undefined);
+  await browser.offscreen.closeDocument().catch(() => undefined);
+}
+
+const toPage = (tabId: number, message: ToPage) =>
+  browser.tabs.sendMessage(tabId, toPageSchema.parse(message));
+
+export function isListening(tabId: number): boolean {
+  return active?.tabId === tabId;
+}
+
+export async function stopListening(reason: ToPage & { type: "listen-ended" }): Promise<void> {
+  const was = active;
+  active = null;
+  if (was) clearTimeout(was.timer);
+  await closeOffscreen();
+  if (was) await toPage(was.tabId, reason).catch(() => undefined);
+}
+
+async function streamIdFor(tabId: number): Promise<string | null> {
+  if (__FAKE_CAPTURE__) return null;
+  return browser.tabCapture.getMediaStreamId({ targetTabId: tabId });
+}
+
+export async function startListening(tabId: number): Promise<ListenStartReply> {
+  if (!canCapture()) return { ok: false, problem: "unsupported" };
+  if (active) await stopListening({ type: "listen-ended", reason: "stopped" });
+  // The page checks its own state (a file, a video, not protected) and starts its side first.
+  const ready = z
+    .object({ ok: z.boolean(), problem: z.enum(["noFile", "protected", "noVideo"]).optional() })
+    .safeParse(await toPage(tabId, { type: "listen-begin" }).catch(() => null));
+  if (!ready.success) return { ok: false, problem: "failed" };
+  if (!ready.data.ok) return { ok: false, problem: ready.data.problem ?? "failed" };
+  const session = crypto.randomUUID();
+  try {
+    const streamId = await streamIdFor(tabId);
+    if (!(await offscreenOpen()))
+      await browser.offscreen.createDocument({
+        url: OFFSCREEN_URL,
+        reasons: [browser.offscreen.Reason.USER_MEDIA],
+        justification:
+          "Hear this tab's dialogue on the device to time the user's own subtitle file.",
+      });
+    const timer = setTimeout(
+      () => void stopListening({ type: "listen-ended", reason: "notFound" }),
+      HARD_LIMIT_MS,
+    );
+    active = { tabId, session, timer };
+    const started = z.object({ ok: z.boolean() }).safeParse(
+      await browser.runtime.sendMessage({
+        target: "offscreen",
+        type: "capture-start",
+        session,
+        streamId,
+      }),
+    );
+    if (!started.success || !started.data.ok) throw new Error("capture did not start");
+    return { ok: true };
+  } catch {
+    await stopListening({ type: "listen-ended", reason: "lost" });
+    return { ok: false, problem: "denied" };
+  }
+}
+
+/** Reports from the offscreen document: frames go to the tab that is being listened to. */
+export function onCaptureReport(raw: unknown): boolean {
+  const report = captureReportSchema.safeParse(raw);
+  if (!report.success) return false;
+  forward(report.data);
+  return true;
+}
+
+function forward(report: CaptureReport): void {
+  const now = active;
+  if (!now || report.session !== now.session) return;
+  if (report.type === "capture-ended") {
+    void stopListening({ type: "listen-ended", reason: "lost" });
+    return;
+  }
+  const { endWallMs, values } = report;
+  toPage(now.tabId, { type: "listen-frames", endWallMs, values }).catch(
+    () => void stopListening({ type: "listen-ended", reason: "lost" }),
+  );
+}
+
+/** The tab closed or went to another page, or a permission was taken back: stop. */
+export function watchCaptureEnds(): void {
+  browser.tabs.onRemoved.addListener((tabId) => {
+    if (isListening(tabId)) void stopListening({ type: "listen-ended", reason: "lost" });
+  });
+  browser.tabs.onUpdated.addListener((tabId, change) => {
+    if (isListening(tabId) && (change.url !== undefined || change.status === "loading"))
+      void stopListening({ type: "listen-ended", reason: "lost" });
+  });
+  browser.permissions.onRemoved.addListener(() => {
+    if (active) void stopListening({ type: "listen-ended", reason: "lost" });
+  });
+  void closeOffscreen(); // a document left open by a worker that was stopped
+}

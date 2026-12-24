@@ -24,6 +24,8 @@ export interface ControllerDeps {
   glossHint: string;
   /** Remember (or forget, with undefined) the place for this site. */
   savePlacement(placement: Placement | undefined): void;
+  /** The stop button of the listening line was pressed (M8-T4). */
+  onStopListening?(): void;
 }
 
 const TICK_MS = 100;
@@ -37,6 +39,8 @@ export interface Controller {
   isAdjusting(): boolean;
   /** A bare <video> is full screen right now: the box has nowhere to live. */
   bareFullscreen(): boolean;
+  /** The listening line above the subtitles; null removes it. */
+  setBanner(text: string | null, stoppable: boolean): void;
   dispose(options?: { discardPendingPlacement?: boolean }): void;
 }
 
@@ -79,6 +83,10 @@ export function createController(deps: ControllerDeps): Controller {
     changed: () => layout.run(),
     fallbackFocus: () => view.element.focus(),
   });
+  const onStop = (event: Event) => {
+    if (event.isTrusted) deps.onStopListening?.();
+  };
+  view.stopButton.addEventListener("click", onStop);
   const unbindPanel = bindPanelInput(layer.root, panel, {
     save: words.save,
     close: words.close,
@@ -166,6 +174,11 @@ export function createController(deps: ControllerDeps): Controller {
     },
     isAdjusting: () => adjusting,
     bareFullscreen: () => layer.bareFullscreen(),
+    setBanner(text, stoppable) {
+      if (disposed) return;
+      view.setBanner(text, stoppable);
+      layout.run();
+    },
     dispose(options) {
       disposed = true;
       presenter.dispose();
@@ -179,6 +192,7 @@ export function createController(deps: ControllerDeps): Controller {
       unsubscribe();
       input();
       unbindPanel();
+      view.stopButton.removeEventListener("click", onStop);
       win.removeEventListener("scroll", relayout, opts);
       win.removeEventListener("resize", relayout, opts);
       doc.removeEventListener("fullscreenchange", relayout);
