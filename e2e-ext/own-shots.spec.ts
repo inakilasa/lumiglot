@@ -31,8 +31,9 @@ async function shotPopup(popup: Page, name: string) {
   await popup.setViewportSize({ width: real, height: 600 });
   const height = await popup.evaluate(() => document.documentElement.scrollHeight);
   await popup.setViewportSize({ width: real, height: Math.min(600, height) });
-  console.log(`${name}: popup ${real}×${Math.min(600, height)} px`);
-  await shot(popup, name);
+  console.log(`${name}: popup ${real}×${Math.min(600, height)} px (content ${height} px, scrolls)`);
+  // Whole content: Chrome shows at most 600 px and scrolls the rest.
+  await popup.screenshot({ path: `${dir}/${name}.png`, fullPage: true });
 }
 
 async function open(context: BrowserContext, worker: Worker, id: string, query = "") {
@@ -93,6 +94,9 @@ test("not found screenshots", async ({ context, worker, extensionId }) => {
   test.setTimeout(240_000);
   const { page, popup } = await open(context, worker, extensionId);
   await loadFile(context, popup, "other.srt");
+  await page.evaluate(() => {
+    (document.querySelector("video") as HTMLVideoElement).loop = true; // 90 s clip, 150 s limit
+  });
   await video(page, "pause", 0);
   await Promise.all([popup.locator("#own-listen").click(), video(page, "play")]);
   await page.bringToFront();
@@ -100,6 +104,9 @@ test("not found screenshots", async ({ context, worker, extensionId }) => {
   await video(page, "pause");
   await page.mouse.move(0, 0);
   await shot(page, "08-cuadro-no-encontrado");
+  // A real popup is visible while open; this test tab was hidden and its timers throttled.
+  await popup.bringToFront();
+  await expect(popup.locator("#own-listen")).toBeVisible();
   await shotPopup(popup, "09-popup-no-encontrado");
 });
 

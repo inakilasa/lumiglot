@@ -206,7 +206,10 @@ One shared piece for every player: a room where one device is the source (it own
 - [x] M8-T2b · Generic HTML5 video adapter (sites the user enables one by one, incl. Jellyfin web) · M · opus · T1
 - [ ] M8-T2c · Videos inside cross-origin iframes (allFrames, the frame's own site permission, box placed in the top page) · M · opus · T2b
 - [x] M8-T3 · Netflix adapter · DROPPED 2026-12-24 by the maintainer: terms of use (ADR-0012). The extension refuses to run on netflix.com.
-- [ ] M8-T4 · Tab-audio sync fallback (tabCapture + offscreen) · M · opus · M5, T1
+- [x] M8-T4 · Tab-audio sync fallback (tabCapture + offscreen) · M · opus · M5, T1
+  Done: own .srt/.vtt on the video's clock, ±0.5 s, "this line is being said now", listening in Chrome (ADR-0013). Real tab capture not tried yet: `docs/prueba-m8-t4-escuchar-pestana.md` (HUMAN).
+- [ ] M8-T4b · Popup polish for the own file · S · sonnet · T4
+  The popup says "Ready: waiting for a video" while the own file is shown on a video, and shows no line after "Offset not found" (only the box does). Also: remove the frames' constant 40–100 ms lag (worklet block and detector buffer not subtracted in `offscreen/main.ts`).
 - [ ] M8-T5 · The phone as remote for the extension · M · opus · T2, M7c
   The tab is the source of a room: exact time, play/pause/seek from the phone, tap and save words on the phone while the film goes on.
 - [ ] M8-T6 · Permissions review + store listing texts · S · sonnet · T2–T4 · security-auditor required

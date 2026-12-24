@@ -177,6 +177,11 @@ test("a file of another part of the film: not found, the previous offset stays",
   test.setTimeout(240_000);
   const { page, popup } = await open(context, worker, extensionId);
   await loadFile(context, popup, "other.srt");
+  // Our clip is 90 s: looping keeps it playing past the 150 s listening limit (otherwise its end
+  // counts as a pause and "paused too long" races "not found").
+  await page.evaluate(() => {
+    (document.querySelector("video") as HTMLVideoElement).loop = true;
+  });
   await popup.locator("#own-later").click();
   await expect(popup.locator("#own-offset")).toHaveText("Desfase: +0,5 s");
   await at(page, 0);
