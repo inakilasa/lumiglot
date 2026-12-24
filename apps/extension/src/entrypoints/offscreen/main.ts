@@ -15,7 +15,9 @@ interface Capture {
 }
 let current: Capture | null = null;
 
-const wallNow = () => performance.timeOrigin + performance.now();
+// The wall clock, shared with the page: `performance.timeOrigin + now()` drifts between documents
+// made before and after the computer slept (its monotonic part stops during sleep).
+const wallNow = () => Date.now();
 
 function report(message: object): void {
   void browser.runtime.sendMessage(message).catch(() => current?.release());

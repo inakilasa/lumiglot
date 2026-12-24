@@ -116,7 +116,7 @@ const videoZeroWallMs = (page: Page) =>
     const video = document.querySelector("video") as HTMLVideoElement;
     const samples: number[] = [];
     for (let i = 0; i < 9; i++) {
-      samples.push(performance.timeOrigin + performance.now() - video.currentTime * 1000);
+      samples.push(Date.now() - video.currentTime * 1000);
       await new Promise((done) => setTimeout(done, 110));
     }
     return samples.sort((a, b) => a - b)[4] ?? 0;

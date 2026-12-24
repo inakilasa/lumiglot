@@ -130,7 +130,7 @@ export class OwnWiring {
       own: this.own,
       video: () => this.deps.video(),
       isProtected: () => this.isProtected(),
-      now: () => performance.timeOrigin + performance.now(),
+      now: () => Date.now(), // same clock as the offscreen document's frames
       stop: (reason) => this.askStop(reason),
       changed: (status) => this.show(status),
       saveMap: () => this.save(),
