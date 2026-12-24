@@ -92,6 +92,7 @@ export class ShowerSession extends RendezvousSession {
         entererKey: pk,
       }));
     if (!keys) return this.fail("tampered");
+    if (!this.running) return; // left while the keys were derived
     this.keys = keys;
     this.#reveal();
     this.comparing(keys.digits);

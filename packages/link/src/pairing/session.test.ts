@@ -10,7 +10,7 @@ import {
 } from "../testing/pairing-kit.js";
 import { seeded } from "../testing/sim-network.js";
 import { rendezvousRoomId } from "./code.js";
-import { webEphemeral } from "./keys.js";
+import { type EphemeralFactory, webEphemeral } from "./keys.js";
 import { PAIRING_TIMES, type PairingState } from "./session.js";
 
 /** One side alone in its rendezvous room, ticking once a second. */
@@ -136,6 +136,33 @@ describe("code pairing: lifecycle", () => {
     await settle();
     expect(enterer.secret).toBeNull();
     expect(last(enterer.states)).toEqual({ phase: "failed", reason: "cancelled" });
+  });
+
+  it("leaving while the keys are being agreed never comes back as 'comparing'", async () => {
+    const slow: EphemeralFactory = async () => {
+      const real = await webEphemeral();
+      return {
+        publicKey: real.publicKey,
+        agree: (peer) => new Promise((done) => setTimeout(() => done(real.agree(peer)), 50)),
+      };
+    };
+    const hub = new PairingHub();
+    const clock = new FakeClock();
+    const room = await rendezvousRoomId("4821773050");
+    const options = { hub, clock, ephemeral: slow, roomSecret: new Uint8Array(32) };
+    const shower = showerOn(room, { ...options, seed: 1 });
+    const enterer = entererOn(room, { ...options, seed: 2 });
+    shower.session.start();
+    await settle();
+    enterer.session.start();
+    await settle();
+    clock.now += 2_000;
+    shower.session.tick(); // commit → key → the shower starts its slow agreement
+    await settle();
+    shower.session.dispose();
+    await new Promise((done) => setTimeout(done, 120));
+    expect(shower.states.some((state) => state.phase === "comparing")).toBe(false);
+    expect(last(shower.states)).toEqual({ phase: "failed", reason: "cancelled" });
   });
 
   it("ticks before start do not connect (found by the intruder test)", async () => {

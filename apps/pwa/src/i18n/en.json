@@ -373,6 +373,7 @@
   "link.code.failed.crowded": "Another device used this code, so linking stopped. Nothing was shared. Start again with a new code.",
   "link.code.failed.tampered": "The messages were changed on the way, so linking stopped. Nothing was shared. Try again; if it happens again, use the QR.",
   "link.code.failed.network": "Could not reach the link server. Try again later, or use the QR or the link.",
+  "link.code.failed.internal": "Something went wrong on this device. Try again, or use the QR.",
   "link.code.failed.unconfirmed-after-share": "Your other device may have received the link key but did not confirm it. If you are not sure it was your own device, use “Unlink all and start again”.",
   "link.code.retryShow": "Show a new code",
   "link.code.retryEnter": "Type a code again",

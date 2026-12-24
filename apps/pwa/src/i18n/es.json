@@ -373,6 +373,7 @@
   "link.code.failed.crowded": "Otro dispositivo ha usado este código, así que se ha parado. No se ha compartido nada. Empieza de nuevo con un código nuevo.",
   "link.code.failed.tampered": "Los mensajes se han alterado por el camino, así que se ha parado. No se ha compartido nada. Prueba otra vez; si se repite, usa el QR.",
   "link.code.failed.network": "No se puede llegar al servidor de vinculación. Prueba más tarde, o usa el QR o el enlace.",
+  "link.code.failed.internal": "Algo ha fallado en este dispositivo. Prueba otra vez o usa el QR.",
   "link.code.failed.unconfirmed-after-share": "Puede que tu otro dispositivo haya recibido la llave del enlace sin confirmarlo. Si no tienes claro que fuera tu dispositivo, usa «Desvincular todo y empezar de nuevo».",
   "link.code.retryShow": "Mostrar un código nuevo",
   "link.code.retryEnter": "Escribir otro código",

@@ -29,7 +29,12 @@ export function CodeCompare({
   onNo,
 }: Props) {
   const title = useRef<HTMLHeadingElement>(null);
+  const waiting = useRef<HTMLParagraphElement>(null);
   useEffect(() => title.current?.focus(), []);
+  // "Yes" disappears once tapped: focus goes to the status that replaced it, not to <body>.
+  useEffect(() => {
+    if (confirmedHere) waiting.current?.focus();
+  }, [confirmedHere]);
   const spoken = digits.split("").join(" ");
   return (
     <div className="code-compare">
@@ -43,11 +48,16 @@ export function CodeCompare({
       </p>
       <p className="hint">{t("link.code.compareHelp")}</p>
       {replaces && <p className="feedback error">{t("link.confirm.replaces")}</p>}
-      {confirmedHere ? (
-        <p role="status" className="feedback ok">
-          {t("link.code.waitingOther")}
-        </p>
-      ) : (
+      {/* Always mounted, so screen readers announce the text when it appears. */}
+      <p
+        ref={waiting}
+        tabIndex={-1}
+        role="status"
+        className={confirmedHere ? "feedback ok" : "visually-hidden"}
+      >
+        {confirmedHere ? t("link.code.waitingOther") : ""}
+      </p>
+      {!confirmedHere && (
         <div className="actions code-answers">
           <button type="button" className="primary" onClick={onYes}>
             {t("link.code.yes")}

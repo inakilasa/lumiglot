@@ -78,6 +78,8 @@ test("pair by code: same six digits on both, Enter is not yes, subtitles reach t
 
   // Enter on the focused question does not answer it.
   await tablet.keyboard.press("Enter");
+  await tablet.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await tablet.keyboard.press("Enter");
   await expect(tablet.getByRole("button", { name: "Yes, it is the same" })).toBeVisible();
   expect(await tablet.evaluate(() => localStorage.getItem("lumiglot.link"))).toBeNull();
 
@@ -127,6 +129,7 @@ test("a 'no' on one side stops both, at 320 px, and nothing is stored", async ({
 
 test("wrong code: a typo is caught at once, a code nobody shows gives up", async ({ browser }) => {
   const page = await device(browser, PHONE);
+  await page.clock.install();
   await openLinkedDevices(page);
   await page.getByRole("button", { name: "Type a code" }).click();
   const field = page.getByLabel("Code (10 digits)");
@@ -137,9 +140,8 @@ test("wrong code: a typo is caught at once, a code nobody shows gives up", async
   await field.fill("123-456-7897"); // valid, but no device shows it
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByText("Looking for the device that shows this code…")).toBeVisible();
-  await expect(page.getByRole("alert")).toHaveText(/No device is showing this code/, {
-    timeout: 30_000,
-  });
+  await page.clock.runFor(21_000);
+  await expect(page.getByRole("alert")).toHaveText(/No device is showing this code/);
   await page.getByRole("button", { name: "Type a code again" }).click();
   await expect(page.getByLabel("Code (10 digits)")).toHaveValue("");
 });
@@ -149,7 +151,8 @@ test("the code expires after two minutes with a countdown", async ({ browser }) 
   await page.clock.install();
   await openLinkedDevices(page);
   await page.getByRole("button", { name: "Show a code" }).click();
-  await expect(page.locator(".code-big")).toBeVisible();
+  // Connected first: otherwise the fast-forward would end in "cannot reach the server".
+  await expect(page.getByText("Waiting for the other device…")).toBeVisible();
   await page.clock.runFor(3_000);
   await expect(page.locator(".code-countdown-time")).toHaveText(/^1:5\d$/);
   await page.clock.runFor(120_000);

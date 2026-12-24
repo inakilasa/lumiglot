@@ -27,6 +27,14 @@ export function CodePanel({ role, t, onFinished, onClose }: Props) {
     onClose();
   };
   const phase = state?.phase ?? "connecting";
+  const waitingKey: MessageKey | null =
+    phase === "connecting"
+      ? "link.code.connecting"
+      : phase !== "waiting"
+        ? null
+        : role === "show"
+          ? "link.code.waitingShow"
+          : "link.code.waitingEnter";
   return (
     <section className="link-panel code-panel" aria-labelledby={`${id}-title`}>
       {state?.phase === "failed" ? (
@@ -54,17 +62,9 @@ export function CodePanel({ role, t, onFinished, onClose }: Props) {
       ) : (
         <Title id={id} text={t("link.code.enterTitle")} />
       )}
-      {(phase === "connecting" || phase === "waiting") && (
-        <p role="status" className="hint">
-          {t(
-            phase === "connecting"
-              ? "link.code.connecting"
-              : role === "show"
-                ? "link.code.waitingShow"
-                : "link.code.waitingEnter",
-          )}
-        </p>
-      )}
+      <p role="status" className={waitingKey ? "hint" : "visually-hidden"}>
+        {waitingKey ? t(waitingKey) : ""}
+      </p>
       {state && "expiresAt" in state && <Countdown ms={state.expiresAt - now} t={t} />}
       {state?.phase !== "failed" && state?.phase !== "done" && (
         <div className="actions">

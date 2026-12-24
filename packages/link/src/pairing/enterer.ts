@@ -103,6 +103,7 @@ export class EntererSession extends RendezvousSession {
         entererKey: this.#key.publicKey,
       }));
     if (!keys) return this.fail("tampered");
+    if (!this.running) return; // left while the keys were derived
     this.keys = keys;
     this.comparing(keys.digits);
   }

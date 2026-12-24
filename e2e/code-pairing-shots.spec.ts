@@ -74,6 +74,7 @@ test("short code expired, wrong code, not supported", async ({ browser }) => {
   await iphone.clock.install();
   await open(iphone);
   await iphone.getByRole("button", { name: "Mostrar un código" }).click();
+  await expect(iphone.getByText("Esperando al otro dispositivo…")).toBeVisible();
   await iphone.clock.runFor(125_000);
   await expect(iphone.getByRole("alert")).toBeVisible();
   await shot(iphone, "7-iphone-caducado");

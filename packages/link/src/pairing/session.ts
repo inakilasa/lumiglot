@@ -36,6 +36,8 @@ export type PairingFailure =
   | "crowded"
   | "tampered"
   | "network"
+  /** Something failed on this device (not the other side's fault). */
+  | "internal"
   /** The shower already sent the sealed secret, but the other side never said it got it. */
   | "unconfirmed-after-share";
 
@@ -73,6 +75,7 @@ const TO_ABORT: Partial<Record<PairingFailure, AbortReason>> = {
   expired: "expired",
   crowded: "crowded",
   tampered: "tampered",
+  internal: "cancel",
 };
 
 /**
@@ -111,6 +114,7 @@ export abstract class RendezvousSession {
   start(): void {
     if (this.#started) return;
     this.#started = true;
+    this.deps.onChange(this.state);
     this.#run(async () => {
       await this.prepare();
       this.#connect();
@@ -157,7 +161,9 @@ export abstract class RendezvousSession {
     this.#connection?.send(encodePairing(message));
   }
 
+  /** Once ended, nothing changes the state again (late async work after a dispose). */
   protected set(state: PairingState): void {
+    if (!this.#live()) return;
     this.state = state;
     this.deps.onChange(state);
   }
@@ -186,7 +192,7 @@ export abstract class RendezvousSession {
     return this.#live();
   }
 
-  /** Ends the pairing here and tells the other side why (best effort, repeated once). */
+  /** Ends the pairing here and tells the other side why (best effort, repeated each tick while lingering). */
   protected fail(reason: PairingFailure): void {
     if (!this.#live()) return;
     this.#endedAt = this.deps.now();
@@ -223,7 +229,8 @@ export abstract class RendezvousSession {
   }
 
   #run(work: () => Promise<void> | void): void {
-    this.#queue = this.#queue.then(work).catch(() => this.fail("tampered"));
+    // A thrown error is a local fault (storage, WebCrypto), not proof of interference.
+    this.#queue = this.#queue.then(work).catch(() => this.fail("internal"));
   }
 
   #connect(): void {
