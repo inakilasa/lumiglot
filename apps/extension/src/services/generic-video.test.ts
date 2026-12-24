@@ -30,6 +30,14 @@ describe("chooseVideo", () => {
     expect(chooseVideo(swapped, "current")).toBe("other");
   });
 
+  it("a paused film stays the film next to a smaller playing preview", () => {
+    const items = [
+      { video: "film", facts: big },
+      { video: "trailer", facts: { area: 300 * 170, playing: true } },
+    ];
+    expect(chooseVideo(items, "film")).toBe("film");
+  });
+
   it("drops a video that left the page", () => {
     expect(chooseVideo([{ video: "new", facts: big }], "gone")).toBe("new");
   });

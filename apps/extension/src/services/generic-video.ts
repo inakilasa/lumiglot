@@ -21,7 +21,9 @@ export function chooseVideo<T>(
   const eligible = items.filter((item) => item.facts.area >= MIN_FILM_AREA);
   const kept = eligible.find((item) => item.video === current);
   const playing = eligible.filter((item) => item.facts.playing);
-  if (kept && (kept.facts.playing || playing.length === 0)) return kept.video;
+  // A paused film next to a smaller playing preview (a trailer, a backdrop) stays the film.
+  const bigger = playing.some((item) => item.facts.area >= (kept?.facts.area ?? 0));
+  if (kept && (kept.facts.playing || !bigger)) return kept.video;
   let best: { video: T; score: number } | null = null;
   for (const item of eligible) {
     const score = item.facts.area * (item.facts.playing ? PLAYING_WEIGHT : 1);

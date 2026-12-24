@@ -146,6 +146,7 @@ export function createController(deps: ControllerDeps): Controller {
   return {
     adapterId: session.id,
     update(next, site) {
+      if (disposed) return; // a refresh that finished after turning off
       if (next.level !== settings.level || next.nativeLang !== settings.nativeLang)
         presenter.reset();
       session.setLearnerLanguage?.(next.nativeLang);

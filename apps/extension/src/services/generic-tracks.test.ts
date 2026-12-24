@@ -50,6 +50,10 @@ describe("chooseTracks", () => {
     expect(chooseTracks([], "es")).toEqual({ original: null, native: null });
   });
 
+  it("old unlabelled tracks nobody shows are not loaded (subtitles turned off in Jellyfin)", () => {
+    expect(chooseTracks([track("und"), track("")], "es")).toEqual({ original: null, native: null });
+  });
+
   it("an unknown language (Jellyfin's 'und' track) is the original", () => {
     const und = track("und", "showing");
     expect(chooseTracks([und], "es")).toEqual({ original: und, native: null });
@@ -85,6 +89,14 @@ describe("cuesFrom", () => {
       { id: "t0", startMs: 2000, endMs: 3000, text: "second" },
     ]);
     expect(cuesFrom(null)).toEqual([]);
+  });
+
+  it("reads from an index on, for cues appended later", () => {
+    const list = [
+      { startTime: 0, endTime: 1, text: "a" },
+      { startTime: 1, endTime: 2, text: "b" },
+    ];
+    expect(cuesFrom(list, 1)).toEqual([{ id: "t1", startMs: 1000, endMs: 2000, text: "b" }]);
   });
 
   it("the list key changes when cues are added", () => {

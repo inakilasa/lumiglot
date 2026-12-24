@@ -24,12 +24,26 @@ function languageOf(watcher: GenericWatcher): string {
   return guessLanguage(cues.slice(0, 60).map((cue) => cue.text));
 }
 
+/** A small stable number per object, to tell tracks apart in a string key. */
+function objectIds() {
+  const ids = new WeakMap<object, number>();
+  let next = 1;
+  return {
+    id(item: object | null): number {
+      if (item === null) return 0;
+      if (!ids.has(item)) ids.set(item, next++);
+      return ids.get(item) ?? 0;
+    },
+  };
+}
+
 export function createGenericSession(doc: Document): AdapterSession {
+  const trackIds = objectIds();
   const listeners = new Set<() => void>();
   const watcher = new GenericWatcher(doc, () => {
     for (const listener of [...listeners]) listener();
   });
-  let language = { cues: -1, tag: "en" };
+  let language = { key: "", tag: "en" };
   return {
     id: "generic",
     capabilities: { pause: true, seek: true },
@@ -43,8 +57,9 @@ export function createGenericSession(doc: Document): AdapterSession {
     cues: () => watcher.cues(),
     nativeCues: () => watcher.nativeCues(),
     language() {
-      const count = watcher.cues().length;
-      if (count !== language.cues) language = { cues: count, tag: languageOf(watcher) };
+      // Another track of the same film has about as many cues: the key names the track too.
+      const key = `${watcher.cues().length}|${watcher.source}|${trackIds.id(watcher.originalTrack)}`;
+      if (key !== language.key) language = { key, tag: languageOf(watcher) };
       return language.tag;
     },
     notice: () => watcher.notice(),

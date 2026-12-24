@@ -67,7 +67,7 @@ export function drawnSubtitles(doc: Document, video: Element): boolean {
   );
 }
 
-/** Hides the page's own subtitle text (text tracks it shows, Jellyfin's custom element) while our box shows the line. */
+/** Hides the page's own subtitle text (text tracks it shows, Jellyfin's custom element) while our box shows the line. `video::cue` covers every video of the page, not only the film: acceptable, the box shows the film's lines. */
 export const HIDE_PLAYER_TEXT = [
   `${CONTAINER} { opacity: 0 !important; }`,
   "video::cue { color: transparent !important; background: transparent !important; text-shadow: none !important; visibility: hidden !important; }",

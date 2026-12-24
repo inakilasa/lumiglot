@@ -50,8 +50,13 @@ export function chooseTracks<T extends TrackLike>(
   const learner = primaryLanguage(learnerLang);
   const text = tracks.filter((track) => TEXT_KINDS.has(track.kind));
   const isLearner = (track: T) => learner !== "" && primaryLanguage(track.language) === learner;
+  // Nothing shown nor default: only a track that says its language. A player's old, unlabelled tracks
+  // (Jellyfin cannot remove the ones it added) are not loaded when the user turned subtitles off.
   const preferred = (list: readonly T[]) =>
-    list.find((track) => track.mode === "showing") ?? list.find(isDefault) ?? list[0] ?? null;
+    list.find((track) => track.mode === "showing") ??
+    list.find(isDefault) ??
+    list.find((track) => primaryLanguage(track.language) !== "") ??
+    null;
   const original = preferred(text.filter((track) => !isLearner(track))) ?? preferred(text);
   const native = preferred(text.filter((track) => track !== original && isLearner(track)));
   return { original, native };
@@ -99,11 +104,11 @@ export function plainCueText(raw: string): string {
 }
 
 /** The cues of a track list, sorted, plain text, capped. Cues without text (images, metadata) are skipped. */
-export function cuesFrom(list: ArrayLike<CueLike> | null | undefined): Cue[] {
+export function cuesFrom(list: ArrayLike<CueLike> | null | undefined, from = 0): Cue[] {
   if (!list) return [];
   const cues: Cue[] = [];
   const count = Math.min(list.length, MAX_CUES);
-  for (let index = 0; index < count; index++) {
+  for (let index = from; index < count; index++) {
     const parsed = cueSchema.safeParse(list[index]);
     if (!parsed.success || parsed.data.endTime < parsed.data.startTime) continue;
     const text = plainCueText(parsed.data.text);

@@ -6,7 +6,13 @@ import { DEFAULT_SETTINGS } from "../shared/settings";
 import { chooseTracks, cueListKey, cuesFrom } from "./generic-tracks";
 import { chooseVideo, MIN_FILM_AREA, visibleArea } from "./generic-video";
 import { addPageStyle } from "./page-style";
-import { drawnSubtitles, HIDE_PLAYER_TEXT, largestFrame, readPlayerText } from "./player-dom";
+import {
+  drawnSubtitles,
+  HIDE_PLAYER_TEXT,
+  largestFrame,
+  type PlayerText,
+  readPlayerText,
+} from "./player-dom";
 import { TrackModes } from "./track-modes";
 import { createCaptionTrack } from "./youtube-captions";
 
@@ -14,6 +20,7 @@ const POLL_MS = 150;
 /** Tracks load a moment after we ask: say "nothing readable" only after this long with a film. */
 const SETTLE_MS = 2_000;
 const MAX_VIDEOS = 20;
+const DRAWN_EVERY = 7; // polls between two looks for a canvas over the video (~1 s)
 
 export type Source = "tracks" | "player" | "drawn" | "none";
 
@@ -21,14 +28,24 @@ export type Source = "tracks" | "player" | "drawn" | "none";
 class TrackReader {
   private track: TextTrack | null = null;
   private key = "";
+  private read_ = 0;
+  private firstStart: number | undefined;
   private list: Cue[] = [];
   read(track: TextTrack | null): readonly Cue[] {
-    const key = cueListKey(track?.cues);
-    if (track !== this.track || key !== this.key) {
-      this.track = track;
-      this.key = key;
-      this.list = cuesFrom(track?.cues);
-    }
+    const cues = track?.cues;
+    const key = cueListKey(cues);
+    if (track === this.track && key === this.key) return this.list;
+    const count = cues?.length ?? 0;
+    // A player that appends cues as it goes (hls.js, Shaka): read only the new ones.
+    const grew =
+      track === this.track && count > this.read_ && cues?.[0]?.startTime === this.firstStart;
+    this.list = grew
+      ? [...this.list, ...cuesFrom(cues, this.read_)].sort((a, b) => a.startMs - b.startMs)
+      : cuesFrom(cues);
+    this.track = track;
+    this.key = key;
+    this.read_ = count;
+    this.firstStart = cues?.[0]?.startTime;
     return this.list;
   }
 }
@@ -54,6 +71,10 @@ export class GenericWatcher {
   private unbind: () => void = () => undefined;
   private unhide: (() => void) | null = null;
   private lastKey = "";
+  private disposed = false;
+  private polls = 0;
+  private drawnSeen = false;
+  private readableAt = Number.NEGATIVE_INFINITY;
 
   constructor(
     private readonly doc: Document,
@@ -83,6 +104,7 @@ export class GenericWatcher {
   }
 
   dispose(): void {
+    this.disposed = true;
     this.win.clearInterval(this.timer);
     this.unbind();
     this.modes.restoreExcept();
@@ -93,13 +115,19 @@ export class GenericWatcher {
 
   /** Runs now (also when the learner's language changes). */
   poll(): void {
+    if (this.disposed) return;
+    this.polls++;
     this.follow(this.pickVideo());
     const video = this.video;
     this.frame = video ? null : largestFrame(this.doc, MIN_FILM_AREA);
     this.readTracks(video);
-    if (video) this.readPlayer(video);
-    this.source = this.sourceNow(video);
-    this.setHidden(this.source === "tracks" || this.source === "player");
+    const text = video ? readPlayerText(this.doc) : null;
+    if (video && text) this.readPlayer(video, text);
+    this.source = this.sourceNow(video, text);
+    const now = this.win.performance.now();
+    if (this.source === "tracks" || this.source === "player") this.readableAt = now;
+    // Kept a moment after the source goes quiet (a track's cues still loading): no flash of the page's text.
+    this.setHidden(video !== null && now - this.readableAt < SETTLE_MS);
     const key = [
       this.chosenAt,
       this.frame !== null,
@@ -118,7 +146,7 @@ export class GenericWatcher {
     const items = [...this.doc.querySelectorAll("video")].slice(0, MAX_VIDEOS).map((video) => ({
       video,
       facts: {
-        area: video.isConnected ? visibleArea(video.getBoundingClientRect(), viewport) : 0,
+        area: visibleArea(video.getBoundingClientRect(), viewport),
         playing: !video.paused && !video.ended,
       },
     }));
@@ -132,6 +160,7 @@ export class GenericWatcher {
     this.drawn.reset();
     this.drawnNative.reset();
     this.video = video;
+    this.drawnSeen = false;
     this.chosenAt = this.win.performance.now();
     if (!video) {
       this.unbind = () => undefined;
@@ -143,6 +172,7 @@ export class GenericWatcher {
     };
     const onNewMedia = () => {
       onJump();
+      this.chosenAt = this.win.performance.now(); // next episode in the same element: settle again
       this.drawn.reset();
       this.drawnNative.reset();
     };
@@ -169,20 +199,20 @@ export class GenericWatcher {
     };
   }
 
-  private readPlayer(video: HTMLVideoElement): void {
-    if (this.trackCues.original.length > 0 || video.seeking) return;
-    const text = readPlayerText(this.doc);
-    if (!text.present) return;
+  private readPlayer(video: HTMLVideoElement, text: PlayerText): void {
+    if (this.trackCues.original.length > 0 || video.seeking || !text.present) return;
     const now = Math.round(video.currentTime * 1000);
     this.drawn.ingest({ lines: text.primary, rolling: false }, now);
     this.drawnNative.ingest({ lines: text.secondary, rolling: false }, now);
   }
 
-  private sourceNow(video: HTMLVideoElement | null): Source {
+  private sourceNow(video: HTMLVideoElement | null, text: PlayerText | null): Source {
     if (!video) return "none";
     if (this.trackCues.original.length > 0) return "tracks";
-    if (readPlayerText(this.doc).present || this.drawn.cues().length > 0) return "player";
-    return drawnSubtitles(this.doc, video) ? "drawn" : "none";
+    if (text?.present || this.drawn.cues().length > 0) return "player";
+    // Canvases are looked for only every few polls: it walks the page's layout.
+    if (this.polls % DRAWN_EVERY === 1) this.drawnSeen = drawnSubtitles(this.doc, video);
+    return this.drawnSeen ? "drawn" : "none";
   }
 
   private setHidden(hide: boolean): void {
