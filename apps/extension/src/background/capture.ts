@@ -15,6 +15,8 @@ import { z } from "../shared/zod";
 const OFFSCREEN_URL = "/offscreen.html";
 /** Hard stop even if the page never answers (the page gives up at 150 s). */
 const HARD_LIMIT_MS = 180_000;
+/** One speech-activity value per 20 ms (the detector's frame). */
+const FRAME_MS = 20;
 
 interface Active {
   tabId: number;
@@ -125,6 +127,7 @@ export function onCaptureReport(raw: unknown): boolean {
 function forward(report: CaptureReport): void {
   const now = active;
   if (!now || report.session !== now.session) return;
+  if (__FAKE_CAPTURE__ && report.type === "capture-frames") noteFakeMicStart(report);
   if (report.type === "capture-ended") {
     void stopListening({ type: "listen-ended", reason: "lost" });
     return;
@@ -139,6 +142,19 @@ function forward(report: CaptureReport): void {
     },
     () => void stopListening({ type: "listen-ended", reason: "lost" }),
   );
+}
+
+/**
+ * E2E build only: when the fake microphone's file started, on the same clock the page lays the
+ * frames out with (first batch's end minus its length), so the test can know the exact offset.
+ */
+function noteFakeMicStart(report: CaptureReport & { type: "capture-frames" }): void {
+  const mark = globalThis as { lumiglotFakeMicStart?: { session: string; wallMs: number } };
+  if (mark.lumiglotFakeMicStart?.session === report.session) return;
+  mark.lumiglotFakeMicStart = {
+    session: report.session,
+    wallMs: report.endWallMs - report.values.length * FRAME_MS,
+  };
 }
 
 /** The tab closed or went to another page, or a permission was taken back: stop. */

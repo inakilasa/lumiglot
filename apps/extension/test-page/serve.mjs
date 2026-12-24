@@ -13,6 +13,8 @@ const types = {
   ".webm": "video/webm",
   ".vtt": "text/vtt; charset=utf-8",
   ".css": "text/css",
+  ".wav": "audio/wav",
+  ".srt": "application/x-subrip",
 };
 
 createServer((request, response) => {

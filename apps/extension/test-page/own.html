@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Plain video without subtitles</title>
+    <link rel="stylesheet" href="./generic/style.css" />
+  </head>
+  <body>
+    <!-- M8-T4: a plain page whose video has no subtitle track. The sound is our own synthetic speech
+         (made by e2e-ext/own-audio.ts). ?protected: the page sets up Clear Key media keys, as a
+         protected player would (no encrypted media is played). -->
+    <header><h1>Video without subtitles</h1></header>
+    <div class="player" id="player">
+      <video id="video" muted playsinline poster="" src="./generated/speech.wav" width="640" height="360"></video>
+      <div class="controls"><button id="fullscreen" type="button">Full screen</button></div>
+    </div>
+    <script src="./generic/own.js"></script>
+  </body>
+</html>
