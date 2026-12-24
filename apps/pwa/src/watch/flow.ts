@@ -23,13 +23,13 @@ import {
   openSubtitles,
   tmdbProvider,
 } from "../settings/access";
+import { searchCache } from "./search-cache";
 
 export interface Selection {
   details: CatalogDetails;
   episode?: CatalogEpisode;
 }
 
-export const SUBTITLE_LANGS = ["en", "es", "fr", "de", "it", "pt"] as const;
 const MAX_CANDIDATES = 15;
 const MAX_TITLE_CHARS = 500;
 
@@ -70,11 +70,38 @@ export function trackQuery({ details, episode }: Selection, lang: string): Subti
   return { lang, ...id, ...(episode ? { season: episode.season, episode: episode.number } : {}) };
 }
 
-export async function findTracks(selection: Selection, lang: string): Promise<RankedCandidate[]> {
+/** One search per title and language per session: the cache answers when the learner goes back. */
+export function searchKey(selection: Selection, lang: string): string {
+  return JSON.stringify(trackQuery(selection, lang));
+}
+
+export async function findTracks(
+  selection: Selection,
+  lang: string,
+  signal?: AbortSignal,
+): Promise<RankedCandidate[]> {
+  const key = searchKey(selection, lang);
+  const cached = searchCache.get(key);
+  if (cached) return cached;
   const candidates = await dropTokenIfExpired(async () =>
-    openSubtitles.search(trackQuery(selection, lang), await contextFor(openSubtitles)),
+    openSubtitles.search(trackQuery(selection, lang), await contextFor(openSubtitles, signal)),
   );
-  return rankCandidates(candidates).slice(0, MAX_CANDIDATES);
+  const ranked = rankCandidates(candidates).slice(0, MAX_CANDIDATES);
+  // An empty answer is not kept: the learner may fix a key or log in and try again.
+  if (ranked.length > 0) searchCache.set(key, ranked);
+  return ranked;
+}
+
+/** A track already saved from this very provider file: no need to download it (and spend quota) again. */
+export async function findStoredTrack(
+  candidate: SubtitleCandidate,
+): Promise<StoredTrack | undefined> {
+  const rows = await studyDb().tracks.where("lang").equals(candidate.lang).toArray();
+  const match = rows.find(
+    (row) => row.source.provider === candidate.providerId && row.source.ref === candidate.id,
+  );
+  const parsed = trackSchema.safeParse(match);
+  return parsed.success ? parsed.data : undefined;
 }
 
 async function saveTrack(lang: string, source: StoredTrack["source"], title: string, cues: Cue[]) {
@@ -97,13 +124,34 @@ async function saveTrack(lang: string, source: StoredTrack["source"], title: str
   return kept;
 }
 
-export async function downloadTrack(selection: Selection, candidate: SubtitleCandidate) {
+/** Cues fetched from the provider but not stored yet: the caller may still decide to drop them. */
+export interface FetchedTrack {
+  lang: string;
+  source: StoredTrack["source"];
+  cues: Cue[];
+}
+
+export async function fetchTrack(
+  candidate: SubtitleCandidate,
+  signal?: AbortSignal,
+): Promise<FetchedTrack> {
   const text = await dropTokenIfExpired(async () =>
-    openSubtitles.download(candidate, await contextFor(openSubtitles)),
+    openSubtitles.download(candidate, await contextFor(openSubtitles, signal)),
   );
   const { cues } = parseSubtitles(text);
-  const source = { provider: candidate.providerId, ref: candidate.id };
-  return saveTrack(candidate.lang, source, selectionTitle(selection), cues);
+  return {
+    lang: candidate.lang,
+    source: { provider: candidate.providerId, ref: candidate.id },
+    cues,
+  };
+}
+
+export function storeFetched(selection: Selection, fetched: FetchedTrack) {
+  return saveTrack(fetched.lang, fetched.source, selectionTitle(selection), fetched.cues);
+}
+
+export async function downloadTrack(selection: Selection, candidate: SubtitleCandidate) {
+  return storeFetched(selection, await fetchTrack(candidate));
 }
 
 export async function uploadTrack(file: UploadLike, fallbackLang: string, title: string) {

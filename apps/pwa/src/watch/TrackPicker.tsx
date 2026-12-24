@@ -1,22 +1,20 @@
-import type { RankedCandidate, StoredTrack } from "@lumiglot/core";
-import { useState } from "react";
-import type { Translate } from "../i18n/i18n";
-import {
-  downloadTrack,
-  findTracks,
-  type Selection,
-  SUBTITLE_LANGS,
-  selectionTitle,
-  uploadTrack,
-} from "./flow";
+import type { RankedCandidate } from "@lumiglot/core";
+import { useEffect, useRef } from "react";
+import type { MessageKey, Translate } from "../i18n/i18n";
+import type { Selection } from "./flow";
+import { SUBTITLE_LANGS } from "./study-lang";
 import { TaskStatus } from "./TaskStatus";
-import { useTask } from "./useTask";
+import type { useSubtitleSearch } from "./useSubtitleSearch";
+
+type Search = ReturnType<typeof useSubtitleSearch>;
 
 interface Props {
   selection: Selection;
   locale: string;
   t: Translate;
-  onReady: (track: StoredTrack) => void;
+  search: Search;
+  /** The learner came from the player or from a chosen track and may go back to it. */
+  onBack?: { label: MessageKey; run: () => void };
 }
 
 function describe(ranked: RankedCandidate, t: Translate): string {
@@ -29,53 +27,86 @@ function describe(ranked: RankedCandidate, t: Translate): string {
   return parts.join(" · ");
 }
 
-export function TrackPicker({ selection, locale, t, onReady }: Props) {
-  const names = new Intl.DisplayNames([locale], { type: "language" });
-  const [lang, setLang] = useState<string>("en");
-  const [tracks, setTracks] = useState<RankedCandidate[] | null>(null);
-  const { busy, error, detail, run } = useTask();
+const REASONS: Record<string, MessageKey> = {
+  weak: "watch.auto.reason.weak",
+  "missing-data": "watch.auto.reason.missing",
+  "wrong-language": "watch.auto.reason.wrongLang",
+  length: "watch.auto.reason.length",
+  failed: "watch.auto.reason.failed",
+  cancelled: "watch.auto.cancelled",
+};
 
-  const find = async () => {
-    const found = await run(() => findTracks(selection, lang));
-    if (found) setTracks(found);
-  };
-  const pick = async (ranked: RankedCandidate) => {
-    const track = await run(() => downloadTrack(selection, ranked.candidate));
-    if (track) onReady(track);
-  };
-  const upload = async (file: File | undefined) => {
-    if (!file) return;
-    const track = await run(() => uploadTrack(file, lang, selectionTitle(selection)));
-    if (track) onReady(track);
-  };
+function languageName(locale: string, code: string): string {
+  try {
+    return new Intl.DisplayNames([locale], { type: "language" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
+export function TrackPicker({ selection, locale, t, search, onBack }: Props) {
+  const { state, lang } = search;
+  const busy = state.phase === "searching" || state.phase === "downloading";
+  const listHeading = useRef<HTMLParagraphElement>(null);
+  // When the list replaces the progress text, keyboard and screen-reader users land on it.
+  useEffect(() => {
+    if (state.phase === "list") listHeading.current?.focus();
+  }, [state.phase]);
+  const progress =
+    state.phase === "downloading"
+      ? `${t("watch.auto.downloading")} ${state.working ?? ""}…`
+      : `${t("watch.auto.searching")} ${languageName(locale, lang)}…`;
+  const reasonKey = state.reason ? REASONS[state.reason] : undefined;
+  const currentId = state.chosen?.id;
 
   return (
     <div className="step">
       <label htmlFor="sub-lang">{t("watch.track.lang")}</label>
-      <div className="actions">
-        <select id="sub-lang" value={lang} onChange={(e) => setLang(e.target.value)}>
-          {SUBTITLE_LANGS.map((code) => (
-            <option key={code} value={code}>
-              {names.of(code) ?? code}
-            </option>
-          ))}
-        </select>
-        <button type="button" disabled={busy} onClick={find}>
-          {t("watch.track.find")}
-        </button>
-      </div>
-      <TaskStatus busy={busy} error={error} detail={detail} t={t} />
-      {tracks?.length === 0 && <p className="hint">{t("watch.track.none")}</p>}
-      <ol className="choices">
-        {tracks?.map((ranked, index) => (
-          <li key={ranked.candidate.id}>
-            <button type="button" disabled={busy} onClick={() => pick(ranked)}>
-              {index === 0 && <strong>{t("watch.track.best")} </strong>}
-              {describe(ranked, t)}
-            </button>
-          </li>
+      <select
+        id="sub-lang"
+        value={lang}
+        disabled={busy}
+        onChange={(e) => search.changeLang(selection, e.target.value)}
+      >
+        {SUBTITLE_LANGS.map((code) => (
+          <option key={code} value={code}>
+            {languageName(locale, code)}
+          </option>
         ))}
-      </ol>
+      </select>
+      <div className="progress">
+        <p role="status" className="hint">
+          {busy ? progress : ""}
+        </p>
+        {busy && (
+          <button type="button" onClick={search.cancel}>
+            {t("watch.auto.cancel")}
+          </button>
+        )}
+      </div>
+      <TaskStatus busy={false} error={state.error} detail={state.detail} t={t} />
+      {state.phase === "list" && !(state.error && !state.ranked) && (
+        <>
+          <p ref={listHeading} tabIndex={-1} className="hint">
+            {reasonKey ? `${t(reasonKey)} ` : ""}
+            {state.ranked?.length ? t("watch.auto.pickHint") : t("watch.track.none")}
+          </p>
+          <ol className="choices">
+            {state.ranked?.map((ranked, index) => (
+              <li key={ranked.candidate.id}>
+                <button type="button" onClick={() => search.pick(selection, ranked)}>
+                  {ranked.candidate.id === currentId ? (
+                    <strong>{t("watch.auto.current")} </strong>
+                  ) : (
+                    index === 0 && <strong>{t("watch.track.best")} </strong>
+                  )}
+                  {describe(ranked, t)}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
       <label htmlFor="sub-file" className="upload">
         {t("watch.track.upload")}
       </label>
@@ -83,9 +114,18 @@ export function TrackPicker({ selection, locale, t, onReady }: Props) {
         id="sub-file"
         type="file"
         accept=".srt,.vtt"
-        disabled={busy}
-        onChange={(e) => upload(e.target.files?.[0])}
+        disabled={state.phase === "downloading"}
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          if (file) search.upload(selection, file);
+        }}
       />
+      {onBack && (
+        <button type="button" onClick={onBack.run}>
+          {t(onBack.label)}
+        </button>
+      )}
     </div>
   );
 }

@@ -17,6 +17,12 @@ export * from "./providers";
 export { newSavedItem, type SaveRequest, savedItemFingerprint } from "./saved-item";
 export * from "./storage";
 export {
+  AUTO_MIN_DOWNLOADS,
+  AUTO_MIN_RATING,
+  type AutoPickDecision,
+  type AutoPickRefusal,
+  decideAutoPick,
+  lengthFitsRuntime,
   type PickPreferences,
   type RankedCandidate,
   rankCandidates,

@@ -189,6 +189,12 @@ One shared piece for every player: a room where one device is the source (it own
   A short list of the last lines on the phone so a word just heard is still reachable, "use it here" for a second tab that holds the link, a bigger default size on a screen, remote side of the held notice.
 - [ ] M7c-T6 · HUMAN · Try iPad + iPhone next to the TV
 
+## M7d · Less searching (maintainer request 2026-12-24)
+- [x] M7d-T1 · Fast subtitle search and automatic pick, with a way to change it · M · sonnet
+  The search starts by itself in the remembered study language; a clearly good track (rule in `core/track-picker`) is downloaded, length-checked and saved without a list; the learner's-language track is searched in parallel and never blocks the film; "Change subtitles" in the ready step and in the player; at most one automatic download per title plus one retry plus one native.
+- [ ] M7d-T2 · History of watched films and series · M · sonnet · T1
+  So the learner does not search again every time. Needs the catalog id, season/episode, poster and runtime stored with the track (not stored today; see PROGRESS.md).
+
 ## M8 · Browser extension
 - [x] M8-T1a · WXT skeleton, adapter interface, subtitle box in a shadow DOM · M · sonnet · M7c-T1
   Chrome MV3 + Firefox MV3 builds; local test page with its own video and subtitles as the first adapter. Transparent box at the usual place (bottom centre, clear of the controls), move/resize with mouse and keyboard, back to the usual place, position per site relative to the video, full screen, no clicks swallowed, off until the user turns it on for that site (per-site permission). Popup: on/off for this site, text size, background opacity, move/resize. Original line only.

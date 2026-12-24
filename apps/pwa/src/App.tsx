@@ -13,6 +13,7 @@ import { useClock } from "./player/useClock";
 import { ReviewScreen } from "./review/ReviewScreen";
 import { SavedScreen } from "./saved/SavedScreen";
 import { SettingsScreen } from "./settings/SettingsScreen";
+import type { WatchContext } from "./watch/useSubtitleSearch";
 import { WatchScreen } from "./watch/WatchScreen";
 
 type Screen =
@@ -36,6 +37,9 @@ export function App() {
   const { locale, setLocale, t } = useI18n();
   const [screen, setScreen] = useState<Screen>(firstScreen);
   const [track, setTrack] = useState<StoredTrack | null>(null);
+  // How the open film's subtitles were chosen, so the player can offer "change subtitles" (M7d-T1).
+  const [context, setContext] = useState<WatchContext | null>(null);
+  const [changing, setChanging] = useState(false);
   const clock = useClock(track?.id ?? null);
   // The subtitles are held while the phone looks for the film again; linked screens hold too.
   const [held, setHeld] = useState(false);
@@ -51,9 +55,18 @@ export function App() {
   const screens: Exclude<Screen, "devices" | "screen">[] = track
     ? ["home", "watch", "player", "saved", "review", "placement", "settings"]
     : ["home", "watch", "saved", "review", "placement", "settings"];
-  const openPlayer = (chosen: StoredTrack) => {
+  const openPlayer = (chosen: StoredTrack, how: WatchContext) => {
     setTrack(chosen);
+    setContext(how);
+    setChanging(false);
     setScreen("player");
+  };
+  // A native line can land after the player opened; same film, same clock, richer track.
+  const updateTrack = (next: StoredTrack) =>
+    setTrack((current) => (current && current.id === next.id ? next : current));
+  const changeSubtitles = () => {
+    setChanging(true);
+    setScreen("watch");
   };
   return (
     <main className={screen === "screen" ? "shell screen-first" : "shell"}>
@@ -67,7 +80,10 @@ export function App() {
                 ? "page"
                 : undefined
             }
-            onClick={() => setScreen(option)}
+            onClick={() => {
+              setChanging(false);
+              setScreen(option);
+            }}
           >
             {t(`nav.${option}`)}
           </button>
@@ -84,10 +100,17 @@ export function App() {
         </>
       ) : screen === "watch" ? (
         <WatchScreen
+          key={changing ? "change" : "new"}
           locale={locale}
-          nativeLang={profile.nativeLang}
+          profile={profile}
           t={t}
           onOpenPlayer={openPlayer}
+          onTrackUpdate={updateTrack}
+          {...(changing && context && track ? { resume: { context, track } } : {})}
+          onBackToPlayer={() => {
+            setChanging(false);
+            setScreen("player");
+          }}
         />
       ) : screen === "player" && track ? (
         <PlayerScreen
@@ -98,6 +121,8 @@ export function App() {
           onHold={setHeld}
           held={held}
           cuesRefused={cuesRefused}
+          subtitleName={context?.candidate?.release || track.source.ref}
+          onChangeSubtitles={context ? changeSubtitles : undefined}
           t={t}
         />
       ) : screen === "saved" ? (

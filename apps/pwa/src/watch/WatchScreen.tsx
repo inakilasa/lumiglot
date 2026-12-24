@@ -1,28 +1,56 @@
-import type { CatalogItem, StoredTrack } from "@lumiglot/core";
+import type { CatalogItem, Profile, StoredTrack } from "@lumiglot/core";
 import { useEffect, useRef, useState } from "react";
 import type { Translate } from "../i18n/i18n";
 import { EpisodePicker } from "./EpisodePicker";
 import { loadDetails, type Selection, selectionTitle } from "./flow";
-import { NativeStep } from "./NativeStep";
+import { needsNativeTrack } from "./needs-native";
+import { ReadyStep } from "./ReadyStep";
+import { defaultStudyLang, readLastLang } from "./study-lang";
 import { TaskStatus } from "./TaskStatus";
 import { TitleSearch } from "./TitleSearch";
 import { TrackPicker } from "./TrackPicker";
+import { useSubtitleSearch, type WatchContext } from "./useSubtitleSearch";
 import { useTask } from "./useTask";
 
 interface Props {
   locale: string;
-  nativeLang: string;
+  profile: Profile;
   t: Translate;
-  onOpenPlayer: (track: StoredTrack) => void;
+  onOpenPlayer: (track: StoredTrack, context: WatchContext) => void;
+  /** A native line was added after the player opened. */
+  onTrackUpdate: (track: StoredTrack) => void;
+  /** Coming back from the player to change the subtitles. */
+  resume?: { context: WatchContext; track: StoredTrack };
+  onBackToPlayer?: () => void;
 }
 
-/** Search → title → (season/episode) → subtitle track. Each step can go back one level. */
-export function WatchScreen({ locale, nativeLang, t, onOpenPlayer }: Props) {
-  const [details, setDetails] = useState<Selection["details"] | null>(null);
-  const [selection, setSelection] = useState<Selection | null>(null);
-  const [track, setTrack] = useState<StoredTrack | null>(null);
+/** Search → title → (season/episode) → subtitles, found and chosen on their own when clearly good. */
+export function WatchScreen({
+  locale,
+  profile,
+  t,
+  onOpenPlayer,
+  onTrackUpdate,
+  resume,
+  onBackToPlayer,
+}: Props) {
+  const [details, setDetails] = useState<Selection["details"] | null>(
+    resume?.context.selection.details ?? null,
+  );
+  const [selection, setSelection] = useState<Selection | null>(resume?.context.selection ?? null);
   const { busy, error, detail, run } = useTask();
   const heading = useRef<HTMLHeadingElement>(null);
+  const startLang = useRef(defaultStudyLang(profile.targetLang, readLastLang())).current;
+  const search = useSubtitleSearch({
+    selection,
+    startLang,
+    nativeLang: profile.nativeLang,
+    wantsNative: (lang) => needsNativeTrack(profile, lang),
+    ...(resume ? { resume } : {}),
+    onTrackUpdate,
+  });
+  const { state } = search;
+  const track = state.phase === "done" ? state.track : null;
   const step = track ? "ready" : selection ? "track" : details ? "episode" : "search";
   // Keyboard/screen-reader users land on the heading when the step changes (the clicked button is gone).
   useEffect(() => {
@@ -35,14 +63,18 @@ export function WatchScreen({ locale, nativeLang, t, onOpenPlayer }: Props) {
     setDetails(loaded);
     if (loaded.kind === "movie") setSelection({ details: loaded });
   };
-  const ready = (saved: StoredTrack) => {
-    setTrack(saved);
-  };
   const restart = () => {
     setDetails(null);
     setSelection(null);
-    setTrack(null);
   };
+  const open = (ready: StoredTrack) => {
+    if (selection) onOpenPlayer(ready, { selection, lang: ready.lang, candidate: state.chosen });
+  };
+  // Back from the player's "change subtitles": picking another one goes straight back to the film.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only a newly chosen track matters
+  useEffect(() => {
+    if (resume && track) open(track);
+  }, [track]);
 
   return (
     <section className="watch" aria-labelledby="watch-title">
@@ -52,9 +84,11 @@ export function WatchScreen({ locale, nativeLang, t, onOpenPlayer }: Props) {
       {details && (
         <p className="breadcrumb">
           {selection ? selectionTitle(selection) : details.title}{" "}
-          <button type="button" onClick={restart}>
-            {t("watch.change")}
-          </button>
+          {!resume && (
+            <button type="button" onClick={restart}>
+              {t("watch.change")}
+            </button>
+          )}
         </p>
       )}
       {!details && <TitleSearch t={t} disabled={busy} onPick={pickTitle} />}
@@ -67,27 +101,32 @@ export function WatchScreen({ locale, nativeLang, t, onOpenPlayer }: Props) {
         />
       )}
       {selection && !track && (
-        <TrackPicker selection={selection} locale={locale} t={t} onReady={ready} />
+        <TrackPicker
+          selection={selection}
+          locale={locale}
+          t={t}
+          search={search}
+          {...(state.track
+            ? {
+                onBack: {
+                  label: resume ? "watch.auto.backToPlayer" : "watch.auto.keep",
+                  run: resume ? (onBackToPlayer ?? search.keep) : search.keep,
+                },
+              }
+            : {})}
+        />
       )}
-      {track && (
-        <div className="step">
-          <p role="status" className="feedback ok">
-            {t("watch.ready")} {track.cues.length} {t("watch.lines")}
-          </p>
-          {selection && track.lang.split("-")[0] !== nativeLang.split("-")[0] && (
-            <NativeStep
-              track={track}
-              selection={selection}
-              nativeLang={nativeLang}
-              locale={locale}
-              t={t}
-              onChange={setTrack}
-            />
-          )}
-          <button type="button" className="primary" onClick={() => onOpenPlayer(track)}>
-            {t("watch.openPlayer")}
-          </button>
-        </div>
+      {track && selection && (
+        <ReadyStep
+          track={track}
+          selection={selection}
+          search={search}
+          profile={profile}
+          locale={locale}
+          t={t}
+          onOpen={() => open(track)}
+          onTrack={onTrackUpdate}
+        />
       )}
     </section>
   );

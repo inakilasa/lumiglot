@@ -34,6 +34,8 @@ export function PlayerScreen({
   onHold,
   held = false,
   cuesRefused = false,
+  subtitleName,
+  onChangeSubtitles,
   t,
 }: {
   track: StoredTrack;
@@ -46,6 +48,9 @@ export function PlayerScreen({
   held?: boolean;
   /** This film is too large to send to a linked screen. */
   cuesRefused?: boolean;
+  /** Which subtitles are in use and a way to pick others (M7d-T1); the black view never shows it. */
+  subtitleName?: string;
+  onChangeSubtitles?: (() => void) | undefined;
   t: Translate;
 }) {
   useWakeLock(clock.running);
@@ -136,6 +141,14 @@ export function PlayerScreen({
           )}
         </div>
       </div>
+      {!focus && onChangeSubtitles && (
+        <p className="subtitle-source">
+          {t("watch.auto.chosen")} <strong>{subtitleName}</strong>{" "}
+          <button type="button" onClick={onChangeSubtitles}>
+            {t("watch.auto.change")}
+          </button>
+        </p>
+      )}
       {!focus && (
         <RecentLines
           key={track.id}

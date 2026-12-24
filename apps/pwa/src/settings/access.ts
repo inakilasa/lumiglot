@@ -19,13 +19,19 @@ export function keyStore(): KeyStore {
   return store;
 }
 
-export async function contextFor(provider: ProviderInfo) {
+/** `signal` lets the learner cancel a slow step: it ends the request together with the context's own timeout. */
+export async function contextFor(provider: ProviderInfo, signal?: AbortSignal) {
   const secrets = await keyStore().load(provider.id);
   return createProviderContext({
     provider,
-    fetch: (url, init) => fetch(url, init),
+    fetch: (url, init) =>
+      fetch(url, signal ? { ...init, signal: combine(init?.signal, signal) } : init),
     readSecret: (name) => secrets[name],
   });
+}
+
+function combine(own: AbortSignal | null | undefined, outer: AbortSignal): AbortSignal {
+  return own && "any" in AbortSignal ? AbortSignal.any([own, outer]) : (own ?? outer);
 }
 
 export async function testTmdb(): Promise<void> {

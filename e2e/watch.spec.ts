@@ -12,7 +12,6 @@ test("search → film → best subtitle track is saved", async ({ page }) => {
   await page.getByLabel("Film or series title").fill("matrix");
   await page.getByRole("button", { name: "Search" }).click();
   await page.getByRole("button", { name: /The Matrix \(1999\)/ }).click();
-  await page.getByRole("button", { name: "Find subtitles" }).click();
   await page.getByRole("button", { name: /Best match/ }).click();
   await expect(page.getByText("Subtitles ready: 1 lines.")).toBeVisible();
 });

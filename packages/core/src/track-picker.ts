@@ -89,3 +89,46 @@ export function rerankWithRuntime(
     .sort((a, b) => b.score - a.score || a.index - b.index)
     .map(({ candidate, score }) => ({ candidate, score }));
 }
+
+/**
+ * Automatic pick (M7d-T1). The best candidate is "clearly good" only when ALL hold:
+ * - its language is the wanted one (base language, so "pt-BR" matches "pt");
+ * - the provider reported a download count of at least `AUTO_MIN_DOWNLOADS` (many people used it);
+ * - it is not a hearing-impaired track (learners want the plain dialogue);
+ * - its rating, when it has one (0 = no votes), is at least `AUTO_MIN_RATING`.
+ * Missing download data is never "good": we would be guessing. Anything else shows the list.
+ */
+export const AUTO_MIN_DOWNLOADS = 500;
+export const AUTO_MIN_RATING = 6;
+
+export type AutoPickRefusal = "no-candidates" | "wrong-language" | "missing-data" | "weak";
+
+export type AutoPickDecision =
+  { ok: true; candidate: SubtitleCandidate } | { ok: false; reason: AutoPickRefusal };
+
+const baseLanguage = (lang: string) => lang.split("-")[0]?.toLowerCase() ?? "";
+
+/** Looks only at the first entry of an already ranked list. */
+export function decideAutoPick(
+  ranked: readonly RankedCandidate[],
+  wantedLang: string,
+): AutoPickDecision {
+  const best = ranked[0]?.candidate;
+  if (!best) return { ok: false, reason: "no-candidates" };
+  if (baseLanguage(best.lang) !== baseLanguage(wantedLang))
+    return { ok: false, reason: "wrong-language" };
+  if (best.downloads === undefined || !Number.isFinite(best.downloads))
+    return { ok: false, reason: "missing-data" };
+  const rated = best.rating !== undefined && best.rating > 0;
+  const good =
+    best.downloads >= AUTO_MIN_DOWNLOADS &&
+    best.hearingImpaired !== true &&
+    (!rated || (best.rating ?? 0) >= AUTO_MIN_RATING);
+  return good ? { ok: true, candidate: best } : { ok: false, reason: "weak" };
+}
+
+/** True when the subtitle length is plausible for the runtime, or when either is unknown. */
+export function lengthFitsRuntime(lastCueEndMs: number, runtimeMin: number | undefined): boolean {
+  if (runtimeMin === undefined || !(runtimeMin > 0) || !(lastCueEndMs > 0)) return true;
+  return runtimeFit(lastCueEndMs, runtimeMin) >= 0.6;
+}
