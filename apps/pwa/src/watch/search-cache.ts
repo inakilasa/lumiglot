@@ -2,7 +2,7 @@
 // Memory only on purpose: a stale list on disk could point at withdrawn files, and the data is cheap to fetch again.
 import type { RankedCandidate } from "@lumiglot/core";
 import { z } from "zod";
-import { createBoundedMap } from "./session-memory";
+import { createBoundedMap } from "./bounded-map";
 
 const MAX_ENTRIES = 24;
 const MAX_CANDIDATES = 30;
