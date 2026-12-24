@@ -70,7 +70,7 @@ export function HistoryList({ t, locale, visible, full, onOpen, onNext, onSeeAll
           ))}
         </ul>
       )}
-      <p role="status" className="hint">
+      <p role="status" className="hint history-status">
         {removed ? fill(t("history.removed"), { title: removed.title }) : ""}
         {removed && (
           <button type="button" onClick={() => void undo()}>
