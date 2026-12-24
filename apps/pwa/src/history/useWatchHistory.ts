@@ -42,10 +42,10 @@ export function useWatchHistory(clock: PlayerClock) {
   }, [savePositionNow]);
 
   /** The player is opening `track`: keep the old film's position, then note the new one. */
-  return (track: StoredTrack, context: WatchContext, positionMs?: number) => {
+  return (track: StoredTrack, context: WatchContext, positionMs?: number, keepPosition = false) => {
     savePositionNow();
     const input = entryInput(track, context, positionMs);
     entryId.current = historyId(input);
-    void recordWatch(studyDb(), input, Date.now()).catch(() => undefined);
+    void recordWatch(studyDb(), input, Date.now(), { keepPosition }).catch(() => undefined);
   };
 }

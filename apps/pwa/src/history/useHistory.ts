@@ -1,5 +1,11 @@
 // The history list on screen (M7d-T2): reads it from the local database, removes with undo, clears.
-import { clearHistory, type HistoryEntry, listHistory, removeHistoryEntry } from "@lumiglot/core";
+import {
+  clearHistory,
+  type HistoryEntry,
+  listHistory,
+  removeHistoryEntry,
+  restoreHistoryEntry,
+} from "@lumiglot/core";
 import { useCallback, useEffect, useState } from "react";
 import { studyDb } from "../data/db";
 
@@ -25,7 +31,7 @@ export function useHistory() {
   };
   const undo = async () => {
     if (!removed) return;
-    await studyDb().history.put(removed);
+    await restoreHistoryEntry(studyDb(), removed);
     setRemoved(null);
     await reload();
   };

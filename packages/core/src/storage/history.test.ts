@@ -9,6 +9,7 @@ import {
   listHistory,
   recordWatch,
   removeHistoryEntry,
+  restoreHistoryEntry,
   savePosition,
 } from "./history";
 import { HISTORY_LIMIT, type HistoryInput, historyEntrySchema } from "./history-schema";
@@ -84,6 +85,23 @@ describe("history table", () => {
     await recordWatch(db, movie, 200);
     expect((await listHistory(db))[0]?.positionMs).toBeUndefined();
     await expect(savePosition(db, "nobody", 5)).resolves.toBeUndefined();
+  });
+
+  it("keeps the position when the same film is reopened with other subtitles, if asked", async () => {
+    const db = open();
+    await recordWatch(db, movie, 100);
+    await savePosition(db, historyId(movie), 70_000);
+    await recordWatch(db, { ...movie, trackId: "other" }, 200, { keepPosition: true });
+    expect((await listHistory(db))[0]).toMatchObject({ trackId: "other", positionMs: 70_000 });
+  });
+
+  it("restores a removed entry, refusing a malformed one", async () => {
+    const db = open();
+    const entry = await recordWatch(db, movie, 100);
+    await removeHistoryEntry(db, entry.id);
+    await restoreHistoryEntry(db, entry);
+    expect(await listHistory(db)).toHaveLength(1);
+    await expect(restoreHistoryEntry(db, { id: "x" })).rejects.toThrow();
   });
 
   it("drops the oldest beyond the limit", async () => {

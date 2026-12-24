@@ -108,8 +108,8 @@ export function nextEpisodeRef(entry: HistoryEntry): EpisodeRef | null {
   const { episode, seasons } = entry;
   if (entry.kind !== "series" || !episode || !seasons) return null;
   const count = seasons.find((s) => s.number === episode.season)?.episodeCount;
-  if (count !== undefined && episode.number < count)
-    return { season: episode.season, number: episode.number + 1 };
+  if (count === undefined) return null; // the current season is not in the list: cannot know
+  if (episode.number < count) return { season: episode.season, number: episode.number + 1 };
   const later = seasons
     .filter((s) => s.number > episode.season && s.episodeCount > 0)
     .sort((a, b) => a.number - b.number)[0];

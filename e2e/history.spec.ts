@@ -220,3 +220,12 @@ test("the home screen shows a short list", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Recently watched" })).toBeVisible();
   await expect(page.getByRole("button", { name: /^The Matrix/ })).toBeVisible();
 });
+
+test("removing the only entry on the home screen keeps the undo", async ({ page }) => {
+  await openMatrix(page);
+  await page.reload();
+  await page.getByRole("button", { name: "Remove The Matrix from the list" }).click();
+  await expect(page.getByText(/saved subtitles stay on this device/)).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByRole("button", { name: /^The Matrix/ })).toBeVisible();
+});

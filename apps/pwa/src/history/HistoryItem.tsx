@@ -1,11 +1,13 @@
 import type { HistoryEntry } from "@lumiglot/core";
 import { useState } from "react";
 import type { Translate } from "../i18n/i18n";
-import { loadEpisodes, type Selection } from "../watch/flow";
+import type { Selection } from "../watch/flow";
 import { TaskStatus } from "../watch/TaskStatus";
-import { useTask } from "../watch/useTask";
-import { episodeCode, nextEpisodeRef, offeredPosition, selectionOf } from "./entry";
-import { formatPosition, formatWhen } from "./when";
+import { episodeCode, nextEpisodeRef, offeredPosition } from "./entry";
+import { fill } from "./fill";
+import { PositionChoice } from "./PositionChoice";
+import { useNextEpisode } from "./useNextEpisode";
+import { formatWhen } from "./when";
 
 interface Props {
   entry: HistoryEntry;
@@ -16,9 +18,6 @@ interface Props {
   onNext: (selection: Selection, lang: string) => void;
   onRemove: (entry: HistoryEntry) => void;
 }
-
-const fill = (text: string, values: Record<string, string>) =>
-  text.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? "");
 
 function meta(entry: HistoryEntry, t: Translate, locale: string, now: number): string {
   const what = entry.episode
@@ -36,21 +35,9 @@ function meta(entry: HistoryEntry, t: Translate, locale: string, now: number): s
 /** One remembered title: one tap resumes, series also offer the next episode. Text only. */
 export function HistoryItem({ entry, t, locale, now, onOpen, onNext, onRemove }: Props) {
   const [choosing, setChoosing] = useState(false);
-  const [missing, setMissing] = useState(false);
-  const { busy, error, detail, run } = useTask();
+  const { busy, error, detail, missing, goNext } = useNextEpisode(entry, onNext);
   const position = offeredPosition(entry);
   const next = nextEpisodeRef(entry);
-
-  const goNext = async () => {
-    if (!next || !entry.catalogId) return;
-    setMissing(false);
-    const episode = await run(async () => {
-      const list = await loadEpisodes(entry.catalogId ?? "", next.season);
-      return list.find((e) => e.number === next.number) ?? null;
-    });
-    if (episode === null) setMissing(true);
-    if (episode) onNext({ details: selectionOf(entry).details, episode }, entry.lang);
-  };
 
   return (
     <li className="history-item">
@@ -64,14 +51,12 @@ export function HistoryItem({ entry, t, locale, now, onOpen, onNext, onRemove }:
         <span className="history-meta">{meta(entry, t, locale, now)}</span>
       </button>
       {choosing && position !== undefined && (
-        <div className="history-choice">
-          <button type="button" onClick={() => onOpen(entry, position)}>
-            {fill(t("history.resumeFrom"), { time: formatPosition(position) })}
-          </button>
-          <button type="button" onClick={() => onOpen(entry)}>
-            {t("history.fromStart")}
-          </button>
-        </div>
+        <PositionChoice
+          t={t}
+          position={position}
+          onContinue={() => onOpen(entry, position)}
+          onStart={() => onOpen(entry)}
+        />
       )}
       <div className="history-actions">
         {next && (

@@ -1,8 +1,12 @@
 import type { HistoryEntry } from "@lumiglot/core";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { Translate } from "../i18n/i18n";
 import type { Selection } from "../watch/flow";
+import { ClearConfirm } from "./ClearConfirm";
+import { HistoryFooter } from "./HistoryFooter";
 import { HistoryItem } from "./HistoryItem";
+import { HistoryStatus } from "./HistoryStatus";
+import { useFocusAfterRemoval } from "./useFocusAfterRemoval";
 import { useHistory } from "./useHistory";
 
 interface Props {
@@ -17,31 +21,17 @@ interface Props {
   onSeeAll?: () => void;
 }
 
-const fill = (text: string, values: Record<string, string>) =>
-  text.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? "");
-
 /** "Recently watched": most recent first, a few visible, removable with undo, clearable with a confirmation. */
 export function HistoryList({ t, locale, visible, full, onOpen, onNext, onSeeAll }: Props) {
   const { entries, removed, remove, undo, clear } = useHistory();
   const [all, setAll] = useState(false);
   const [asking, setAsking] = useState(false);
   const root = useRef<HTMLElement>(null);
-  const focusAt = useRef<number | null>(null);
   const [now] = useState(() => Date.now());
 
-  // After a removal focus lands on the item that took its place, else on the heading.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: runs once per list change
-  useEffect(() => {
-    const index = focusAt.current;
-    if (index === null) return;
-    focusAt.current = null;
-    const buttons = root.current?.querySelectorAll<HTMLElement>(".history-open");
-    const target = buttons?.[Math.min(index, (buttons?.length ?? 0) - 1)];
-    (target ?? root.current?.querySelector<HTMLElement>("h3"))?.focus();
-  }, [entries]);
-
+  const focusAt = useFocusAfterRemoval(root, entries);
   if (!entries) return null;
-  if (!full && entries.length === 0) return null;
+  if (!full && entries.length === 0 && !removed) return null;
   const shown = all ? entries : entries.slice(0, visible);
   const removeAt = (entry: HistoryEntry) => {
     focusAt.current = entries.indexOf(entry);
@@ -70,46 +60,27 @@ export function HistoryList({ t, locale, visible, full, onOpen, onNext, onSeeAll
           ))}
         </ul>
       )}
-      <p role="status" className="hint history-status">
-        {removed ? fill(t("history.removed"), { title: removed.title }) : ""}
-        {removed && (
-          <button type="button" onClick={() => void undo()}>
-            {t("history.undo")}
-          </button>
-        )}
-      </p>
-      {entries.length > visible && !onSeeAll && (
-        <button type="button" onClick={() => setAll(!all)} aria-expanded={all}>
-          {all ? t("history.less") : fill(t("history.more"), { n: String(entries.length) })}
-        </button>
-      )}
-      {entries.length > visible && onSeeAll && (
-        <button type="button" onClick={onSeeAll}>
-          {t("history.seeAll")}
-        </button>
-      )}
-      {full && entries.length > 0 && !asking && (
-        <button type="button" onClick={() => setAsking(true)}>
-          {t("history.clear")}
-        </button>
-      )}
+      <HistoryStatus removed={removed} t={t} onUndo={() => void undo()} />
+      <HistoryFooter
+        t={t}
+        total={entries.length}
+        visible={visible}
+        all={all}
+        canClear={full && entries.length > 0 && !asking}
+        onToggleAll={() => setAll(!all)}
+        onClear={() => setAsking(true)}
+        {...(onSeeAll ? { onSeeAll } : {})}
+      />
       {asking && (
-        <div role="alertdialog" aria-label={t("history.clear")} className="history-confirm">
-          <p>{t("history.clearAsk")}</p>
-          <button
-            type="button"
-            onClick={() => {
-              setAsking(false);
-              focusAt.current = 0;
-              void clear();
-            }}
-          >
-            {t("history.clearYes")}
-          </button>
-          <button type="button" onClick={() => setAsking(false)}>
-            {t("history.clearNo")}
-          </button>
-        </div>
+        <ClearConfirm
+          t={t}
+          onYes={() => {
+            setAsking(false);
+            focusAt.current = 0;
+            void clear();
+          }}
+          onNo={() => setAsking(false)}
+        />
       )}
     </section>
   );

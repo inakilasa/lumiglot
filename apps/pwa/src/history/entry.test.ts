@@ -63,6 +63,7 @@ describe("next episode", () => {
   it("is unknown at the very end, for films or without season data", () => {
     expect(nextEpisodeRef({ ...series, episode: { season: 3, number: 5, title: "x" } })).toBeNull();
     expect(nextEpisodeRef({ ...series, kind: "movie" })).toBeNull();
+    expect(nextEpisodeRef({ ...series, episode: { season: 9, number: 1, title: "x" } })).toBeNull();
     const { seasons: _s, ...bare } = series;
     expect(nextEpisodeRef(bare)).toBeNull();
   });

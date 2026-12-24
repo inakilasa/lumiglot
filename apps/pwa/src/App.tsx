@@ -1,7 +1,7 @@
 import type { HistoryEntry, StoredTrack } from "@lumiglot/core";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useProfile } from "./data/profile";
-import { selectionOf } from "./history/entry";
+import { offeredPosition, selectionOf } from "./history/entry";
 import { HistoryList } from "./history/HistoryList";
 import { loadResumable } from "./history/resume";
 import { useWatchHistory } from "./history/useWatchHistory";
@@ -79,7 +79,8 @@ export function App() {
     positionMs?: number,
     seekTo = positionMs,
   ) => {
-    recordOpened(chosen, how, positionMs);
+    // Other subtitles for the film being watched: where it was stays on record.
+    recordOpened(chosen, how, positionMs, changing);
     setStartAt(seekTo === undefined ? null : { trackId: chosen.id, ms: seekTo });
     setTrack(chosen);
     setContext(how);
@@ -95,10 +96,19 @@ export function App() {
     setScreen("watch");
   };
   // One tap on a remembered title: no network. If its track is gone, search again for the known title.
+  const opening = useRef(false);
   const resumeEntry = async (entry: HistoryEntry, positionMs?: number) => {
-    const found = await loadResumable(entry);
-    if (found) openPlayer(found.track, found.context, positionMs, positionMs ?? 0);
-    else startSearch(selectionOf(entry), entry.lang);
+    if (opening.current) return; // a second tap while the first is still reading the track
+    opening.current = true;
+    try {
+      const found = await loadResumable(entry);
+      // "From the beginning" only means something when a position was on offer.
+      const seekTo = positionMs ?? (offeredPosition(entry) === undefined ? undefined : 0);
+      if (found) openPlayer(found.track, found.context, positionMs, seekTo);
+      else startSearch(selectionOf(entry), entry.lang);
+    } finally {
+      opening.current = false;
+    }
   };
   const history = (visible: number, full: boolean, onSeeAll?: () => void) => (
     <HistoryList

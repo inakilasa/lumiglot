@@ -31,9 +31,14 @@ export async function recordWatch(
   db: LumiglotDb,
   input: HistoryInput,
   now: number,
+  options: { keepPosition?: boolean } = {},
 ): Promise<HistoryEntry> {
-  const entry = historyEntrySchema.parse({ ...input, id: historyId(input), lastOpenedAt: now });
+  const id = historyId(input);
+  const entry = historyEntrySchema.parse({ ...input, id, lastOpenedAt: now });
   await db.transaction("rw", db.history, async () => {
+    // Same film again with other subtitles: where it was stays.
+    const kept = options.keepPosition ? (await db.history.get(id))?.positionMs : undefined;
+    if (entry.positionMs === undefined && kept !== undefined) entry.positionMs = kept;
     await db.history.put(entry);
     const extra = (await db.history.count()) - HISTORY_LIMIT;
     if (extra > 0) {
@@ -57,4 +62,9 @@ export async function removeHistoryEntry(db: LumiglotDb, entryId: string): Promi
 
 export async function clearHistory(db: LumiglotDb): Promise<void> {
   await db.history.clear();
+}
+
+/** Puts back an entry the learner just removed (undo); validated like any stored row. */
+export async function restoreHistoryEntry(db: LumiglotDb, entry: unknown): Promise<void> {
+  await db.history.put(historyEntrySchema.parse(entry));
 }

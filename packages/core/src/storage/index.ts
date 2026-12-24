@@ -25,6 +25,7 @@ export {
   listHistory,
   recordWatch,
   removeHistoryEntry,
+  restoreHistoryEntry,
   savePosition,
 } from "./history";
 export {
