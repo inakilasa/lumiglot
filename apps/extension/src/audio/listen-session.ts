@@ -62,14 +62,24 @@ export class ListenSession {
     if (this.status.phase !== "listening") return;
     const now = this.deps.now();
     const video = this.deps.video();
-    if (this.deps.isProtected()) return this.finish("ended", "protected");
-    if (!video) return this.finish("ended", "lost");
+    if (this.deps.isProtected()) {
+      this.finish("ended", "protected");
+      return;
+    }
+    if (!video) {
+      this.finish("ended", "lost");
+      return;
+    }
     this.clock.sample(now, video);
     this.pausedSince = this.clock.waiting === "paused" ? (this.pausedSince ?? now) : null;
-    if (this.pausedSince !== null && now - this.pausedSince >= LISTEN_LIMITS.maxPauseMs)
-      return this.finish("ended", "paused");
-    if (now - this.startedAt >= LISTEN_LIMITS.maxListenMs)
-      return this.finish("notFound", "notFound");
+    if (this.pausedSince !== null && now - this.pausedSince >= LISTEN_LIMITS.maxPauseMs) {
+      this.finish("ended", "paused");
+      return;
+    }
+    if (now - this.startedAt >= LISTEN_LIMITS.maxListenMs) {
+      this.finish("notFound", "notFound");
+      return;
+    }
     this.update({ waiting: this.clock.waiting });
   }
 
@@ -97,7 +107,10 @@ export class ListenSession {
 
   private check(): void {
     const cues = this.deps.own.current?.cues;
-    if (!cues) return this.finish("ended", "lost");
+    if (!cues) {
+      this.finish("ended", "lost");
+      return;
+    }
     const inUse = this.deps.own.map.scale;
     const scales = [inUse, ...[1, 25 / 23.976, 23.976 / 25].filter((s) => s !== inUse)];
     const { decision, peak } = searchTabOffset(
