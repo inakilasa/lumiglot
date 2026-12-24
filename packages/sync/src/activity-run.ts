@@ -11,6 +11,8 @@ export class ActivityRun {
   private values: number[] = [];
   private start = 0;
   private runs = 0;
+  /** Frames dropped from the front of this run (kept for `totalMs`). */
+  private dropped = 0;
 
   constructor(
     private readonly frameMs = 20,
@@ -24,9 +26,14 @@ export class ActivityRun {
     return this.start;
   }
 
-  /** Ms of activity in the current run. */
+  /** Ms of activity kept (at most `maxMs`). */
   get heardMs(): number {
     return this.values.length * this.frameMs;
+  }
+
+  /** Ms heard since the current run started, the dropped front included (for checkpoints). */
+  get totalMs(): number {
+    return (this.dropped + this.values.length) * this.frameMs;
   }
 
   activity(): Float32Array {
@@ -40,6 +47,7 @@ export class ActivityRun {
 
   reset(): void {
     this.values = [];
+    this.dropped = 0;
     this.runs++;
   }
 
@@ -50,6 +58,7 @@ export class ActivityRun {
     const drift = videoMs - (this.start + this.values.length * this.frameMs);
     if (this.values.length === 0 || Math.abs(drift) >= JUMP_MS) {
       this.values = [v];
+      this.dropped = 0;
       this.start = videoMs;
       this.runs++;
     } else if (drift <= -this.frameMs / 2) {
@@ -63,6 +72,7 @@ export class ActivityRun {
     const extra = this.values.length - Math.floor(this.maxMs / this.frameMs);
     if (extra > 0) {
       this.values.splice(0, extra);
+      this.dropped += extra;
       this.start += extra * this.frameMs;
     }
   }

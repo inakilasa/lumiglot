@@ -10,6 +10,7 @@ import {
   type TabOffsetTrial,
   tabOffsetGrid,
   tabOffsetTrial,
+  wrongFileLocks,
 } from "./testing/tab-offset-bench";
 import { detectSpeech } from "./vad";
 
@@ -41,6 +42,13 @@ describe("searchTabOffset (simulated tab audio)", () => {
     const s = summary(trials);
     expect(s.wrong).toBe(0);
     expect(s.locked).toBeGreaterThanOrEqual(trials.length - 2);
+  }, 120_000);
+
+  it("never locks a file of another film or of another part of this one", () => {
+    const locked = tabOffsetGrid(1)
+      .filter(([, , truth]) => truth === TAB_OFFSET_TRUTHS[0])
+      .map(([spec, at]) => wrongFileLocks(spec, at));
+    expect(locked.filter((l) => l.otherFilm || l.otherPart)).toEqual([]);
   }, 120_000);
 
   it.runIf(BENCH)(

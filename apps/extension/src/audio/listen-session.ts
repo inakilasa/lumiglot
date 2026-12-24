@@ -96,8 +96,8 @@ export class ListenSession {
       this.previous = undefined; // a seek: a new stretch, checkpoints from the start
       this.nextCheckMs = 0;
     }
-    this.update({ heardMs: this.run.heardMs });
-    if (this.run.heardMs >= this.nextCheckMs) this.check();
+    this.update({ heardMs: this.run.totalMs });
+    if (this.run.totalMs >= this.nextCheckMs) this.check();
   }
 
   /** Stopped from outside (the stop button, the tab closing): nothing changes. */
@@ -114,7 +114,7 @@ export class ListenSession {
     const inUse = this.deps.own.map.scale;
     const scales = [inUse, ...[1, 25 / 23.976, 23.976 / 25].filter((s) => s !== inUse)];
     const { decision, peak } = searchTabOffset(
-      { startMs: this.run.startMs, activity: this.run.activity() },
+      { startMs: this.run.startMs, activity: this.run.activity(), heardMs: this.run.totalMs },
       cues,
       this.previous,
       { scales },

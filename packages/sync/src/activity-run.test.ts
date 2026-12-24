@@ -32,6 +32,7 @@ describe("ActivityRun", () => {
     const run = new ActivityRun(20, 1_000);
     feed(run, 0, 80, 7);
     expect(run.heardMs).toBe(1_000);
+    expect(run.totalMs).toBe(1_600);
     expect(run.startMs).toBe(600);
     expect(Math.max(...run.activity())).toBe(1);
     run.push(Number.NaN, 1);

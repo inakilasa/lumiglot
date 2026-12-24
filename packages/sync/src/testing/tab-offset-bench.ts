@@ -3,7 +3,15 @@ import { ActivityRun } from "../activity-run";
 import { nextCheckpointMs } from "../lock-policy";
 import { searchTabOffset, type TabOffsetMap, type TabOffsetPeak } from "../tab-offset";
 import { detectSpeech } from "../vad";
-import { CLIP_RATE, CLIPS, type ClipSpec, renderClip, syntheticFilm } from "./clips";
+import {
+  CLIP_RATE,
+  CLIPS,
+  type ClipSpec,
+  FILM_DURATION_MS,
+  renderClip,
+  syntheticFilm,
+} from "./clips";
+import { planFilm } from "./film";
 
 /** One simulated M8-T4 run: a file off by `truth` heard at video position `positionMs`. */
 export interface TabOffsetTrial {
@@ -28,20 +36,25 @@ export function fileCues(cues: readonly Cue[], truth: TabOffsetMap): Cue[] {
     .filter((c) => c.endMs > 0);
 }
 
-const LISTEN_LIMIT_MS = 90_000;
+/** The extension's listening limit (apps/extension listen-session.ts). */
+const LISTEN_LIMIT_MS = 150_000;
 const film = syntheticFilm();
+/** Another film (other seed): its file must never lock on our film's sound. */
+const otherFilm = planFilm(777, FILM_DURATION_MS);
+
+interface FirstLock {
+  map: TabOffsetMap;
+  heard: number;
+}
 
 /** Listens like the extension: checkpoints of the lock policy, stops at the first lock. */
-export function tabOffsetTrial(
-  spec: ClipSpec,
+function firstLock(
+  frames: Float32Array,
   positionMs: number,
-  truth: TabOffsetMap,
-): TabOffsetTrial {
-  const clip = renderClip(film, { ...spec, mediaStartMs: positionMs, durationMs: LISTEN_LIMIT_MS });
-  const frames = detectSpeech(clip, CLIP_RATE);
-  const cues = fileCues(film.cues, truth);
+  cues: readonly Cue[],
+  searchMs: number[],
+) {
   const run = new ActivityRun();
-  const searchMs: number[] = [];
   let previous: TabOffsetPeak | undefined;
   let next = nextCheckpointMs(0);
   for (let i = 0; i < frames.length; i++) {
@@ -50,41 +63,74 @@ export function tabOffsetTrial(
     if (heard < next) continue;
     const started = performance.now();
     const { decision, peak } = searchTabOffset(
-      { startMs: run.startMs, activity: run.activity() },
+      { startMs: run.startMs, activity: run.activity(), heardMs: heard },
       cues,
       previous,
     );
     searchMs.push(performance.now() - started);
     previous = peak;
-    if (decision.kind === "lock") {
-      const at = positionMs + heard;
-      const found = (at - decision.map.offsetMs) / decision.map.scale;
-      const real = (at - truth.offsetMs) / truth.scale;
-      const later = at + 600_000;
-      const laterFound = (later - decision.map.offsetMs) / decision.map.scale;
-      const laterReal = (later - truth.offsetMs) / truth.scale;
-      return {
-        laterErrorMs: Math.round((laterReal - laterFound) * decision.map.scale),
-        profile: spec.id,
-        positionMs,
-        truth,
-        errorMs: Math.round((real - found) * decision.map.scale),
-        wrongScale: Math.abs(decision.map.scale - truth.scale) > 1e-6,
-        lockedAtMs: heard,
-        searchMs,
-      };
-    }
+    if (decision.kind === "lock") return { map: decision.map, heard } satisfies FirstLock;
     next = decision.nextCheckMs;
   }
-  return {
-    profile: spec.id,
+  return undefined;
+}
+
+const heardAt = (spec: ClipSpec, positionMs: number) =>
+  detectSpeech(
+    renderClip(film, { ...spec, mediaStartMs: positionMs, durationMs: LISTEN_LIMIT_MS }),
+    CLIP_RATE,
+  );
+
+/** One simulated M8-T4 run: a file off by `truth` heard at video position `positionMs`. */
+export function tabOffsetTrial(
+  spec: ClipSpec,
+  positionMs: number,
+  truth: TabOffsetMap,
+): TabOffsetTrial {
+  const searchMs: number[] = [];
+  const lock = firstLock(
+    heardAt(spec, positionMs),
     positionMs,
-    truth,
-    errorMs: undefined,
-    laterErrorMs: undefined,
-    wrongScale: false,
-    lockedAtMs: undefined,
+    fileCues(film.cues, truth),
     searchMs,
+  );
+  const base = { profile: spec.id, positionMs, truth, searchMs };
+  if (!lock)
+    return {
+      ...base,
+      errorMs: undefined,
+      laterErrorMs: undefined,
+      wrongScale: false,
+      lockedAtMs: undefined,
+    };
+  const error = (at: number) =>
+    Math.round(
+      ((at - truth.offsetMs) / truth.scale - (at - lock.map.offsetMs) / lock.map.scale) *
+        lock.map.scale,
+    );
+  const at = positionMs + lock.heard;
+  return {
+    ...base,
+    errorMs: error(at),
+    laterErrorMs: error(at + 600_000),
+    wrongScale: Math.abs(lock.map.scale - truth.scale) > 1e-6,
+    lockedAtMs: lock.heard,
+  };
+}
+
+/**
+ * The wrong file for what is heard at `positionMs`: another film's whole file, and a short file of
+ * another part of this film (the video starting at 0). true = it locked (must never happen).
+ */
+export function wrongFileLocks(spec: ClipSpec, positionMs: number) {
+  const frames = heardAt(spec, positionMs);
+  const from = (positionMs + 1_800_000) % 6_000_000;
+  const part = film.cues
+    .filter((c) => c.startMs >= from && c.endMs <= from + LISTEN_LIMIT_MS)
+    .map((c) => ({ ...c, startMs: c.startMs - from, endMs: c.endMs - from }));
+  return {
+    otherFilm: firstLock(frames, positionMs, otherFilm.cues, []) !== undefined,
+    otherPart: firstLock(frames, 0, part, []) !== undefined,
   };
 }
 

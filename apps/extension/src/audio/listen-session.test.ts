@@ -27,7 +27,10 @@ function fileCues() {
   return cues;
 }
 
-function harness(trueOffsetMs: number, opts: { silent?: boolean; pauseAtMs?: number } = {}) {
+function harness(
+  trueOffsetMs: number,
+  opts: { silent?: boolean; pauseAtMs?: number; quietUntilVideoMs?: number } = {},
+) {
   const cues = fileCues();
   const own = new OwnTrack();
   own.set({ name: "f.srt", pageKey: "k", cues, map: { scale: 1, offsetMs: 0 } });
@@ -52,6 +55,7 @@ function harness(trueOffsetMs: number, opts: { silent?: boolean; pauseAtMs?: num
   });
   const speaking = (videoMs: number) =>
     !opts.silent &&
+    videoMs >= (opts.quietUntilVideoMs ?? 0) &&
     cues.some((c) => videoMs >= c.startMs + trueOffsetMs && videoMs < c.endMs + trueOffsetMs);
   const runFor = (ms: number) => {
     for (let elapsed = 0; elapsed < ms; elapsed += 500) {
@@ -70,6 +74,14 @@ function harness(trueOffsetMs: number, opts: { silent?: boolean; pauseAtMs?: num
 }
 
 describe("ListenSession", () => {
+  it("keeps checking after the first minute (only music before)", () => {
+    const h = harness(3_700, { quietUntilVideoMs: 675_000 });
+    h.runFor(140_000);
+    expect(h.stops).toEqual(["locked"]);
+    expect(Math.abs(h.own.map.offsetMs - 3_700)).toBeLessThanOrEqual(100);
+    expect(h.statuses.at(-1)?.heardMs).toBeGreaterThan(60_000);
+  });
+
   it("finds the file's offset on the video clock and stops by itself", () => {
     const h = harness(3_700);
     h.runFor(60_000);

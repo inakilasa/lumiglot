@@ -25,6 +25,15 @@ export interface TabOffsetOptions {
   scaleEdge: number;
   /** Frame step of the activity (the VAD `frameMs`). */
   frameMs: number;
+  /**
+   * Lock gate. The PWA's margin-only gate leans on a speech model to settle doubtful peaks; the
+   * extension has none, and with it a file of another film or another part locked every time in
+   * the simulation (ADR-0013). So a lock needs this margin over the best rival at every
+   * checkpoint, and this envelope score (tuned on the synthetic film: 60/60 true files locked
+   * within 0.21 s, 0/120 wrong files locked).
+   */
+  lockMargin: number;
+  minScore: number;
 }
 
 export const DEFAULT_TAB_OFFSET_OPTIONS: TabOffsetOptions = {
@@ -32,6 +41,8 @@ export const DEFAULT_TAB_OFFSET_OPTIONS: TabOffsetOptions = {
   scales: [1, 25 / 23.976, 23.976 / 25],
   scaleEdge: 0.05,
   frameMs: 20,
+  lockMargin: 0.25,
+  minScore: 0.8,
 };
 
 export interface TabOffsetMap {
@@ -108,18 +119,21 @@ export interface TabOffsetSearch {
 
 /**
  * One checkpoint. `run` is the activity heard so far on the video clock (raw VAD values,
- * `frameMs` apart, first frame at `run.startMs` of video time); `cues` are the file's own times.
+ * `frameMs` apart, first frame at `run.startMs` of video time; `heardMs`: all heard in this run,
+ * when the activity keeps only its newest part); `cues` are the file's own times.
  * Uses the trailing lock-policy window, so a silent opening slides out.
  */
 export function searchTabOffset(
-  run: { startMs: number; activity: Float32Array },
+  run: { startMs: number; activity: Float32Array; heardMs?: number },
   cues: readonly Cue[],
   previous: TabOffsetPeak | undefined,
   options: Partial<TabOffsetOptions> = {},
 ): TabOffsetSearch {
   const o = { ...DEFAULT_TAB_OFFSET_OPTIONS, ...options };
-  const heardMs = run.activity.length * o.frameMs;
-  const frames = Math.floor(alignWindowMs(heardMs) / o.frameMs);
+  // All heard in this run (the activity may keep only its newest part): checkpoints go on from it.
+  const keptMs = run.activity.length * o.frameMs;
+  const heardMs = Math.max(keptMs, run.heardMs ?? keptMs);
+  const frames = Math.floor(alignWindowMs(keptMs) / o.frameMs);
   const window = smoothActivity(run.activity.subarray(run.activity.length - frames));
   const windowStartMs = run.startMs + (run.activity.length - frames) * o.frameMs;
   const results: ScaleResult[] = [];
@@ -134,9 +148,10 @@ export function searchTabOffset(
     !!previous &&
     previous.scale === top.scale &&
     Math.abs(previous.offsetMs - top.offsetMs) <= PERSIST_MS;
-  const lock = decideLock(heardMs, top?.found, {}, undefined, persisted);
-  // No speech model in the extension: an ambiguous full window just keeps listening.
-  if (lock.kind !== "lock" || !top)
+  const gate = { minMargin: o.lockMargin, strongMargin: o.lockMargin };
+  const lock = decideLock(heardMs, top?.found, gate, undefined, persisted);
+  // No speech model in the extension: an ambiguous or weak window just keeps listening.
+  if (lock.kind !== "lock" || !top || lock.score < o.minScore)
     return { decision: { kind: "listen", nextCheckMs: nextCheckpointMs(heardMs) }, peak };
   return {
     decision: {
