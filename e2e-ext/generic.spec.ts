@@ -59,7 +59,9 @@ test("plain page: reads the English track, adds the Spanish one, restores the pa
     "Creo que deberíamos hablarlo mañana.",
   );
   await seek(page, 25);
-  await expect(page.locator("lumiglot-overlay .line.native").last()).toHaveText("pero nunca es puntual.");
+  await expect(page.locator("lumiglot-overlay .line.native").last()).toHaveText(
+    "pero nunca es puntual.",
+  );
 
   await popup.locator("#toggle").uncheck();
   await expect(page.locator("lumiglot-overlay")).toHaveCount(0);
