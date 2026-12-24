@@ -188,6 +188,8 @@ One shared piece for every player: a room where one device is the source (it own
 - [x] M7c-T5b · Remote refinements on the phone · S · sonnet · T5a
   A short list of the last lines on the phone so a word just heard is still reachable, "use it here" for a second tab that holds the link, a bigger default size on a screen, remote side of the held notice.
 - [ ] M7c-T6 · HUMAN · Try iPad + iPhone next to the TV
+- [ ] M7c-T7 · A lost first anchor is re-sent at once, not only at the next keep-alive · S · sonnet · T2
+  Found in M8-T4 while making the link simulation deterministic: if the source's first anchor is lost (seeded loss, seed 11 with per-frame draws), a follower has no film time until the 30 s keep-alive (`ANCHOR_KEEPALIVE_MS`) and refuses remote commands as "not-supported" meanwhile. Fix idea: a follower that joins without an anchor asks for one, or the source re-sends after a new member's hello. Test first in `packages/link` (simulated loss of exactly that frame).
 
 ## M7d · Less searching (maintainer request 2026-12-24)
 - [x] M7d-T1 · Fast subtitle search and automatic pick, with a way to change it · M · sonnet

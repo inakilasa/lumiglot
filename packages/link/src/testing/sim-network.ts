@@ -60,6 +60,8 @@ export class SimNetwork {
   readonly #queue: Array<{ at: number; order: number; run: () => void }> = [];
   readonly #nodes = new Map<string, Node>();
   #order = 0;
+  /** Frames sent during the current event, drawn for once the devices settled (see #flush). */
+  #pending: Array<{ from: SimConnection; text: string }> = [];
   /** Every frame the relay saw, for "the relay sees no plaintext" checks and replays. */
   readonly relayLog: string[] = [];
 
@@ -81,6 +83,7 @@ export class SimNetwork {
       this.now = next.at;
       next.run();
       await afterEach();
+      this.#flush();
     }
     this.now = time;
   }
@@ -151,6 +154,24 @@ export class SimNetwork {
     if (!from.open) return;
     this.relayLog.push(text);
     if (from.node.held) return;
+    this.#pending.push({ from, text });
+  }
+
+  /**
+   * Loss and delay are drawn after each event, senders in name order (each sender's frames in its
+   * own order): WebCrypto finishes different devices' frames in any order, and drawing in that
+   * order would hand a loss to another frame from one run to the next (a flaky test).
+   */
+  #flush(): void {
+    const nodes = [...this.#nodes.values()];
+    const rank = (c: SimConnection) => nodes.indexOf(c.node);
+    const batch = this.#pending.map((p, i) => ({ ...p, i }));
+    this.#pending = [];
+    batch.sort((a, b) => rank(a.from) - rank(b.from) || a.i - b.i);
+    for (const { from, text } of batch) this.#deliver(from, text);
+  }
+
+  #deliver(from: SimConnection, text: string): void {
     if (this.random() < from.node.path.loss) return;
     const atRelay = this.now + this.#delay(from.node.path, "up");
     for (const node of this.#nodes.values()) {
