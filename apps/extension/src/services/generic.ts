@@ -7,6 +7,7 @@ import type { AdapterSession, ServiceAdapter } from "./adapter";
 import { primaryLanguage } from "./generic-tracks";
 import { GenericWatcher } from "./generic-watcher";
 import { guessLanguage } from "./language-guess";
+import { cleanLines } from "./youtube-captions";
 
 const MAX_TITLE = 200;
 
@@ -68,7 +69,10 @@ export function createGenericSession(doc: Document): AdapterSession {
       watcher.learnerLang = lang;
       watcher.poll();
     },
-    title: () => doc.title.trim().slice(0, MAX_TITLE) || null,
+    title: () =>
+      cleanLines([doc.title.slice(0, MAX_TITLE * 4)])
+        .join(" ")
+        .slice(0, MAX_TITLE) || null,
     pause: () => watcher.video?.pause(),
     play: () => void watcher.video?.play().catch(() => undefined),
     seek(timeMs) {

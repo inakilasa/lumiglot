@@ -20,6 +20,7 @@ const POLL_MS = 150;
 /** Tracks load a moment after we ask: say "nothing readable" only after this long with a film. */
 const SETTLE_MS = 2_000;
 const MAX_VIDEOS = 20;
+const FULL_READ_MS = 1_000;
 const DRAWN_EVERY = 7; // polls between two looks for a canvas over the video (~1 s)
 
 export type Source = "tracks" | "player" | "drawn" | "none";
@@ -31,7 +32,8 @@ class TrackReader {
   private read_ = 0;
   private firstStart: number | undefined;
   private list: Cue[] = [];
-  read(track: TextTrack | null): readonly Cue[] {
+  private fullReadAt = Number.NEGATIVE_INFINITY;
+  read(track: TextTrack | null, now: number): readonly Cue[] {
     const cues = track?.cues;
     const key = cueListKey(cues);
     if (track === this.track && key === this.key) return this.list;
@@ -39,6 +41,9 @@ class TrackReader {
     // A player that appends cues as it goes (hls.js, Shaka): read only the new ones.
     const grew =
       track === this.track && count > this.read_ && cues?.[0]?.startTime === this.firstStart;
+    // A page rewriting its whole cue list on every poll costs one full read a second at most.
+    if (track === this.track && !grew && now - this.fullReadAt < FULL_READ_MS) return this.list;
+    if (!grew) this.fullReadAt = now;
     this.list = grew
       ? [...this.list, ...cuesFrom(cues, this.read_)].sort((a, b) => a.startMs - b.startMs)
       : cuesFrom(cues);
@@ -194,8 +199,8 @@ export class GenericWatcher {
     for (const track of wanted) this.modes.load(track);
     this.originalTrack = choice.original;
     this.trackCues = {
-      original: this.original.read(choice.original),
-      native: this.native.read(choice.native),
+      original: this.original.read(choice.original, this.win.performance.now()),
+      native: this.native.read(choice.native, this.win.performance.now()),
     };
   }
 

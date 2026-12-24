@@ -36,6 +36,11 @@ until the user turns a site on, exactly like https.
   (plain text, size-capped, `textContent` only), and the background answers dictionary/save messages
   only for sites the user turned on, as before. A hostile http page gains nothing it could not do as a
   hostile https page.
+- A word saved from an http site can carry a sentence and title written by a network attacker; it is
+  stored and shown as plain text only (cleaned, capped), like any page text.
+- The overlay script is registered for the host on every port (match patterns have no port), but it
+  stops at once unless the page's exact origin, port included, is a site the user turned on, and the
+  background answers only such origins.
 - Hiding the player's own text uses a constructable stylesheet (`.videoSubtitles` opacity, `video::cue`
   transparent), added only while our box reads a source and removed on turning off.
 - DRM: untouched. Only text tracks the page itself exposes are read; nothing about the stream.
