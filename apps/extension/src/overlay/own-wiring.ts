@@ -110,7 +110,8 @@ export class OwnWiring {
       case "listen-begin":
         return this.beginListening();
       case "listen-frames":
-        this.listening?.frames(message.endWallMs, message.values);
+        if (this.listening?.current.phase !== "listening") return { ok: false };
+        this.listening.frames(message.endWallMs, message.values);
         return { ok: true };
       case "listen-ended":
         this.endListening(message.reason, false);

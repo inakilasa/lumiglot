@@ -66,15 +66,28 @@ async function streamIdFor(tabId: number): Promise<string | null> {
 export async function startListening(tabId: number): Promise<ListenStartReply> {
   if (!canCapture()) return { ok: false, problem: "unsupported" };
   if (active) await stopListening({ type: "listen-ended", reason: "stopped" });
-  // The page checks its own state (a file, a video, not protected) and starts its side first.
-  const ready = z
-    .object({ ok: z.boolean(), problem: z.enum(["noFile", "protected", "noVideo"]).optional() })
-    .safeParse(await toPage(tabId, { type: "listen-begin" }).catch(() => null));
-  if (!ready.success) return { ok: false, problem: "failed" };
-  if (!ready.data.ok) return { ok: false, problem: ready.data.problem ?? "failed" };
+  // Registered before the first await: any stop (button, tab closed, navigation) cancels this start.
   const session = crypto.randomUUID();
+  const timer = setTimeout(
+    () => void stopListening({ type: "listen-ended", reason: "notFound" }),
+    HARD_LIMIT_MS,
+  );
+  active = { tabId, session, timer };
+  const stillMine = () => active?.session === session;
   try {
+    // The page checks its own state (a file, a video, not protected) and starts its side first.
+    const ready = z
+      .object({ ok: z.boolean(), problem: z.enum(["noFile", "protected", "noVideo"]).optional() })
+      .safeParse(await toPage(tabId, { type: "listen-begin" }).catch(() => null));
+    if (!ready.success || !ready.data.ok) {
+      if (stillMine()) {
+        active = null;
+        clearTimeout(timer);
+      }
+      return { ok: false, problem: (ready.success && ready.data.problem) || "failed" };
+    }
     const streamId = await streamIdFor(tabId);
+    if (!stillMine()) throw new Error("stopped while starting");
     if (!(await offscreenOpen()))
       await browser.offscreen.createDocument({
         url: OFFSCREEN_URL,
@@ -82,11 +95,7 @@ export async function startListening(tabId: number): Promise<ListenStartReply> {
         justification:
           "Hear this tab's dialogue on the device to time the user's own subtitle file.",
       });
-    const timer = setTimeout(
-      () => void stopListening({ type: "listen-ended", reason: "notFound" }),
-      HARD_LIMIT_MS,
-    );
-    active = { tabId, session, timer };
+    if (!stillMine()) throw new Error("stopped while starting");
     const started = z.object({ ok: z.boolean() }).safeParse(
       await browser.runtime.sendMessage({
         target: "offscreen",
@@ -95,10 +104,12 @@ export async function startListening(tabId: number): Promise<ListenStartReply> {
         streamId,
       }),
     );
-    if (!started.success || !started.data.ok) throw new Error("capture did not start");
+    if (!stillMine() || !started.success || !started.data.ok) throw new Error("not started");
     return { ok: true };
   } catch {
-    await stopListening({ type: "listen-ended", reason: "lost" });
+    // Whatever happened, nothing may stay open: close the document even if another stop ran.
+    if (stillMine()) await stopListening({ type: "listen-ended", reason: "lost" });
+    else if (!active) await closeOffscreen();
     return { ok: false, problem: "denied" };
   }
 }
@@ -119,7 +130,13 @@ function forward(report: CaptureReport): void {
     return;
   }
   const { endWallMs, values } = report;
-  toPage(now.tabId, { type: "listen-frames", endWallMs, values }).catch(
+  // A page with no live session (reloaded, stopped) answers ok: false: stop listening then too.
+  toPage(now.tabId, { type: "listen-frames", endWallMs, values }).then(
+    (reply) => {
+      const live = z.object({ ok: z.literal(true) }).safeParse(reply).success;
+      if (!live && active?.session === report.session)
+        void stopListening({ type: "listen-ended", reason: "lost" });
+    },
     () => void stopListening({ type: "listen-ended", reason: "lost" }),
   );
 }
