@@ -95,6 +95,8 @@ export function useSubtitleSearch(options: Options) {
   const nativeFound = useRef<Promise<NativeOutcome>>(Promise.resolve(NO_NATIVE));
   const started = useRef<string | null>(null);
   const selRunNow = useRef<Run | null>(null);
+  // Set at once (state lands a render later): a native line only joins the track still in use.
+  const currentTrackId = useRef<string | null>(null);
   const patch = (next: Partial<SearchState>) => setState((s) => ({ ...s, ...next }));
 
   const fail = (error: unknown, ranked?: RankedCandidate[] | null) =>
@@ -111,7 +113,7 @@ export function useSubtitleSearch(options: Options) {
     if (track.native) return;
     void nativeFound.current.then(async (found) => {
       if (found.kind === "none") return patch({ native: "missing" });
-      if (!selRun.isCurrent() || latest.current.state.track?.id !== track.id) return;
+      if (!selRun.isCurrent() || currentTrackId.current !== track.id) return;
       try {
         const updated = await attachFetchedNative(track, found.fetched);
         if (!selRun.isCurrent()) return;
@@ -132,6 +134,7 @@ export function useSubtitleSearch(options: Options) {
     const { selection } = latest.current.options;
     if (selection) rememberChoice(titleKey(selection), { lang: track.lang, candidate });
     rememberLang(track.lang);
+    currentTrackId.current = track.id;
     setState((s) => ({
       ...s,
       phase: "done",
@@ -169,7 +172,9 @@ export function useSubtitleSearch(options: Options) {
     const { options: o } = latest.current;
     const run = stepRun.current.start();
     const isCurrent = () => selRun.isCurrent() && run.isCurrent();
-    const deps = realDeps({ signal: run.signal, isCurrent });
+    const deps = realDeps({ signal: run.signal, isCurrent }, (c) =>
+      patch({ phase: "downloading", working: c.release }),
+    );
     const budget = budgetFor(key);
     const studyKnown = deferred<boolean>();
     const remembered = rememberedChoice(key);

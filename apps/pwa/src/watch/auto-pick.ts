@@ -17,6 +17,8 @@ export interface AutoDeps {
   store(selection: Selection, fetched: FetchedTrack): Promise<StoredTrack>;
   /** False once the learner chose another film, went back or cancelled: nothing may be saved or shown. */
   isCurrent(): boolean;
+  /** A download is starting: lets the screen say what it is doing. */
+  onDownload?(candidate: SubtitleCandidate): void;
 }
 
 /** Downloads one title may use on its own: the pick, one retry for a wrong length, one native track. */
@@ -68,6 +70,7 @@ async function attempt(
     }
     if (budget[kind] <= 0) return { status: "no-budget" };
     budget[kind] -= 1;
+    deps.onDownload?.(candidate);
     const fetched = await deps.fetchTrack(candidate);
     if (!deps.isCurrent()) return { status: "stale" };
     if (!lengthFitsRuntime(lastEnd(fetched.cues), runtime)) return { status: "misfit" };
