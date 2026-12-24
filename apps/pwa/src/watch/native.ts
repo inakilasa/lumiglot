@@ -26,9 +26,11 @@ async function attach(
   cues: StoredTrack["cues"],
 ): Promise<StoredTrack> {
   const native = pairNativeTrack(track.cues, cues, { lang, source }, Date.now());
-  const next = { ...track, native: nativeTrackSchema.parse(native) };
-  await studyDb().tracks.put(next);
-  return next;
+  const parsed = nativeTrackSchema.parse(native);
+  // Only the native line is written: the row may have changed since `track` was read.
+  const updated = await studyDb().tracks.update(track.id, { native: parsed });
+  if (updated === 0) await studyDb().tracks.put({ ...track, native: parsed });
+  return { ...track, native: parsed };
 }
 
 /** Attach cues already fetched (the automatic native pick) to the saved study track. */

@@ -67,7 +67,7 @@ interface Options {
   selection: Selection | null;
   startLang: string;
   nativeLang: string;
-  wantsNative: boolean;
+  wantsNative: (studyLang: string) => boolean;
   /** Coming back from the player to change the subtitles: show the list, pick nothing. */
   resume?: { context: WatchContext; track: StoredTrack };
   /** A native line landed after the player opened (or any later change to the saved track). */
@@ -112,11 +112,12 @@ export function useSubtitleSearch(options: Options) {
   const attachNative = (track: StoredTrack, selRun: Run) => {
     if (track.native) return;
     void nativeFound.current.then(async (found) => {
-      if (found.kind === "none") return patch({ native: "missing" });
       if (!selRun.isCurrent() || currentTrackId.current !== track.id) return;
+      if (found.kind === "none") return patch({ native: "missing" });
       try {
         const updated = await attachFetchedNative(track, found.fetched);
-        if (!selRun.isCurrent()) return;
+        // The learner may have picked another track while this was being saved.
+        if (!selRun.isCurrent() || currentTrackId.current !== track.id) return;
         patch({ track: updated, native: "added" });
         latest.current.options.onTrackUpdate(updated);
       } catch {
@@ -157,6 +158,7 @@ export function useSubtitleSearch(options: Options) {
       started.current = null;
       selectionRun.current.cancel();
       stepRun.current.cancel();
+      nativeFound.current = Promise.resolve(NO_NATIVE);
       setState(IDLE);
       return;
     }
@@ -170,6 +172,7 @@ export function useSubtitleSearch(options: Options) {
 
   async function runAuto(selection: Selection, key: string, selRun: Run) {
     const { options: o } = latest.current;
+    nativeFound.current = Promise.resolve(NO_NATIVE); // never reuse another film's native cues
     const run = stepRun.current.start();
     const isCurrent = () => selRun.isCurrent() && run.isCurrent();
     const deps = realDeps({ signal: run.signal, isCurrent }, (c) =>
@@ -185,8 +188,8 @@ export function useSubtitleSearch(options: Options) {
       : undefined;
     if (!isCurrent()) return;
     if (stored) return finish(stored, remembered?.candidate ?? null, null, selRun);
-    patch({ ...IDLE, phase: "searching", native: o.wantsNative ? "searching" : "off" });
-    nativeFound.current = o.wantsNative
+    patch({ ...IDLE, phase: "searching", native: o.wantsNative(wanted) ? "searching" : "off" });
+    nativeFound.current = o.wantsNative(wanted)
       ? autoPickNative(selection, o.nativeLang, deps, budget, studyKnown.promise)
       : Promise.resolve(NO_NATIVE);
     const guarded = {

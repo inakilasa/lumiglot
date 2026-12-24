@@ -45,7 +45,7 @@ export function WatchScreen({
     selection,
     startLang,
     nativeLang: profile.nativeLang,
-    wantsNative: needsNativeTrack(profile, startLang),
+    wantsNative: (lang) => needsNativeTrack(profile, lang),
     ...(resume ? { resume } : {}),
     onTrackUpdate,
   });

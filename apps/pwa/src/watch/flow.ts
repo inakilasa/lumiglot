@@ -87,7 +87,8 @@ export async function findTracks(
     openSubtitles.search(trackQuery(selection, lang), await contextFor(openSubtitles, signal)),
   );
   const ranked = rankCandidates(candidates).slice(0, MAX_CANDIDATES);
-  searchCache.set(key, ranked);
+  // An empty answer is not kept: the learner may fix a key or log in and try again.
+  if (ranked.length > 0) searchCache.set(key, ranked);
   return ranked;
 }
 
