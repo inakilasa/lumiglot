@@ -1,0 +1,87 @@
+import type { HistoryEntry } from "@lumiglot/core";
+import { useRef, useState } from "react";
+import type { Translate } from "../i18n/i18n";
+import type { Selection } from "../watch/flow";
+import { ClearConfirm } from "./ClearConfirm";
+import { HistoryFooter } from "./HistoryFooter";
+import { HistoryItem } from "./HistoryItem";
+import { HistoryStatus } from "./HistoryStatus";
+import { useFocusAfterRemoval } from "./useFocusAfterRemoval";
+import { useHistory } from "./useHistory";
+
+interface Props {
+  t: Translate;
+  locale: string;
+  /** Entries visible before "show all"; a short list on the home screen. */
+  visible: number;
+  /** Show the empty-state text and the "clear" button (the watch screen); home hides when empty. */
+  full: boolean;
+  onOpen: (entry: HistoryEntry, positionMs?: number) => void;
+  onNext: (selection: Selection, lang: string) => void;
+  onSeeAll?: () => void;
+}
+
+/** "Recently watched": most recent first, a few visible, removable with undo, clearable with a confirmation. */
+export function HistoryList({ t, locale, visible, full, onOpen, onNext, onSeeAll }: Props) {
+  const { entries, removed, remove, undo, clear } = useHistory();
+  const [all, setAll] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const root = useRef<HTMLElement>(null);
+  const [now] = useState(() => Date.now());
+
+  const focusAt = useFocusAfterRemoval(root, entries);
+  if (!entries) return null;
+  if (!full && entries.length === 0 && !removed) return null;
+  const shown = all ? entries : entries.slice(0, visible);
+  const removeAt = (entry: HistoryEntry) => {
+    focusAt.current = entries.indexOf(entry);
+    void remove(entry);
+  };
+
+  return (
+    <section className="history" ref={root} aria-labelledby="history-title">
+      <h3 id="history-title" tabIndex={-1}>
+        {t("history.title")}
+      </h3>
+      {entries.length === 0 && <p className="hint">{t("history.empty")}</p>}
+      {entries.length > 0 && (
+        <ul className="history-list" aria-label={t("history.listLabel")}>
+          {shown.map((entry) => (
+            <HistoryItem
+              key={entry.id}
+              entry={entry}
+              t={t}
+              locale={locale}
+              now={now}
+              onOpen={onOpen}
+              onNext={onNext}
+              onRemove={removeAt}
+            />
+          ))}
+        </ul>
+      )}
+      <HistoryStatus removed={removed} t={t} onUndo={() => void undo()} />
+      <HistoryFooter
+        t={t}
+        total={entries.length}
+        visible={visible}
+        all={all}
+        canClear={full && entries.length > 0 && !asking}
+        onToggleAll={() => setAll(!all)}
+        onClear={() => setAsking(true)}
+        {...(onSeeAll ? { onSeeAll } : {})}
+      />
+      {asking && (
+        <ClearConfirm
+          t={t}
+          onYes={() => {
+            setAsking(false);
+            focusAt.current = 0;
+            void clear();
+          }}
+          onNo={() => setAsking(false)}
+        />
+      )}
+    </section>
+  );
+}

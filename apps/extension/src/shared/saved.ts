@@ -79,6 +79,7 @@ export function buildBackup(items: readonly SavedItem[], now = Date.now()): Back
       cards: [],
       tracks: [],
       analyses: [],
+      history: [],
     },
   };
 }

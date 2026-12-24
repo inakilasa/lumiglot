@@ -72,6 +72,7 @@ interface SyncEngine {
 - `saved` (lemma or phrase, sentence, titleRef, timestampMs, note)
 - `cards` (FSRS state per saved item)
 - `tracks` (cached subtitle tracks) · `analyses` (cached LLM stop markers per track hash)
+- `history` (schema version 2, M7d-T2): one entry per film or series (catalog id, latest episode, study track id, chosen candidate, last opened, last position), at most 200, oldest dropped; in backups as an optional array (older backups still import). Removing entries never deletes saved tracks.
 - Export/import everything as one JSON file (backup + portability).
 - Implemented in `packages/core/src/storage` (M1-T4, tested with fake-indexeddb): zod schema per table, `SCHEMA_VERSIONS` for migrations, IndexedDB injected (`openDb({ indexedDB, IDBKeyRange })`) so core stays DOM-free.
 

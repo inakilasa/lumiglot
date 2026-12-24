@@ -3,19 +3,14 @@
 ## Current
 - Milestone: M8 in progress (M8-T1a, T1b, T2, T2b merged).
 - M8-T3 (Netflix) DROPPED by the maintainer (ADR-0012); the extension refuses netflix.com. Next task: M8-T4 (tab-audio sync), then M8-T2c (iframes). Pending HUMAN: M3-T8, M5-T7, M7c-T6, trying the extension on real YouTube and Jellyfin.
-- Branch: m7d/t1-auto-subtitles (M7d-T1 done, PR open; M7d-T2 history next, depends on it)
+- Branch: m7d/t2-history (M7d-T2 done, PR open)
 
 ## Last session (max 5 bullets)
-- M7d-T1: auto subtitle pick. Rule `decideAutoPick` (core): best candidate in the wanted language, >=500 downloads, not SDH, rating unrated or >=6. `watch/auto-pick.ts` orchestrates (one retry on wrong length, per-title download budget in `session-memory.ts`, stale runs dropped via `runner.ts`); `useSubtitleSearch.ts` is the hook; native track searched in parallel, attached later, never blocks.
-- Search cache (24 entries, zod-validated, memory only). Last study language in localStorage (zod). "Change subtitles" in ReadyStep and in the player (App keeps a WatchContext).
-- Measure (mocked 300 ms/request): `watch/measure.test.ts`. e2e `auto-subtitles.spec.ts`.
-- T2 will need stored with the track: catalog id (provider+id, kind), season/episode, poster, runtime. Today StoredTrack has only title text and source; WatchContext (selection) lives in App memory only.
-(older notes below)
-- Generic `<video>` adapter, tried last: `services/generic.ts` + `generic-watcher.ts` (one 150 ms poll), `generic-tracks.ts` (track choice, plain cue text), `generic-video.ts` (film choice), `track-modes.ts` (disabled->hidden only, exact restore), `player-dom.ts` (Jellyfin's `.videoSubtitles` text, canvas = unreadable, iframe notice), `page-style.ts` (shared with YouTube).
-- `http://*/*` added as OPTIONAL host only (ADR-0011): home Jellyfin over http with IP/port; still asked per site from the popup.
-- New notices es/en: inFrame, unreadable (PGS/ASS), noSubtitles. Controller re-observes a swapped video and passes the learner's language to the adapter.
-- Local fixtures generic.html, swap.html, jellyfin.html, frame.html; e2e generic.spec.ts; shots generic-shots.spec.ts.
-- Point 9: confirmed the local relay refused the 31st connection attempt a minute (all e2e share one client); only the e2e dev server (`vite serve` + LUMIGLOT_E2E_RELAY=1) now allows 1000; deploy builds keep 30. Full PWA e2e green, no "Cannot reach".
+- M7d-T2: history of watched titles. Core: `storage/history-schema.ts` + `history.ts` (Dexie v2 table `history`, 200 max, record/list/savePosition/remove/restore/clear, backup field optional). PWA: `src/history/` (list on Watch top and a short one on Home, one-tap resume from IndexedDB only, position offered only if real, next episode via TMDB through the normal auto pick, remove+undo, clear with confirmation; subtitles are kept on delete).
+- First commit split `useSubtitleSearch` into `search-state/steps/auto.ts` (no behaviour change).
+- Position written on pause, on a jump, every 30 s while playing, on page hide, and when another film opens; never per tick. "Change subtitles" keeps it.
+- e2e `history.spec.ts` (resume with no request to any other origin, reload, position, series next/missing, delete, 340/390 px long title) and `m7d-t2-shots.spec.ts`.
+- Not done: posters (no allowed image source), history from an own file with no catalog title is stored/tested in core but no screen path creates it today.
 
 ## Blockers (needs human)
 - None.

@@ -1,5 +1,5 @@
 import type { CatalogItem, Profile, StoredTrack } from "@lumiglot/core";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { Translate } from "../i18n/i18n";
 import { EpisodePicker } from "./EpisodePicker";
 import { loadDetails, type Selection, selectionTitle } from "./flow";
@@ -21,6 +21,10 @@ interface Props {
   onTrackUpdate: (track: StoredTrack) => void;
   /** Coming back from the player to change the subtitles. */
   resume?: { context: WatchContext; track: StoredTrack };
+  /** A title already known (history): skips the search and goes straight to the subtitles. */
+  start?: { selection: Selection; lang: string };
+  /** Open a remembered title (history list at the top). */
+  historyList?: ReactNode;
   onBackToPlayer?: () => void;
 }
 
@@ -32,15 +36,21 @@ export function WatchScreen({
   onOpenPlayer,
   onTrackUpdate,
   resume,
+  start,
+  historyList,
   onBackToPlayer,
 }: Props) {
   const [details, setDetails] = useState<Selection["details"] | null>(
-    resume?.context.selection.details ?? null,
+    resume?.context.selection.details ?? start?.selection.details ?? null,
   );
-  const [selection, setSelection] = useState<Selection | null>(resume?.context.selection ?? null);
+  const [selection, setSelection] = useState<Selection | null>(
+    resume?.context.selection ?? start?.selection ?? null,
+  );
   const { busy, error, detail, run } = useTask();
   const heading = useRef<HTMLHeadingElement>(null);
-  const startLang = useRef(defaultStudyLang(profile.targetLang, readLastLang())).current;
+  const startLang = useRef(
+    start?.lang ?? defaultStudyLang(profile.targetLang, readLastLang()),
+  ).current;
   const search = useSubtitleSearch({
     selection,
     startLang,
@@ -91,6 +101,7 @@ export function WatchScreen({
           )}
         </p>
       )}
+      {step === "search" && historyList}
       {!details && <TitleSearch t={t} disabled={busy} onPick={pickTitle} />}
       <TaskStatus busy={busy} error={error} detail={detail} t={t} />
       {details && !selection && (
