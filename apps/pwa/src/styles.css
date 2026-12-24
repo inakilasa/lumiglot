@@ -749,3 +749,66 @@ button.primary {
 .subtitle-source {
   overflow-wrap: anywhere;
 }
+
+/* Recently watched (M7d-T2). Every grid cell may shrink (minmax(0, 1fr)) and long titles wrap anywhere. */
+.history {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.history-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+  padding: 0.5rem;
+  border: 1px solid var(--muted);
+  border-radius: 0.75rem;
+  min-width: 0;
+}
+
+.history-open {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.125rem;
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.history-title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.history-meta {
+  color: var(--muted);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.history-choice,
+.history-actions,
+.history-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.history button {
+  min-height: 44px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}

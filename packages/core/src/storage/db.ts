@@ -1,5 +1,5 @@
 import Dexie, { type DexieOptions, type EntityTable, type Transaction } from "dexie";
-import type { HistoryEntry } from "./history";
+import type { HistoryEntry } from "./history-schema";
 import type { Analysis, Card, Lexeme, Profile, SavedItem, StoredTrack } from "./schema";
 
 export const DEFAULT_DB_NAME = "lumiglot";

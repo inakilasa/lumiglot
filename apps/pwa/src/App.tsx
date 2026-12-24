@@ -1,6 +1,10 @@
-import type { StoredTrack } from "@lumiglot/core";
+import type { HistoryEntry, StoredTrack } from "@lumiglot/core";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useProfile } from "./data/profile";
+import { selectionOf } from "./history/entry";
+import { HistoryList } from "./history/HistoryList";
+import { loadResumable } from "./history/resume";
+import { useWatchHistory } from "./history/useWatchHistory";
 import { useI18n } from "./i18n/useI18n";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { FilmBanner } from "./link/FilmBanner";
@@ -13,6 +17,7 @@ import { useClock } from "./player/useClock";
 import { ReviewScreen } from "./review/ReviewScreen";
 import { SavedScreen } from "./saved/SavedScreen";
 import { SettingsScreen } from "./settings/SettingsScreen";
+import type { Selection } from "./watch/flow";
 import type { WatchContext } from "./watch/useSubtitleSearch";
 import { WatchScreen } from "./watch/WatchScreen";
 
@@ -41,6 +46,18 @@ export function App() {
   const [context, setContext] = useState<WatchContext | null>(null);
   const [changing, setChanging] = useState(false);
   const clock = useClock(track?.id ?? null);
+  const recordOpened = useWatchHistory(clock);
+  // A title from the history whose subtitles must be searched again, and where to start a resumed film.
+  const [start, setStart] = useState<{ selection: Selection; lang: string; key: number } | null>(
+    null,
+  );
+  const [startAt, setStartAt] = useState<{ trackId: string; ms: number } | null>(null);
+  useEffect(() => {
+    if (startAt && track?.id === startAt.trackId) {
+      clock.seek(startAt.ms);
+      setStartAt(null);
+    }
+  }, [startAt, track, clock.seek]);
   // The subtitles are held while the phone looks for the film again; linked screens hold too.
   const [held, setHeld] = useState(false);
   // A subtitle screen never claims the film, even if a film was opened on it earlier.
@@ -55,7 +72,9 @@ export function App() {
   const screens: Exclude<Screen, "devices" | "screen">[] = track
     ? ["home", "watch", "player", "saved", "review", "placement", "settings"]
     : ["home", "watch", "saved", "review", "placement", "settings"];
-  const openPlayer = (chosen: StoredTrack, how: WatchContext) => {
+  const openPlayer = (chosen: StoredTrack, how: WatchContext, positionMs?: number) => {
+    recordOpened(chosen, how, positionMs);
+    setStartAt(positionMs === undefined ? null : { trackId: chosen.id, ms: positionMs });
     setTrack(chosen);
     setContext(how);
     setChanging(false);
@@ -64,6 +83,28 @@ export function App() {
   // A native line can land after the player opened; same film, same clock, richer track.
   const updateTrack = (next: StoredTrack) =>
     setTrack((current) => (current && current.id === next.id ? next : current));
+  const startSearch = (selection: Selection, lang: string) => {
+    setStart({ selection, lang, key: Date.now() });
+    setChanging(false);
+    setScreen("watch");
+  };
+  // One tap on a remembered title: no network. If its track is gone, search again for the known title.
+  const resumeEntry = async (entry: HistoryEntry, positionMs?: number) => {
+    const found = await loadResumable(entry);
+    if (found) openPlayer(found.track, found.context, positionMs);
+    else startSearch(selectionOf(entry), entry.lang);
+  };
+  const history = (visible: number, full: boolean, onSeeAll?: () => void) => (
+    <HistoryList
+      t={t}
+      locale={locale}
+      visible={visible}
+      full={full}
+      onOpen={(entry, at) => void resumeEntry(entry, at)}
+      onNext={startSearch}
+      {...(onSeeAll ? { onSeeAll } : {})}
+    />
+  );
   const changeSubtitles = () => {
     setChanging(true);
     setScreen("watch");
@@ -82,6 +123,7 @@ export function App() {
             }
             onClick={() => {
               setChanging(false);
+              setStart(null);
               setScreen(option);
             }}
           >
@@ -97,10 +139,13 @@ export function App() {
         <>
           <p className="tagline">{t("app.tagline")}</p>
           <p className="status">{t("app.status")}</p>
+          {history(3, false, () => setScreen("watch"))}
         </>
       ) : screen === "watch" ? (
         <WatchScreen
-          key={changing ? "change" : "new"}
+          key={changing ? "change" : `new-${start?.key ?? 0}`}
+          historyList={history(5, true)}
+          {...(start && !changing ? { start } : {})}
           locale={locale}
           profile={profile}
           t={t}

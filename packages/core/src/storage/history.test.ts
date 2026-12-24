@@ -5,15 +5,13 @@ import { exportBackup, importBackup, parseBackup } from "./backup";
 import { type LumiglotDb, openDb, SCHEMA_VERSIONS } from "./db";
 import {
   clearHistory,
-  HISTORY_LIMIT,
-  type HistoryInput,
-  historyEntrySchema,
   historyId,
   listHistory,
   recordWatch,
   removeHistoryEntry,
   savePosition,
 } from "./history";
+import { HISTORY_LIMIT, type HistoryInput, historyEntrySchema } from "./history-schema";
 
 const backend = () => ({ indexedDB: new IDBFactory(), IDBKeyRange });
 const opened: Dexie[] = [];

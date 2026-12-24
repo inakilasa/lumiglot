@@ -21,16 +21,18 @@ export {
 } from "./db";
 export {
   clearHistory,
-  HISTORY_LIMIT,
-  type HistoryEntry,
-  type HistoryInput,
-  historyEntrySchema,
   historyId,
   listHistory,
   recordWatch,
   removeHistoryEntry,
   savePosition,
 } from "./history";
+export {
+  HISTORY_LIMIT,
+  type HistoryEntry,
+  type HistoryInput,
+  historyEntrySchema,
+} from "./history-schema";
 export { JSON_LIMITS } from "./json-value";
 export { DEFAULT_KEYS_DB_NAME, type KeyStore, KeyStoreError, openKeyStore } from "./keys";
 export {

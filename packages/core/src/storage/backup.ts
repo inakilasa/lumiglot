@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { type LumiglotDb, TABLE_NAMES, type TableName } from "./db";
-import { HISTORY_LIMIT, historyEntrySchema } from "./history";
+import { HISTORY_LIMIT, historyEntrySchema } from "./history-schema";
 import {
   analysisSchema,
   cardSchema,
