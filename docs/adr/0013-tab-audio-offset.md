@@ -39,7 +39,7 @@ unknown.
    - The page script lays the values on the video's clock (`ActivityRun`, only during steady 1×
      playback; pauses, seeks and other speeds start a new stretch or wait) and runs
      `searchTabOffset`: the activity is aligned with the file's cues at the ratio in use, 1 and
-     PAL, with the lock gate of ADR-0003 (`decideLock`). A weak match never moves the subtitles:
+     PAL, with a stricter lock gate than ADR-0003's (below). A weak match never moves the subtitles:
      the previous offset stays and the user is told "Offset not found". The ratio for the rest of
      the film comes from two locks at least 5 minutes apart (`fitTwoLocks`).
    - Minimum version: `minimum_chrome_version: "116"` in the Chrome manifest (stream id in the
@@ -69,36 +69,48 @@ unknown.
   everywhere (`isRefusedSite`/`siteOrigin`, ADR-0012). No code for any other commercial platform.
 - No speech model is bundled or downloaded: only the energy-based detector already in
   `@lumiglot/sync`. Hence it works best on dialogue; long music or silence needs more listening.
-- A search may place the window before the file's first moment (listening from the start with an
-  early file); found by the e2e and covered by a unit test.
+
+## Lock gate for the extension
+ADR-0003's gate locks on envelope margin alone (0.05 for a peak seen at two checkpoints) because the
+PWA can ask a speech model to settle doubtful peaks. The extension has no speech model. With that
+gate, in the simulation below, a file of ANOTHER film and a short file of ANOTHER part of the same
+film locked a wrong offset in 60 of 60 runs each (and the e2e showed it: −48.7 s for a wrong file).
+`searchTabOffset` therefore has its own gate: margin ≥ 0.25 over the best rival at every checkpoint
+and envelope score ≥ 0.8. Chosen from a sweep on the synthetic film (0.6/0.2 still let 16 of 120
+wrong files lock; 0.85 lost 13 of 60 true files). Caveat: chosen and checked on the same synthetic
+material; real films may need a different value, and the always-on tests guard both sides.
+
+Two more bugs found by the e2e and fixed with tests: the search refused a window starting before the
+file's first moment (listening from the start with an early file locked at −39.9 s instead of
++3.8 s), and after 60 s of listening the checkpoints stopped (the activity keeps only the newest
+60 s and its length was used as "time heard").
 
 ## Accuracy (simulated, not real tabs)
 Measured on our own synthetic film (`packages/sync/src/testing`), 5 positions × 4 file timings
-(offsets and PAL both ways) × 3 sound profiles, listening like the extension:
+(offsets and PAL both ways) × 3 sound profiles, listening like the extension (up to 150 s):
 `LUMIGLOT_BENCH=1 pnpm vitest run packages/sync/src/tab-offset.test.ts -t bench`.
 
 | profile | true ratio | true offset (ms) | runs | locked | wrong (> 500 ms) | wrong ratio | median error (ms) | p90 error (ms) | worst error 10 min later (ms) | median lock after (s) | median search (ms) | max search (ms) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 01-quiet-room | 1.0000 | 2400 | 5 | 5 | 0 | 0 | 40 | 120 | 120 | 30 | 18 | 26 |
-| 01-quiet-room | 1.0000 | -41700 | 5 | 5 | 0 | 0 | 40 | 120 | 120 | 30 | 16 | 26 |
-| 01-quiet-room | 1.0427 | 1000 | 5 | 5 | 0 | 0 | 20 | 120 | 120 | 30 | 18 | 25 |
-| 01-quiet-room | 0.9590 | -3000 | 5 | 5 | 0 | 0 | 40 | 120 | 120 | 30 | 16 | 26 |
-| 02-noisy-room | 1.0000 | 2400 | 5 | 5 | 0 | 0 | 140 | 200 | 200 | 30 | 18 | 22 |
-| 02-noisy-room | 1.0000 | -41700 | 5 | 5 | 0 | 0 | 140 | 200 | 200 | 30 | 18 | 21 |
-| 02-noisy-room | 1.0427 | 1000 | 5 | 5 | 0 | 1 | 140 | 426 | 25002 | 30 | 17 | 26 |
-| 02-noisy-room | 0.9590 | -3000 | 5 | 5 | 1 | 2 | 180 | 909 | 26535 | 30 | 17 | 26 |
-| 03-music-bed | 1.0000 | 2400 | 5 | 5 | 0 | 0 | 80 | 100 | 100 | 30 | 18 | 26 |
-| 03-music-bed | 1.0000 | -41700 | 5 | 5 | 0 | 0 | 80 | 100 | 100 | 30 | 18 | 26 |
-| 03-music-bed | 1.0427 | 1000 | 5 | 5 | 0 | 0 | 80 | 100 | 100 | 45 | 18 | 25 |
-| 03-music-bed | 0.9590 | -3000 | 5 | 5 | 1 | 1 | 100 | 559 | 26184 | 45 | 18 | 26 |
+| 01-quiet-room | 1.0000 | 2400 | 5 | 5 | 0 | 0 | 20 | 120 | 120 | 45 | 19 | 27 |
+| 01-quiet-room | 1.0000 | -41700 | 5 | 5 | 0 | 0 | 20 | 120 | 120 | 45 | 18 | 30 |
+| 01-quiet-room | 1.0427 | 1000 | 5 | 5 | 0 | 0 | 20 | 120 | 120 | 45 | 18 | 26 |
+| 01-quiet-room | 0.9590 | -3000 | 5 | 5 | 0 | 0 | 20 | 120 | 120 | 45 | 18 | 26 |
+| 02-noisy-room | 1.0000 | 2400 | 5 | 5 | 0 | 0 | 140 | 200 | 200 | 45 | 18 | 26 |
+| 02-noisy-room | 1.0000 | -41700 | 5 | 5 | 0 | 0 | 140 | 200 | 200 | 45 | 18 | 26 |
+| 02-noisy-room | 1.0427 | 1000 | 5 | 5 | 0 | 0 | 140 | 200 | 200 | 45 | 18 | 26 |
+| 02-noisy-room | 0.9590 | -3000 | 5 | 5 | 0 | 0 | 140 | 200 | 200 | 45 | 18 | 26 |
+| 03-music-bed | 1.0000 | 2400 | 5 | 5 | 0 | 0 | 60 | 160 | 160 | 45 | 25 | 26 |
+| 03-music-bed | 1.0000 | -41700 | 5 | 5 | 0 | 0 | 60 | 160 | 160 | 45 | 25 | 26 |
+| 03-music-bed | 1.0427 | 1000 | 5 | 5 | 0 | 0 | 60 | 160 | 160 | 45 | 24 | 26 |
+| 03-music-bed | 0.9590 | -3000 | 5 | 5 | 0 | 0 | 60 | 160 | 160 | 45 | 25 | 26 |
 
-Read honestly: every run locked; 2 of 60 locked more than 0.5 s off and 4 of 60 picked the wrong
-frame-rate ratio, all with a PAL ratio in a noisy room or under music (the error then grows to
-~25 s ten minutes later, until a second lock far away corrects the ratio). A plain offset at 1×
-(the common case) never locked wrong. A wrong ratio only happened when the true ratio was a PAL one, so
-the map is then no worse than not trying ratios at all; listening again later, 5+ minutes away,
-measures the ratio from two locks. Search time is per checkpoint on this machine (Node, x86).
+Every run locked, none more than 0.2 s off, the right ratio every time; the lock comes after 45 s
+of dialogue (median). Wrong files (another film; another part of the film), 120 runs in the sweep:
+none locked, they end with "Offset not found" and the old offset stays (always-on test:
+`never locks a file of another film or of another part of this one`). Search time is per
+checkpoint on this machine (Node, x86), not a phone or a slow laptop.
 
-The always-on test requires no wrong lock (error > 500 ms) on the grid. The extension e2e (fake
-microphone playing our synthetic speech, exact start time known) found 3.8 s for a true 3.81 s.
-Real tab capture was **not** tested automatically: a test cannot press the toolbar button.
+The extension e2e (fake microphone playing our synthetic speech, its exact start time known) found
+3.8 s for a true 3.81 s. Real tab capture was **not** tested automatically: a test cannot press the
+toolbar button.

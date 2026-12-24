@@ -169,6 +169,27 @@ test("listening finds the 3 s offset, stops by itself, leaves nothing open", asy
   expect(Math.abs(found - truth)).toBeLessThanOrEqual(0.55);
 });
 
+test("a file of another part of the film: not found, the previous offset stays", async ({
+  context,
+  worker,
+  extensionId,
+}) => {
+  test.setTimeout(240_000);
+  const { page, popup } = await open(context, worker, extensionId);
+  await loadFile(context, popup, "other.srt");
+  await popup.locator("#own-later").click();
+  await expect(popup.locator("#own-offset")).toHaveText("Desfase: +0,5 s");
+  await at(page, 0);
+  await Promise.all([
+    popup.locator("#own-listen").click(),
+    page.evaluate(() => (document.querySelector("video") as HTMLVideoElement).play()),
+  ]);
+  await expect(banner(page)).toContainText("Escuchando esta pestaña");
+  await expect(banner(page)).toContainText("No se ha encontrado el desfase", { timeout: 200_000 });
+  await expect.poll(() => offscreenCount(worker)).toBe(0);
+  await expect(popup.locator("#own-offset")).toHaveText("Desfase: +0,5 s");
+});
+
 test("stop button, another speed, tab closed, navigation: capture always closed", async ({
   context,
   worker,

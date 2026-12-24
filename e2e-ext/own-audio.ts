@@ -1,6 +1,7 @@
 // Our own test material for M8-T4 (no third-party audio or text): a 90 s speech-like WAV made with the
 // sync package's synthetic film, and subtitle files for it, one 3 s early (the file the extension must
-// fix by listening) and one that matches. Written to apps/extension/test-page/generated (not in git).
+// fix by listening), one that matches, and one of another part of the film. Written to
+// apps/extension/test-page/generated (not in git).
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { formatTimestamp } from "../packages/subtitles/src/timestamp";
@@ -39,4 +40,10 @@ export function writeOwnAudioFixtures(): void {
     .map((c) => ({ ...c, startMs: c.startMs - EARLY_MS, endMs: c.endMs - EARLY_MS }))
     .filter((c) => c.startMs >= 0);
   writeFileSync(resolve(OWN_DIR, "early.srt"), srt(early));
+  // Lines of another part of the film: listening must not find an offset for it.
+  const OTHER_MS = 3_000_000;
+  const other = film.cues
+    .filter((c) => c.startMs >= OTHER_MS && c.endMs <= OTHER_MS + CLIP_MS)
+    .map((c) => ({ startMs: c.startMs - OTHER_MS, endMs: c.endMs - OTHER_MS, text: c.text }));
+  writeFileSync(resolve(OWN_DIR, "other.srt"), srt(other));
 }
