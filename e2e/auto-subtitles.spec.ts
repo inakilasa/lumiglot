@@ -200,3 +200,14 @@ test("the search can be cancelled and then offers the list and the upload", asyn
   expect(steer.counts.download).toBe(0);
   await expect(page.getByLabel("Or upload a .srt / .vtt file from this device")).toBeEnabled();
 });
+
+test("a narrow phone with a long unbroken release name: the list never scrolls sideways", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 340, height: 700 });
+  const release = `The.Matrix.${"VeryLongReleaseName".repeat(5)}`;
+  await toWatch(page, newSteer({ results: { en: [{ id: 1, release, downloads: 10 }] } }));
+  await pickMatrix(page);
+  await expect(page.getByRole("button", { name: /VeryLongReleaseName/ })).toBeVisible();
+  await expectFits(page, [/VeryLongReleaseName/]);
+});
