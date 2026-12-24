@@ -65,6 +65,8 @@ export default defineConfig({
     // tabCapture hears the tab the popup was opened on; offscreen holds the sound to analyse it.
     // Firefox has no tab capture: the file and the manual offset work there without these.
     ...(browser === "chrome" && !e2e ? { optional_permissions: ["tabCapture", "offscreen"] } : {}),
+    // A tab's stream id used in the offscreen document, and runtime.getContexts: Chrome 116+.
+    ...(browser === "chrome" ? { minimum_chrome_version: "116" } : {}),
     // Asked one site at a time, when the user turns it on there. Listed here because the browser only
     // lets an extension ask for what its manifest names. http: is for home servers (Jellyfin at
     // http://192.168.x.y:8096); see docs/adr/0011-generic-video-and-http-sites.md.

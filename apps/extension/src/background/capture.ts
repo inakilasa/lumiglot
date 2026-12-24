@@ -6,10 +6,13 @@ import { browser } from "wxt/browser";
 import {
   type CaptureReport,
   captureReportSchema,
+  type LISTEN_PROBLEMS,
   type ListenStartReply,
   type ToPage,
   toPageSchema,
 } from "../shared/audio-messages";
+import { readSite } from "../shared/settings";
+import { siteOrigin } from "../shared/sites";
 import { z } from "../shared/zod";
 
 const OFFSCREEN_URL = "/offscreen.html";
@@ -60,6 +63,12 @@ export async function stopListening(reason: ToPage & { type: "listen-ended" }): 
   if (was) await toPage(was.tabId, reason).catch(() => undefined);
 }
 
+async function siteIsOn(tabId: number): Promise<boolean> {
+  const tab = await browser.tabs.get(tabId).catch(() => null);
+  const origin = siteOrigin(tab?.url);
+  return origin !== null && (await readSite(origin)).enabled;
+}
+
 async function streamIdFor(tabId: number): Promise<string | null> {
   if (__FAKE_CAPTURE__) return null;
   return browser.tabCapture.getMediaStreamId({ targetTabId: tabId });
@@ -76,18 +85,23 @@ export async function startListening(tabId: number): Promise<ListenStartReply> {
   );
   active = { tabId, session, timer };
   const stillMine = () => active?.session === session;
+  // Refused before anything opened: just forget this start (unless a newer one replaced it).
+  const giveUp = (problem: (typeof LISTEN_PROBLEMS)[number]): ListenStartReply => {
+    if (stillMine()) {
+      active = null;
+      clearTimeout(timer);
+    }
+    return { ok: false, problem };
+  };
   try {
-    // The page checks its own state (a file, a video, not protected) and starts its side first.
+    // Only a tab on a site the user turned on (never a refused one, docs/adr/0012), and the page
+    // checks its own state (a file, a video, not protected) and starts its side first.
+    if (!(await siteIsOn(tabId))) return giveUp("failed");
     const ready = z
       .object({ ok: z.boolean(), problem: z.enum(["noFile", "protected", "noVideo"]).optional() })
       .safeParse(await toPage(tabId, { type: "listen-begin" }).catch(() => null));
-    if (!ready.success || !ready.data.ok) {
-      if (stillMine()) {
-        active = null;
-        clearTimeout(timer);
-      }
-      return { ok: false, problem: (ready.success && ready.data.problem) || "failed" };
-    }
+    if (!ready.success || !ready.data.ok)
+      return giveUp((ready.success && ready.data.problem) || "failed");
     const streamId = await streamIdFor(tabId);
     if (!stillMine()) throw new Error("stopped while starting");
     if (!(await offscreenOpen()))
