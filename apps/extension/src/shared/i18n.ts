@@ -40,8 +40,7 @@ const en = {
     "This video is inside a frame from another site, which Lumiglot cannot read yet.",
   "notice.unreadable":
     "These subtitles are drawn as pictures (PGS or styled ASS), so Lumiglot cannot read them. Choose a text subtitle (SRT or VTT) in the player.",
-  "notice.noSubtitles":
-    "No subtitles Lumiglot can read. Turn on text subtitles in the player.",
+  "notice.noSubtitles": "No subtitles Lumiglot can read. Turn on text subtitles in the player.",
   "panel.region": "Word",
   "panel.loading": "Looking it up…",
   "panel.notFound": "Not in the dictionary.",

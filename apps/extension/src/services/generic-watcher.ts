@@ -3,9 +3,9 @@
 // (Jellyfin). One timer, no page-world script, no network.
 import type { Cue } from "@lumiglot/core";
 import { DEFAULT_SETTINGS } from "../shared/settings";
-import { addPageStyle } from "./page-style";
 import { chooseTracks, cueListKey, cuesFrom } from "./generic-tracks";
 import { chooseVideo, MIN_FILM_AREA, visibleArea } from "./generic-video";
+import { addPageStyle } from "./page-style";
 import { drawnSubtitles, HIDE_PLAYER_TEXT, largestFrame, readPlayerText } from "./player-dom";
 import { TrackModes } from "./track-modes";
 import { createCaptionTrack } from "./youtube-captions";
@@ -46,7 +46,10 @@ export class GenericWatcher {
   private readonly native = new TrackReader();
   private readonly drawn = createCaptionTrack();
   private readonly drawnNative = createCaptionTrack();
-  private trackCues: { original: readonly Cue[]; native: readonly Cue[] } = { original: [], native: [] };
+  private trackCues: { original: readonly Cue[]; native: readonly Cue[] } = {
+    original: [],
+    native: [],
+  };
   private chosenAt = 0;
   private unbind: () => void = () => undefined;
   private unhide: (() => void) | null = null;
@@ -97,7 +100,13 @@ export class GenericWatcher {
     if (video) this.readPlayer(video);
     this.source = this.sourceNow(video);
     this.setHidden(this.source === "tracks" || this.source === "player");
-    const key = [this.chosenAt, this.frame !== null, this.source, this.notice(), this.originalTrack?.label].join("|");
+    const key = [
+      this.chosenAt,
+      this.frame !== null,
+      this.source,
+      this.notice(),
+      this.originalTrack?.label,
+    ].join("|");
     if (key !== this.lastKey) {
       this.lastKey = key;
       this.emit();
@@ -154,7 +163,10 @@ export class GenericWatcher {
     this.modes.restoreExcept(new Set(wanted));
     for (const track of wanted) this.modes.load(track);
     this.originalTrack = choice.original;
-    this.trackCues = { original: this.original.read(choice.original), native: this.native.read(choice.native) };
+    this.trackCues = {
+      original: this.original.read(choice.original),
+      native: this.native.read(choice.native),
+    };
   }
 
   private readPlayer(video: HTMLVideoElement): void {

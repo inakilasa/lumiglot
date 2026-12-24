@@ -62,7 +62,9 @@ export function drawnSubtitles(doc: Document, video: Element): boolean {
   const area = rect.width * rect.height;
   if (area <= 0) return false;
   const canvases = [...doc.querySelectorAll("canvas")].slice(0, MAX_CANVASES);
-  return canvases.some((canvas) => overlap(canvas.getBoundingClientRect(), rect) >= area * CANVAS_COVER);
+  return canvases.some(
+    (canvas) => overlap(canvas.getBoundingClientRect(), rect) >= area * CANVAS_COVER,
+  );
 }
 
 /** Hides the page's own subtitle text (text tracks it shows, Jellyfin's custom element) while our box shows the line. */
@@ -73,7 +75,10 @@ export const HIDE_PLAYER_TEXT = [
 
 /** The biggest visible iframe, when the film is probably inside another site's frame we cannot reach. */
 export function largestFrame(doc: Document, minArea: number): HTMLIFrameElement | null {
-  const viewport = { width: doc.defaultView?.innerWidth ?? 0, height: doc.defaultView?.innerHeight ?? 0 };
+  const viewport = {
+    width: doc.defaultView?.innerWidth ?? 0,
+    height: doc.defaultView?.innerHeight ?? 0,
+  };
   let best: { frame: HTMLIFrameElement; area: number } | null = null;
   for (const frame of [...doc.querySelectorAll("iframe")].slice(0, MAX_FRAMES)) {
     const area = visibleArea(frame.getBoundingClientRect(), viewport);

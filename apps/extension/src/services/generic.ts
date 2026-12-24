@@ -17,7 +17,8 @@ export const genericAdapter: ServiceAdapter = {
 };
 
 function languageOf(watcher: GenericWatcher): string {
-  const tagged = watcher.source === "tracks" ? primaryLanguage(watcher.originalTrack?.language ?? "") : "";
+  const tagged =
+    watcher.source === "tracks" ? primaryLanguage(watcher.originalTrack?.language ?? "") : "";
   if (tagged !== "") return tagged;
   const cues: readonly Cue[] = watcher.cues();
   return guessLanguage(cues.slice(0, 60).map((cue) => cue.text));
@@ -54,8 +55,7 @@ export function createGenericSession(doc: Document): AdapterSession {
     },
     title: () => doc.title.trim().slice(0, MAX_TITLE) || null,
     pause: () => watcher.video?.pause(),
-    play: () =>
-      void watcher.video?.play().catch(() => undefined),
+    play: () => void watcher.video?.play().catch(() => undefined),
     seek(timeMs) {
       if (watcher.video) watcher.video.currentTime = Math.max(0, timeMs / 1000);
     },
