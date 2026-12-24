@@ -40,7 +40,9 @@ class TrackReader {
     const count = cues?.length ?? 0;
     // A player that appends cues as it goes (hls.js, Shaka): read only the new ones.
     const grew =
-      track === this.track && count > this.read_ && cues?.[0]?.startTime === this.firstStart;
+      track === this.track &&
+      count > this.read_ &&
+      (this.read_ === 0 || cues?.[0]?.startTime === this.firstStart);
     // A page rewriting its whole cue list on every poll costs one full read a second at most.
     if (track === this.track && !grew && now - this.fullReadAt < FULL_READ_MS) return this.list;
     if (!grew) this.fullReadAt = now;
