@@ -1,6 +1,6 @@
-# ADR-0012 · Netflix adapter: terms reading (blocked)
+# ADR-0012 · Netflix adapter: terms reading (dropped)
 
-Status: **blocked, needs the maintainer** (M8-T3) · Date: 2026-12-24
+Status: accepted: **dropped** by the maintainer (M8-T3) · Date: 2026-12-24
 
 This is a reading of public terms by a coding agent, not legal advice.
 
@@ -56,3 +56,8 @@ Nothing for Netflix was added to the code: no adapter, no host pattern, no fixtu
 2. Drop T3. Netflix users can still use the PWA's second-screen route (audio sync on the phone,
    subtitles from providers), which does not run on netflix.com.
 3. Revisit if Netflix's terms change (check the "Last Updated" date above).
+
+## Maintainer's decision (2026-12-24)
+Option 2: T3 is dropped. The generic `<video>` adapter (M8-T2b) would have had the same problem if a
+user turned it on there, so the extension refuses netflix.com and its subdomains in one place
+(`siteOrigin` in `apps/extension/src/shared/sites.ts`); the popup says why and points to the phone.

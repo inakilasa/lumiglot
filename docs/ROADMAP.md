@@ -197,11 +197,12 @@ One shared piece for every player: a room where one device is the source (it own
 - [x] M8-T2 · YouTube adapter (caption track read, title detect, play/pause) · M · sonnet · T1
 - [x] M8-T2b · Generic HTML5 video adapter (sites the user enables one by one, incl. Jellyfin web) · M · opus · T1
 - [ ] M8-T2c · Videos inside cross-origin iframes (allFrames, the frame's own site permission, box placed in the top page) · M · opus · T2b
-- [ ] M8-T3 · Netflix adapter (on-screen captions only, title detect) · M · opus · T1
+- [x] M8-T3 · Netflix adapter · DROPPED 2026-12-24 by the maintainer: terms of use (ADR-0012). The extension refuses to run on netflix.com.
 - [ ] M8-T4 · Tab-audio sync fallback (tabCapture + offscreen) · M · opus · M5, T1
 - [ ] M8-T5 · The phone as remote for the extension · M · opus · T2, M7c
   The tab is the source of a room: exact time, play/pause/seek from the phone, tap and save words on the phone while the film goes on.
 - [ ] M8-T6 · Permissions review + store listing texts · S · sonnet · T2–T4 · security-auditor required
+  Also read the terms of the other big services (Prime Video, Disney+, Max, Filmin) as in ADR-0012 and decide which the extension must refuse.
 - [ ] M8-T7 · HUMAN · Publish to Chrome Web Store / Firefox AMO
 
 ## M8b · Jellyfin and Kodi

@@ -2,8 +2,8 @@
 
 ## Current
 - Milestone: M8 in progress (M8-T1a, T1b, T2, T2b merged).
-- M8-T3 (Netflix) BLOCKED on terms (see Blockers). Without it the next tasks are M8-T2c (iframes) or M8-T4 (tab-audio sync); the maintainer picks. Pending HUMAN: M3-T8, M5-T7, M7c-T6, trying T2b on the real Jellyfin.
-- Branch: m8/t3-netflix-terms-blocker (ADR-0012 + this note only, no code)
+- M8-T3 (Netflix) DROPPED by the maintainer (ADR-0012); the extension refuses netflix.com. Next task: M8-T4 (tab-audio sync), then M8-T2c (iframes). Pending HUMAN: M3-T8, M5-T7, M7c-T6, trying the extension on real YouTube and Jellyfin.
+- Branch: m8/t3-block-netflix
 
 ## Last session (max 5 bullets)
 - Generic `<video>` adapter, tried last: `services/generic.ts` + `generic-watcher.ts` (one 150 ms poll), `generic-tracks.ts` (track choice, plain cue text), `generic-video.ts` (film choice), `track-modes.ts` (disabled->hidden only, exact restore), `player-dom.ts` (Jellyfin's `.videoSubtitles` text, canvas = unreadable, iframe notice), `page-style.ts` (shared with YouTube).
@@ -13,7 +13,7 @@
 - Point 9: confirmed the local relay refused the 31st connection attempt a minute (all e2e share one client); only the e2e dev server (`vite serve` + LUMIGLOT_E2E_RELAY=1) now allows 1000; deploy builds keep 30. Full PWA e2e green, no "Cannot reach".
 
 ## Blockers (needs human)
-- M8-T3 Netflix: legal doubt. Netflix Terms of Use (help.netflix.com/legal/termsofuse, "Last Updated April 10, 2026", read 2026-12-24) 1.8(vi) forbids to "insert any code or product or manipulate the content of the Netflix service in any way", 1.8(iii) to "obscure" GUI elements, 1.8(vii) any "extraction method". The on-screen-captions route hits all three. Not built. Options in docs/adr/0012-netflix-terms-reading.md (permission/legal advice, drop T3, or revisit if the terms change).
+- None.
 
 ## Notes for next session (max 5 bullets)
 - T2b never tried on a real Jellyfin: Jellyfin's OSD may cover the usual box place (drag once), and its native-track path ("manualTrack", lang "und") is only covered by the generic track route + language guess.

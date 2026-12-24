@@ -66,7 +66,7 @@ Sources checked Dec 2026: comparisons at lingokeep.com, linglass.app, trancy.org
 Plot/language stop markers are computed once per subtitle track by the LLM and cached (shareable as a JSON file).
 
 ### Extension
-- Detects service and title (Netflix, Prime, Disney+, Max, YouTube, Filmin). Reads on-screen captions when available; otherwise tab-audio sync.
+- Detects service and title (YouTube, Jellyfin web, and ordinary web video on sites the user turns on; not Netflix, see ADR-0012). Reads on-screen captions when available; otherwise tab-audio sync.
 - Overlay in shadow DOM, pause control. Optional pairing with phone (extension plays, phone explains).
 
 ### Later

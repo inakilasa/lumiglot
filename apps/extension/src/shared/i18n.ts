@@ -5,6 +5,8 @@ const en = {
   "popup.title": "Lumiglot",
   "popup.site": "This site",
   "popup.noSite": "Open a web page to turn Lumiglot on there.",
+  "popup.refusedSite":
+    "Lumiglot does not run on this site because of its terms of use. You can still use Lumiglot on your phone or tablet while you watch.",
   "popup.toggle": "Subtitle box on this site",
   "popup.denied": "The browser did not give access to this site, so nothing was turned on.",
   "popup.textSize": "Text size",
@@ -86,6 +88,8 @@ const es: Record<MessageKey, string> = {
   "popup.title": "Lumiglot",
   "popup.site": "Esta web",
   "popup.noSite": "Abre una página web para activar Lumiglot en ella.",
+  "popup.refusedSite":
+    "Lumiglot no funciona en esta web por sus condiciones de uso. Puedes usar Lumiglot en el móvil o la tableta mientras la ves.",
   "popup.toggle": "Cuadro de subtítulos en esta web",
   "popup.denied": "El navegador no ha dado acceso a esta web, así que no se ha activado nada.",
   "popup.textSize": "Tamaño del texto",
