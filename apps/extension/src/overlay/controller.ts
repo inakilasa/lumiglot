@@ -120,14 +120,23 @@ export function createController(deps: ControllerDeps): Controller {
   win.addEventListener("scroll", relayout, opts);
   win.addEventListener("resize", relayout, opts);
   doc.addEventListener("fullscreenchange", relayout);
+  const observer = new ResizeObserver(relayout);
+  let observed: Element | null = null;
+  // The adapter may follow another video (a page that swaps players): watch the one in use.
+  const observeVideo = () => {
+    const element = session.videoElement();
+    if (element === observed) return;
+    observer.disconnect();
+    observed = element;
+    if (element) observer.observe(element);
+  };
+  observeVideo();
   const unsubscribe = session.onChange(() => {
+    observeVideo();
     shownKey = NOTHING_SHOWN;
     showCue();
     layout.run();
   });
-  const observer = new ResizeObserver(relayout);
-  const videoElement = session.videoElement();
-  if (videoElement) observer.observe(videoElement);
   // Layout shifts nobody tells us about (a player that animates, an ad): look again a few times a second.
   const timer = win.setInterval(() => {
     showCue();
@@ -139,6 +148,7 @@ export function createController(deps: ControllerDeps): Controller {
     update(next, site) {
       if (next.level !== settings.level || next.nativeLang !== settings.nativeLang)
         presenter.reset();
+      session.setLearnerLanguage?.(next.nativeLang);
       settings = next;
       layout.settings = next;
       if (!saver.waiting()) layout.stored = site.placement;

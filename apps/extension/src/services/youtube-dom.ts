@@ -1,5 +1,6 @@
 // Everything the YouTube adapter reads from the page, in one place. All of it is untrusted page
 // content: only `textContent`, attributes and class names are read, nothing is ever parsed as HTML.
+import { addPageStyle } from "./page-style";
 import type { CaptionSnapshot } from "./youtube-captions";
 
 const VIDEO_ID = /^[\w-]{6,20}$/;
@@ -64,30 +65,5 @@ export function readTitle(doc: Document): string | null {
 
 const HIDE_RULE = ".ytp-caption-window-container { opacity: 0 !important; }";
 
-/**
- * Hides YouTube's own caption text (it stays in the page, so we can still read it) while our box shows
- * the line. Returns what undoes it. A constructable stylesheet is not blocked by a page's style rules.
- */
-export function hideOwnCaptions(doc: Document): () => void {
-  const win = doc.defaultView;
-  if (win && "adoptedStyleSheets" in doc) {
-    try {
-      const sheet = new win.CSSStyleSheet();
-      sheet.replaceSync(HIDE_RULE);
-      doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, sheet];
-      return () => {
-        try {
-          doc.adoptedStyleSheets = doc.adoptedStyleSheets.filter((s) => s !== sheet);
-        } catch {
-          sheet.replaceSync(""); // cannot unlist it: an empty sheet hides nothing
-        }
-      };
-    } catch {
-      // fall through to a <style> element
-    }
-  }
-  const style = doc.createElement("style");
-  style.textContent = HIDE_RULE;
-  (doc.head ?? doc.documentElement).append(style);
-  return () => style.remove();
-}
+/** Hides YouTube's own caption text (it stays in the page, so we can still read it) while our box shows the line. Returns what undoes it. */
+export const hideOwnCaptions = (doc: Document): (() => void) => addPageStyle(doc, HIDE_RULE);

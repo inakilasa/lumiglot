@@ -1,11 +1,12 @@
 import type { AdapterSession, ServiceAdapter } from "./adapter";
+import { genericAdapter } from "./generic";
 import { testPageAdapter } from "./test-page";
 import { youtubeAdapter } from "./youtube";
 
-/** Adapters in the order they are tried. M8-T2b/T3 add theirs here. */
+/** Adapters in the order they are tried: specific ones first, the generic <video> one last. */
 export const ADAPTERS: readonly ServiceAdapter[] = __TEST_PAGE__
-  ? [testPageAdapter, youtubeAdapter]
-  : [youtubeAdapter];
+  ? [testPageAdapter, youtubeAdapter, genericAdapter]
+  : [youtubeAdapter, genericAdapter];
 
 export function connectAdapter(doc: Document): AdapterSession | null {
   for (const adapter of ADAPTERS) {
