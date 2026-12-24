@@ -195,7 +195,8 @@ One shared piece for every player: a room where one device is the source (it own
 - [x] M8-T1b · Modes, word panel, saving, options in the extension · M · sonnet · T1a
   Three subtitle modes, tap a word to look it up and save it (pause on tap when the adapter can, resume after), saved words in the extension's storage in the PWA export format; popup/options: mode, level, native language. Shared player pieces: extract into a package only if it is a clean move (PWA tests stay green), else a thin view.
 - [x] M8-T2 · YouTube adapter (caption track read, title detect, play/pause) · M · sonnet · T1
-- [ ] M8-T2b · Generic HTML5 video adapter (sites the user enables one by one, incl. Jellyfin web) · M · opus · T1
+- [x] M8-T2b · Generic HTML5 video adapter (sites the user enables one by one, incl. Jellyfin web) · M · opus · T1
+- [ ] M8-T2c · Videos inside cross-origin iframes (allFrames, the frame's own site permission, box placed in the top page) · M · opus · T2b
 - [ ] M8-T3 · Netflix adapter (on-screen captions only, title detect) · M · opus · T1
 - [ ] M8-T4 · Tab-audio sync fallback (tabCapture + offscreen) · M · opus · M5, T1
 - [ ] M8-T5 · The phone as remote for the extension · M · opus · T2, M7c

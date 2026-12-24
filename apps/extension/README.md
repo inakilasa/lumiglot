@@ -2,7 +2,7 @@
 
 WXT browser extension (Manifest V3, Chrome + Firefox). Rules: [CLAUDE.md](CLAUDE.md).
 
-**State (M8-T1b):** a transparent subtitle box over a video that you can move and resize, with three modes (original / + my language / + hard words), a word panel (click a word: offline dictionary, save it) and an options page (mode, level, language, saved words, export, delete). It works on our local test page and on YouTube watch pages (M8-T2); generic video and Netflix are adapters for M8-T2b and T3. Saved words reach the phone in M8-T5. Not on any store.
+**State (M8-T1b):** a transparent subtitle box over a video that you can move and resize, with three modes (original / + my language / + hard words), a word panel (click a word: offline dictionary, save it) and an options page (mode, level, language, saved words, export, delete). It works on our local test page, on YouTube watch pages (M8-T2) and on any page with an ordinary `<video>` you turn it on for, Jellyfin's web player included (M8-T2b); Netflix is M8-T3. Saved words reach the phone in M8-T5. Not on any store.
 
 ## Build and try it
 
@@ -23,7 +23,7 @@ The box: drag it, or focus it (Tab) and use the arrow keys (Shift = bigger steps
 
 ## Permissions
 
-Nothing is requested at install except `activeTab` (the popup reads the address of the tab you click it on), `scripting` (inject the box after you turn it on) and `storage` (your settings). Site access is **optional** (`https://*/*`, plus localhost in the test build only) and asked one site at a time (browsers match by host name, so allowing `https://example.com:8443` allows that host on every port) when you turn the box on; turning it off gives it back. No `<all_urls>`, no remote code, no `eval`; extension pages run with `script-src 'self'`.
+Nothing is requested at install except `activeTab` (the popup reads the address of the tab you click it on), `scripting` (inject the box after you turn it on) and `storage` (your settings). Site access is **optional** (`https://*/*` and `http://*/*`; http is for home servers such as Jellyfin at `http://192.168.x.y:8096`, see [ADR-0011](../../docs/adr/0011-generic-video-and-http-sites.md)) and asked one site at a time (browsers match by host name, so allowing `https://example.com:8443` allows that host on every port) when you turn the box on; turning it off gives it back. No `<all_urls>`, no remote code, no `eval`; extension pages run with `script-src 'self'`.
 
 ## Modes, words, data
 
@@ -37,6 +37,18 @@ Nothing is requested at install except `activeTab` (the popup reads the address 
 ## YouTube (M8-T2)
 
 Reads the captions the player draws on screen (turn CC on); see [ADR-0010](../../docs/adr/0010-youtube-captions-route.md) for sources, date and limits. Shows a short message when CC is off, the video has none, or it is live; hides YouTube's own caption text only while the box shows lines; ignores ads; follows YouTube's single-page moves (other video, home/miniplayer, Shorts). There is no second-language track on this route, so "+ my language" says so; "+ hard words" works. `test-page/youtube.html` (served at `/watch?v=aaaaaaaaaaa`) imitates the needed page structure with our own video and captions; CI never contacts YouTube.
+
+## Any other video site, Jellyfin (M8-T2b)
+
+The generic adapter is tried after the specific ones, on any site you turn on. It picks the film (the biggest visible `<video>`, a playing one first; small previews ignored), follows it when the page adds it late or replaces it, and reads, in this order:
+
+1. **The video's text tracks** (`<track>`/`textTracks`): the original-language track (the one the page shows, else the page's default, else the first not in your language) and a second track in your language, so *+ my language* shows both lines. A track the page offers but does not show is loaded as `hidden` (never `showing`) and put back exactly on turning off.
+2. **Jellyfin's own subtitle text** when its player draws it as page text (`.videoSubtitles`), with its secondary subtitle as the second line. When Jellyfin uses a text track instead, route 1 reads it.
+3. Otherwise a short message: subtitles drawn as pictures (PGS, VobSub, styled ASS on a canvas) cannot be read; no readable subtitles; or the video is inside another site's frame (not supported yet, M8-T2c).
+
+While the box shows lines, the player's own subtitle text is hidden (`video::cue`, `.videoSubtitles`) and shown again on turning off. Nothing is downloaded, no API is called, DRM is never touched: only text the page already holds. The fixtures `test-page/generic.html`, `swap.html`, `jellyfin.html` and `frame.html` use our own clip and invented lines. Jellyfin's control bar may be taller than the usual place allows for: drag the box once, the place is remembered for that site.
+
+**Permissions note for M8-T6:** `http://*/*` was added as an *optional* host only (asked per site, from the popup click, returned on turning off). Ports are not part of match patterns, so allowing `http://192.168.0.10` covers every port of that address. Nothing is asked at install. Iframes are not handled (no `allFrames`).
 
 ## Tests
 
@@ -52,6 +64,10 @@ Esta es la primera versión de la extensión: un cuadro de subtítulos transpare
 **Cargarla en Firefox (140 o más):** `pnpm --filter @lumiglot/extension build:test:firefox`. Luego `about:debugging#/runtime/this-firefox`, «Cargar complemento temporal…» y elige `apps/extension/.output-test/firefox-mv3/manifest.json`. Se borra al cerrar Firefox.
 
 **Probarla:** `node apps/extension/test-page/serve.mjs`, abre `http://127.0.0.1:4180/index.html`, pulsa el icono de Lumiglot y activa «Cuadro de subtítulos en esta web» (el navegador te pedirá permiso solo para esa web). Dale a reproducir. Arrastra el cuadro con el ratón o con las flechas del teclado; «Inicio» lo devuelve a su sitio. Todavía no hay modos ni consulta de palabras (llegan en la siguiente tarea).
+
+### Jellyfin y otras webs con vídeo (M8-T2b)
+
+Abre la película en la web de Jellyfin (aunque sea `http://` con IP y puerto), pulsa el icono de Lumiglot y activa «Cuadro de subtítulos en esta web» (pide permiso solo para esa dirección). Elige en Jellyfin unos subtítulos **de texto** (SRT o VTT); si eliges unos de imagen (PGS) o ASS con estilos, el cuadro te dice que no puede leerlos. Para «Original + mi idioma» pon en Jellyfin los subtítulos secundarios en tu idioma. En otras webs funciona si el vídeo trae subtítulos de texto propios; si el vídeo está dentro de un marco de otra web, el cuadro lo dice (todavía no se puede).
 
 ### YouTube (M8-T2)
 

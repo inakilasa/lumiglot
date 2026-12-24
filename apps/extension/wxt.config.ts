@@ -53,11 +53,9 @@ export default defineConfig({
     // scripting: turn the box on for one site after you allow it. Nothing else is requested at install.
     permissions: ["activeTab", "scripting", "storage"],
     // Asked one site at a time, when the user turns it on there. Listed here because the browser only
-    // lets an extension ask for what its manifest names.
-    optional_host_permissions: [
-      "https://*/*",
-      ...(testBuild ? ["http://localhost/*", "http://127.0.0.1/*"] : []),
-    ],
+    // lets an extension ask for what its manifest names. http: is for home servers (Jellyfin at
+    // http://192.168.x.y:8096); see docs/adr/0011-generic-video-and-http-sites.md.
+    optional_host_permissions: ["https://*/*", "http://*/*"],
     ...(e2e ? { host_permissions: ["http://127.0.0.1/*"] } : {}),
     content_security_policy: {
       extension_pages:

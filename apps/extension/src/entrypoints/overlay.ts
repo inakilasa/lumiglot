@@ -44,6 +44,9 @@ function buildController(origin: string): Controller | null {
       captionsOff: t("notice.captionsOff"),
       noCaptions: t("notice.noCaptions"),
       live: t("notice.live"),
+      inFrame: t("notice.inFrame"),
+      unreadable: t("notice.unreadable"),
+      noSubtitles: t("notice.noSubtitles"),
     },
     glossHint: t("notice.glossLangDiffers"),
     panelLabels: {

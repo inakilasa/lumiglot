@@ -11,7 +11,16 @@ export interface AdapterCapabilities {
 }
 
 /** Why the adapter has nothing to show right now, when the user can do something about it. */
-export type AdapterNotice = "captionsOff" | "noCaptions" | "live";
+export type AdapterNotice =
+  | "captionsOff"
+  | "noCaptions"
+  | "live"
+  /** Generic video: the film is in another site's frame, which the extension cannot reach. */
+  | "inFrame"
+  /** The player draws its subtitles as pictures (PGS, ASS on a canvas). */
+  | "unreadable"
+  /** Generic video: no text subtitles the extension can read. */
+  | "noSubtitles";
 
 export interface AdapterSession {
   /** Stable name of the adapter, for diagnostics. */
@@ -32,6 +41,8 @@ export interface AdapterSession {
   nativeCues?(): readonly Cue[];
   /** Set while there is no line to show and the reason is worth saying (captions off in the player, a live stream). */
   notice?(): AdapterNotice | null;
+  /** The learner's language changed: an adapter with several tracks picks its second track again. */
+  setLearnerLanguage?(lang: string): void;
   title(): string | null;
   pause(): void;
   play(): void;

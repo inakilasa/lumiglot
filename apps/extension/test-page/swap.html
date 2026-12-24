@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Page that swaps its video</title>
+    <link rel="stylesheet" href="./generic/style.css" />
+    <style>
+      .thumb { width: 160px; height: 90px; display: block; margin: 0 24px 8px; }
+      #second { margin-top: 40px; width: 640px; }
+      #second video { height: 360px; }
+    </style>
+  </head>
+  <body>
+    <!-- A single-page-app-like page: a small preview video, a film added late, then replaced by another. -->
+    <header><h1>Swapping videos</h1></header>
+    <video class="thumb" muted loop playsinline autoplay src="./clip.webm"></video>
+    <div class="player" id="first"></div>
+    <div class="player" id="second"></div>
+    <script src="./generic/swap.js"></script>
+  </body>
+</html>

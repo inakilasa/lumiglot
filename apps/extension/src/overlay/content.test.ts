@@ -15,6 +15,9 @@ const notices: NoticeTexts = {
   captionsOff: "captions-off",
   noCaptions: "no-captions",
   live: "live",
+  inFrame: "in-frame",
+  unreadable: "unreadable",
+  noSubtitles: "no-subtitles",
 };
 
 function session(native?: Cue[]): AdapterSession {

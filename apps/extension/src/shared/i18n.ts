@@ -36,6 +36,11 @@ const en = {
   "notice.captionsOff": "Turn on the subtitles (CC button) in the YouTube player to see them here.",
   "notice.noCaptions": "This video has no subtitles to show here.",
   "notice.live": "Live streams are not supported yet.",
+  "notice.inFrame":
+    "This video is inside a frame from another site, which Lumiglot cannot read yet.",
+  "notice.unreadable":
+    "These subtitles are drawn as pictures (PGS or styled ASS), so Lumiglot cannot read them. Choose a text subtitle (SRT or VTT) in the player.",
+  "notice.noSubtitles": "No subtitles Lumiglot can read. Turn on text subtitles in the player.",
   "panel.region": "Word",
   "panel.loading": "Looking it up…",
   "panel.notFound": "Not in the dictionary.",
@@ -113,6 +118,12 @@ const es: Record<MessageKey, string> = {
     "Activa los subtítulos (botón CC) en el reproductor de YouTube para verlos aquí.",
   "notice.noCaptions": "Este vídeo no tiene subtítulos que mostrar aquí.",
   "notice.live": "Las emisiones en directo aún no están soportadas.",
+  "notice.inFrame":
+    "Este vídeo está dentro de un marco de otra web y Lumiglot todavía no puede leerlo.",
+  "notice.unreadable":
+    "Estos subtítulos se dibujan como imágenes (PGS o ASS con estilos) y Lumiglot no puede leerlos. Elige en el reproductor unos subtítulos de texto (SRT o VTT).",
+  "notice.noSubtitles":
+    "No hay subtítulos que Lumiglot pueda leer. Activa unos subtítulos de texto en el reproductor.",
   "panel.region": "Palabra",
   "panel.loading": "Buscando…",
   "panel.notFound": "No está en el diccionario.",
