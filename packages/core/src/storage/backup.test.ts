@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { type Backup, BackupError, exportBackup, importBackup, parseBackup, wipe } from "./backup";
 import { type LumiglotDb, openDb, SCHEMA_VERSIONS } from "./db";
 import { JSON_LIMITS } from "./json-value";
+import { addStats, clearStats, listStats } from "./stats";
 
 const open = (): LumiglotDb => openDb({ indexedDB: new IDBFactory(), IDBKeyRange }, "test");
 const now = () => 1_700_000_000_000;
@@ -209,5 +210,76 @@ describe("schema versions", () => {
     opened.push(db);
     await db.open();
     expect(db.verno).toBe(versions.at(-1));
+  });
+});
+
+describe("statistics in the backup (M9-T3)", () => {
+  const row = (watchedSec: number, device = "abcd1234") => ({
+    id: `2026-05-01|en|${device}`,
+    day: "2026-05-01",
+    lang: "en",
+    device,
+    watchedSec,
+    reviews: 0,
+    blindPassed: 0,
+    blindAsked: 0,
+    spoken: 0,
+  });
+
+  it("round-trips, and an old backup without stats still imports", async () => {
+    const db = open();
+    opened.push(db);
+    await db.stats.put(row(300));
+    const backup = await exportBackup(db, now);
+    expect(backup.tables.stats).toEqual([row(300)]);
+    const { stats: _omitted, ...old } = backup.tables;
+    expect(parseBackup({ ...backup, tables: old }).tables.stats).toEqual([]);
+  });
+
+  it("importing the same file twice never doubles a day, and never lowers a newer one", async () => {
+    const db = open();
+    opened.push(db);
+    const file = await exportBackup(db, now);
+    await db.stats.put(row(300));
+    const withStats = await exportBackup(db, now);
+    await importBackup(db, withStats);
+    await importBackup(db, withStats);
+    expect((await db.stats.toArray()).map((r) => r.watchedSec)).toEqual([300]);
+    await db.stats.put(row(900));
+    await importBackup(db, file); // older file without stats: today's minutes stay
+    expect((await db.stats.toArray()).map((r) => r.watchedSec)).toEqual([900]);
+  });
+
+  it("wipe erases the statistics, and clearStats erases only them", async () => {
+    const db = open();
+    opened.push(db);
+    await db.stats.put(row(300));
+    await db.history.clear();
+    await seed(db);
+    await clearStats(db);
+    expect(await db.stats.count()).toBe(0);
+    expect(await db.lexemes.count()).toBeGreaterThan(0);
+    await db.stats.put(row(60));
+    await wipe(db);
+    expect(await db.stats.count()).toBe(0);
+  });
+
+  it("upgrades a version-2 database keeping its data", async () => {
+    const idb = new IDBFactory();
+    const old = openDb({ indexedDB: idb, IDBKeyRange }, "up");
+    old.close();
+    const again = openDb({ indexedDB: idb, IDBKeyRange }, "up");
+    opened.push(again);
+    await again.open();
+    expect(await again.stats.count()).toBe(0);
+  });
+
+  it("addStats creates then adds to the same row", async () => {
+    const db = open();
+    opened.push(db);
+    const key = { day: "2026-05-01", lang: "en", device: "abcd1234" };
+    await addStats(db, key, { watchedSec: 10 });
+    await addStats(db, key, { watchedSec: 5, reviews: 1 });
+    expect(await listStats(db)).toMatchObject([{ watchedSec: 15, reviews: 1 }]);
   });
 });

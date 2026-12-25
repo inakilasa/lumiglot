@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { mergeStats, statsDaySchema } from "../stats/record";
 import { type LumiglotDb, TABLE_NAMES, type TableName } from "./db";
 import { HISTORY_LIMIT, historyEntrySchema } from "./history-schema";
 import {
@@ -9,6 +10,7 @@ import {
   savedItemSchema,
   trackSchema,
 } from "./schema";
+import { listStats } from "./stats";
 
 export const BACKUP_FORMAT = "lumiglot-backup";
 export const BACKUP_VERSION = 1;
@@ -25,6 +27,8 @@ const tablesSchema = z.object({
   analyses: z.array(analysisSchema).max(2_000),
   /** Absent in backups made before M7d-T2: they stay importable (no history). */
   history: z.array(historyEntrySchema).max(HISTORY_LIMIT).default([]),
+  /** Absent in backups made before M9-T3. */
+  stats: z.array(statsDaySchema).max(20_000).default([]),
 });
 
 type Tables = z.infer<typeof tablesSchema>;
@@ -116,8 +120,14 @@ export function parseBackup(input: unknown): Backup {
 export async function importBackup(db: LumiglotDb, input: unknown): Promise<number> {
   const backup = parseBackup(input);
   await db.transaction("rw", TABLE_NAMES, async () => {
+    // Statistics are counters that only grow: merge, so an older file never lowers a day.
+    const keptStats = await listStats(db);
     await clearAll(db);
-    for (const name of TABLE_NAMES) await db.table(name).bulkPut(backup.tables[name]);
+    for (const name of TABLE_NAMES) {
+      const rows =
+        name === "stats" ? mergeStats(keptStats, backup.tables.stats) : backup.tables[name];
+      await db.table(name).bulkPut(rows);
+    }
   });
   return TABLE_NAMES.reduce((total, name) => total + backup.tables[name].length, 0);
 }

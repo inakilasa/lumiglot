@@ -15,6 +15,7 @@ export {
 } from "./player-clock";
 export * from "./providers";
 export { newSavedItem, type SaveRequest, savedItemFingerprint } from "./saved-item";
+export * from "./stats";
 export * from "./storage";
 export {
   AUTO_MIN_DOWNLOADS,
