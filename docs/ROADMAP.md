@@ -213,7 +213,8 @@ One shared piece for every player: a room where one device is the source (it own
   The popup says "Ready: waiting for a video" while the own file is shown on a video, and shows no line after "Offset not found" (only the box does). Also: remove the frames' constant 40–100 ms lag (worklet block and detector buffer not subtracted in `offscreen/main.ts`).
 - [x] M8-T5a · The browser tab is the source of a linked room · M · opus · T2, M7c
   The tab is the source of a room: exact time, play/pause/seek from the phone, tap and save words on the phone while the film goes on. Pairing on an extension page (QR and short code), one shared tab chosen by the user, link secrets only in the extension's storage, relay origin for the extension.
-- [ ] M8-T5b · Import the extension's saved words into the PWA, merging, never replacing · S · sonnet · T5a
+- [x] M8-T5b · Import the extension's saved words into the PWA, merging, never replacing · S · sonnet · T5a
+  Done: Saved words → "Add words from a file" (summary new / already saved / not readable, confirm or cancel, one transaction); key = saved-item id; an existing word only gets missing note/title/time; review state untouched; same file twice = no change. The PWA has no "restore backup" screen yet, so nothing can be confused with it. Try it: `docs/prueba-m8-t5b-importar.md` (HUMAN).
 - [ ] M8-T6 · Permissions review + store listing texts · S · sonnet · T2–T4 · security-auditor required
   Also read the terms of the other big services (Prime Video, Disney+, Max, Filmin) as in ADR-0012 and decide which the extension must refuse.
 - [ ] M8-T7 · HUMAN · Publish to Chrome Web Store / Firefox AMO

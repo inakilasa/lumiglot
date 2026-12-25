@@ -9,7 +9,7 @@ const word = (text: string) => ({
   kind: "word",
   text,
   sentence: `Say ${text}.`,
-  createdAt: 5,
+  createdAt: text === "alpha" ? 5 : 6,
 });
 const wordsFile = (...texts: string[]) => ({
   name: "words.json",
@@ -41,7 +41,7 @@ test("add words from a file: summary, confirm, then the same file changes nothin
   await file.setInputFiles(wordsFile("alpha", "beta"));
   await page.getByRole("button", { name: "Add these words" }).click();
   await expect(page.getByText("Done. Added 2 new words.")).toBeVisible();
-  await expect(page.locator(".saved-text")).toHaveText(["alpha", "beta"]);
+  await expect(page.locator(".saved-text")).toHaveText(["beta", "alpha"]);
   const scroll = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
   );
