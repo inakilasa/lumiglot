@@ -20,10 +20,11 @@ export class ClockPinger {
   #nextAt = 0;
   #burstLeft = 0;
   /**
-   * Target → when its oldest unanswered ping was sent, only until its first answer: a pong
-   * proves the target counts us as live, so later lost pings never cost extra frames.
+   * Target → when its oldest unanswered ping was sent (`since`) and when we last tried again,
+   * only until its first answer: a pong proves the target counts us as live, so later lost
+   * pings never cost extra frames.
    */
-  readonly #waiting = new Map<string, number>();
+  readonly #waiting = new Map<string, { since: number; tried: number }>();
   readonly #answered = new Set<string>();
   #recoverAt = 0;
   #recoverGap = RECOVER_FIRST_GAP_MS;
@@ -59,13 +60,22 @@ export class ClockPinger {
    */
   stalled(now: number, targets: string[]): string[] {
     if (now < this.#recoverAt) return [];
-    const stalled = targets.filter((to) => now - (this.#waiting.get(to) ?? now) >= STALL_MS);
+    const stalled = targets.filter((to) => now - (this.#waiting.get(to)?.tried ?? now) >= STALL_MS);
     if (stalled.length === 0) return [];
-    for (const to of stalled) this.#waiting.set(to, now);
+    for (const to of stalled) {
+      const waiting = this.#waiting.get(to);
+      if (waiting) waiting.tried = now;
+    }
     this.#recoverAt = now + this.#recoverGap;
     this.#recoverGap = Math.min(RECOVER_MAX_GAP_MS, this.#recoverGap * 2);
     this.burst(now + RECOVER_SETTLE_MS);
     return stalled;
+  }
+
+  /** How long the longest-waiting of `targets` has not answered our first pings (0 = none). */
+  unansweredFor(now: number, targets: string[]): number {
+    const since = targets.map((to) => this.#waiting.get(to)?.since ?? now);
+    return Math.max(0, ...since.map((t) => now - t));
   }
 
   /** Pings due now (each with a fresh random id). */
@@ -73,7 +83,8 @@ export class ClockPinger {
     if (now < this.#nextAt || targets.length === 0) return [];
     const pings = targets.map((to) => {
       const id = newId();
-      if (!this.#answered.has(to) && !this.#waiting.has(to)) this.#waiting.set(to, now);
+      if (!this.#answered.has(to) && !this.#waiting.has(to))
+        this.#waiting.set(to, { since: now, tried: now });
       if (this.#waiting.size > MAX_OUTSTANDING) this.#waiting.clear();
       this.#outstanding.set(id, { to, t0: now });
       if (this.#outstanding.size > MAX_OUTSTANDING) {

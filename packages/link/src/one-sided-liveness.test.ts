@@ -64,8 +64,14 @@ describe("one-sided liveness (simulated)", () => {
     const lost = loseHellos(setup, { from: "iphone", to: "pc", lose: [1] }, proof);
     const asked = loseHellos(setup, { from: "pc", to: "iphone", lose: [2] });
     const remote = watchRemote(setup);
+    const iphone = byName(setup, "iphone").device;
+    const deaf: unknown[] = [];
+    setup.net.at(3_500, () => deaf.push(iphone.command("pause"), iphone.facts().unansweredMs));
     await setup.net.runUntil(14_000, setup.settle);
     expect([lost.lost, asked.lost]).toEqual([1, 1]);
+    // Meanwhile the buttons say why (not "the player does not take this") and facts show it.
+    expect(deaf).toEqual([{ blocked: "clock-unknown" }, 2_500]);
+    expect(iphone.facts().unansweredMs).toBe(0);
     expect(byName(setup, "iphone").device.peer.state.phase).toBe("linked");
     expect(remote.readyAt).not.toBeNull();
     expect(remote.readyAt).toBeLessThan(11_000);

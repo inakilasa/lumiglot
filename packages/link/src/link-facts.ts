@@ -10,6 +10,8 @@ export interface LinkFacts {
   offsetMs: number | null;
   uncertaintyMs: number | null;
   lastCorrection: { errorMs: number; snapped: boolean; agoMs: number } | null;
+  /** How long a device we ping has not answered since it became live (0 = all answered). */
+  unansweredMs: number;
 }
 
 export function linkFacts(input: {
@@ -20,6 +22,7 @@ export function linkFacts(input: {
   held: boolean;
   offset: OffsetEstimate | null;
   correction: { errorMs: number; snapped: boolean; at: number } | null;
+  unansweredMs: number;
   now: number;
 }): LinkFacts {
   const follows = input.status === "peer" || input.status === "lost";
@@ -38,6 +41,7 @@ export function linkFacts(input: {
       snapped: correction.snapped,
       agoMs: Math.max(0, input.now - correction.at),
     },
+    unansweredMs: Math.round(input.unansweredMs),
   };
 }
 
@@ -52,5 +56,6 @@ export function formatLinkFacts(f: LinkFacts): string[] {
     `link.source: ${f.source}${f.held ? " (held)" : ""}`,
     `link.offsetMs: ${f.offsetMs ?? "unknown"} ± ${f.uncertaintyMs ?? "?"}`,
     `link.lastCorrection: ${correction}`,
+    `link.unansweredMs: ${f.unansweredMs}`,
   ];
 }
