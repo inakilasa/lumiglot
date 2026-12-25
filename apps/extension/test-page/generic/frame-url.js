@@ -6,5 +6,5 @@ globalThis.localFrameUrl = (raw) => {
   const asked = new URL(raw, location.href);
   const host = HOSTS.find((known) => known === asked.hostname);
   if (asked.protocol !== "http:" || !host) return "about:blank";
-  return `http://${host}:4180/${asked.pathname.slice(1)}${asked.search}`;
+  return `${location.protocol}//${host}:4180/${asked.pathname.slice(1)}${asked.search}`;
 };
