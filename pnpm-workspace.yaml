@@ -18,3 +18,5 @@ allowBuilds:
 overrides:
   onnxruntime-node: "-"
   sharp: "-"
+  # Build tool only (wxt): patched version until it updates by itself.
+  "htmlparser2@10>domutils": "^4.1.0"
