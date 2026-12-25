@@ -10,13 +10,16 @@ interface Options {
   createTranscriber: CreateTranscriber;
   /** A model is downloaded: comparing starts by itself after each recording. */
   canCompare: boolean;
+  /** Silences the example voice: the microphone must not record it. */
+  beforeRecord: () => void;
 }
 
 /**
  * One practice line: record, listen to yourself, compare. The audio lives in memory only and is
  * dropped when a new take starts and when the line or screen changes (unmount).
  */
-export function useShadowLine({ line, lang, createTranscriber, canCompare }: Options) {
+export function useShadowLine(options: Options) {
+  const { line, lang, createTranscriber, canCompare, beforeRecord } = options;
   const [audio, setAudio] = useState<Float32Array | null>(null);
   const compared = useLineCompare(line, lang, createTranscriber);
   const player = usePlayback();
@@ -31,11 +34,12 @@ export function useShadowLine({ line, lang, createTranscriber, canCompare }: Opt
   const take = useRecording(onTake);
   const { stop: stopPlaying } = player;
   const record = useCallback(() => {
+    beforeRecord();
     stopPlaying();
     reset();
     setAudio(null);
     take.start();
-  }, [stopPlaying, reset, take.start]);
+  }, [beforeRecord, stopPlaying, reset, take.start]);
   useEffect(() => stopPlaying, [stopPlaying]);
 
   return {

@@ -643,5 +643,6 @@
   "shadow.word.missed": "no entendida",
   "shadow.word.unchecked": "número, sin comprobar",
   "shadow.model.offer": "Para comparar lo que dices, descarga el modelo de voz. No se descarga nada hasta que lo pulses.",
-  "shadow.model.none": "Todavía no hay un modelo de voz que funcione para este idioma en este dispositivo, así que no hay comparación. Aun así puedes grabarte y escucharte."
+  "shadow.model.none": "Todavía no hay un modelo de voz que funcione para este idioma en este dispositivo, así que no hay comparación. Aun así puedes grabarte y escucharte.",
+  "shadow.recordingStarted": "Grabando, hasta 15 segundos."
 }

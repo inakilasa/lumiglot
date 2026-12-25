@@ -26,20 +26,26 @@ function fakeSource(chunk: number, count = Number.POSITIVE_INFINITY) {
 describe("recordVoice", () => {
   it("stops at the hard limit and releases the microphone", async () => {
     const { source, state } = fakeSource(16_000);
-    const pcm = await recordVoice(new AbortController().signal, () => undefined, source);
+    const { pcm, hitLimit } = await recordVoice(
+      new AbortController().signal,
+      () => undefined,
+      source,
+    );
     expect(pcm.length).toBe(limitSamples(16_000));
+    expect(hitLimit).toBe(true);
     expect(state.released).toBe(true);
   });
 
   it("keeps what was recorded when the learner stops", async () => {
     const { source, state } = fakeSource(1_000);
     const stop = new AbortController();
-    const pcm = await recordVoice(
+    const { pcm, hitLimit } = await recordVoice(
       stop.signal,
       (samples) => samples >= 3_000 && stop.abort(),
       source,
     );
     expect(pcm.length).toBe(3_000);
+    expect(hitLimit).toBe(false);
     expect(state.released).toBe(true);
   });
 

@@ -47,8 +47,13 @@ test("record, compare the words understood, listen, next line; mic released", as
   await expect(page.getByText("Wait for the storm.")).toBeVisible();
   await expect(page.getByText("Words understood", { exact: false })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Listen to yourself" })).toHaveCount(0);
+  // Leaving mid-recording drops the take and frees the microphone at once.
+  await page.getByRole("button", { name: "Record (up to 15 s)" }).click();
+  await expect(page.locator(".listening-indicator")).toBeVisible();
   await page.getByRole("button", { name: "Back to saved words" }).click();
   await expect(page.getByRole("heading", { name: "Saved words" })).toBeVisible();
+  await expect.poll(() => liveTracks(page)).toBe(0);
+  expect(await page.evaluate(() => sessionStorage.getItem("fake-asr-created"))).toBe("1");
 });
 
 test("no model and only an online voice: no comparison, no download by itself", async ({

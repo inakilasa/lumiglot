@@ -1,11 +1,16 @@
 import type { useAsrModel } from "../asr/useAsrModel";
 import type { Translate } from "../i18n/i18n";
 import { AsrOffer } from "../mic/AsrOffer";
-import { useModelVoice } from "./useModelVoice";
+import type { useModelVoice } from "./useModelVoice";
+
+interface VoiceProps {
+  line: string;
+  voice: ReturnType<typeof useModelVoice>;
+  t: Translate;
+}
 
 /** The system voice as a model of the line: local voices only, labelled as synthetic. */
-export function ModelVoice({ line, lang, t }: { line: string; lang: string; t: Translate }) {
-  const voice = useModelVoice(lang);
+export function ModelVoice({ line, voice, t }: VoiceProps) {
   if (voice.choice.kind === "remote-only")
     return <p className="hint">{t("shadow.voice.remote")}</p>;
   if (voice.choice.kind === "none") return <p className="hint">{t("shadow.voice.none")}</p>;

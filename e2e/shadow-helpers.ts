@@ -97,8 +97,8 @@ export const liveTracks = (page: Page) =>
         .filter((t) => t.readyState === "live").length,
   );
 
-/** Records until the fake mic has given `seconds` of audio, then stops. */
+/** Waits for the recording indicator to match `recording`, then stops. */
 export async function recordFor(page: Page, recording: RegExp, stopLabel: string) {
-  await expect(page.getByRole("status").filter({ hasText: recording })).toBeVisible();
+  await expect(page.locator(".listening-indicator")).toHaveText(recording);
   await page.getByRole("button", { name: stopLabel }).click();
 }

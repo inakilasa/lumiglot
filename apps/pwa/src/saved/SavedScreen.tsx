@@ -11,8 +11,8 @@ import { listSaved, removeSaved } from "./store";
 export function SavedScreen({ t }: { t: Translate }) {
   const [items, setItems] = useState<SavedItem[] | null>(null);
   const [failed, setFailed] = useState(false);
-  /** The saved line being practised aloud (M9-T1), by position in `items`. */
-  const [practising, setPractising] = useState<number | null>(null);
+  /** The saved line being practised aloud (M9-T1), by id (a reload cannot swap the line). */
+  const [practising, setPractising] = useState<string | null>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
 
   const refresh = useCallback(async () => {
@@ -65,12 +65,13 @@ export function SavedScreen({ t }: { t: Translate }) {
     );
   };
 
-  if (practising !== null && items?.[practising]) {
+  const practiseAt = items?.findIndex((item) => item.id === practising) ?? -1;
+  if (items && practiseAt >= 0) {
     return (
       <ShadowPractice
         items={items}
-        index={practising}
-        onIndex={setPractising}
+        index={practiseAt}
+        onIndex={(index) => setPractising(items[index]?.id ?? null)}
         onClose={() => setPractising(null)}
         t={t}
       />
@@ -97,7 +98,7 @@ export function SavedScreen({ t }: { t: Translate }) {
         </>
       )}
       <ul className="saved-list">
-        {items?.map((item, index) => (
+        {items?.map((item) => (
           <li key={item.id}>
             <p className="saved-text" lang={item.lang}>
               {item.text}
@@ -116,7 +117,7 @@ export function SavedScreen({ t }: { t: Translate }) {
             <button
               type="button"
               aria-label={`${t("shadow.open")}: ${item.text}`}
-              onClick={() => setPractising(index)}
+              onClick={() => setPractising(item.id)}
             >
               {t("shadow.open")}
             </button>{" "}

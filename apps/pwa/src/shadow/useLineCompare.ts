@@ -21,6 +21,7 @@ export function useLineCompare(line: string, lang: string, createTranscriber: Cr
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const running = useRef<AbortController | null>(null);
+  const inFlight = useRef<Promise<unknown> | null>(null); // an abort does not stop the model
 
   const reset = useCallback(() => {
     running.current?.abort();
@@ -30,33 +31,38 @@ export function useLineCompare(line: string, lang: string, createTranscriber: Cr
     setFailed(false);
   }, []);
 
+  const settle = useCallback((controller: AbortController) => {
+    if (running.current !== controller) return; // reset or a newer take took over
+    running.current = null;
+    setBusy(false);
+  }, []);
+
   const compare = useCallback(
     async (pcm: Float32Array) => {
       if (running.current) return;
       const controller = new AbortController();
-      const transcriber = createTranscriber({ onUnavailable: () => controller.abort() });
-      if (!transcriber) return;
       running.current = controller;
       setBusy(true);
       setFailed(false);
+      await inFlight.current?.catch(() => undefined); // one transcription at a time, always
+      const transcriber = controller.signal.aborted
+        ? undefined
+        : createTranscriber({ onUnavailable: () => controller.abort() });
+      if (!transcriber) return settle(controller);
       try {
-        const heard = (await transcriber.transcribe(pcm, lang, controller.signal)).slice(
-          0,
-          MAX_COMPARED_CHARS,
-        );
+        const call = transcriber.transcribe(pcm, lang, controller.signal);
+        inFlight.current = call;
+        const heard = (await call).slice(0, MAX_COMPARED_CHARS);
         if (controller.signal.aborted) throw new Error("aborted");
         setTake({ comparison: compareSpokenLine(line, heard, lang), heard: heard.trim() });
       } catch {
         if (running.current === controller) setFailed(true);
       } finally {
-        if (running.current === controller) {
-          running.current = null;
-          setBusy(false);
-        }
+        settle(controller);
         void transcriber.dispose().catch(() => undefined);
       }
     },
-    [createTranscriber, lang, line],
+    [createTranscriber, lang, line, settle],
   );
 
   useEffect(() => () => running.current?.abort(), []);

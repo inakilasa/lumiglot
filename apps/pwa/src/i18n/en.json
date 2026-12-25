@@ -643,5 +643,6 @@
   "shadow.word.missed": "not understood",
   "shadow.word.unchecked": "number, not checked",
   "shadow.model.offer": "To compare what you said, download the speech model. Nothing downloads until you tap.",
-  "shadow.model.none": "No speech model works for this language on this device yet, so there is no comparison. You can still record and listen to yourself."
+  "shadow.model.none": "No speech model works for this language on this device yet, so there is no comparison. You can still record and listen to yourself.",
+  "shadow.recordingStarted": "Recording, up to 15 seconds."
 }

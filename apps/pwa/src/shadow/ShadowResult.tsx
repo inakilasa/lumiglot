@@ -15,13 +15,15 @@ interface Props {
 export function ShadowResult({ take, lang, t }: Props) {
   const { comparison, heard } = take;
   return (
-    <div className="shadow-result" role="status">
-      <p className="shadow-count">
-        {fill(t("shadow.result.count"), {
-          heard: String(comparison.heard),
-          total: String(comparison.total),
-        })}
-      </p>
+    <div className="shadow-result">
+      {comparison.total > 0 && (
+        <p className="shadow-count">
+          {fill(t("shadow.result.count"), {
+            heard: String(comparison.heard),
+            total: String(comparison.total),
+          })}
+        </p>
+      )}
       <p className="shadow-words" lang={lang}>
         {comparison.parts.map((part, index) =>
           part.status === undefined ? (

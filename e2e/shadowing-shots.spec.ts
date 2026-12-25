@@ -36,7 +36,7 @@ for (const size of [
     await open(page);
     await shot("1-antes");
     await page.getByRole("button", { name: es["shadow.record"] }).click();
-    await expect(page.getByRole("status").filter({ hasText: /Grabando… 1 s/ })).toBeVisible();
+    await expect(page.locator(".listening-indicator")).toHaveText(/Grabando… 1 s/);
     await shot("2-grabando");
     await page.getByRole("button", { name: es["shadow.stop"] }).click();
     await expect(page.getByText("Palabras entendidas: 5 de 7")).toBeVisible();

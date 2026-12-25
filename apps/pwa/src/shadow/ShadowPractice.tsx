@@ -5,6 +5,7 @@ import { fill } from "../history/fill";
 import type { Translate } from "../i18n/i18n";
 import { ModelVoice, ShadowModelNote } from "./ShadowExtras";
 import { ShadowLine } from "./ShadowLine";
+import { useModelVoice } from "./useModelVoice";
 import "./shadow.css";
 
 interface Props {
@@ -23,9 +24,14 @@ export function ShadowPractice({ items, index, onIndex, onClose, t }: Props) {
   const item = items[index];
   const lang = item?.lang ?? "en";
   const model = useAsrModel(lang);
+  const voice = useModelVoice(lang);
+  const { stop: stopVoice } = voice;
   const titleRef = useRef<HTMLHeadingElement>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: focus the heading on each new line.
-  useEffect(() => titleRef.current?.focus(), [index]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: on each new line, focus its heading and silence the voice.
+  useEffect(() => {
+    titleRef.current?.focus();
+    stopVoice();
+  }, [index, stopVoice]);
   if (!item) return null;
   const line = item.sentence || item.text;
   const where = [
@@ -44,13 +50,14 @@ export function ShadowPractice({ items, index, onIndex, onClose, t }: Props) {
         <p>{line}</p>
         {where.length > 0 && <footer className="hint">{where.join(" · ")}</footer>}
       </blockquote>
-      <ModelVoice line={line} lang={item.lang} t={t} />
+      <ModelVoice line={line} voice={voice} t={t} />
       <ShadowLine
         key={item.id}
         line={line}
         lang={item.lang}
         createTranscriber={model.createTranscriber}
         canCompare={model.use !== undefined}
+        beforeRecord={stopVoice}
         t={t}
       />
       <ShadowModelNote model={model} t={t} />

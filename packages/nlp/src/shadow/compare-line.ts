@@ -53,13 +53,12 @@ function matchedTokens(line: SpokenToken[], heard: SpokenToken[]): boolean[] {
   let j = 0;
   while (i < line.length && j < heard.length) {
     const here = i * cols + j;
+    // Taking a match is always optimal in an LCS.
     if (sameWord(line[i] as SpokenToken, heard[j] as SpokenToken)) {
-      if ((table[here] ?? 0) === (table[here + cols + 1] ?? 0) + 1) {
-        matched[i] = true;
-        i += 1;
-        j += 1;
-        continue;
-      }
+      matched[i] = true;
+      i += 1;
+      j += 1;
+      continue;
     }
     if ((table[here + cols] ?? 0) >= (table[here + 1] ?? 0)) i += 1;
     else j += 1;
@@ -73,7 +72,10 @@ function matchedTokens(line: SpokenToken[], heard: SpokenToken[]): boolean[] {
  * count; one typo is forgiven in long words. A missed word with a digit is "unchecked".
  */
 export function compareSpokenLine(line: string, heardText: string, lang: string): LineComparison {
-  const segments = segmentLine(line.slice(0, MAX_COMPARED_CHARS), lang);
+  // Whole segments only: a word is never cut in two at the limit.
+  const segments = segmentLine(line.slice(0, MAX_COMPARED_CHARS + 50), lang).filter(
+    (s) => s.index + s.text.length <= MAX_COMPARED_CHARS,
+  );
   const words = segments.map((s) => (s.isWord ? tokensOfWord(s.text, lang) : []));
   const flat = words.flat();
   const matched = matchedTokens(flat, spokenTokens(heardText.slice(0, MAX_COMPARED_CHARS), lang));
