@@ -20,3 +20,12 @@ export function dayLabel(day: string, locale: string): string {
     timeZone: "UTC",
   }).format(new Date(`${day}T12:00:00Z`));
 }
+
+/** "fr" as "French" / "francés"; the code itself when the browser does not know it. */
+export function languageName(code: string, locale: string): string {
+  try {
+    return new Intl.DisplayNames([locale], { type: "language" }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}

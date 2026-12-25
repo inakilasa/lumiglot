@@ -660,6 +660,7 @@
   "progress.local": "Solo se guarda en este dispositivo. No se comparte ni se compara con nadie.",
   "progress.streak": "Días seguidos: {n}.",
   "progress.streakHelp": "Un día cuenta con {minutes} minutos de peli o {reviews} repasos. Saltarte un día no lo rompe.",
+  "progress.lang": "Idioma: {lang}",
   "progress.week": "Últimos 7 días",
   "progress.total": "Total",
   "progress.watched": "Tiempo visto",

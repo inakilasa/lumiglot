@@ -79,7 +79,18 @@ export function streakOf(activeDays: Iterable<string>, today: string): number {
   return length;
 }
 
+/** The language studied most recently (most watched on a tie), else `fallback`. */
+export function latestLang(rows: readonly StatsDay[], fallback: string): string {
+  let best: StatsDay | undefined;
+  for (const row of rows) {
+    const newer = best === undefined || row.day > best.day;
+    if (newer || (row.day === best?.day && row.watchedSec > best.watchedSec)) best = row;
+  }
+  return best?.lang ?? fallback;
+}
+
 export interface ProgressSummary {
+  lang: string;
   chart: DaySummary[];
   week: Totals;
   total: Totals;
@@ -103,6 +114,7 @@ export function summarize(
   const shown = (day: string) => days.get(day) ?? { ...ZERO, day };
   const upToToday = [...days.values()].filter((d) => dayNumber(d.day) <= dayNumber(today));
   return {
+    lang,
     chart: lastDays(today, CHART_DAYS).map(shown),
     week: sumTotals(lastDays(today, WEEK_DAYS).map(shown)),
     total: sumTotals(upToToday),

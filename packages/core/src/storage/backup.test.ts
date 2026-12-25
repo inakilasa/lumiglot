@@ -1,3 +1,4 @@
+import Dexie from "dexie";
 import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
 import fc from "fast-check";
 import { afterEach, describe, expect, it } from "vitest";
@@ -266,12 +267,16 @@ describe("statistics in the backup (M9-T3)", () => {
 
   it("upgrades a version-2 database keeping its data", async () => {
     const idb = new IDBFactory();
-    const old = openDb({ indexedDB: idb, IDBKeyRange }, "up");
+    const old = new Dexie("up", { indexedDB: idb, IDBKeyRange });
+    for (const { version, stores } of SCHEMA_VERSIONS.filter((v) => v.version <= 2))
+      old.version(version).stores(stores);
+    await old.table("lexemes").put({ id: "en:the", lang: "en", lemma: "the" });
     old.close();
     const again = openDb({ indexedDB: idb, IDBKeyRange }, "up");
     opened.push(again);
     await again.open();
     expect(await again.stats.count()).toBe(0);
+    expect(await again.lexemes.get("en:the")).toMatchObject({ lemma: "the" });
   });
 
   it("addStats creates then adds to the same row", async () => {

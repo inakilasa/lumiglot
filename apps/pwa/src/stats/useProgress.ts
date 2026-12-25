@@ -1,16 +1,17 @@
-import { clearStats, listStats, type ProgressSummary, summarize } from "@lumiglot/core";
+import { clearStats, latestLang, listStats, type ProgressSummary, summarize } from "@lumiglot/core";
 import { useCallback, useEffect, useState } from "react";
 import { studyDb } from "../data/db";
 import { forgetDevice, localZone } from "./record";
 
-/** Reads the study language's numbers from this device. `erase` clears only the statistics. */
-export function useProgress(lang: string) {
+/** Reads the numbers of the language studied last (`fallback` with none yet) from this device. `erase` clears only the statistics. */
+export function useProgress(fallback: string) {
   const [summary, setSummary] = useState<ProgressSummary | null>(null);
   const [failed, setFailed] = useState(false);
   const load = useCallback(async () => {
     try {
       const db = studyDb();
       const rows = await listStats(db);
+      const lang = latestLang(rows, fallback);
       const savedAt: number[] = [];
       await db.saved
         .where("lang")
@@ -21,7 +22,7 @@ export function useProgress(lang: string) {
     } catch {
       setFailed(true);
     }
-  }, [lang]);
+  }, [fallback]);
   useEffect(() => {
     void load();
   }, [load]);

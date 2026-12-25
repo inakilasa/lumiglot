@@ -17,6 +17,7 @@ export {
   CHART_DAYS,
   type DaySummary,
   isActiveDay,
+  latestLang,
   type ProgressSummary,
   streakOf,
   summarize,

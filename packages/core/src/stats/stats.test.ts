@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { addDays, dayKey, dayNumber, isDayKey, lastDays } from "./days";
 import { addDelta, capStats, emptyDay, mergeStats, statsDaySchema } from "./record";
-import { streakOf, summarize } from "./summary";
+import { latestLang, streakOf, summarize } from "./summary";
 import { accumulate, drain, MAX_STEP_MS, stepMs } from "./watch-time";
 
 const MADRID = "Europe/Madrid";
@@ -161,6 +161,13 @@ describe("summarize", () => {
     expect(s.total).toMatchObject({ watchedSec: 1860, wordsSaved: 2 });
     expect(s.streak).toBe(1);
     expect(s.hasData).toBe(true);
+  });
+  it("follows the language studied last, not a fixed one", () => {
+    expect(latestLang([], "en")).toBe("en");
+    const en = row("2026-05-08", { watchedSec: 9000 });
+    const fr = row("2026-05-09", { watchedSec: 60 }, "fr");
+    expect(latestLang([fr, en], "en")).toBe("fr");
+    expect(latestLang([fr, row("2026-05-09", { watchedSec: 600 }, "it")], "en")).toBe("it");
   });
   it("does not let days after today count (clock set back)", () => {
     const s = summarize([row("2026-06-01", { watchedSec: 9000 })], [], "en", now, MADRID);

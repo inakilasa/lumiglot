@@ -8,7 +8,7 @@ test("watch time is counted while the clock runs, shown on Home and erasable on 
   page,
 }) => {
   await page.clock.install();
-  await openPlayer(page);
+  await openPlayer(page, { lang: "fr" }); // not the profile's default language
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await page.clock.runFor(70_000);
   await page.getByRole("button", { name: "Pause", exact: true }).click();
@@ -16,6 +16,7 @@ test("watch time is counted while the clock runs, shown on Home and erasable on 
   await page.getByRole("button", { name: "Home", exact: true }).click();
   const section = page.getByRole("region", { name: "Your progress" });
   await expect(section.getByRole("row", { name: /Time watched 1 min 1 min/ })).toBeVisible();
+  await expect(section.getByText("Language: French")).toBeVisible();
   await expect(section.getByText("Days in a row: 0.")).toBeVisible(); // 1 min is not a full day
 
   await section.getByRole("button", { name: "Erase my statistics" }).click();

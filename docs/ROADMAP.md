@@ -253,7 +253,7 @@ One shared piece for every player: a room where one device is the source (it own
 - [x] M9-T3 · Stats & streaks · S · sonnet
   Done (PR open): Dexie v3 table `stats` (one row per local day, study language and device; counters only, no titles, no event log), in the backup (merge by max per same day+language+device, so importing twice never doubles; capped at 20 000 rows) and in `wipe`; "Erase my statistics" clears only it. Honest minutes (`useWatchStats`): wall time while the clock runs with subtitles open and not held, any screen of the app except linked-screen mode, steps capped at 30 s, written ~1/min and when the page hides, one tab counts (Web Lock). Reviews, blind-listening and spoken counts are stored; words saved are derived from `saved.createdAt` (a deleted word leaves the count). Streak: day = 5 min watched or 5 reviews, one grace day, local days. "Your progress" on Home (table + 14-day SVG bars + text list). Maths in `packages/core/src/stats`. Device try: `docs/prueba-m9-t3-progreso.md`.
 - [ ] M9-T3b · Stats extras (only if wanted) · S · sonnet · T3
-  Per-language switcher on the screen; stats in a backup/restore UI once one exists (import count wording); count the linked screen's own viewing; words saved kept after deleting a saved word.
+  The screen shows the language studied last; add a per-language switcher; stats in a backup/restore UI once one exists (import count wording); count the linked screen's own viewing; words saved kept after deleting a saved word.
 - [ ] M9-T4 · Accessibility pass (WCAG AA, screen reader) · M · sonnet
 - [ ] M9-T5 · Performance budget (JS < 250 KB initial, LCP < 2.5 s on mid phone) · S · sonnet
 

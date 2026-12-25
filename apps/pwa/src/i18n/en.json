@@ -660,6 +660,7 @@
   "progress.local": "Kept only on this device. Not shared, not compared with anyone.",
   "progress.streak": "Days in a row: {n}.",
   "progress.streakHelp": "A day counts with {minutes} minutes of film or {reviews} reviews. One missed day does not break it.",
+  "progress.lang": "Language: {lang}",
   "progress.week": "Last 7 days",
   "progress.total": "Total",
   "progress.watched": "Time watched",
