@@ -22,6 +22,7 @@ const snap = (over: Partial<LinkSnapshot> = {}): LinkSnapshot => ({
   devices: [],
   remote: null,
   sourceTab: false,
+  quiet: false,
   ...over,
 });
 
