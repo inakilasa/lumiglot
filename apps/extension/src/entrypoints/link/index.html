@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Lumiglot</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <h1 id="title">Link your phone</h1>
+      <p id="own-devices" class="muted"></p>
+      <section aria-labelledby="status-heading">
+        <h2 id="status-heading">Now</h2>
+        <p id="state" role="status"></p>
+        <p id="devices" class="muted"></p>
+        <button id="stop" type="button" hidden></button>
+      </section>
+      <div id="pairing">
+        <section aria-labelledby="qr-heading">
+          <h2 id="qr-heading">Scan with your phone</h2>
+          <p id="qr-hint" class="muted"></p>
+          <div id="qr" class="qr"></div>
+          <details>
+            <summary id="show-text">Show the link as text</summary>
+            <label id="link-label" for="link-text">Link</label>
+            <input id="link-text" type="text" readonly autocomplete="off" spellcheck="false" />
+          </details>
+        </section>
+        <section aria-labelledby="code-heading">
+          <h2 id="code-heading">Or use a short code</h2>
+          <p id="code-hint" class="muted"></p>
+          <button id="code-show" type="button"></button>
+          <p id="code" class="code" hidden></p>
+          <p id="code-state" role="status"></p>
+          <div id="compare" hidden>
+            <p id="compare-question"></p>
+            <p id="digits" class="digits"></p>
+            <div class="buttons">
+              <button id="yes" type="button" class="primary"></button>
+              <button id="no" type="button"></button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <section id="unlink-section" aria-labelledby="unlink-heading" hidden>
+        <h2 id="unlink-heading" class="visually-hidden">Unlink</h2>
+        <button id="unlink" type="button"></button>
+        <div id="unlink-confirm" role="alertdialog" aria-labelledby="unlink-question" hidden>
+          <p id="unlink-question"></p>
+          <div class="buttons">
+            <button id="unlink-yes" type="button" class="danger"></button>
+            <button id="unlink-no" type="button"></button>
+          </div>
+        </div>
+      </section>
+      <p id="sent" class="muted"></p>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

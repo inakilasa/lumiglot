@@ -15,6 +15,7 @@ import { isRefusedSite, originPattern, pendingKey, siteOrigin } from "../../shar
 import { z } from "../../shared/zod";
 import { askBox } from "./ask-box";
 import { askFrames, createFramesSection } from "./frames-section";
+import { createLinkSection } from "./link-section";
 import { createOwnSection } from "./own-section";
 
 const t = translator();
@@ -175,6 +176,7 @@ async function main() {
   toggle.checked = site.enabled;
   bindSettings(tab);
   const own = createOwnSection(tab.id);
+  createLinkSection(tab.id);
   const lookAtFrames = async () => {
     const reply = toggle.checked ? await askFrames(tab.id) : null;
     frames.render(reply);

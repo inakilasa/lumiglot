@@ -50,7 +50,8 @@ export const linkEn = {
     "Unlink? Your phone will no longer follow this browser until you link again.",
   "link.unlinkYes": "Yes, unlink",
   "link.unlinkNo": "Keep it",
-  "link.unlinked": "Unlinked. The link was deleted from this browser.",
+  "link.unlinked":
+    "Unlinked. The link was deleted from this browser. To link again, open this page again.",
   "link.firefox":
     "Linking a phone is not available in Firefox yet: the link server only accepts the Chrome extension for now.",
   "link.sent":
@@ -113,7 +114,8 @@ export const linkEs: Record<keyof typeof linkEn, string> = {
     "¿Desvincular? Tu móvil dejará de seguir a este navegador hasta que vuelvas a vincularlo.",
   "link.unlinkYes": "Sí, desvincular",
   "link.unlinkNo": "Mantenerlo",
-  "link.unlinked": "Desvinculado. El enlace se ha borrado de este navegador.",
+  "link.unlinked":
+    "Desvinculado. El enlace se ha borrado de este navegador. Para vincular otra vez, vuelve a abrir esta página.",
   "link.firefox":
     "Vincular el móvil todavía no está disponible en Firefox: por ahora el servidor de enlace solo admite la extensión de Chrome.",
   "link.sent":

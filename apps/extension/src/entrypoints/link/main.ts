@@ -1,0 +1,120 @@
+// The link page (M8-T5a): pair this browser with the phone (QR or short code), see what is shared,
+// stop sharing, unlink. The room secret is created and read here and in the background only.
+import { buildPairLink, newRoomSecret, randomId, webRandom } from "@lumiglot/link";
+import { browser } from "wxt/browser";
+import { type ExtensionLink, idbLinkStorage } from "../../link/link-store";
+import { type LinkStatus, linkChangedSchema, linkStatusSchema } from "../../link/page-messages";
+import { pickLanguage, translator } from "../../shared/i18n";
+import { bindCodeFlow } from "./code-flow";
+import { drawQr } from "./qr";
+
+const t = translator();
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const storage = idbLinkStorage();
+let current: ExtensionLink | null = null;
+
+async function ask(message: unknown): Promise<LinkStatus | null> {
+  const parsed = linkStatusSchema.safeParse(
+    await browser.runtime.sendMessage(message).catch(() => null),
+  );
+  return parsed.success ? parsed.data : null;
+}
+
+function label(): void {
+  document.documentElement.lang = pickLanguage(browser.i18n.getUILanguage());
+  document.title = `Lumiglot · ${t("link.title")}`;
+  const texts: Array<[string, Parameters<typeof t>[0]]> = [
+    ["title", "link.title"],
+    ["own-devices", "link.ownDevices"],
+    ["status-heading", "link.statusHeading"],
+    ["qr-heading", "link.qrHeading"],
+    ["qr-hint", "link.qrHint"],
+    ["show-text", "link.showText"],
+    ["link-label", "link.linkText"],
+    ["code-heading", "link.codeHeading"],
+    ["code-hint", "link.codeHint"],
+    ["stop", "link.stop"],
+    ["unlink-heading", "link.unlink"],
+    ["unlink", "link.unlink"],
+    ["unlink-question", "link.unlinkConfirm"],
+    ["unlink-yes", "link.unlinkYes"],
+    ["unlink-no", "link.unlinkNo"],
+    ["sent", "link.sent"],
+  ];
+  for (const [id, key] of texts) $(id).textContent = t(key);
+}
+
+function stateText(status: LinkStatus): string {
+  if (!status.paired) return t("link.notPaired");
+  if (status.problem) return t(`link.${status.problem}`);
+  if (status.tabId === null) return t("link.paired");
+  return status.phase === "linked" ? t("link.sharing") : t("link.connecting");
+}
+
+function render(status: LinkStatus | null): void {
+  if (!status) return;
+  $("state").textContent = stateText(status);
+  const sharing = status.tabId !== null;
+  $("devices").textContent = !sharing
+    ? ""
+    : status.devices.length > 0
+      ? t("link.devices", { names: status.devices.join(", ") })
+      : t("link.noDevices");
+  $("stop").hidden = !sharing;
+  $("unlink-section").hidden = !status.paired;
+}
+
+/** The QR and the text link carry the secret in the fragment of the app's address (ADR-0009). */
+async function showLink(): Promise<void> {
+  current = (await storage.read()) ?? {
+    v: 1,
+    secret: newRoomSecret(webRandom),
+    deviceId: randomId(webRandom),
+    label: "Chrome",
+    pairedAt: Date.now(),
+  };
+  await storage.write(current);
+  const link = await buildPairLink(__LINK_APP_URL__, current.secret);
+  drawQr($("qr"), link, t("link.qrAlt"));
+  $<HTMLInputElement>("link-text").value = link;
+}
+
+function bindUnlink(): void {
+  const confirm = $("unlink-confirm");
+  $("unlink").addEventListener("click", () => {
+    confirm.hidden = false;
+    $("unlink-no").focus();
+  });
+  $("unlink-no").addEventListener("click", () => {
+    confirm.hidden = true;
+    $("unlink").focus();
+  });
+  $("unlink-yes").addEventListener("click", async () => {
+    current = null;
+    render(await ask({ type: "link-unlink" }));
+    $("pairing").hidden = true;
+    $("qr").replaceChildren();
+    $<HTMLInputElement>("link-text").value = "";
+    confirm.hidden = true;
+    $("state").textContent = t("link.unlinked");
+  });
+}
+
+async function main(): Promise<void> {
+  label();
+  if (import.meta.env.BROWSER === "firefox") {
+    $("pairing").hidden = true;
+    $("state").textContent = t("link.firefox");
+    return;
+  }
+  await showLink();
+  bindCodeFlow(() => current?.secret ?? null);
+  bindUnlink();
+  $("stop").addEventListener("click", async () => render(await ask({ type: "link-stop" })));
+  browser.runtime.onMessage.addListener((raw: unknown) => {
+    if (linkChangedSchema.safeParse(raw).success) void ask({ type: "link-status" }).then(render);
+  });
+  render(await ask({ type: "link-status" }));
+}
+
+void main();
