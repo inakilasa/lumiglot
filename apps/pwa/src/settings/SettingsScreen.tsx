@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Translate } from "../i18n/i18n";
+import { JellyfinSettings } from "../jellyfin/JellyfinSettings";
+import { reloadConnection } from "../jellyfin/jellyfin-state";
 import {
   errorMessage,
   keyStore,
@@ -53,6 +55,7 @@ export function SettingsScreen({ t, onOpenDevices }: { t: Translate; onOpenDevic
   const clearAll = async () => {
     if (!window.confirm(t("settings.clearAllConfirm"))) return;
     await keyStore().clearAll();
+    reloadConnection();
     await refresh();
   };
 
@@ -74,6 +77,9 @@ export function SettingsScreen({ t, onOpenDevices }: { t: Translate; onOpenDevic
           <span aria-hidden="true"> →</span>
         </button>
       </div>
+
+      <h3>{t("jellyfin.title")}</h3>
+      <JellyfinSettings t={t} />
 
       <p className="hint">{t("settings.privacy")}</p>
 

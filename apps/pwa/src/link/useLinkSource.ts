@@ -1,4 +1,5 @@
 import type { StoredTrack } from "@lumiglot/core";
+import type { Capabilities, CommandMessage } from "@lumiglot/link";
 import { useEffect, useRef, useState } from "react";
 import type { PlayerClock } from "../player/useClock";
 import type { LinkService } from "./link-service";
@@ -6,7 +7,13 @@ import { useLinkSnapshot } from "./useLinkService";
 import { wireCues } from "./wire-cues";
 
 /** A TV cannot be controlled from here: no play, pause or seek (so no dead buttons either). */
-const NO_CONTROLS = { play: false, pause: false, seek: false };
+const NO_CONTROLS: Capabilities = { play: false, pause: false, seek: false };
+
+/** What this phone can really do to the film (a Jellyfin session, ADR-0017 §6), for linked remotes. */
+export interface SourceControl {
+  caps: Capabilities;
+  onCommand: (kind: CommandMessage["kind"], positionMs?: number) => void;
+}
 
 /**
  * A paired phone with a film open and a known position owns film time (M7c-T5): the screens
@@ -18,6 +25,7 @@ export function useLinkSource(
   track: StoredTrack | null,
   clock: PlayerClock,
   held: boolean,
+  control?: SourceControl,
 ): { cuesRefused: boolean } {
   const [refused, setRefused] = useState<string | null>(null);
   const snapshot = useLinkSnapshot(service);
@@ -42,6 +50,16 @@ export function useLinkSource(
     };
   }, [device, trackId]);
 
+  const caps = control?.caps ?? NO_CONTROLS;
+  const onCommand = control?.onCommand;
+  useEffect(() => {
+    if (!device || !onCommand) return;
+    device.onCommand = (message) => onCommand(message.kind, message.positionMs);
+    return () => {
+      device.onCommand = () => undefined;
+    };
+  }, [device, onCommand]);
+
   const { timeMs, running } = clock;
   useEffect(() => {
     if (!device?.election.isSelf || !track || trackId === null) return;
@@ -50,8 +68,8 @@ export function useLinkSource(
       title: (track.title ?? "").slice(0, 200),
       lang: track.lang,
     };
-    device.observe({ positionMs: timeMs, rate: 1, playing: running }, NO_CONTROLS, ref, held);
-  }, [device, track, trackId, timeMs, running, held]);
+    device.observe({ positionMs: timeMs, rate: 1, playing: running }, caps, ref, held);
+  }, [device, track, trackId, timeMs, running, held, caps]);
 
   return { cuesRefused: refused !== null && refused === trackId };
 }

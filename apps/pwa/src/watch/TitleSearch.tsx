@@ -1,5 +1,5 @@
 import type { CatalogItem } from "@lumiglot/core";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { Translate } from "../i18n/i18n";
 import { searchTitles } from "./flow";
 import { TaskStatus } from "./TaskStatus";
@@ -10,18 +10,27 @@ interface Props {
   /** True while the parent loads the picked title: avoids two competing picks. */
   disabled: boolean;
   onPick: (item: CatalogItem) => void;
+  /** Searched at once when given (a title another source named). */
+  initialQuery?: string;
 }
 
-export function TitleSearch({ t, disabled, onPick }: Props) {
-  const [query, setQuery] = useState("");
+export function TitleSearch({ t, disabled, onPick, initialQuery }: Props) {
+  const [query, setQuery] = useState(initialQuery ?? "");
   const [results, setResults] = useState<CatalogItem[] | null>(null);
   const { busy, error, detail, run } = useTask();
 
+  const searchFor = async (text: string) => {
+    const found = await run(() => searchTitles(text));
+    if (found) setResults(found);
+  };
   async function submit(event: React.FormEvent) {
     event.preventDefault();
-    const found = await run(() => searchTitles(query));
-    if (found) setResults(found);
+    await searchFor(query);
   }
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only the first given text is searched
+  useEffect(() => {
+    if (initialQuery?.trim()) void searchFor(initialQuery);
+  }, []);
 
   return (
     <div className="step">
