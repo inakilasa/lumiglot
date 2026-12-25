@@ -47,7 +47,7 @@ interface SwitchProps {
 export function BlindSwitch({ on, onChange, counts, linked, t }: SwitchProps) {
   return (
     <div className="blind-switch">
-      <label className="check">
+      <label className="listen-saver">
         <input type="checkbox" checked={on} onChange={(event) => onChange(event.target.checked)} />
         <span>{t("blind.switch")}</span>
       </label>
