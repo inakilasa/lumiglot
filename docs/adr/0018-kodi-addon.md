@@ -127,20 +127,43 @@ decided** (PROGRESS Blockers).
   (`useLinkSource` → `claimSource`). With a Kodi source it enters a new mode: follow Kodi's anchors while
   holding its own subtitles and hints, never claim, and offer its cues for the TV box (§4).
 
-### 3. Pairing with a TV remote: a one-time QR, confirmed on the TV
+### 3. Pairing with a TV remote: a one-time QR, digits compared on both screens
 - The QR never holds the room secret (a TV is seen by guests, phones and screen captures). Kodi makes a
-  **one-time pairing secret** (32 bytes, `secrets`), valid 2 minutes for one device, shown as a link
+  **one-time QR secret** Q (32 bytes, `secrets`, memory only, never on disk), shown as a link
   `#kodi=1&k=…&c=…` (production PWA URL fixed in the add-on; same check as `pair-link.ts`) only after the
-  user picks "Link a phone". Rendezvous room and a box key come from it with HKDF (new info strings
-  `lumiglot-pair/1 qr rendezvous|qr box|qr mac`); both sides use the existing `secret`/`done` shapes.
-- The phone opens the link **in the installed PWA's scanner** (the iPhone camera opens Safari, whose
-  storage is not the app's: ROADMAP M7c note), joins the rendezvous, sends its label; the TV asks
-  "Link «label»? Yes/No" with the remote. On yes, an **already-linked phone sends its own room secret**
-  (sealed under the box key), so Kodi joins the phone's room and nothing else re-links; an unlinked phone
-  gets a new secret from Kodi. A second device in the rendezvous → both stop ("another device used
-  this code"). The QR hides on success, cancel or 2 minutes, and the one-time secret is then void.
+  user picks "Link a phone". The phone opens it **in the installed PWA's scanner** (the iPhone camera
+  opens Safari, whose storage is not the app's: ROADMAP M7c note). Rendezvous room = HKDF(Q, info
+  `lumiglot-pair/1 qr rendezvous`), the same room shape as M7c-T4b (relay unchanged).
+- Anyone who saw the QR knows Q, so Q alone must not let them pose as Kodi or as the phone. The flow is
+  **M7c-T4b's sequence with random nonces instead of X25519 keys**:
+  1. Kodi: random 16-byte nonce nK; `commit` c = SHA-256(fields("lumiglot-pair/1 qr commit", room,
+     kodi id, nK)), repeated every 2 s for the whole pairing.
+  2. Phone (only after seeing a commitment): `key` with its nonce nP and a flag **has-room yes/no**.
+  3. Kodi takes the first `key`, sends `reveal` nK; the phone checks it against c.
+  4. Both derive HKDF(ikm = Q, salt = SHA-256(fields("lumiglot-pair/1 qr transcript", room, "kodi", id,
+     "phone", id, c, nK, nP, has-room)), 2-byte length before each field) with infos
+     `lumiglot-pair/1 qr digits|qr mac|qr box phone>kodi|qr box kodi>phone`: 6 digits, an HMAC key and
+     **one box key per direction**.
+  5. **Both screens show the 6 digits; both users say yes** (remote on the TV, tap on the phone), then
+     `confirm` → `secret` → `done` exactly as M7c-T4b. The direction is fixed by the MAC'd has-room
+     flag: a linked phone seals **its** room secret for Kodi (box phone>kodi), so Kodi joins the phone's
+     room and nothing else re-links; an unlinked phone gets a new secret from Kodi (box kodi>phone). One
+     plaintext per key; zero IV as M7c-T4b.
+- The commitment stops an observer of the QR who also controls the relay from choosing its nonce to make
+  the digits match: 1 in 10⁶ per attempt, and a mismatch is visible. The phone's label shown on the TV is
+  chosen by the sender, so it proves nothing; the digits are what the users compare.
+- **Binding**: `confirm`, `secret` and `done` carry an HMAC over (type, sender id, recipient id,
+  transcript); `commit`/`key`/`reveal` are bound by the transcript. Kodi takes the first `key` and keeps
+  watching until `done`: a second commitment, key or reveal from another id ends the pairing on both
+  sides ("another device used this code"). Garbage that does not parse is ignored; `abort` is not
+  authenticated, so someone who saw the QR can stop a pairing (accepted, as in M7c-T4b).
+- **A hostile relay alone** never sees Q, only the room id, sizes and timing: dropping gives a timeout,
+  replays fail (bound to this pairing's ids and nonces, Q is one-time) — nothing beyond denial of
+  service. Remaining accepted risk: a user taps yes on digits that do not match (as M7c-T4b).
+- **One use**: on success, cancel, mismatch or 2 minutes, Q is dropped from memory and the QR hidden.
 - Kodi lists linked devices ("New device: «label»" note when a never-seen device id becomes live) and has
-  "Unlink all" (new room secret, new device id).
+  "Unlink" (deletes Kodi's copy; to remove Kodi from a shared room, the phone's existing unlink — new
+  secret, re-pair the others — is the only real revocation).
 - **Short code** (ADR-0009 M7c-T4b, Kodi as *enterer* with the remote's digits): only where pycryptodome
   ≥ 3.21 has X25519, feature-detected — a later task after T4c. Never a home-made X25519.
 - **QR drawing**: from solid-colour `ControlImage` blocks (one per dark run), so the one-time secret never
@@ -151,7 +174,7 @@ decided** (PROGRESS Blockers).
   never in `settings.xml`. Honest limits: on Android Kodi's userdata may be on shared storage
   (`Android/data/…`, readable by apps with storage permission on Android ≤ 10, where 0600 does nothing —
   **not verified**), and backup add-ons copy `addon_data`. Same trust level as a browser profile:
-  whoever controls the Kodi device has the room. The ADR-0009 rule stands: link only your own devices.
+  whoever controls the Kodi device has the room — and since Kodi may now hold the phone's existing room secret, that is the whole room (PC tab, iPad). The ADR-0009 rule stands: link only your own devices.
 
 ### 4. Subtitles on the TV (role `screen`, after the source role)
 - **Own box**: `ControlLabel`s added to the fullscreen video window (`xbmcgui.Window(12005)`; labels are
@@ -177,7 +200,7 @@ decided** (PROGRESS Blockers).
 - **Shared test vectors**: TS tests write `packages/link/test-vectors/*.json`; pytest reads them. Single
   frames (good, tampered AAD, bad tag, oversized, bad base64) **and stateful scripts**: replayed old
   session, replay across our own reconnect, stale proof, challenge rotation, expired and out-of-order
-  `cmd`, pairing transcripts.
+  `cmd`, QR pairing transcripts and digits (both directions, a second device, a bad reveal).
 - **Validators** mirror the zod schemas with Python's traps handled: bools are not numbers
   (`isinstance(True, int)`), `json.loads(parse_constant=…)` refuses NaN/Infinity, base64url checked by
   regex and exact length (22/43) before decoding and re-encoded to compare, session id exactly 16 bytes
@@ -195,7 +218,8 @@ decided** (PROGRESS Blockers).
 
 ## Consequences (good / bad)
 - Good: no new crypto, the relay protocol only gains optional messages, no listening port; the phone
-  keeps subtitles and hints; a captured QR is worthless after 2 minutes and needs a yes on the TV.
+  keeps subtitles and hints; a captured QR is worthless after first use or 2 minutes; during the window, digits
+  compared on both devices stop impersonation.
 - Good: subtitles stay in memory on the TV; the export rules of ADR-0016 are not bypassed.
 - Bad: a second implementation of the link protocol in Python, kept honest only by shared vectors.
 - Bad: one-time QR pairing is new PWA code (scanner flow + "follow Kodi" mode) in T4b.

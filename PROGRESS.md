@@ -7,7 +7,7 @@
 
 ## Last session (max 5 bullets)
 - ADR-0018 (facts from the Kodi source; kodi.wiki/docs.kodi.tv refuse tools): the Kodi add-on is one more linked device on the relay (link protocol v1 + optional messages), outbound TLS only, nothing listens on Kodi; crypto = Kodi's own pycryptodome (Omega 3.12.0, Windows 3.9.4).
-- Proof (not committed): a frame sealed by `packages/link` opens in Python with pycryptodome 3.12.0 and 3.9.4; tampered AAD refused; neither has X25519 (arrived in 3.21) → on Kodi 21 pairing is a one-time QR (never the room secret) confirmed on the TV.
+- Proof (not committed): a frame sealed by `packages/link` opens in Python with pycryptodome 3.12.0 and 3.9.4; tampered AAD refused; neither has X25519 (arrived in 3.21) → on Kodi 21 pairing is a one-time QR (never the room secret) with 6 digits compared on TV and phone.
 - Rejected: Kodi JSON-RPC from the phone (mixed content, unauthenticated LAN control port), local server in the add-on, relay polling. Kodi-as-Jellyfin-client already uses M8b-T2.
 - Reviews (code + security) applied: Kodi does ping/pong, election and `CommandGate` like a TS source; Python GCM/nonce rules; connects only while playing/pairing; phone keeps subtitles in a new "follow Kodi" mode.
 - Subtitle box: labels on the fullscreen video window (WindowDialog is modal → steals the remote); cues in memory; `setSubtitles` = export → ADR-0016 rules.
