@@ -62,8 +62,11 @@ preflight) to check headers.
   (`protocol.ts` is bundled into the frame). The frame answers with a status and the parsed JSON body
   (≤ 1 MiB, 8 s timeout, `redirect: "error"`, `credentials: "omit"`, `cache: "no-store"`,
   `referrerPolicy: "no-referrer"`); the app validates every body again with its own zod schema.
-- Handshake: the frame posts `ready` to its parent; the app accepts it only when `event.source` is
-  that iframe's window and `event.origin` is `"null"`, then transfers one port (the only thing ever
+- Handshake: the app puts a fresh 128-bit nonce in the frame's URL fragment; the frame posts `ready`
+  with it to its parent; the app accepts it only when `event.source` is that iframe's window,
+  `event.origin` is `"null"` and the nonce matches (a page navigated into the frame by an ancestor
+  cannot know it; the security review found that race when the app itself is framed, and the
+  bridge is not opened at all when `top !== self`), then transfers one port (the only thing ever
   posted with target `*`; a port carries nothing). The frame accepts a port only from `window.parent`
   with the app's origin (computed from its own URL). Everything else goes through the port.
 - Checked in Chromium, Firefox and WebKit (Playwright 1.66, 2026-12-25): in such a frame
@@ -142,8 +145,10 @@ preflight) to check headers.
   own sessions without extra rights (`AssertCanControl`). The server answers 204 **without waiting for
   the client**, so 204 proves nothing. Offered only when the session says `SupportsMediaControl`; seek
   only with `PlayState.CanSeek`. A command **counts only when a later poll shows it** (paused /
-  playing / position within 3 s of the target, ≤ 5 s); otherwise the app says "tu tele no acepta
-  esta orden" and stops offering that command for that session. Linked remotes (ADR-0009) get the same
+  playing / position within 3 s of the target, ≤ 5 s); the first miss says "tu tele no ha confirmado la orden" (a slow client gets a
+  second chance); a second miss says "tu tele no acepta esta orden" and that command is no longer
+  offered for that session. When nothing can be commanded, the phone's play/pause button still pauses
+  its own subtitles. When the session ends, the phone's clock pauses. Linked remotes (ADR-0009) get the same
   capabilities through the existing room; their commands go through the same path.
 
 ### 7. Fit with the rest
