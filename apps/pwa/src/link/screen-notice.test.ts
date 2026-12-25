@@ -21,6 +21,7 @@ const snap = (over: Partial<LinkSnapshot> = {}): LinkSnapshot => ({
   label: "iPad",
   devices: [],
   remote: null,
+  sourceTab: false,
   ...over,
 });
 
@@ -57,5 +58,17 @@ describe("screen notice", () => {
     expect(screenNoticeKey(snap(), feed({ cues: null, rejected: true }))).toBe(
       "link.screen.noTrack",
     );
+  });
+});
+
+describe("screenNoticeKey with a browser tab as source (M8-T5a)", () => {
+  it("names the tab, not the phone", () => {
+    expect(screenNoticeKey(snap({ source: "lost", sourceTab: true }), feed())).toBe(
+      "link.screen.lostTab",
+    );
+    expect(screenNoticeKey(snap({ sourceTab: true }), feed({ cues: null }))).toBe(
+      "link.screen.waitingCuesTab",
+    );
+    expect(screenNoticeKey(snap({ source: "lost" }), feed())).toBe("link.screen.lost");
   });
 });

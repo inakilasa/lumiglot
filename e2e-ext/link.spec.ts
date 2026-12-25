@@ -114,10 +114,13 @@ test("the phone follows the shared tab, pauses and jumps it, gets a new file, an
 
   // A word tapped on the phone is saved on the phone (a tab source is not a remote).
   await expect(phone.getByText(/guardarla en este dispositivo/)).toBeAttached();
+  await phone.locator(".current-line").getByRole("button", { name: "Tomorrow" }).click();
+  await phone.getByRole("button", { name: "Guardar palabra" }).click();
+  await expect(phone.getByRole("button", { name: "Guardada ✓" })).toBeVisible();
 
   // Closing the tab ends the share; the phone says the source left.
   await page.close();
-  await expect(phone.getByText(/se ha ido/)).toBeVisible({ timeout: 30_000 });
+  await expect(phone.getByText(/ha dejado de enviar la película/)).toBeVisible({ timeout: 30_000 });
   await expect(popup.locator("#phone-state")).not.toHaveText(
     "Esta pestaña se comparte con tu móvil.",
   );
@@ -153,7 +156,7 @@ test("nothing connects before pairing; unlink deletes the link and stops sharing
   await linkPage.getByRole("button", { name: "Desvincular este navegador" }).click();
   await linkPage.getByRole("button", { name: "Sí, desvincular" }).click();
   await expect(linkPage.locator("#state")).toContainText("Desvinculado");
-  await expect(phone.getByText(/se ha ido/)).toBeVisible({ timeout: 30_000 });
+  await expect(phone.getByText(/ha dejado de enviar la película/)).toBeVisible({ timeout: 30_000 });
   await popup.reload();
   await expect(popup.locator("#phone-state")).toContainText("Vincula tu móvil");
 });

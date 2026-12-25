@@ -13,10 +13,11 @@ export function screenNoticeKey(
   if (snapshot?.problem === "offline" || snapshot?.problem === "network") {
     return "link.screen.offline";
   }
-  if (snapshot?.source === "lost") return "link.screen.lost";
-  if (snapshot?.sourceLeft) return "link.screen.noSource";
-  if (feed.rejected) return "link.screen.noTrack";
-  if (feed.cues === null) return "link.screen.waitingCues";
+  const tab = snapshot?.sourceTab === true;
+  if (snapshot?.source === "lost") return tab ? "link.screen.lostTab" : "link.screen.lost";
+  if (snapshot?.sourceLeft) return tab ? "link.screen.noSourceTab" : "link.screen.noSource";
+  if (feed.rejected) return tab ? "link.screen.noTrackTab" : "link.screen.noTrack";
+  if (feed.cues === null) return tab ? "link.screen.waitingCuesTab" : "link.screen.waitingCues";
   return null;
 }
 

@@ -48,6 +48,8 @@ export interface LinkSnapshot {
   devices: LinkedDeviceView[];
   /** Null while no other device is the source, or it sent nothing yet. */
   remote: RemoteView | null;
+  /** The source (current or gone quiet) is a browser tab, not a phone (M8-T5a): notices say so. */
+  sourceTab: boolean;
 }
 
 export interface SnapshotInput {
@@ -81,8 +83,11 @@ export function computeSnapshot(i: SnapshotInput): LinkSnapshot {
     label: i.label,
     devices,
     remote: remoteView(source, i.sourceAnchor, i.sourceRoles),
+    sourceTab: isTab(i.sourceRoles),
   };
 }
+
+const isTab = (roles: readonly Role[]) => roles.includes("screen") && !roles.includes("remote");
 
 function remoteView(
   source: LinkSnapshot["source"],
@@ -90,14 +95,13 @@ function remoteView(
   roles: readonly Role[],
 ): RemoteView | null {
   if (source !== "peer" || !anchor) return null;
-  const saveHere = roles.includes("screen") && !roles.includes("remote");
-  return { caps: { ...anchor.caps }, playing: anchor.playing, saveHere };
+  return { caps: { ...anchor.caps }, playing: anchor.playing, saveHere: isTab(roles) };
 }
 
 /** The roles the current source said it has in its hello (informative, ADR-0009 §1). */
 export function sourceRolesOf(device: LinkDevice | null): readonly Role[] {
   const status = device?.election.status;
-  if (status?.kind !== "peer") return [];
+  if (status?.kind !== "peer" && status?.kind !== "lost") return [];
   const id = status.claim.deviceId;
   return device?.peer.peers.list().find((peer) => peer.deviceId === id)?.roles ?? [];
 }

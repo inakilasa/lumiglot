@@ -51,6 +51,12 @@ describe("computeSnapshot remote view (M8-T5a)", () => {
     });
   });
 
+  it("says the source is a tab also after it went quiet", () => {
+    const lost = computeSnapshot(input({ facts: facts("lost") }));
+    expect(lost.sourceTab).toBe(true);
+    expect(computeSnapshot(input({ sourceRoles: ["source", "remote"] })).sourceTab).toBe(false);
+  });
+
   it("a phone that listens to a TV is the remote itself: a screen next to it only looks up", () => {
     const remote = computeSnapshot(input({ sourceRoles: ["source", "remote"] })).remote;
     expect(remote?.saveHere).toBe(false);
