@@ -1,23 +1,23 @@
 # PROGRESS (agent handoff — keep under 40 lines, overwrite, don't append forever)
 
 ## Current
-- Milestone: M8 in progress. M7c-T8 (one-sided liveness) done on branch `m7c/t8-one-sided-liveness`, PR open.
-  Next: M8-T6 (permissions review).
-- Pending HUMAN: M3-T8, M5-T7, M7c-T6, real YouTube/Jellyfin tries, M8-T4 real tab capture (also check the frame timing), M8-T2c frames, M8-T5a with the real phone, M8-T5b.
+- Milestone: M8 in progress. M8-T6 (permissions + store texts) done on branch `m8/t6-permissions-store`, PR open.
+  Next: M8-T7 (HUMAN, publish): follow `docs/store/PUBLICAR.md`.
+- Pending HUMAN: M3-T8, M5-T7, M7c-T6, real YouTube/Jellyfin tries, M8-T4 real tab capture, M8-T2c frames, M8-T5a with the real phone, M8-T5b, M8-T7.
 
 ## Last session (max 5 bullets)
-- Link: a pinged peer that never answered since it became live gets our proof again (addressed hello `live: false`) + pings to it alone; backoff per target 3 s → 60 s, max 8 tries; its own first pong ends it (`ClockPinger.stalled`, `LinkPeer.reprove`).
-- `LinkFacts.unansweredMs`; PWA snapshot `quiet` after 15 s → "waiting" texts instead of "working"/"a screen follows".
-- Remote without a clock now says `clock-unknown`, not `not-supported` (caps from the source's latest anchor).
-- Sim "remote pause and seek" seeds 1–60: 4 → 3 failures (47 fixed; 11, 18, 45 known); seeds 22/31 had a hidden deaf iPad, fixed too.
-- Checks: pnpm verify green; Docker e2e PWA + ext (see PR).
+- Permissions reviewed (ADR-0015): all kept, narrowest forms already; `manifest.test.ts` fails on an unjustified permission, install-time host, web_accessible_resources or loosened CSP. Added `icons` (16/32/48/128).
+- Refused by default next to Netflix: primevideo.com, disneyplus.com, hbomax.com, max.com, filmin.es/.com, Prime Video paths on amazon.* (one list in `shared/sites.ts`, tests, ES/EN message).
+- YouTube checked against ADR-0010: same as the code.
+- `docs/store/`: listings ES/EN, privacy policy ES/EN, 6 pictures 1280x800 + icon, `PUBLICAR.md`.
+- Checks: pnpm verify green; Docker ext e2e (see PR).
 
 ## Blockers (needs human)
-- None.
+- Terms of Prime Video (Conditions of Use + amazon.es not read), Disney+, Max/HBO Max and Filmin (pages unreadable by automated reading) must be read by a person in a browser; until then all four are refused. Decide per service (ADR-0015).
 
 ## Notes for next session (max 5 bullets)
-- The sim scenario test skips null film-time samples: a follower with no film time passes unnoticed (that hid seeds 22/31). Consider asserting samples > 0 per follower.
-- Not fixed: both sides missing each other's challenge waits for the source's next frame (≤ 30 s).
-- A real service-worker stop is untested (Playwright could not stop the extension's worker). Restore path: `storage.session` + `onOwnerChange`.
-- At M8-T7 (store): replace `EXTENSION_PUBLIC_KEY`/`EXTENSION_ID` with the dashboard's and add that origin to the relay.
+- At M8-T7: replace `EXTENSION_PUBLIC_KEY`/`EXTENSION_ID`, add the store origin to the relay and deploy it, change the gecko id from `.invalid` (see PUBLICAR.md).
+- AMO needs the source code zip + build README (generated code); not prepared.
+- Chrome fee, 132-character limit and `.invalid` acceptance were not in the docs read: check in the dashboards.
 - Docker e2e runs leave node_modules linked to /work: run `pnpm install --frozen-lockfile` afterwards.
+- Store pictures show our test page (title visible); regenerate with `e2e-ext/store-shots.spec.ts` if the UI changes.

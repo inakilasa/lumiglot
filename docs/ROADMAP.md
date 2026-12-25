@@ -220,8 +220,8 @@ One shared piece for every player: a room where one device is the source (it own
   The tab is the source of a room: exact time, play/pause/seek from the phone, tap and save words on the phone while the film goes on. Pairing on an extension page (QR and short code), one shared tab chosen by the user, link secrets only in the extension's storage, relay origin for the extension.
 - [x] M8-T5b · Import the extension's saved words into the PWA, merging, never replacing · S · sonnet · T5a
   Done: Saved words → "Add words from a file" (summary new / already saved / not readable, confirm or cancel, one transaction); key = saved-item id; an existing word only gets missing note/title/time; review state untouched; same file twice = no change. The PWA has no "restore backup" screen yet, so nothing can be confused with it. Try it: `docs/prueba-m8-t5b-importar.md` (HUMAN).
-- [ ] M8-T6 · Permissions review + store listing texts · S · sonnet · T2–T4 · security-auditor required
-  Also read the terms of the other big services (Prime Video, Disney+, Max, Filmin) as in ADR-0012 and decide which the extension must refuse.
+- [x] M8-T6 · Permissions review + store listing texts · S · sonnet · T2–T4 · security-auditor required
+  Done: ADR-0015. Permissions reviewed, nothing removed, manifest test added, `icons` added. Prime Video, Disney+, Max, Filmin refused by default (Prime read in part; the other three could not be read): maintainer to decide (PROGRESS Blockers). Store texts ES/EN, privacy policy, pictures and the publish checklist are in `docs/store/`.
 - [ ] M8-T7 · HUMAN · Publish to Chrome Web Store / Firefox AMO
 
 ## M8b · Jellyfin and Kodi
