@@ -2,6 +2,7 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { resolveBase } from "./base.ts";
+import { jellyfinBridge } from "./bridge-build.ts";
 import { cspMetaTag } from "./csp.ts";
 import { dropBundledWasm } from "./drop-wasm.ts";
 
@@ -19,6 +20,8 @@ export default defineConfig({
     react(),
     cspMetaTag(process.env.VITE_LINK_RELAY_URL),
     dropBundledWasm(),
+    // The sandboxed Jellyfin bridge frame (ADR-0017); the e2e build also reaches the mock server.
+    jellyfinBridge(process.env.VITE_JELLYFIN_TEST === "1"),
     VitePWA({
       registerType: "autoUpdate",
       injectRegister: null,
