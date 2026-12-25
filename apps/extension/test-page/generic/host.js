@@ -16,7 +16,7 @@ if (params.has("own")) {
 for (const src of params.getAll("src")) {
   const frame = document.createElement("iframe");
   frame.title = "player";
-  frame.allow = "fullscreen";
+  frame.allow = "fullscreen; encrypted-media";
   frame.src = src;
   holder.append(frame);
 }

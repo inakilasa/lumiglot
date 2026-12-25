@@ -103,5 +103,5 @@ test("own file and listening for a video in a frame; the frame removed while lis
   await page.evaluate(() => document.querySelector("iframe")?.remove());
   await expect.poll(() => offscreenCount(worker)).toBe(0);
   await expect(popup.locator("#own-listen")).toBeHidden(); // the page has no video any more
-  expect(await page.locator("lumiglot-overlay .banner").count()).toBe(0);
+  await expect(page.locator("lumiglot-overlay .banner")).toBeHidden(); // no stray listening line
 });

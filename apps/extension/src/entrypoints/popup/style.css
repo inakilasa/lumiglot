@@ -78,7 +78,9 @@ select {
   color: #c0392b;
 }
 [hidden],
-#settings[hidden] {
+#settings[hidden],
+#own[hidden],
+#frames[hidden] {
   display: none;
 }
 .page {
@@ -90,6 +92,19 @@ select {
   gap: 8px;
   border-top: 1px solid rgba(128, 128, 128, 0.35);
   padding-top: 10px;
+}
+#frames {
+  display: grid;
+  gap: 8px;
+}
+#frames h2 {
+  font-size: 14px;
+  margin: 0;
+}
+.frame-site {
+  display: grid;
+  gap: 6px;
+  overflow-wrap: anywhere;
 }
 #own h2 {
   font-size: 14px;
