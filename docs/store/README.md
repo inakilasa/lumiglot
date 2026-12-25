@@ -11,7 +11,7 @@
 | Picture | Chrome Web Store | Firefox AMO | Made here |
 |---|---|---|---|
 | Icon | 128×128 PNG (96×96 artwork + 16 px transparent margin) | 32×32 and 64×64, PNG or JPEG | `images/icon-128.png`; the package has 16/32/48/128 (`apps/extension/public/icons`). The 128 px one has no extra margin: the mark fills the square — check in the dashboard preview; 64×64 for AMO is not made (the 128 px one can be scaled down) |
-| Screenshots | 1–5, 1280×800 (or 640×400), square corners, no padding. Required: at least one | no count limit; 1280×800 recommended (1.6:1) | 3 per language, 1280×800: `{es,en}-1-two-lines`, `-2-hard-words`, `-3-word-panel` |
+| Screenshots | 1–5, 1280×800 (or 640×400), square corners, no padding. Required: at least one | no count limit; 1280×800 recommended (1.6:1) | 3 per language, 1280×800 (the Spanish and English sets differ only in the word panel's button labels; the page and the subtitle lines are the same test material): `{es,en}-1-two-lines`, `-2-hard-words`, `-3-word-panel` |
 | Small promo tile | optional, 440×280 PNG/JPEG (not localised) | — | not made |
 | Marquee | optional, 1400×560 PNG/JPEG | — | not made |
 | Video | optional (YouTube) | — | not made |

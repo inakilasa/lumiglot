@@ -15,7 +15,7 @@ where a Spanish version exists. Rule: terms that clearly forbid → refuse; trul
 ## What could be read (2026-12-25, by automated page reading; some pages are rendered by script)
 **Prime Video** — read: "Amazon Prime Video Terms of Use - Global" (English), https://www.primevideo.com/help?nodeId=202095490,
 "Last Updated: August 26, 2026", and the "Usage Rules", https://www.primevideo.com/usage/en (no date). Quotes:
-- 4(k): "You may not (i) transfer, copy or display the Digital Content, except as permitted in this Agreement;"
+- 4(k): "You may not (i) transfer, copy or display the Digital Content, except as permitted in this Agreement;" (the list goes on with (ii)–(v); this is the item that matters here)
 - 4(k)(iv): "attempt to disable, bypass, modify, defeat, or otherwise circumvent any digital rights management"
 - 5(a): "Terms contained in the Conditions of Use of your Video Marketplace (noted here) apply to your use of Software."
 - 6(a): "if you violate any of the terms of this Agreement, your rights under this Agreement will automatically terminate"

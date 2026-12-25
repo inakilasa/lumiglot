@@ -6,8 +6,8 @@ Last updated: 2026-12-25 · Applies to the Lumiglot extension for Chrome and Fir
 link your own phone, and then only encrypted.**
 
 ## What the extension handles, and where it stays
-- **Your settings and saved words** (storage in your browser). They never leave the device. You can export them to a
-  file or delete them all from the options page.
+- **Your settings and saved words** (storage in your browser). They never leave the device. You can export your saved
+  words to a file or delete them all from the options page.
 - **Subtitle text read from the page you turned Lumiglot on for.** It is shown in the box and used for word lookup,
   in memory while the page is open. It is not sent anywhere. A word you save keeps its example sentence and the film's
   title as written on the page, on your device.

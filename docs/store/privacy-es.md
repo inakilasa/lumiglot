@@ -6,8 +6,8 @@
 propio móvil, y entonces solo viaja cifrado.**
 
 ## Qué trata la extensión y dónde se queda
-- **Tus ajustes y palabras guardadas** (almacenamiento del navegador). Nunca salen del dispositivo. Puedes exportarlas a
-  un archivo o borrarlas todas desde la página de opciones.
+- **Tus ajustes y palabras guardadas** (almacenamiento del navegador). Nunca salen del dispositivo. Puedes exportar tus
+  palabras guardadas a un archivo o borrarlas todas desde la página de opciones.
 - **El texto de subtítulos leído de la página en la que activaste Lumiglot.** Se muestra en el cuadro y se usa para
   buscar palabras, en memoria mientras la página está abierta. No se envía a ningún sitio. Una palabra que guardas
   conserva su frase de ejemplo y el título de la película tal como aparece en la página, en tu dispositivo.

@@ -37,6 +37,11 @@ describe("sites", () => {
       "https://www.amazon.es/gp/video/detail/X",
       "https://www.amazon.com/Prime-Video/b?node=1",
       "https://www.amazon.co.uk/gp/video/storefront",
+      "https://www.amazon.de/-/en/gp/video/detail/X",
+      "https://www.amazon.com/gp/prime-video/x",
+      "https://x.disneyplus.com/a",
+      "https://www.filmin.com/",
+      "https://www.max.com./es",
     ]) {
       expect(isRefusedSite(url), url).toBe(true);
       expect(siteOrigin(url), url).toBeNull();
