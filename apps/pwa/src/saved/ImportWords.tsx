@@ -62,20 +62,21 @@ export function ImportWords({ t, onDone }: { t: Translate; onDone: () => void })
   };
 
   return (
-    <section className="import-words" aria-labelledby="import-words-title">
-      <h3 id="import-words-title">{t("saved.add.title")}</h3>
+    <details className="import-words">
+      <summary>{t("saved.add.title")}</summary>
       <p className="hint">{t("saved.add.help")}</p>
-      <label htmlFor="import-words-file" className="upload">
-        {t("saved.add.choose")}
+      {/* The browser's own (untranslated) file control stays in the tab order but is not drawn. */}
+      <label className="file-button">
+        <span>{t("saved.add.choose")}</span>
+        <input
+          id="import-words-file"
+          ref={input}
+          type="file"
+          accept=".json,application/json"
+          disabled={busy}
+          onChange={(e) => void choose(e.target.files?.[0])}
+        />
       </label>
-      <input
-        id="import-words-file"
-        ref={input}
-        type="file"
-        accept=".json,application/json"
-        disabled={busy}
-        onChange={(e) => void choose(e.target.files?.[0])}
-      />
       {problem !== null && <p role="alert">{t(problemKey[problem])}</p>}
       {view.step === "confirm" && (
         <Summary t={t} pending={view.pending} busy={busy} onConfirm={confirm} onCancel={cancel} />
@@ -87,7 +88,7 @@ export function ImportWords({ t, onDone }: { t: Translate; onDone: () => void })
             ` ${fill(t("saved.add.completed"), { n: String(view.plan.toComplete.length) })}`}
         </p>
       )}
-    </section>
+    </details>
   );
 }
 

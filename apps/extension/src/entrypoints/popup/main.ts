@@ -58,9 +58,11 @@ async function send(message: BackgroundMessage): Promise<boolean> {
 function showStatus(on: boolean, status: PageStatus | null) {
   $("status").textContent = !on
     ? t("popup.statusOff")
-    : status?.adapter
-      ? t("popup.statusReady")
-      : t("popup.statusNoPlayer");
+    : status?.own?.own && status.own.hasVideo
+      ? t("popup.statusOwn")
+      : status?.adapter
+        ? t("popup.statusReady")
+        : t("popup.statusNoPlayer");
   $("settings").hidden = !on;
   if (!on) $("frames").hidden = true;
   $("bare").hidden = !(on && status?.bareFullscreen);

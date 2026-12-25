@@ -1,6 +1,7 @@
 // The popup's "My subtitle file" section (M8-T4): load a file, move it by hand, and (Chrome) find the
 // offset by listening to this tab after an explicit press. Page text is shown with textContent only.
 import { type Browser, browser } from "wxt/browser";
+import { listenText } from "../../overlay/listen-text";
 import {
   type LISTEN_PROBLEMS,
   listenStartReplySchema,
@@ -107,10 +108,11 @@ export function createOwnSection(tabId: number) {
     );
     $("own-listen").hidden = listening;
     $("own-stop").hidden = !listening;
+    // The same line the box says, also after the end ("not found" must not vanish with the box).
     $("own-listen-state").textContent = problem
       ? t(problem)
-      : listening
-        ? t("listen.listening", { s: Math.floor((status.listen?.heardMs ?? 0) / 1000) })
+      : status.listen
+        ? listenText({ ...status.listen, map: own.map, end: status.listen.end ?? "lost" }, t, lang)
         : "";
   };
 

@@ -56,6 +56,11 @@ export class SpeechDetector {
     this.history = new Float64Array(Math.max(1, floorFrames));
   }
 
+  /** Samples of the frame in progress: heard, but not yet part of any returned frame. */
+  get pendingSamples(): number {
+    return this.filled;
+  }
+
   /** Feeds mono samples; returns the probabilities of the frames completed by this chunk. */
   push(samples: Float32Array): Float32Array {
     const out: number[] = [];
