@@ -27,6 +27,29 @@ describe("sites", () => {
     expect(isRefusedSite("chrome://settings")).toBe(false);
   });
 
+  it("refuses the other big services too, by default (ADR-0015)", () => {
+    for (const url of [
+      "https://www.primevideo.com/detail/X",
+      "https://www.disneyplus.com/es-es/browse",
+      "https://play.hbomax.com/",
+      "https://www.max.com/es/es",
+      "https://www.filmin.es/pelicula/x",
+      "https://www.amazon.es/gp/video/detail/X",
+      "https://www.amazon.com/Prime-Video/b?node=1",
+      "https://www.amazon.co.uk/gp/video/storefront",
+    ]) {
+      expect(isRefusedSite(url), url).toBe(true);
+      expect(siteOrigin(url), url).toBeNull();
+    }
+    // The shop itself and look-alike names are not touched.
+    for (const url of [
+      "https://www.amazon.es/dp/B000",
+      "https://notmax.com/",
+      "https://max.com.evil.test/",
+    ])
+      expect(isRefusedSite(url), url).toBe(false);
+  });
+
   it("asks for exactly one origin, never a wildcard", () => {
     expect(originPattern("https://example.com")).toBe("https://example.com/*");
     expect(originPattern("http://localhost:8080")).toBe("http://localhost/*");
