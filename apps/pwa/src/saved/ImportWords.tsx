@@ -36,6 +36,8 @@ export function ImportWords({ t, onDone }: { t: Translate; onDone: () => void })
       setProblem(error instanceof ImportProblemError ? error.problem : "read");
       setView({ step: "idle" });
     } finally {
+      // Choosing the same file again must fire a new change event.
+      if (input.current) input.current.value = "";
       setBusy(false);
     }
   };

@@ -86,18 +86,19 @@ export interface MergePlan {
 
 /** Pure: the id is the identity (language + hash of word, line and title, as the app makes it). */
 export function planMerge(
-  existing: ReadonlyMap<string, SavedItem>,
+  existing: ReadonlyMap<string, SavedItem | undefined>,
   incoming: readonly SavedItem[],
 ): MergePlan {
   const plan: MergePlan = { toAdd: [], toComplete: [], alreadySaved: 0 };
   for (const item of incoming) {
-    const current = existing.get(item.id);
-    if (current === undefined) {
+    if (!existing.has(item.id)) {
       plan.toAdd.push(item);
       continue;
     }
     plan.alreadySaved += 1;
-    const completed = completeSaved(current, item);
+    // A stored row this version cannot read is left exactly as it is.
+    const current = existing.get(item.id);
+    const completed = current && completeSaved(current, item);
     if (completed) plan.toComplete.push(completed);
   }
   return plan;
@@ -110,14 +111,18 @@ export class TooManyWordsError extends Error {
   }
 }
 
+/** Present ids map to the validated row, or to undefined when the stored row is unreadable. */
 async function existingById(db: LumiglotDb, incoming: readonly SavedItem[]) {
   const rows = await db.saved.bulkGet(incoming.map((item) => item.id));
-  const map = new Map<string, SavedItem>();
-  rows.forEach((row) => {
-    const parsed = savedItemSchema.safeParse(row);
-    if (parsed.success) map.set(parsed.data.id, parsed.data);
+  const map = new Map<string, SavedItem | undefined>();
+  const raw = new Map<string, unknown>();
+  rows.forEach((row, i) => {
+    const id = incoming[i]?.id;
+    if (row === undefined || id === undefined) return;
+    map.set(id, savedItemSchema.safeParse(row).data);
+    raw.set(id, row);
   });
-  return map;
+  return { map, raw };
 }
 
 /** What would happen, without writing. */
@@ -125,7 +130,7 @@ export async function previewMerge(
   db: LumiglotDb,
   incoming: readonly SavedItem[],
 ): Promise<MergePlan> {
-  return planMerge(await existingById(db, incoming), incoming);
+  return planMerge((await existingById(db, incoming)).map, incoming);
 }
 
 /** Writes the plan in one transaction (all or nothing) and returns what was really done. */
@@ -134,10 +139,13 @@ export async function mergeSaved(
   incoming: readonly SavedItem[],
 ): Promise<MergePlan> {
   return db.transaction("rw", db.saved, async () => {
-    const plan = planMerge(await existingById(db, incoming), incoming);
+    const { map, raw } = await existingById(db, incoming);
+    const plan = planMerge(map, incoming);
     if ((await db.saved.count()) + plan.toAdd.length > MAX_IMPORT_WORDS)
       throw new TooManyWordsError();
-    await db.saved.bulkPut([...plan.toAdd, ...plan.toComplete]);
+    // Completed words keep any field this version does not know about.
+    const completed = plan.toComplete.map((item) => ({ ...(raw.get(item.id) as object), ...item }));
+    await db.saved.bulkPut([...plan.toAdd, ...completed] as SavedItem[]);
     return plan;
   });
 }

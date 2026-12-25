@@ -141,6 +141,16 @@ describe("mergeSaved", () => {
     expect(await db.saved.toArray()).toEqual(snapshot);
   });
 
+  it("leaves a stored row it cannot read alone, and keeps unknown fields of completed rows", async () => {
+    const db = open();
+    await db.saved.put({ ...item("bad"), lang: "<b>" } as SavedItem);
+    await db.saved.put({ ...item("ok"), future: 1 } as SavedItem);
+    const plan = await mergeSaved(db, [item("bad", { note: "n" }), item("ok", { note: "n" })]);
+    expect(plan.toAdd).toEqual([]);
+    expect(await db.saved.get("bad")).toMatchObject({ lang: "<b>" });
+    expect(await db.saved.get("ok")).toMatchObject({ future: 1, note: "n" });
+  });
+
   it("writes nothing when the total would be too big", async () => {
     const db = open();
     await db.saved.put(item("a"));
