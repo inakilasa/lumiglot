@@ -211,8 +211,9 @@ One shared piece for every player: a room where one device is the source (it own
   Done: own .srt/.vtt on the video's clock, ±0.5 s, "this line is being said now", listening in Chrome (ADR-0013). Real tab capture not tried yet: `docs/prueba-m8-t4-escuchar-pestana.md` (HUMAN).
 - [ ] M8-T4b · Popup polish for the own file · S · sonnet · T4
   The popup says "Ready: waiting for a video" while the own file is shown on a video, and shows no line after "Offset not found" (only the box does). Also: remove the frames' constant 40–100 ms lag (worklet block and detector buffer not subtracted in `offscreen/main.ts`).
-- [ ] M8-T5 · The phone as remote for the extension · M · opus · T2, M7c
-  The tab is the source of a room: exact time, play/pause/seek from the phone, tap and save words on the phone while the film goes on.
+- [ ] M8-T5a · The browser tab is the source of a linked room · M · opus · T2, M7c
+  The tab is the source of a room: exact time, play/pause/seek from the phone, tap and save words on the phone while the film goes on. Pairing on an extension page (QR and short code), one shared tab chosen by the user, link secrets only in the extension's storage, relay origin for the extension.
+- [ ] M8-T5b · Import the extension's saved words into the PWA, merging, never replacing · S · sonnet · T5a
 - [ ] M8-T6 · Permissions review + store listing texts · S · sonnet · T2–T4 · security-auditor required
   Also read the terms of the other big services (Prime Video, Disney+, Max, Filmin) as in ADR-0012 and decide which the extension must refuse.
 - [ ] M8-T7 · HUMAN · Publish to Chrome Web Store / Firefox AMO
