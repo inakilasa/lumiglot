@@ -15,17 +15,23 @@ import { createSerial } from "../shared/serial";
 import { readSite } from "../shared/settings";
 import { siteOrigin } from "../shared/sites";
 import { z } from "../shared/zod";
+import { boxFrame, onOwnerChange } from "./box-ports";
+import { framesForListening } from "./frame-verdict";
+import { takeCensus } from "./frames-admin";
 
 const OFFSCREEN_URL = "/offscreen.html";
 /** Hard stop even if the page never answers (the page gives up at 150 s). */
 const HARD_LIMIT_MS = 180_000;
 /** One speech-activity value per 20 ms (the detector's frame). */
 const FRAME_MS = 20;
+/** While listening, the tab's frames are looked at again this often (a frame can appear later). */
+const RECHECK_FRAMES_MS = 4_000;
 
 interface Active {
   tabId: number;
   session: string;
   timer: ReturnType<typeof setTimeout>;
+  framesCheckedAt: number;
 }
 let active: Active | null = null;
 
@@ -52,8 +58,18 @@ export async function closeOffscreen(): Promise<void> {
     await browser.offscreen.closeDocument().catch(() => undefined);
 }
 
-const toPage = (tabId: number, message: ToPage) =>
-  browser.tabs.sendMessage(tabId, toPageSchema.parse(message));
+/** Only the frame holding the box gets listening messages (one box per tab, docs/adr/0014). */
+async function toPage(tabId: number, message: ToPage): Promise<unknown> {
+  const frameId = boxFrame(tabId);
+  if (frameId === null) throw new Error("no box in this tab");
+  return browser.tabs.sendMessage(tabId, toPageSchema.parse(message), { frameId });
+}
+
+/** Every frame of the tab must be one we can look at, with no protected media (docs/adr/0014). */
+async function framesProblem(tabId: number): Promise<"protected" | "frames" | null> {
+  const verdict = framesForListening(await takeCensus(tabId));
+  return verdict === "ok" ? null : verdict === "protected" ? "protected" : "frames";
+}
 
 export function isListening(tabId: number): boolean {
   return active?.tabId === tabId;
@@ -84,6 +100,8 @@ type Problem = (typeof LISTEN_PROBLEMS)[number];
  * checks its own state (a file, a video, not protected) and starts its side. null = go on. */
 async function pageRefuses(tabId: number): Promise<Problem | null> {
   if (!(await siteIsOn(tabId))) return "failed";
+  const frames = await framesProblem(tabId);
+  if (frames !== null) return frames;
   const ready = z
     .object({ ok: z.boolean(), problem: z.enum(["noFile", "protected", "noVideo"]).optional() })
     .safeParse(await toPage(tabId, { type: "listen-begin" }).catch(() => null));
@@ -122,7 +140,7 @@ async function start(tabId: number): Promise<ListenStartReply> {
     () => void stopListening({ type: "listen-ended", reason: "notFound" }),
     HARD_LIMIT_MS,
   );
-  active = { tabId, session, timer };
+  active = { tabId, session, timer, framesCheckedAt: Date.now() };
   const stillMine = () => active?.session === session;
   try {
     const refused = await pageRefuses(tabId);
@@ -170,6 +188,7 @@ function forward(report: CaptureReport): void {
     void stopListening({ type: "listen-ended", reason: "lost" });
     return;
   }
+  recheckFrames(now);
   const { endWallMs, values } = report;
   // A page with no live session (reloaded, stopped) answers ok: false: stop listening then too.
   toPage(now.tabId, { type: "listen-frames", endWallMs, values }).then(
@@ -180,6 +199,15 @@ function forward(report: CaptureReport): void {
     },
     () => void stopListening({ type: "listen-ended", reason: "lost" }),
   );
+}
+
+function recheckFrames(now: Active): void {
+  if (Date.now() - now.framesCheckedAt < RECHECK_FRAMES_MS) return;
+  now.framesCheckedAt = Date.now();
+  void framesProblem(now.tabId).then((problem) => {
+    if (problem !== null && active?.session === now.session)
+      void stopListening({ type: "listen-ended", reason: problem });
+  });
 }
 
 /**
@@ -206,6 +234,10 @@ export function watchCaptureEnds(): void {
   });
   browser.permissions.onRemoved.addListener(() => {
     if (active) void stopListening({ type: "listen-ended", reason: "lost" });
+  });
+  // The box moved to another frame or went away (a frame removed or navigated): stop.
+  onOwnerChange((tabId) => {
+    if (isListening(tabId)) void stopListening({ type: "listen-ended", reason: "lost" });
   });
   void closeOffscreen(); // a document left open by a worker that was stopped
 }

@@ -48,9 +48,19 @@ export const DEFAULT_SETTINGS: Settings = {
   pauseOnWord: true,
 };
 
+/** Another site's frame the user allowed inside this page only (docs/adr/0014). Key = the frame's origin. */
+const frameStateSchema = z.object({ placement: placementSchema.optional().catch(undefined) });
+const MAX_FRAMES = 20;
+const framesSchema = z
+  .record(z.string().max(300), frameStateSchema)
+  .refine((frames) => Object.keys(frames).length <= MAX_FRAMES)
+  .optional()
+  .catch(undefined);
+
 const siteSchema = z.object({
   enabled: z.boolean().catch(false),
   placement: placementSchema.optional().catch(undefined),
+  frames: framesSchema,
 });
 export type SiteState = z.infer<typeof siteSchema>;
 
@@ -85,6 +95,19 @@ export async function readSite(origin: string): Promise<SiteState> {
 
 export async function writeSite(origin: string, state: SiteState): Promise<void> {
   await browser.storage.local.set({ [siteKey(origin)]: state });
+}
+
+/** Change a site's state from its CURRENT value (read in the same queue). `onlyIfEnabled` as below. */
+export function updateSite(
+  origin: string,
+  change: (site: SiteState) => SiteState,
+  onlyIfEnabled = false,
+): Promise<void> {
+  return serial(async () => {
+    const current = await readSite(origin);
+    if (onlyIfEnabled && !current.enabled) return;
+    await writeSite(origin, change(current));
+  });
 }
 
 /** Change part of a site's state and keep the rest. `onlyIfEnabled`: do nothing for a site that is off (a late save must not undo "off"). */

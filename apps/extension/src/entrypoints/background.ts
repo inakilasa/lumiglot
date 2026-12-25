@@ -3,9 +3,13 @@
 // content script's dictionary and save requests. Nothing is injected anywhere else.
 import { browser } from "wxt/browser";
 import { defineBackground } from "wxt/utils/define-background";
+import { acceptedFrame, watchBoxPorts } from "../background/box-ports";
 import { watchCaptureEnds } from "../background/capture";
+import { dropFramesWithoutPermission, finishPendingFrames } from "../background/frame-lifecycle";
+import { answerFrameAdmin, frameDeps, pageTurnedOff } from "../background/frames-admin";
 import { glosses, lookup, save } from "../background/lookup";
 import { answerOwnFeature, answerPageOwn, watchOwnTabs } from "../background/own-messages";
+import { type Access, type PageSender, pageAccess } from "../background/page-access";
 import {
   dropSitesWithoutPermission,
   finishPending,
@@ -14,21 +18,23 @@ import {
 import { backgroundMessageSchema, dataMessageSchema } from "../shared/messages";
 import { createSerial } from "../shared/serial";
 import { readSite } from "../shared/settings";
-import { originPattern, siteOrigin } from "../shared/sites";
+import { originPattern } from "../shared/sites";
 
 const OVERLAY_FILE = "/overlay.js";
 const scriptId = (origin: string) => `lumiglot:${origin}`;
-type Sender = { id?: string | undefined; url?: string | undefined; tab?: unknown };
 
-function fromOwnPage(sender: Sender): boolean {
+function fromOwnPage(sender: PageSender): boolean {
   return sender.id === browser.runtime.id && !!sender.url?.startsWith(browser.runtime.getURL("/"));
 }
 
-/** A script we injected in a page of a site that is on: the only other sender we answer. */
-async function fromEnabledSitePage(sender: Sender): Promise<boolean> {
-  if (sender.id !== browser.runtime.id || sender.tab === undefined) return false;
-  const origin = siteOrigin(sender.url);
-  return origin !== null && (await readSite(origin)).enabled;
+/**
+ * A script we injected: in the top frame of a site that is on, or in a frame allowed inside it whose
+ * port was accepted (its ancestor chain holds no refused site, docs/adr/0014).
+ */
+async function fromAllowedPage(sender: PageSender): Promise<Access | null> {
+  const access = await pageAccess(sender, browser.runtime.id, readSite);
+  if (access?.frame && !acceptedFrame(access.tabId, access.frameId)) return null;
+  return access;
 }
 
 // Turning on and off one at a time: the popup and the permission event can both ask for the same site.
@@ -66,6 +72,7 @@ function disable(origin: string): Promise<void> {
     const id = scriptId(origin);
     const known = await browser.scripting.getRegisteredContentScripts({ ids: [id] });
     if (known.length > 0) await browser.scripting.unregisterContentScripts({ ids: [id] });
+    await pageTurnedOff(origin);
   });
 }
 
@@ -111,12 +118,17 @@ function answerPage(raw: unknown, respond: (reply: unknown) => void): boolean {
 
 export default defineBackground(() => {
   browser.runtime.onMessage.addListener((raw, sender, respond) => {
-    if (fromOwnPage(sender)) return answerOwnPage(raw, respond) || answerOwnFeature(raw, respond);
+    if (fromOwnPage(sender))
+      return (
+        answerOwnPage(raw, respond) ||
+        answerFrameAdmin(raw, respond) ||
+        answerOwnFeature(raw, respond)
+      );
     // Page scripts are checked first (sync cannot await): answer once the site is known to be on.
-    fromEnabledSitePage(sender).then(
-      (ok) => {
-        if (ok) {
-          if (!answerPageOwn(raw, sender, respond)) answerPage(raw, respond);
+    fromAllowedPage(sender).then(
+      (access) => {
+        if (access) {
+          if (!answerPageOwn(raw, access, respond)) answerPage(raw, respond);
         } else respond(undefined);
       },
       () => respond(undefined),
@@ -125,12 +137,18 @@ export default defineBackground(() => {
   });
   browser.permissions.onAdded.addListener((added) => {
     void finishPending(lifecycle, added.origins ?? []);
+    void finishPendingFrames(frameDeps, added.origins ?? []);
   });
   browser.permissions.onRemoved.addListener((removed) => {
-    void dropSitesWithoutPermission(lifecycle, removed.origins ?? []);
+    // One after the other: both rewrite site records.
+    void dropSitesWithoutPermission(lifecycle, removed.origins ?? []).then(() =>
+      dropFramesWithoutPermission(frameDeps, removed.origins ?? []),
+    );
   });
   void dropSitesWithoutPermission(lifecycle); // permissions removed while the worker slept
   void finishPending(lifecycle, []); // forget requests nobody answered
+  void finishPendingFrames(frameDeps, []);
+  watchBoxPorts();
   watchCaptureEnds();
   watchOwnTabs();
 });

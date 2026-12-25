@@ -46,11 +46,11 @@ The generic adapter is tried after the specific ones, on any site you turn on. I
 
 1. **The video's text tracks** (`<track>`/`textTracks`): the original-language track (the one the page shows, else the page's default, else the first not in your language) and a second track in your language, so *+ my language* shows both lines. A track the page offers but does not show is loaded as `hidden` (never `showing`) and put back exactly on turning off.
 2. **Jellyfin's own subtitle text** when its player draws it as page text (`.videoSubtitles`), with its secondary subtitle as the second line. When Jellyfin uses a text track instead, route 1 reads it.
-3. Otherwise a short message: subtitles drawn as pictures (PGS, VobSub, styled ASS on a canvas) cannot be read; no readable subtitles; or the video is inside another site's frame (not supported yet, M8-T2c).
+3. Otherwise a short message: subtitles drawn as pictures (PGS, VobSub, styled ASS on a canvas) cannot be read; no readable subtitles; or the video is inside another site's frame: the popup then offers to allow that one site inside this page only (M8-T2c, `docs/adr/0014-videos-in-cross-origin-frames.md`).
 
 While the box shows lines, the player's own subtitle text is hidden (`video::cue`, `.videoSubtitles`) and shown again on turning off. Nothing is downloaded, no API is called, DRM is never touched: only text the page already holds. The fixtures `test-page/generic.html`, `swap.html`, `jellyfin.html` and `frame.html` use our own clip and invented lines. Jellyfin's control bar may be taller than the usual place allows for: drag the box once, the place is remembered for that site.
 
-**Permissions note for M8-T6:** `http://*/*` was added as an *optional* host only (asked per site, from the popup click, returned on turning off). Ports are not part of match patterns, so allowing `http://192.168.0.10` covers every port of that address. Nothing is asked at install. Iframes are not handled (no `allFrames`).
+**Permissions note for M8-T6:** `http://*/*` was added as an *optional* host only (asked per site, from the popup click, returned on turning off). Ports are not part of match patterns, so allowing `http://192.168.0.10` covers every port of that address. Nothing is asked at install. Frames of another site: the frame's site is asked for separately, from a press in the popup, and used only inside the page where it was allowed (ADR-0014; `allFrames` on that site's registered script, the script itself stops elsewhere). Embedded YouTube players are not supported (generic adapter only in frames).
 
 ## Tests
 

@@ -13,6 +13,31 @@ export const backgroundMessageSchema = z.discriminatedUnion("type", [
 ]);
 export type BackgroundMessage = z.infer<typeof backgroundMessageSchema>;
 
+/** Popup -> background: frames of other sites inside the page (docs/adr/0014). */
+export const frameAdminSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("enable-frame"),
+    page: originSchema,
+    frame: originSchema,
+    tabId: z.number().int(),
+  }),
+  z.object({ type: z.literal("disable-frame"), page: originSchema, frame: originSchema }),
+  /** What the popup shows: the frame sites in this tab, and whether listening may run. */
+  z.object({ type: z.literal("frames"), tabId: z.number().int() }),
+  /** Which frame holds the box (the popup talks to that one). */
+  z.object({ type: z.literal("box-frame"), tabId: z.number().int() }),
+]);
+export type FrameAdmin = z.infer<typeof frameAdminSchema>;
+
+export const framesReplySchema = z.object({
+  sites: z
+    .array(z.object({ origin: z.string().max(300), refused: z.boolean(), allowed: z.boolean() }))
+    .max(30),
+  listen: z.enum(["ok", "protected", "unseen"]),
+});
+export type FramesReply = z.infer<typeof framesReplySchema>;
+export const boxFrameReplySchema = z.object({ frameId: z.number().int().min(0).nullable() });
+
 /** Popup -> content script. */
 export const pageMessageSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("status") }),

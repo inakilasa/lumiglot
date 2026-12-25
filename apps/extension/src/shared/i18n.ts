@@ -1,9 +1,11 @@
 // English and peninsular Spanish. Picked from the browser's UI language.
 import { browser } from "wxt/browser";
+import { framesEn, framesEs } from "./i18n-frames";
 import { ownEn, ownEs } from "./i18n-own";
 
 const en = {
   ...ownEn,
+  ...framesEn,
   "popup.title": "Lumiglot",
   "popup.site": "This site",
   "popup.noSite": "Open a web page to turn Lumiglot on there.",
@@ -41,7 +43,7 @@ const en = {
   "notice.noCaptions": "This video has no subtitles to show here.",
   "notice.live": "Live streams are not supported yet.",
   "notice.inFrame":
-    "This video is inside a frame from another site, which Lumiglot cannot read yet.",
+    "This video is inside a frame from another site. To read it, open the Lumiglot button and allow that site on this page.",
   "notice.unreadable":
     "These subtitles are drawn as pictures (PGS or styled ASS), so Lumiglot cannot read them. Choose a text subtitle (SRT or VTT) in the player.",
   "notice.noSubtitles": "No subtitles Lumiglot can read. Turn on text subtitles in the player.",
@@ -87,6 +89,7 @@ const en = {
 export type MessageKey = keyof typeof en;
 
 const es: Record<MessageKey, string> = {
+  ...framesEs,
   ...ownEs,
   "popup.title": "Lumiglot",
   "popup.site": "Esta web",
@@ -126,7 +129,7 @@ const es: Record<MessageKey, string> = {
   "notice.noCaptions": "Este vídeo no tiene subtítulos que mostrar aquí.",
   "notice.live": "Las emisiones en directo aún no están soportadas.",
   "notice.inFrame":
-    "Este vídeo está dentro de un marco de otra web y Lumiglot todavía no puede leerlo.",
+    "Este vídeo está dentro de un marco de otra web. Para leerlo, abre el botón de Lumiglot y permite esa web en esta página.",
   "notice.unreadable":
     "Estos subtítulos se dibujan como imágenes (PGS o ASS con estilos) y Lumiglot no puede leerlos. Elige en el reproductor unos subtítulos de texto (SRT o VTT).",
   "notice.noSubtitles":

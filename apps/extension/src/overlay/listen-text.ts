@@ -19,6 +19,7 @@ export function listenText(status: ListenStatus, t: T, lang: "en" | "es"): strin
   if (status.phase === "notFound") return t("listen.notFound");
   if (status.end === "paused") return t("listen.paused");
   if (status.end === "protected") return t("listen.protected");
+  if (status.end === "frames") return t("listen.frames");
   if (status.end === "stopped") return t("listen.stopped");
   return t("listen.lost");
 }

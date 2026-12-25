@@ -21,7 +21,8 @@ a site. Many sites also put their player in a cross-origin `<iframe>`.
   both are optional and still asked one site at a time, from the click in the popup, and given back on
   turning off. Browsers match hosts without ports, so allowing `http://192.168.0.10` covers every port
   on that address (already the case for https; said in the README).
-- **Iframes: not in this task.** The overlay runs in the top page only. When there is no usable video
+- **Iframes: done in M8-T2c, see ADR-0014** (frame site allowed inside one page, box in the frame).
+  Original note: **not in this task.** The overlay runs in the top page only. When there is no usable video
   there but a large iframe, the box says the video is in another site's frame. Reaching into frames
   needs `allFrames`, a permission for the frame's own origin and a way to place the box in the top
   page: split to ROADMAP M8-T2c.

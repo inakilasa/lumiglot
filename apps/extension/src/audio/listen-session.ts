@@ -15,7 +15,8 @@ export const LISTEN_LIMITS = {
   maxPauseMs: 60_000,
 } as const;
 
-export type ListenEnd = "locked" | "notFound" | "paused" | "protected" | "stopped" | "lost";
+export type ListenEnd =
+  "locked" | "notFound" | "paused" | "protected" | "frames" | "stopped" | "lost";
 
 export interface ListenStatus {
   phase: "listening" | "found" | "notFound" | "ended";

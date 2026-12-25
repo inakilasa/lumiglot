@@ -2,8 +2,10 @@
 // own pages (the popup, the subtitle page, the offscreen document) and from page scripts.
 import { browser } from "wxt/browser";
 import { ownPageMessageSchema, pageRequestSchema, type ToPage } from "../shared/audio-messages";
+import { boxFrame } from "./box-ports";
 import { isListening, onCaptureReport, startListening, stopListening } from "./capture";
 import { clearOwn, readOwn, storeOwn, storeOwnMap } from "./own-store";
+import type { Access } from "./page-access";
 
 const tellPage = (tabId: number, message: ToPage) =>
   browser.tabs.sendMessage(tabId, message).catch(() => undefined);
@@ -42,17 +44,22 @@ export function answerOwnFeature(raw: unknown, respond: (reply: unknown) => void
 /** From a page script on a site that is on (checked by the caller). false = not one of these. */
 export function answerPageOwn(
   raw: unknown,
-  sender: { tab?: { id?: number | undefined } | undefined; url?: string | undefined },
+  access: Access,
   respond: (reply: unknown) => void,
 ): boolean {
   const parsed = pageRequestSchema.safeParse(raw);
-  const tabId = sender.tab?.id;
-  if (!parsed.success || tabId === undefined) return false;
+  if (!parsed.success) return false;
+  const { tabId, pageUrl } = access;
+  // Only the frame holding the box speaks for the tab (one box, docs/adr/0014).
+  if (boxFrame(tabId) !== access.frameId) {
+    respond(undefined);
+    return true;
+  }
   const message = parsed.data;
   const work = (async () => {
-    if (message.type === "own-get") return { record: await readOwn(tabId, sender.url) };
+    if (message.type === "own-get") return { record: await readOwn(tabId, pageUrl) };
     if (message.type === "own-map") {
-      await storeOwnMap(tabId, sender.url, message.map, message.lastLock);
+      await storeOwnMap(tabId, pageUrl, message.map, message.lastLock);
       return { ok: true };
     }
     if (isListening(tabId)) await stopListening({ type: "listen-ended", reason: message.reason });

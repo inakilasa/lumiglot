@@ -11,6 +11,7 @@ import {
 } from "../../shared/audio-messages";
 import { type MessageKey, pickLanguage, translator } from "../../shared/i18n";
 import { formatOffset } from "../../shared/i18n-own";
+import { askBox } from "./ask-box";
 
 const t = translator();
 const lang = pickLanguage(browser.i18n.getUILanguage());
@@ -21,6 +22,7 @@ const PROBLEM_TEXT: Record<(typeof LISTEN_PROBLEMS)[number], MessageKey> = {
   noFile: "own.listenFailed",
   protected: "own.protected",
   noVideo: "own.noVideo",
+  frames: "own.frames",
   denied: "own.listenDenied",
   failed: "own.listenFailed",
 };
@@ -32,9 +34,7 @@ export function listenSupported(): boolean {
   return named.includes("tabCapture") && named.includes("offscreen");
 }
 
-async function askPage(tabId: number, message: object): Promise<unknown> {
-  return browser.tabs.sendMessage(tabId, message).catch(() => null);
-}
+const askPage = askBox;
 
 function label() {
   const pairs: Array<[string, MessageKey]> = [
@@ -65,6 +65,8 @@ export function createOwnSection(tabId: number) {
   let picked = 0;
   let loaded = false;
   let problem: MessageKey | null = null;
+  /** Why the frames of this page forbid listening (docs/adr/0014), from the popup's frame census. */
+  let framesBlock: MessageKey | null = null;
 
   const showLine = () => {
     $("own-line").textContent = lines.lines[picked]?.text.replace(/\n/g, " ") ?? "";
@@ -92,12 +94,16 @@ export function createOwnSection(tabId: number) {
     $("own-offset").textContent = t(own.map.scale === 1 ? "own.offset" : "own.offsetRate", {
       offset,
     });
-    const canListen = listenSupported() && !status.protectedVideo;
+    const canListen = listenSupported() && !status.protectedVideo && framesBlock === null;
     const listening = status.listen?.phase === "listening";
     $("own-audio").hidden = !canListen;
     $("own-audio-absent").hidden = canListen;
     $("own-audio-absent").textContent = t(
-      status.protectedVideo ? "own.protected" : "own.noAudioBrowser",
+      status.protectedVideo
+        ? "own.protected"
+        : listenSupported()
+          ? (framesBlock ?? "own.noAudioBrowser")
+          : "own.noAudioBrowser",
     );
     $("own-listen").hidden = listening;
     $("own-stop").hidden = !listening;
@@ -173,5 +179,8 @@ export function createOwnSection(tabId: number) {
     loaded = false;
     await control({ type: "status" });
   });
-  return { render };
+  const blockListening = (reason: "protected" | "unseen" | null) => {
+    framesBlock = reason === null ? null : reason === "protected" ? "own.protected" : "own.frames";
+  };
+  return { render, blockListening };
 }
