@@ -234,6 +234,7 @@ One shared piece for every player: a room where one device is the source (it own
   Possible follow-up: subtitle files from Jellyfin (its own tracks) — not done.
 - [x] M8b-T3 · Spike: Kodi add-on (time, commands, own subtitle box) · S · opus · M7c
   Done (PR open): ADR-0018. The add-on is one more linked device on the relay (protocol v1 unchanged, Kodi's own pycryptodome; proof: frames from `packages/link` open with pycryptodome 3.12.0 and 3.9.4). Kodi 21 has no X25519 → one-time QR pairing with digits compared on both screens. JSON-RPC from the phone rejected. Licence question in PROGRESS Blockers.
+> M8b-T4a/b/c are ON HOLD (2026-12-25): they wait for the maintainer (add-on licence question in PROGRESS Blockers, and a check on a real Kodi). Work continues with M9.
 - [ ] M8b-T4a · Kodi add-on core: link protocol in Python + shared test vectors + CI job · M · opus · T3
   `apps/kodi/` (`service.lumiglot`), pure modules without `xbmc*`: frame/AAD, HKDF keys, seal/open under one lock (ADR-0018 §1 GCM rules), replay window, hello/echo liveness + floors, ping/pong, claim/release election, `CommandGate`, anchor policy (change, drift > 200 ms, 30 s keep-alive), strict validators (§5 traps), one display sanitizer. TS tests write `packages/link/test-vectors/*.json` (single frames + stateful scripts); pytest reads them. WebSocket client (vendor pinned `websocket-client` if Apache-2.0 + Python 3.8 hold, else small RFC 6455 on stdlib; never `CERT_NONE`). CI job: Python 3.8/pycryptodome 3.9.4 and 3.11/3.12.0. ARCHITECTURE.md. No Kodi UI yet. security-auditor required.
 - [ ] M8b-T4b · Kodi as source + one-time QR pairing + PWA "follow Kodi" mode · M · opus · T4a
@@ -243,7 +244,10 @@ One shared piece for every player: a room where one device is the source (it own
 - [ ] M8b-T5 · HUMAN · Try both on the maintainer's devices (Kodi: steps at the end of ADR-0018)
 
 ## M9 · Modes & polish
-- [ ] M9-T1 · Shadowing mode (record, compare, local only) · M · opus
+- [x] M9-T1 · Shadowing mode (record, compare, local only) · M · opus
+  Done (PR open): ADR-0019. From saved words: line, optional local system voice (synthetic, labelled), record ≤ 15 s in memory, listen, "words understood" by the app's speech model (`compareSpokenLine` in `@lumiglot/nlp`). No model: record/listen only, download offered. Device try: `docs/prueba-m9-t1-repetir.md`.
+- [ ] M9-T1b · Shadowing from the player's recent lines + small extras · S · sonnet · T1
+  "Practise aloud" on a recent line in the normal player view (never the black view), keeping the player uncluttered; slower example voice option; per-word tap to hear it. Unit tests for the shadowing hooks if a React test renderer is added.
 - [ ] M9-T2 · Blind listening mode · S · sonnet
 - [ ] M9-T3 · Stats & streaks · S · sonnet
 - [ ] M9-T4 · Accessibility pass (WCAG AA, screen reader) · M · sonnet

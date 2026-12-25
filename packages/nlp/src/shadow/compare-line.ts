@@ -92,5 +92,7 @@ export function compareSpokenLine(line: string, heardText: string, lang: string)
     if (status === "heard") heard += 1;
     return { text: segment.text, status };
   });
-  return { parts, heard, total };
+  const shown = parts.reduce((sum, part) => sum + part.text.length, 0);
+  const rest = line.slice(shown); // past the limit: shown as written, not judged
+  return { parts: rest ? [...parts, { text: rest }] : parts, heard, total };
 }

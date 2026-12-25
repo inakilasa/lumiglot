@@ -81,7 +81,8 @@ describe("compareSpokenLine", () => {
   it("bounds the work on long untrusted text", () => {
     const long = "word ".repeat(5_000);
     const result = compareSpokenLine(long, long, "en");
-    expect(result.parts.map((p) => p.text).join("").length).toBeLessThanOrEqual(MAX_COMPARED_CHARS);
+    expect(result.parts.map((p) => p.text).join("")).toBe(long); // the rest is shown, not judged
+    expect(result.total).toBe(MAX_COMPARED_CHARS / 5);
     expect(result.heard).toBe(result.total);
   });
 

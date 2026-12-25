@@ -31,5 +31,10 @@ See [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md) and [docs/ROADMAP.md](../
   stored status, else from the frequency rank vs the CEFR level; build `profile.lexemes` with
   `lexemeMap(lang, rows)` (newest row wins). `lemmaKey`/`lexemeId` give the NFC, lower-case key.
 
+- `compareSpokenLine(line, heard, lang)` (M9-T1, ADR-0019): which words of a line a speech-model
+  transcript contains, as `parts` (the line's own text, words marked `heard`/`missed`/`unchecked`)
+  plus `heard`/`total`. Case, accents, punctuation, apostrophes, English contractions and numbers
+  0–10 do not count; numbers it cannot judge are `unchecked`. Bounded by `MAX_COMPARED_CHARS`.
+
 ## Dictionary (offline, ADR-0005)
 `parseDictionary(json)` validates (zod, size caps) the file built by `scripts/build-en-es-dictionary.mjs` into a `Dictionary` (lemma → `[pos, glosses, defs]` senses); `lookupDictionary(dictionary, term)` finds a lemma or expression. File format: `{ "format": 1, "entries": { lemma: [[pos, [es glosses], [en definition]]] } }`. `MAX_DICTIONARY_CHARS` caps the file size. The TEI reader and builder live in `src/dictionary/tei.ts` (build time only).
