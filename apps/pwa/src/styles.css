@@ -939,3 +939,44 @@ button.primary {
 .tv-preview button {
   margin-bottom: 0.75rem;
 }
+
+/* Blind listening (M9-T2): a quiet placeholder with the line's size, so nothing moves. */
+.blind-placeholder {
+  display: block;
+  width: 100%;
+  border: 1px dashed var(--muted);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--muted);
+  letter-spacing: 0.4em;
+  text-align: center;
+}
+
+.blind-hide {
+  justify-self: start;
+  padding: 0.25rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  text-decoration: underline;
+}
+
+.glossary-covered {
+  border-top-color: transparent;
+}
+
+.blind-switch .hint {
+  margin: 0.25rem 0 0;
+}
+
+/* The black view stays black: the placeholder is barely there, the revealed line is as before. */
+.player.focus .blind-placeholder {
+  border-color: transparent;
+  color: rgb(255 255 255 / 0.14);
+}
+
+/* Only the subtitle: the line covers itself, and the button appears with the controls. */
+html[data-focus="hidden"] .blind-hide:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
+}

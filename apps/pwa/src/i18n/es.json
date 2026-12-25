@@ -644,5 +644,15 @@
   "shadow.word.unchecked": "número, sin comprobar",
   "shadow.model.offer": "Para comparar lo que dices, descarga el modelo de voz. No se descarga nada hasta que lo pulses.",
   "shadow.model.none": "Todavía no hay un modelo de voz que funcione para este idioma en este dispositivo, así que no hay comparación. Aun así puedes grabarte y escucharte.",
-  "shadow.recordingStarted": "Grabando, hasta 15 segundos."
+  "shadow.recordingStarted": "Grabando, hasta 15 segundos.",
+  "blind.switch": "Escuchar sin subtítulos",
+  "blind.hint": "Las líneas quedan ocultas. Toca los puntos para ver la que acabas de oír.",
+  "blind.show": "Mostrar la línea",
+  "blind.hide": "Ocultar la línea",
+  "blind.linked": "Una pantalla vinculada sigue mostrando los subtítulos.",
+  "blind.count": "Has pedido ver {asked} de {passed} líneas",
+  "blind.recentHidden": "Las líneas que no has pedido siguen ocultas aquí.",
+  "blind.syncShow": "Mostrar las líneas para sincronizar",
+  "blind.syncHide": "Ocultar las líneas",
+  "blind.syncWhy": "Mostrar estas líneas deja ver texto de los subtítulos."
 }

@@ -644,5 +644,15 @@
   "shadow.word.unchecked": "number, not checked",
   "shadow.model.offer": "To compare what you said, download the speech model. Nothing downloads until you tap.",
   "shadow.model.none": "No speech model works for this language on this device yet, so there is no comparison. You can still record and listen to yourself.",
-  "shadow.recordingStarted": "Recording, up to 15 seconds."
+  "shadow.recordingStarted": "Recording, up to 15 seconds.",
+  "blind.switch": "Listen without subtitles",
+  "blind.hint": "The lines stay hidden. Tap the dots to see the line you just heard.",
+  "blind.show": "Show the line",
+  "blind.hide": "Hide the line",
+  "blind.linked": "A linked screen still shows the subtitles.",
+  "blind.count": "You asked for {asked} of {passed} lines",
+  "blind.recentHidden": "Lines you have not asked for stay hidden here.",
+  "blind.syncShow": "Show the lines to sync",
+  "blind.syncHide": "Hide the lines",
+  "blind.syncWhy": "Showing these lines uncovers subtitle text."
 }

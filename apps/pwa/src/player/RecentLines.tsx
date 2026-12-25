@@ -22,6 +22,8 @@ interface Props {
   onSave: (picked: Selection, cue: Cue) => Promise<void>;
   /** Open at first: when a screen follows the film the phone is mostly used for this. */
   defaultOpen: boolean;
+  /** Blind listening: closed at first, never shows the line on now unless it was asked for. */
+  blind?: { revealed: number | null; onAsked: (indices: readonly number[]) => void } | undefined;
 }
 
 /**
@@ -39,14 +41,20 @@ export function RecentLines({
   learnerLang,
   onSave,
   defaultOpen,
+  blind,
 }: Props) {
   const [chosen, setChosen] = useState<boolean | null>(null);
-  const open = chosen ?? defaultOpen;
+  const open = chosen ?? (defaultOpen && !blind);
   const [frozen, setFrozen] = useState<FrozenSelection | null>(null);
-  const live = lastStarted(cues, timeMs);
+  const started = lastStarted(cues, timeMs);
+  const live = blind && blind.revealed !== started ? started - 1 : started;
   const { shown: last, touch, release } = useSettled(live, frozen !== null);
   const lines = useMemo(() => linesUpTo(cues, last, SHOWN), [cues, last]);
   const panel = useRef<HTMLDivElement>(null);
+  const onAsked = blind?.onAsked;
+  useEffect(() => {
+    if (open && onAsked) onAsked(lines.map((line) => line.index));
+  }, [open, onAsked, lines]);
   const picked = frozen ? cues[frozen.cueIndex] : undefined;
 
   useEffect(() => {
@@ -74,6 +82,7 @@ export function RecentLines({
       </h3>
       {open && (
         <div id="recent-list">
+          {blind && <p className="hint">{t("blind.recentHidden")}</p>}
           {lines.length === 0 ? (
             <p className="hint">{t("player.recent.empty")}</p>
           ) : (
