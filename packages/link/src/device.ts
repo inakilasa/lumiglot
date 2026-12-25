@@ -47,7 +47,7 @@ export class LinkDevice {
     this.peer = peer;
     this.election = new SourceElection(peer.config.deviceId);
     peer.onMessage = (message, from, session) => this.#onMessage(message, from, session);
-    peer.onLive = () => this.#onPeerLive();
+    peer.onLive = (deviceId) => this.#onPeerLive(deviceId);
     peer.onResync = () => this.#onResync();
   }
 
@@ -178,7 +178,8 @@ export class LinkDevice {
     this.#cues.retrySoon();
   }
 
-  #onPeerLive(): void {
+  #onPeerLive(deviceId: string): void {
+    this.#clocks.rejoined(deviceId);
     this.#clocks.burst(this.#now());
     this.#cues.retrySoon();
     if (this.election.isSelf) {
@@ -191,6 +192,7 @@ export class LinkDevice {
     if (this.election.isSelf) return;
     const source = this.#sourceId();
     const targets = source ? [source] : this.peer.peers.list().map((p) => p.deviceId);
+    for (const to of this.#clocks.stalled(now, targets)) this.peer.reprove(to);
     const newId = () => randomId(this.peer.config.random);
     for (const ping of this.#clocks.due(now, targets, newId)) void this.peer.send(ping);
   }
