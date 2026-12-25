@@ -16,7 +16,12 @@ export default defineConfig({
       url: `http://localhost:${PORT}`,
       // The e2e build swaps the on-device speech model for a fake (no model download in tests)
       // and links devices through the relay below, never the production one.
-      env: { VITE_FAKE_ASR: "1", VITE_LINK_RELAY_URL: `http://localhost:${RELAY_PORT}` },
+      env: {
+        VITE_FAKE_ASR: "1",
+        VITE_LINK_RELAY_URL: `http://localhost:${RELAY_PORT}`,
+        // A Jellyfin address may be the mock server on localhost (e2e/jellyfin-mock.ts, ADR-0017).
+        VITE_JELLYFIN_TEST: "1",
+      },
       reuseExistingServer: false, // always test the current build
       timeout: 120_000,
     },

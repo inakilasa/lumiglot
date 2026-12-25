@@ -82,3 +82,12 @@ export function reloadConnection(): void {
   loadStarted = false;
   ensureLoaded();
 }
+
+/**
+ * Before "delete all keys": end the Jellyfin session on the server too. Null when there was no
+ * connection; false when the server could not be told (it is forgotten here anyway).
+ */
+export async function disconnectStored(): Promise<boolean | null> {
+  const stored = await loadConnection(storage(), keyStore(), ALLOW_LOCAL_HTTP).catch(() => null);
+  return stored ? disconnect(stored) : null;
+}
