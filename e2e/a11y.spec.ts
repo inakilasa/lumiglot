@@ -86,7 +86,7 @@ test("blind listening in the black view: the dots are named, ringed on focus and
   await expect(page.locator(":root")).toHaveCSS("background-color", "rgb(0, 0, 0)");
 });
 
-test("200% text and reduced motion: no sideways scroll, nothing animates", async ({ page }) => {
+test("200% text and reduced motion: no sideways scroll", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   await page.evaluate(() => {

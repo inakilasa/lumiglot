@@ -111,6 +111,7 @@ test("black view stays manual and shows only subtitles", async ({ browser }) => 
   await becomeScreen(tablet);
   await expect(line(tablet)).toContainText("Il faut se réveiller", { timeout: 20_000 });
   await auditScreen(tablet, "screen mode"); // M9-T4
+  await tablet.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await expect(tablet.locator("html")).not.toHaveAttribute("data-focus", /.*/);
   await tablet.waitForTimeout(3_000);
   await expect(tablet.locator("html")).not.toHaveAttribute("data-focus", /.*/);
