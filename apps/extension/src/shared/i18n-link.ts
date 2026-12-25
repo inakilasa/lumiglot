@@ -34,6 +34,8 @@ export const linkEn = {
   "link.codeLeaked":
     "Linking did not finish after the link was sent. Another device might have it: unlink this browser below, then link your phone again.",
   "link.unlinkFailed": "Could not unlink. Try again.",
+  "link.relink": "Link a phone again",
+  "link.deviceLabel": "Browser (Lumiglot)",
   "link.codeUnsupported": "This browser cannot use short codes. Use the QR code.",
   "link.statusHeading": "Now",
   "link.notPaired": "No phone linked yet.",
@@ -53,8 +55,7 @@ export const linkEn = {
     "Unlink? Your phone will no longer follow this browser until you link again.",
   "link.unlinkYes": "Yes, unlink",
   "link.unlinkNo": "Keep it",
-  "link.unlinked":
-    "Unlinked. The link was deleted from this browser. To link again, open this page again.",
+  "link.unlinked": "Unlinked. The link was deleted from this browser.",
   "link.firefox":
     "Linking a phone is not available in Firefox yet: the link server only accepts the Chrome extension for now.",
   "link.sent":
@@ -100,6 +101,8 @@ export const linkEs: Record<keyof typeof linkEn, string> = {
   "link.codeLeaked":
     "La vinculación no ha terminado después de enviar el enlace. Puede que otro dispositivo lo tenga: desvincula este navegador aquí abajo y vuelve a vincular tu móvil.",
   "link.unlinkFailed": "No se ha podido desvincular. Inténtalo de nuevo.",
+  "link.relink": "Vincular otra vez un móvil",
+  "link.deviceLabel": "Navegador (Lumiglot)",
   "link.codeUnsupported": "Este navegador no puede usar códigos cortos. Usa el código QR.",
   "link.statusHeading": "Ahora",
   "link.notPaired": "Todavía no hay ningún móvil vinculado.",
@@ -120,8 +123,7 @@ export const linkEs: Record<keyof typeof linkEn, string> = {
     "¿Desvincular? Tu móvil dejará de seguir a este navegador hasta que vuelvas a vincularlo.",
   "link.unlinkYes": "Sí, desvincular",
   "link.unlinkNo": "Mantenerlo",
-  "link.unlinked":
-    "Desvinculado. El enlace se ha borrado de este navegador. Para vincular otra vez, vuelve a abrir esta página.",
+  "link.unlinked": "Desvinculado. El enlace se ha borrado de este navegador.",
   "link.firefox":
     "Vincular el móvil todavía no está disponible en Firefox: por ahora el servidor de enlace solo admite la extensión de Chrome.",
   "link.sent":

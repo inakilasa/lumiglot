@@ -40,6 +40,11 @@ export function createLinkFeed(session: AdapterSession, send: Send): LinkFeed {
   let video: HTMLVideoElement | null = null;
   let sentTrack: { cues: unknown; native: unknown; lang: string; title: string } | null = null;
 
+  // The background answers every report: a frame or tab that is no longer the shared one stops.
+  const heard = (reply: unknown) => {
+    if (on && !isOn(reply)) setOn(false);
+  };
+
   const sendState = () => {
     const positionMs = session.timeMs();
     if (!on || positionMs === null) return;
@@ -52,7 +57,7 @@ export function createLinkFeed(session: AdapterSession, send: Send): LinkFeed {
       rate,
       playing: session.playing(),
       caps: { play: pause, pause, seek },
-    }).catch(() => undefined);
+    }).then(heard, () => undefined);
   };
 
   const sendTrack = (force: boolean) => {
@@ -78,14 +83,14 @@ export function createLinkFeed(session: AdapterSession, send: Send): LinkFeed {
       lang: now.lang.slice(0, 16),
       cues: wireLines(cues, native),
     };
-    void send(message).catch(() => undefined);
+    void send(message).then(heard, () => undefined);
   };
 
   const watchVideo = () => {
-    const next = videoOf(session);
+    const next = on ? videoOf(session) : null;
     if (next === video) return;
     for (const name of VIDEO_EVENTS) video?.removeEventListener(name, sendState);
-    video = on ? next : null;
+    video = next;
     for (const name of VIDEO_EVENTS) video?.addEventListener(name, sendState);
   };
 

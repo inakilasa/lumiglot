@@ -17,12 +17,17 @@ import type { Access } from "./page-access";
 const SHARE_KEY = "link:share";
 /** Chrome 116+: a WebSocket message every 20 s keeps the service worker awake (Chrome docs). */
 const KEEPALIVE_MS = 20_000;
-const shareSchema = z.strictObject({ tabId: z.number().int().nonnegative() });
+const shareSchema = z.strictObject({
+  tabId: z.number().int().nonnegative(),
+  /** The site the tab showed when it was shared: another site in that tab ends the share. */
+  page: z.string().max(300).nullable(),
+});
 
 const storage = idbLinkStorage();
 const serial = createSerial();
 let refused: LinkStatus["refused"] = null;
 let badgeTab: number | null = null;
+let sharedPage: string | null = null;
 
 const host = new LinkHost({
   createTransport: (onClosed) =>
@@ -71,11 +76,13 @@ async function share(tabId: number): Promise<void> {
   const link = await storage.read();
   refused = !link ? "not-paired" : boxFrame(tabId) === null ? "no-box" : null;
   if (!link || refused) return changed();
-  await browser.storage.session.set({ [SHARE_KEY]: { tabId } });
+  sharedPage = null;
+  await browser.storage.session.set({ [SHARE_KEY]: { tabId, page: null } });
   await host.share(link, tabId);
 }
 
 async function stopSharing(): Promise<void> {
+  sharedPage = null;
   await browser.storage.session.remove(SHARE_KEY);
   await host.stop();
 }
@@ -137,12 +144,30 @@ export function answerLinkFeed(
 ): boolean {
   const parsed = fromFeedSchema.safeParse(raw);
   if (!parsed.success) return false;
-  const mine = host.tabId === access.tabId && boxFrame(access.tabId) === access.frameId;
+  let mine = host.tabId === access.tabId && boxFrame(access.tabId) === access.frameId;
+  if (mine && !samePage(access)) {
+    mine = false;
+    void serial(stopSharing);
+  }
   const message = parsed.data;
   if (mine && message.type === "link-state") host.onState(access.tabId, message);
   if (mine && message.type === "link-track") void host.onTrack(access.tabId, message);
   respond({ on: mine });
   return true;
+}
+
+/**
+ * The share belongs to the site the user shared: the first page that feeds after the press fixes it,
+ * and a page of another site in the same tab (the user went elsewhere) ends the share.
+ */
+function samePage(access: Access): boolean {
+  if (sharedPage === null) {
+    sharedPage = access.page;
+    const tabId = access.tabId;
+    void browser.storage.session.set({ [SHARE_KEY]: { tabId, page: sharedPage } });
+    return true;
+  }
+  return sharedPage === access.page;
 }
 
 /** After a worker restart: share the same tab again, if it is still there and still paired. */
@@ -152,6 +177,7 @@ async function restore(): Promise<void> {
   const link = await storage.read();
   const tab = await browser.tabs.get(saved.data.tabId).catch(() => null);
   if (!link || !tab) return void browser.storage.session.remove(SHARE_KEY);
+  sharedPage = saved.data.page;
   await host.share(link, saved.data.tabId);
 }
 

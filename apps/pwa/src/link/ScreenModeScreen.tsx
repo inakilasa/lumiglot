@@ -14,6 +14,7 @@ import { useSubtitleMode } from "../player/useSubtitleMode";
 import { useWakeLock } from "../player/useWakeLock";
 import { LinkFactsPanel } from "./LinkFactsPanel";
 import { RemoteControls } from "./RemoteControls";
+import { ScreenHints } from "./ScreenHints";
 import { ScreenNotice } from "./ScreenNotice";
 import { UseHere } from "./UseHereButton";
 import { useFitText } from "./useFitText";
@@ -152,9 +153,7 @@ export default function ScreenModeScreen({ profile, onProfile, t, onLeave }: Pro
           }
           t={t}
         />
-        <p className="hint">{t(save ? "link.screen.saveHere" : "link.screen.lookupOnly")}</p>
-        <p className="hint">{t("link.screen.memory")}</p>
-        <p className="hint">{t("link.screen.keepOpen")}</p>
+        <ScreenHints canSave={save !== undefined} t={t} />
         <LinkFactsPanel service={service} onOpenChange={pin} t={t} />
         <button type="button" onClick={onLeave}>
           {t("link.screen.leave")}

@@ -4,6 +4,7 @@
 import {
   formatPairingCode,
   newPairingCode,
+  PAIRING_TIMES,
   type PairingState,
   parseRoomSecret,
   rendezvousRoomId,
@@ -65,7 +66,14 @@ export function bindCodeFlow(secret: () => string | null): void {
       now: Date.now,
       ephemeral: webEphemeral,
       random: webRandom,
-      onChange: render,
+      onChange: (state) => {
+        render(state);
+        // Ended: keep ticking a little (a lost goodbye is repeated), then stop for good.
+        const ended = state.phase === "done" || state.phase === "failed";
+        const mine = timer;
+        if (ended && mine !== null)
+          setTimeout(() => clearInterval(mine), PAIRING_TIMES.lingerMs + 1_500);
+      },
       roomSecret: () => {
         const bytes = parseRoomSecret(secret() ?? "");
         if (!bytes) throw new Error("no room secret");

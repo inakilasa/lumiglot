@@ -85,11 +85,12 @@ export class LinkHost {
     this.#device = null;
     for (const stop of this.#stops.splice(0)) stop();
     if (tabId !== null) this.#deps.toFeed(tabId, { type: "link-share", on: false });
-    if (device) {
-      await device.releaseSource();
-      await device.peer.unlink();
+    try {
+      await device?.releaseSource();
+      await device?.peer.unlink();
+    } finally {
+      this.#deps.changed();
     }
-    this.#deps.changed();
   }
 
   /** The player now, from the frame that holds the box of the shared tab (checked by the caller). */

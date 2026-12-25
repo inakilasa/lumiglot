@@ -73,7 +73,7 @@ async function showLink(): Promise<void> {
     v: 1,
     secret: newRoomSecret(webRandom),
     deviceId: randomId(webRandom),
-    label: "Chrome",
+    label: t("link.deviceLabel"),
     pairedAt: Date.now(),
   };
   if (!stored) {
@@ -108,6 +108,7 @@ function bindUnlink(): void {
     $("qr").replaceChildren();
     $<HTMLInputElement>("link-text").value = "";
     confirm.hidden = true;
+    $("relink").hidden = false;
   });
 }
 
@@ -121,6 +122,14 @@ async function main(): Promise<void> {
   await showLink();
   bindCodeFlow(() => current?.secret ?? null);
   bindUnlink();
+  $("relink").textContent = t("link.relink");
+  $("relink").addEventListener("click", async () => {
+    unlinkedHere = false;
+    $("relink").hidden = true;
+    $("pairing").hidden = false;
+    await showLink(); // a new secret: the old room is left behind
+    render(await ask({ type: "link-status" }));
+  });
   $("stop").addEventListener("click", async () => render(await ask({ type: "link-stop" })));
   browser.runtime.onMessage.addListener((raw: unknown) => {
     if (linkChangedSchema.safeParse(raw).success) void ask({ type: "link-status" }).then(render);

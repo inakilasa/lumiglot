@@ -1,5 +1,6 @@
 import type { Cue } from "@lumiglot/core";
 import type { Selection } from "@lumiglot/nlp";
+import { useCallback } from "react";
 import { studyDb } from "../data/db";
 import { saveItem } from "../saved/store";
 import type { LinkSnapshot } from "./link-service";
@@ -13,15 +14,20 @@ export function useScreenSave(
   snapshot: LinkSnapshot | null,
 ): ((picked: Selection, cue: Cue) => Promise<void>) | undefined {
   const film = snapshot?.film;
-  if (!snapshot?.remote?.saveHere || !film) return undefined;
-  return async (picked, cue) => {
-    await saveItem(studyDb(), {
-      lang: film.lang,
-      kind: picked.kind,
-      text: picked.text,
-      sentence: cue.text,
-      title: film.title,
-      timestampMs: cue.startMs,
-    });
-  };
+  const lang = film?.lang ?? "und";
+  const title = film?.title ?? "";
+  const save = useCallback(
+    async (picked: Selection, cue: Cue) => {
+      await saveItem(studyDb(), {
+        lang,
+        kind: picked.kind,
+        text: picked.text,
+        sentence: cue.text,
+        title,
+        timestampMs: cue.startMs,
+      });
+    },
+    [lang, title],
+  );
+  return snapshot?.remote?.saveHere && film ? save : undefined;
 }
