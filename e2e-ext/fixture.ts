@@ -26,6 +26,8 @@ interface Fixtures {
   root: "open" | "closed";
   /** More browser switches (the fake microphone of the listening tests). */
   extraArgs: string[];
+  /** The browser's UI language: the extension picks its texts from it. */
+  locale: string;
   context: BrowserContext;
   worker: Worker;
   extensionId: string;
@@ -35,12 +37,13 @@ export const test = base.extend<Fixtures>({
   // biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature
   root: ["open", { option: true }],
   extraArgs: [[], { option: true }],
-  context: async ({ root, extraArgs }, use) => {
+  locale: ["es-ES", { option: true }],
+  context: async ({ root, extraArgs, locale }, use) => {
     const EXTENSION = EXTENSIONS[root];
     const context = await chromium.launchPersistentContext("", {
       channel: "chromium",
       viewport: { width: 1280, height: 720 },
-      locale: "es-ES",
+      locale,
       args: [
         `--disable-extensions-except=${EXTENSION}`,
         `--load-extension=${EXTENSION}`,
