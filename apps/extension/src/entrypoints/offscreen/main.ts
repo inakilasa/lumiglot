@@ -65,7 +65,6 @@ async function start(session: string, streamId: string | null): Promise<void> {
       batch.push(...vad.push(resampler.push(event.data)));
       if (batch.length < FRAMES_PER_MESSAGE) return;
       const lag = captureLagMs({
-        contextRate: context.sampleRate,
         detectorRate: ENGINE_SAMPLE_RATE,
         pendingDetectorSamples: vad.pendingSamples,
       });

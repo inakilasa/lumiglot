@@ -48,6 +48,7 @@ describe("simulated room (not real devices)", () => {
   });
 
   it("remote pause and seek reach the player once, followers snap and settle", async () => {
+    // Seed 12, not 11: the extra first-anchor copies (M7c-T7) shift the per-frame loss draws.
     const setup = await threeDevices(12);
     const iphone = handle(setup, "iphone");
     const acks: boolean[] = [];
