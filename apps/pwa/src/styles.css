@@ -917,3 +917,20 @@ button.primary {
   overflow-wrap: anywhere;
   min-width: 0;
 }
+
+.tv-export fieldset {
+  display: grid;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.tv-export fieldset label {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.5rem;
+  align-items: start;
+}
+
+.tv-export fieldset label input {
+  margin-top: 0.3rem;
+}
