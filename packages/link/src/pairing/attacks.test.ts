@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { toBase64Url } from "../base64url.js";
+import { settle } from "../testing/crypto-wait.js";
 import { type HubFrame, PairingHub } from "../testing/pairing-hub.js";
-import { codePair, entererOn, FakeClock, settle, showerOn } from "../testing/pairing-kit.js";
+import { codePair, entererOn, FakeClock, showerOn } from "../testing/pairing-kit.js";
 import { rendezvousRoomId } from "./code.js";
 import { type EphemeralFactory, webEphemeral } from "./keys.js";
 import { decodePairing, encodePairing, type PairingMessage } from "./messages.js";

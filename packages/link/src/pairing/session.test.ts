@@ -1,13 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { settle } from "../testing/crypto-wait.js";
 import { PairingHub } from "../testing/pairing-hub.js";
-import {
-  codePair,
-  entererOn,
-  FakeClock,
-  settle,
-  showerOn,
-  typesSent,
-} from "../testing/pairing-kit.js";
+import { codePair, entererOn, FakeClock, showerOn, typesSent } from "../testing/pairing-kit.js";
 import { seeded } from "../testing/sim-network.js";
 import { rendezvousRoomId } from "./code.js";
 import { type EphemeralFactory, webEphemeral } from "./keys.js";

@@ -1,10 +1,10 @@
+export { countCrypto, settle } from "./crypto-wait.js";
 export { type HubFrame, type HubSocket, PairingHub } from "./pairing-hub.js";
 export {
   codePair,
   entererOn,
   FakeClock,
   type Side,
-  settle,
   showerOn,
   typesSent,
 } from "./pairing-kit.js";

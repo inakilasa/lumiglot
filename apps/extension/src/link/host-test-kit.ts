@@ -9,8 +9,11 @@ import {
   type TransportHandlers,
   type TransportPort,
 } from "@lumiglot/link";
+import { countCrypto, settle as settleWork } from "@lumiglot/link/testing";
 import type { RelayCloseReason } from "@lumiglot/link-relay";
 import type { ExtensionLink } from "./link-store";
+
+countCrypto();
 
 export class Hub {
   rooms = new Map<string, Set<TransportHandlers>>();
@@ -78,15 +81,14 @@ export async function phone(hub: Hub, clock: { now: number }): Promise<LinkDevic
   return device;
 }
 
-/** Lets promises and microtasks run, then moves the clock and ticks, `seconds` times. */
+/** Lets promises, microtasks and crypto calls finish (the clock must not run past them), then moves the clock and ticks, `seconds` times. */
 export async function settle(
   clock: { now: number },
   ticks: Array<() => void>,
   seconds = 3,
 ): Promise<void> {
   for (let i = 0; i < seconds * 4; i++) {
-    for (let j = 0; j < 20; j++) await Promise.resolve();
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await settleWork(5);
     clock.now += 250;
     if (i % 4 === 3) for (const tick of [...ticks]) tick();
   }
