@@ -41,8 +41,9 @@ old Spanish path returned 404. **Decision: refuse (could not read).**
 
 ## Decision
 One list, one code path: `REFUSED_DOMAINS` in `apps/extension/src/shared/sites.ts` (netflix.com, primevideo.com,
-disneyplus.com, hbomax.com, max.com, filmin.es, filmin.com, all subdomains) plus Prime Video's own pages inside Amazon's
-shop sites (`amazon.<tld>/gp/video…`, `/Prime-Video…`; the shop itself is not refused). Every way in (popup, messages,
+disneyplus.com, hbomax.com, max.com, filmin.es, filmin.com, all subdomains) plus every Amazon site (`amazon.<tld>` and its subdomains, e.g. `watch.amazon.com`): Prime Video lives there under many
+locale-prefixed paths and moves between pages without reloading, so a path list would leak (security audit). The
+shop is refused too; that costs nothing for a film tool. The refusal is evaluated when the script starts, and by host only. Every way in (popup, messages,
 page script, frames, listening) goes through `siteOrigin`/`isRefusedSite`, as for Netflix; a frame of a refused site
 is refused and nothing below it runs (ADR-0014). The popup and the frame notice say, in Spanish and English, that the
 terms do not clearly allow it (or could not be read) and point to the phone. Tests: `sites.test.ts`.

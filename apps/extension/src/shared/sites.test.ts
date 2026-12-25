@@ -38,6 +38,9 @@ describe("sites", () => {
       "https://www.amazon.com/Prime-Video/b?node=1",
       "https://www.amazon.co.uk/gp/video/storefront",
       "https://www.amazon.de/-/en/gp/video/detail/X",
+      "https://www.amazon.com/-/zh_TW/gp/video/x",
+      "https://watch.amazon.com/x",
+      "https://www.amazon.es/dp/B000",
       "https://www.amazon.com/gp/prime-video/x",
       "https://x.disneyplus.com/a",
       "https://www.filmin.com/",
@@ -46,9 +49,10 @@ describe("sites", () => {
       expect(isRefusedSite(url), url).toBe(true);
       expect(siteOrigin(url), url).toBeNull();
     }
-    // The shop itself and look-alike names are not touched.
+    // Look-alike names are not touched.
     for (const url of [
-      "https://www.amazon.es/dp/B000",
+      "https://notamazon.com/",
+      "https://amazon.com.evil.test/",
       "https://notmax.com/",
       "https://max.com.evil.test/",
     ])

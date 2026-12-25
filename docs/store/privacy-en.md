@@ -8,11 +8,12 @@ link your own phone, and then only encrypted.**
 ## What the extension handles, and where it stays
 - **Your settings and saved words** (storage in your browser). They never leave the device. You can export your saved
   words to a file or delete them all from the options page.
+- **The key shared with your phone** (only if you link one) is kept in the extension's own database until you unlink.
 - **Subtitle text read from the page you turned Lumiglot on for.** It is shown in the box and used for word lookup,
   in memory while the page is open. It is not sent anywhere. A word you save keeps its example sentence and the film's
   title as written on the page, on your device.
 - **Your own subtitle file** is read on your device and kept in the browser's session storage for that tab only; it
-  is removed when you press "Remove my file", close the tab or leave the page.
+  is only available again on that same page, and is deleted when you press "Remove my file", close the tab or close the browser.
 - **Tab audio (Chrome, optional).** Only after you press "Find the offset by listening", the audio of that tab is
   analysed on your device to tell speech from silence and so time your subtitle file. It is not recorded, stored or sent.
   It stops by itself after a few minutes, and when you close the tab.

@@ -7,7 +7,7 @@
 
 ## Last session (max 5 bullets)
 - Permissions reviewed (ADR-0015): all kept, narrowest forms already; `manifest.test.ts` fails on an unjustified permission, install-time host, web_accessible_resources or loosened CSP. Added `icons` (16/32/48/128).
-- Refused by default next to Netflix: primevideo.com, disneyplus.com, hbomax.com, max.com, filmin.es/.com, Prime Video paths on amazon.* (one list in `shared/sites.ts`, tests, ES/EN message).
+- Refused by default next to Netflix: primevideo.com, disneyplus.com, hbomax.com, max.com, filmin.es/.com, all Amazon sites (Prime Video lives there) (one list in `shared/sites.ts`, tests, ES/EN message).
 - YouTube checked against ADR-0010: same as the code.
 - `docs/store/`: listings ES/EN, privacy policy ES/EN, 6 pictures 1280x800 + icon, `PUBLICAR.md`.
 - Checks: pnpm verify green; Docker ext e2e (see PR).

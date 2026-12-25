@@ -15,10 +15,11 @@ const REFUSED_DOMAINS = [
   "filmin.com",
 ];
 
-/** Prime Video also lives inside Amazon's shop sites: refused there by path, the shop itself is not. */
-const AMAZON_HOST = /^(www\.)?amazon\.[a-z]{2,3}(\.[a-z]{2})?$/;
-const AMAZON_VIDEO_PATH =
-  /^\/(gp\/video|-\/[a-z]{2}\/gp\/video|Prime-Video|gp\/prime-video)(\/|$)/i;
+/**
+ * Prime Video lives inside Amazon's own sites (amazon.<tld>/gp/video, watch.amazon.<tld>) and moves between
+ * pages without reloading, so the whole of Amazon's sites is refused instead of a path list (ADR-0015).
+ */
+const AMAZON_HOST = /(^|\.)amazon\.[a-z]{2,3}(\.[a-z]{2})?$/;
 
 function webUrl(url: string | undefined): URL | null {
   if (!url || !URL.canParse(url)) return null;
@@ -28,7 +29,7 @@ function webUrl(url: string | undefined): URL | null {
 
 const isRefused = (parsed: URL): boolean => {
   const host = parsed.hostname.replace(/\.$/, "");
-  if (AMAZON_HOST.test(host) && AMAZON_VIDEO_PATH.test(parsed.pathname)) return true;
+  if (AMAZON_HOST.test(host)) return true;
   return REFUSED_DOMAINS.some((domain) => host === domain || host.endsWith(`.${domain}`));
 };
 

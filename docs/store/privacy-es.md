@@ -8,11 +8,12 @@ propio móvil, y entonces solo viaja cifrado.**
 ## Qué trata la extensión y dónde se queda
 - **Tus ajustes y palabras guardadas** (almacenamiento del navegador). Nunca salen del dispositivo. Puedes exportar tus
   palabras guardadas a un archivo o borrarlas todas desde la página de opciones.
+- **La clave compartida con tu móvil** (solo si vinculas uno) se guarda en la base de datos propia de la extensión hasta que desvincules.
 - **El texto de subtítulos leído de la página en la que activaste Lumiglot.** Se muestra en el cuadro y se usa para
   buscar palabras, en memoria mientras la página está abierta. No se envía a ningún sitio. Una palabra que guardas
   conserva su frase de ejemplo y el título de la película tal como aparece en la página, en tu dispositivo.
 - **Tu propio archivo de subtítulos** se lee en tu dispositivo y se guarda en el almacenamiento de sesión del navegador
-  solo para esa pestaña; se borra al pulsar «Quitar mi archivo», al cerrar la pestaña o al salir de la página.
+  solo para esa pestaña; solo vuelve a estar disponible en esa misma página y se borra al pulsar «Quitar mi archivo», al cerrar la pestaña o al cerrar el navegador.
 - **Audio de la pestaña (Chrome, opcional).** Solo tras pulsar «Encontrar el desfase escuchando», el audio de esa
   pestaña se analiza en tu dispositivo para distinguir voz de silencio y ajustar así el tiempo de tu archivo. No se
   graba, ni se guarda, ni se envía. Se detiene solo a los pocos minutos y al cerrar la pestaña.
