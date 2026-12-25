@@ -204,7 +204,8 @@ One shared piece for every player: a room where one device is the source (it own
   Three subtitle modes, tap a word to look it up and save it (pause on tap when the adapter can, resume after), saved words in the extension's storage in the PWA export format; popup/options: mode, level, native language. Shared player pieces: extract into a package only if it is a clean move (PWA tests stay green), else a thin view.
 - [x] M8-T2 · YouTube adapter (caption track read, title detect, play/pause) · M · sonnet · T1
 - [x] M8-T2b · Generic HTML5 video adapter (sites the user enables one by one, incl. Jellyfin web) · M · opus · T1
-- [ ] M8-T2c · Videos inside cross-origin iframes (allFrames, the frame's own site permission, box placed in the top page) · M · opus · T2b
+- [x] M8-T2c · Videos inside cross-origin iframes (allFrames, the frame's own site permission, box placed in the top page) · M · opus · T2b
+  Done: frame site allowed inside one page only, box INSIDE the frame (full screen forces it), one box per tab, frame census before listening (ADR-0014). Real permission prompt and real sites not tried yet: `docs/prueba-m8-t2c-marcos.md` (HUMAN).
 - [x] M8-T3 · Netflix adapter · DROPPED 2026-12-24 by the maintainer: terms of use (ADR-0012). The extension refuses to run on netflix.com.
 - [x] M8-T4 · Tab-audio sync fallback (tabCapture + offscreen) · M · opus · M5, T1
   Done: own .srt/.vtt on the video's clock, ±0.5 s, "this line is being said now", listening in Chrome (ADR-0013). Real tab capture not tried yet: `docs/prueba-m8-t4-escuchar-pestana.md` (HUMAN).
