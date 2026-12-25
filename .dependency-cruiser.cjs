@@ -49,10 +49,10 @@ module.exports = {
     {
       name: "link-testing-only-in-tests",
       comment:
-        "@lumiglot/link/testing (simulated network) is for tests: keep it out of app bundles.",
+        "@lumiglot/link/testing (simulated network) and the apps' *-test-kit.ts are for tests: keep them out of app bundles.",
       severity: "error",
-      from: { path: "^apps/", pathNot: "\\.test\\.ts$" },
-      to: { path: "^packages/link/src/testing/" },
+      from: { path: "^apps/", pathNot: "(\\.test|-test-kit)\\.ts$" },
+      to: { path: "^packages/link/src/testing/|^apps/.*-test-kit\\.ts$" },
     },
     {
       name: "link-relay-imports-only-link",
