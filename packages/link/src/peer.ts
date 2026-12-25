@@ -79,6 +79,15 @@ export class LinkPeer {
     this.#step({ type: "resume" });
   }
 
+  /**
+   * Proves this device again to a peer it counts as live but that does not answer (our proof
+   * may have been lost), asking for an answer (`live: false`). Same frame as any first hello.
+   */
+  reprove(deviceId: string): void {
+    const peer = this.peers.list().find((p) => p.deviceId === deviceId);
+    if (peer) this.#sayHello({ deviceId, session: peer.session }, true);
+  }
+
   /** Resolves when every frame received or sent so far has been processed (tests, shutdown). */
   async settled(): Promise<void> {
     while (this.#inflight.size > 0) await Promise.allSettled([...this.#inflight]);
@@ -188,7 +197,7 @@ export class LinkPeer {
   }
 
   /** `null` = discovery broadcast; otherwise a hello addressed to one device. */
-  #sayHello(to: { deviceId: string; session: string } | null): void {
+  #sayHello(to: { deviceId: string; session: string } | null, ask = false): void {
     this.#helloAt = this.config.now();
     const { label } = this.config;
     const roles = this.#roles;
@@ -198,7 +207,7 @@ export class LinkPeer {
       return;
     }
     const echo = this.peers.challengeOf(to.deviceId, to.session);
-    const live = this.peers.isLive(to.deviceId, to.session);
+    const live = !ask && this.peers.isLive(to.deviceId, to.session);
     const addressed = { ...hello, to: to.deviceId, live };
     void this.send(echo === undefined ? addressed : { ...addressed, echo });
   }

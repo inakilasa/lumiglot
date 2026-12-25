@@ -9,6 +9,9 @@ import type {
 } from "@lumiglot/link";
 import type { KnownDevice } from "./link-store";
 
+/** A device we ping has not answered this long (M7c-T8): do not claim the link works. */
+export const QUIET_MS = 15_000;
+
 export type LinkProblem = "full" | "offline" | "network" | "other-tab" | null;
 
 export interface LinkedDeviceView extends KnownDevice {
@@ -50,6 +53,8 @@ export interface LinkSnapshot {
   remote: RemoteView | null;
   /** The source (current or gone quiet) is a browser tab, not a phone (M8-T5a): notices say so. */
   sourceTab: boolean;
+  /** Linked, but a device we ping has not answered for QUIET_MS: shown as still waiting. */
+  quiet: boolean;
 }
 
 export interface SnapshotInput {
@@ -84,6 +89,7 @@ export function computeSnapshot(i: SnapshotInput): LinkSnapshot {
     devices,
     remote: remoteView(source, i.sourceAnchor, i.sourceRoles),
     sourceTab: isTab(i.sourceRoles),
+    quiet: (i.facts?.unansweredMs ?? 0) >= QUIET_MS,
   };
 }
 

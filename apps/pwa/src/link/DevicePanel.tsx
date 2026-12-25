@@ -12,14 +12,17 @@ interface Props {
   onReplace: () => void;
 }
 
-function statusKey({ phase, problem }: LinkSnapshot): MessageKey {
-  if (problem) return `link.status.${problem}`;
-  return phase === "linked" ? "link.status.linked" : "link.status.waiting";
+/** Linked and answered: a device that does not answer us yet is not "working" (M7c-T8). */
+const working = ({ phase, quiet }: LinkSnapshot) => phase === "linked" && !quiet;
+
+function statusKey(snapshot: LinkSnapshot): MessageKey {
+  if (snapshot.problem) return `link.status.${snapshot.problem}`;
+  return working(snapshot) ? "link.status.linked" : "link.status.waiting";
 }
 
-function statusTone({ phase, problem }: LinkSnapshot): string {
-  if (problem) return "feedback error";
-  return phase === "linked" ? "ok" : "";
+function statusTone(snapshot: LinkSnapshot): string {
+  if (snapshot.problem) return "feedback error";
+  return working(snapshot) ? "ok" : "";
 }
 
 export function DevicePanel({ snapshot, locale, t, onRename, onUnlink, onReplace }: Props) {

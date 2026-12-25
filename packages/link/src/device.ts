@@ -1,6 +1,6 @@
 import { AnchorPublisher } from "./anchor-publisher.js";
 import type { OffsetEstimate } from "./clock-offset.js";
-import { ClockPinger } from "./clock-pinger.js";
+import { ClockPinger, pingRound } from "./clock-pinger.js";
 import { type CommandBlock, CommandGate, RemoteCommands } from "./commands.js";
 import { randomId } from "./crypto.js";
 import { CueLink } from "./cue-server.js";
@@ -37,7 +37,6 @@ export class LinkDevice {
   readonly #anchors = new AnchorPublisher();
   #pending: { anchor: AnchorMessage; from: string } | null = null;
   #applied: AnchorMessage | null = null;
-  #lastCaps: Capabilities = NO_CAPABILITIES;
   onCommand: (command: CommandMessage) => void = () => undefined;
   onAck: (ack: MessageOf<"ack">) => void = () => undefined;
   onCues: (track: string, result: CueAssembly) => void = () => undefined;
@@ -47,7 +46,7 @@ export class LinkDevice {
     this.peer = peer;
     this.election = new SourceElection(peer.config.deviceId);
     peer.onMessage = (message, from, session) => this.#onMessage(message, from, session);
-    peer.onLive = () => this.#onPeerLive();
+    peer.onLive = (deviceId) => this.#onPeerLive(deviceId);
     peer.onResync = () => this.#onResync();
   }
 
@@ -85,6 +84,7 @@ export class LinkDevice {
       held: this.held,
       offset: this.sourceOffset(),
       correction: this.follower.lastCorrection,
+      unansweredMs: this.#clocks.unansweredFor(this.#now(), this.#pingTargets()),
       now: this.#now(),
     });
   }
@@ -127,7 +127,8 @@ export class LinkDevice {
     const result = this.#commands.prepare(kind, positionMs, {
       linked: this.peer.state.phase === "linked",
       sourceKnown: source.kind === "peer",
-      caps: source.kind === "peer" && this.follower.anchor ? this.#lastCaps : NO_CAPABILITIES,
+      // Caps of the source's latest anchor, even before the clock is known: "clock-unknown".
+      caps: this.#sourceAnchor()?.caps ?? NO_CAPABILITIES,
       offset: this.sourceOffset(),
       term: this.election.term,
       now: this.#now(),
@@ -155,7 +156,7 @@ export class LinkDevice {
     if (again) void this.peer.send(again);
     const kept = this.election.isSelf ? this.#anchors.prediction(now) : null;
     if (kept) this.observe(kept.state, kept.caps, kept.track, kept.held);
-    this.#maybePing(now);
+    pingRound(this.#clocks, this.peer, this.#pingTargets(), now);
   }
 
   #now(): number {
@@ -178,7 +179,8 @@ export class LinkDevice {
     this.#cues.retrySoon();
   }
 
-  #onPeerLive(): void {
+  #onPeerLive(deviceId: string): void {
+    this.#clocks.rejoined(deviceId);
     this.#clocks.burst(this.#now());
     this.#cues.retrySoon();
     if (this.election.isSelf) {
@@ -187,12 +189,11 @@ export class LinkDevice {
     }
   }
 
-  #maybePing(now: number): void {
-    if (this.election.isSelf) return;
+  /** Pinged for the clock: the source, else everyone. A mute one gets our proof again (T8). */
+  #pingTargets(): string[] {
+    if (this.election.isSelf) return [];
     const source = this.#sourceId();
-    const targets = source ? [source] : this.peer.peers.list().map((p) => p.deviceId);
-    const newId = () => randomId(this.peer.config.random);
-    for (const ping of this.#clocks.due(now, targets, newId)) void this.peer.send(ping);
+    return source ? [source] : this.peer.peers.list().map((p) => p.deviceId);
   }
 
   #onMessage(message: Message, from: string, session: string): void {
@@ -204,9 +205,11 @@ export class LinkDevice {
           void this.peer.send({ ...pong, t1: now, t2: this.#now() });
         }
         return;
-      case "pong":
-        this.#onPong(message, from, now);
+      case "pong": {
+        const accepted = this.#clocks.pong(message, from, this.peer.config.deviceId, now);
+        if (accepted && from === this.#sourceId()) this.#applyPending();
         return;
+      }
       case "claim":
         this.#onClaim(from, message.term, now);
         return;
@@ -261,17 +264,11 @@ export class LinkDevice {
     if (this.election.isSelf) void this.peer.send({ t: "claim", term: this.election.term });
   }
 
-  #onPong(message: MessageOf<"pong">, from: string, now: number): void {
-    const accepted = this.#clocks.pong(message, from, this.peer.config.deviceId, now);
-    if (accepted && from === this.#sourceId()) this.#applyPending();
-  }
-
   #applyPending(): void {
     const pending = this.#pending;
     const offset = pending && this.#clocks.estimate(pending.from, this.#now());
     if (!pending || !offset) return;
     const { anchor } = pending;
-    this.#lastCaps = anchor.caps;
     const fresh = this.#applied !== anchor;
     this.#applied = anchor;
     this.follower.update(anchor, offset.offsetMs, this.#now(), fresh && anchor.jump);

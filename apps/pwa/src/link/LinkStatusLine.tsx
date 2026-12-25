@@ -16,7 +16,7 @@ export function LinkStatusLine({
   if (snapshot?.problem === "other-tab") return <UseHere t={t} />;
   if (!snapshot || snapshot.phase === "connecting" || snapshot.phase === "alone") return null;
   const lost = snapshot.phase !== "linked";
-  const following = snapshot.devices.some((device) => device.connected);
+  const following = !snapshot.quiet && snapshot.devices.some((device) => device.connected);
   const key = lost
     ? "link.remote.lost"
     : held && following

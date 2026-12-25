@@ -24,6 +24,7 @@ const facts = (source: "self" | "peer" | "lost" | "none") => ({
   offsetMs: 0,
   uncertaintyMs: 10,
   lastCorrection: null,
+  unansweredMs: 0,
 });
 
 const input = (over: Partial<SnapshotInput>): SnapshotInput => ({
@@ -66,5 +67,13 @@ describe("computeSnapshot remote view (M8-T5a)", () => {
     expect(computeSnapshot(input({ facts: facts("self") })).remote).toBeNull();
     expect(computeSnapshot(input({ facts: facts("lost") })).remote).toBeNull();
     expect(computeSnapshot(input({ sourceAnchor: null })).remote).toBeNull();
+  });
+});
+
+describe("computeSnapshot quiet (M7c-T8)", () => {
+  it("a device that has not answered for 15 s makes the link quiet, not working", () => {
+    const after = (unansweredMs: number) =>
+      computeSnapshot(input({ facts: { ...facts("peer"), unansweredMs } })).quiet;
+    expect([after(0), after(14_999), after(15_000)]).toEqual([false, false, true]);
   });
 });
