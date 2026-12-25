@@ -2,12 +2,14 @@
 // (docs/adr/0014): it builds the box then, and takes it down when the box moves to another frame.
 import { readSettings } from "../shared/settings";
 import type { Controller } from "./controller";
+import type { LinkFeed } from "./link-feed";
 import type { OwnWiring } from "./own-wiring";
 import type { PageScope } from "./page-scope";
 
 export interface Built {
   controller: Controller;
   wiring: OwnWiring;
+  feed: LinkFeed;
 }
 
 export class BoxHolder {
@@ -42,6 +44,7 @@ export class BoxHolder {
       this.built = this.build(this.scope);
       void this.refresh();
     } else if (!yours && this.built) {
+      this.built.feed.dispose();
       this.built.wiring.dispose();
       this.built.controller.dispose();
       this.built = null;
@@ -49,6 +52,7 @@ export class BoxHolder {
   }
 
   dispose(): void {
+    this.built?.feed.dispose();
     this.built?.wiring.dispose();
     this.built?.controller.dispose({ discardPendingPlacement: true });
     this.built = null;

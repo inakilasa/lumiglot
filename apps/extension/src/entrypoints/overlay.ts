@@ -9,6 +9,7 @@ import { BoxHolder, type Built } from "../overlay/box-holder";
 import { type Controller, createController } from "../overlay/controller";
 import { createDataClient } from "../overlay/data-client";
 import { cannotHoldChildren } from "../overlay/layer";
+import { createLinkFeed } from "../overlay/link-feed";
 import { listenText } from "../overlay/listen-text";
 import { overlayTexts } from "../overlay/overlay-texts";
 import { OwnWiring } from "../overlay/own-wiring";
@@ -52,7 +53,9 @@ function buildController(scope: PageScope, inFrame: boolean): Built | null {
     ...overlayTexts(t),
     savePlacement: (placement) => scope.savePlacement(placement),
   });
-  return { controller, wiring };
+  // Feeds the background only while this tab is shared with the phone (M8-T5a).
+  const feed = createLinkFeed(session, (message) => browser.runtime.sendMessage(message));
+  return { controller, wiring, feed };
 }
 
 /** Only this extension's own pages (the popup) may talk to the content script. */
@@ -114,6 +117,7 @@ function answerPopup(
   respond: Respond,
   bareFullscreen: () => boolean,
 ): true | undefined {
+  if (built.feed.handle(raw, respond)) return true;
   if (built.wiring.handle(raw, respond)) return true;
   const message = pageMessageSchema.safeParse(raw);
   if (!message.success) return;

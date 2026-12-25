@@ -1,11 +1,13 @@
 // English and peninsular Spanish. Picked from the browser's UI language.
 import { browser } from "wxt/browser";
 import { framesEn, framesEs } from "./i18n-frames";
+import { linkEn, linkEs } from "./i18n-link";
 import { ownEn, ownEs } from "./i18n-own";
 
 const en = {
   ...ownEn,
   ...framesEn,
+  ...linkEn,
   "popup.title": "Lumiglot",
   "popup.site": "This site",
   "popup.noSite": "Open a web page to turn Lumiglot on there.",
@@ -90,6 +92,7 @@ export type MessageKey = keyof typeof en;
 
 const es: Record<MessageKey, string> = {
   ...framesEs,
+  ...linkEs,
   ...ownEs,
   "popup.title": "Lumiglot",
   "popup.site": "Esta web",

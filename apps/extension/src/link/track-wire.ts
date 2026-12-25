@@ -8,7 +8,7 @@ export interface WireLine {
   s: number;
   e: number;
   text: string;
-  n?: string;
+  n?: string | undefined;
 }
 
 const MAX_FILM_MS = 48 * 3_600_000;

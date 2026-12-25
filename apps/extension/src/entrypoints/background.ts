@@ -7,6 +7,7 @@ import { acceptedFrame, watchBoxPorts } from "../background/box-ports";
 import { watchCaptureEnds } from "../background/capture";
 import { dropFramesWithoutPermission, finishPendingFrames } from "../background/frame-lifecycle";
 import { answerFrameAdmin, frameDeps, pageTurnedOff } from "../background/frames-admin";
+import { answerLinkFeed, answerLinkPage, watchLink } from "../background/link-runtime";
 import { glosses, lookup, save } from "../background/lookup";
 import { answerOwnFeature, answerPageOwn, watchOwnTabs } from "../background/own-messages";
 import { type Access, type PageSender, pageAccess } from "../background/page-access";
@@ -122,13 +123,15 @@ export default defineBackground(() => {
       return (
         answerOwnPage(raw, respond) ||
         answerFrameAdmin(raw, respond) ||
-        answerOwnFeature(raw, respond)
+        answerOwnFeature(raw, respond) ||
+        answerLinkPage(raw, respond)
       );
     // Page scripts are checked first (sync cannot await): answer once the site is known to be on.
     fromAllowedPage(sender).then(
       (access) => {
         if (access) {
-          if (!answerPageOwn(raw, access, respond)) answerPage(raw, respond);
+          if (!answerLinkFeed(raw, access, respond) && !answerPageOwn(raw, access, respond))
+            answerPage(raw, respond);
         } else respond(undefined);
       },
       () => respond(undefined),
@@ -151,4 +154,5 @@ export default defineBackground(() => {
   watchBoxPorts();
   watchCaptureEnds();
   watchOwnTabs();
+  watchLink();
 });
