@@ -31,6 +31,9 @@
 .jellyfin-sessions .hint {
   display: block;
   font-weight: normal;
+  /* Readable on the yellow "primary" button too (the plain hint grey is not). */
+  color: inherit;
+  opacity: 0.85;
 }
 
 .jellyfin-line {
