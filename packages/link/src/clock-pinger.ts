@@ -1,5 +1,7 @@
 import { ClockOffset, type OffsetEstimate } from "./clock-offset.js";
+import { randomId } from "./crypto.js";
 import { PING_BURST, PING_BURST_GAP_MS, PING_EVERY_MS } from "./limits.js";
+import type { LinkPeer } from "./peer.js";
 import type { MessageOf } from "./protocol.js";
 
 const MAX_OUTSTANDING = 32;
@@ -52,6 +54,8 @@ export class ClockPinger {
   rejoined(deviceId: string): void {
     this.#answered.delete(deviceId);
     this.#waiting.delete(deviceId);
+    this.#recoverAt = 0;
+    this.#recoverGap = RECOVER_FIRST_GAP_MS;
   }
 
   /**
@@ -80,6 +84,8 @@ export class ClockPinger {
 
   /** Pings due now (each with a fresh random id). */
   due(now: number, targets: string[], newId: () => string): MessageOf<"ping">[] {
+    // A target we stopped pinging starts afresh if it becomes one again.
+    for (const to of this.#waiting.keys()) if (!targets.includes(to)) this.#waiting.delete(to);
     if (now < this.#nextAt || targets.length === 0) return [];
     const pings = targets.map((to) => {
       const id = newId();
@@ -115,4 +121,19 @@ export class ClockPinger {
     offset.add({ t0: message.t0, t1: message.t1, t2: message.t2, t3: now });
     return true;
   }
+}
+
+/**
+ * One tick of clock pings. A live target that never answered gets our proof again (M7c-T8);
+ * one that is no longer live (a source gone quiet) is only pinged, never re-proven.
+ */
+export function pingRound(clocks: ClockPinger, peer: LinkPeer, targets: string[], now: number) {
+  const live = new Set(peer.peers.list().map((p) => p.deviceId));
+  for (const to of clocks.stalled(
+    now,
+    targets.filter((t) => live.has(t)),
+  ))
+    peer.reprove(to);
+  const newId = () => randomId(peer.config.random);
+  for (const ping of clocks.due(now, targets, newId)) void peer.send(ping);
 }

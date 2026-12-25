@@ -86,7 +86,7 @@ describe("one-sided liveness (simulated)", () => {
     const remote = watchRemote(setup);
     await setup.net.runUntil(40_000, setup.settle);
     expect(proofs.lost).toBe(3);
-    expect(asks.lost).toBeGreaterThanOrEqual(1);
+    expect(asks.lost).toBe(2);
     expect(remote.readyAt).not.toBeNull();
     expect(remote.readyAt).toBeLessThan(20_000);
     expect(await pauseWorks(setup, 40_000)).toHaveProperty("id");

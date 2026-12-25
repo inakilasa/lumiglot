@@ -46,4 +46,16 @@ describe("clock pinger: no answer (M7c-T8)", () => {
     pinger.burst(170_000);
     expect(run(pinger, 170_000, 180_000, false).stalls).toEqual([173_000, 176_000]);
   });
+
+  it("a target no longer pinged, or rejoining, starts afresh (no stale age, no long backoff)", () => {
+    const pinger = new ClockPinger();
+    pinger.burst(0);
+    expect(run(pinger, 0, 60_000, false).stalls.length).toBeGreaterThan(3);
+    pinger.due(61_000, ["other"], () => "x"); // the source changed: "src" is no longer pinged
+    expect(pinger.unansweredFor(61_000, ["src"])).toBe(0);
+    pinger.rejoined("src");
+    pinger.burst(62_000);
+    expect(run(pinger, 62_000, 68_000, false).stalls).toEqual([65_000, 68_000]);
+  });
 });
+

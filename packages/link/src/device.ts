@@ -1,6 +1,6 @@
 import { AnchorPublisher } from "./anchor-publisher.js";
 import type { OffsetEstimate } from "./clock-offset.js";
-import { ClockPinger } from "./clock-pinger.js";
+import { ClockPinger, pingRound } from "./clock-pinger.js";
 import { type CommandBlock, CommandGate, RemoteCommands } from "./commands.js";
 import { randomId } from "./crypto.js";
 import { CueLink } from "./cue-server.js";
@@ -156,10 +156,7 @@ export class LinkDevice {
     if (again) void this.peer.send(again);
     const kept = this.election.isSelf ? this.#anchors.prediction(now) : null;
     if (kept) this.observe(kept.state, kept.caps, kept.track, kept.held);
-    const targets = this.#pingTargets();
-    for (const to of this.#clocks.stalled(now, targets)) this.peer.reprove(to);
-    const newId = () => randomId(this.peer.config.random);
-    for (const ping of this.#clocks.due(now, targets, newId)) void this.peer.send(ping);
+    pingRound(this.#clocks, this.peer, this.#pingTargets(), now);
   }
 
   #now(): number {
