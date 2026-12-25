@@ -22,7 +22,7 @@ const isOn = (reply: unknown) =>
 
 function videoOf(session: AdapterSession): HTMLVideoElement | null {
   const element = session.videoElement();
-  return element instanceof HTMLVideoElement ? element : null;
+  return element?.localName === "video" ? (element as HTMLVideoElement) : null;
 }
 
 /** A seek from the phone never leaves the film. */

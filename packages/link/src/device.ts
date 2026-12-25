@@ -67,7 +67,6 @@ export class LinkDevice {
   get film(): TrackRef | null {
     return this.#sourceAnchor()?.track ?? null;
   }
-  /** The source's last anchor (capabilities, play state, film): a remote's buttons follow it. */
   get sourceAnchor(): AnchorMessage | null {
     return this.#sourceAnchor();
   }
@@ -206,22 +205,27 @@ export class LinkDevice {
         }
         return;
       case "pong":
-        return this.#onPong(message, from, now);
+        this.#onPong(message, from, now);
+        return;
       case "claim":
-        return this.#onClaim(from, message.term, now);
+        this.#onClaim(from, message.term, now);
+        return;
       case "release":
         this.election.released({ deviceId: from, term: message.term }, now);
         this.onSourceChange();
         return;
       case "anchor":
-        return this.#onAnchor(message, from, now);
+        this.#onAnchor(message, from, now);
+        return;
       case "cmd":
-        return this.#onCommandMessage(message, session, now);
+        this.#onCommandMessage(message, session, now);
+        return;
       case "ack":
         if (this.#commands.acked(message.id)) this.onAck(message);
         return;
       case "cues?":
-        return this.#cues.request(message, from, now);
+        this.#cues.request(message, from, now);
+        return;
       case "cues": {
         const result = this.#cues.chunk(message);
         if (result) this.onCues(message.track, result);
@@ -246,12 +250,8 @@ export class LinkDevice {
   #isNewer(anchor: AnchorMessage, from: string): boolean {
     if (this.#sourceId() !== from || this.election.term !== anchor.term) return false;
     const last = this.#pending;
-    return (
-      !last ||
-      last.from !== from ||
-      last.anchor.term !== anchor.term ||
-      anchor.rev > last.anchor.rev
-    );
+    if (!last || last.from !== from || last.anchor.term !== anchor.term) return true;
+    return anchor.rev > last.anchor.rev;
   }
 
   #onClaim(from: string, term: number, now: number): void {

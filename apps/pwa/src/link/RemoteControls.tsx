@@ -28,7 +28,8 @@ export function RemoteControls({ service, snapshot, timeMs, t }: Props) {
   const toggle = remote.playing ? "pause" : "play";
   const jump = (delta: number) => send("seek", Math.max(0, (timeMs ?? 0) + delta));
   return (
-    <div className="remote-controls" role="group" aria-label={t("link.remote.label")}>
+    <fieldset className="remote-controls">
+      <legend className="visually-hidden">{t("link.remote.label")}</legend>
       {remote.caps.seek && timeMs !== null && (
         <button type="button" onClick={() => jump(-STEP_MS)}>
           {t("link.remote.back")}
@@ -47,6 +48,6 @@ export function RemoteControls({ service, snapshot, timeMs, t }: Props) {
       <p className="hint" role="status">
         {blocked ? t(`link.remote.blocked.${blocked}`) : ""}
       </p>
-    </div>
+    </fieldset>
   );
 }
