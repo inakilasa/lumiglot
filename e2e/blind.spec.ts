@@ -42,5 +42,6 @@ test("blind listening: text is not in the page until asked, then hides, count is
   await expect(page.locator("html[data-focus=hidden]")).toBeAttached();
   await page.getByRole("button", { name: "Show the line", exact: true }).click();
   await expect(page.locator(".current-line")).toContainText("Bravo hidden phrase.");
+  await expect(page.getByRole("button", { name: "Hide the line" })).toHaveCSS("opacity", "0");
   await expect(page.locator("html[data-focus=hidden]")).toBeAttached();
 });

@@ -975,6 +975,8 @@ button.primary {
   color: rgb(255 255 255 / 0.14);
 }
 
-.player.focus .blind-hide {
-  color: rgb(255 255 255 / 0.3);
+/* Only the subtitle: the line covers itself, and the button appears with the controls. */
+html[data-focus="hidden"] .blind-hide:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
 }

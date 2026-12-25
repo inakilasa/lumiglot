@@ -48,8 +48,8 @@ export function BlindSwitch({ on, onChange, counts, linked, t }: SwitchProps) {
   return (
     <div className="blind-switch">
       <label className="check">
-        <input type="checkbox" checked={on} onChange={(event) => onChange(event.target.checked)} />{" "}
-        {t("blind.switch")}
+        <input type="checkbox" checked={on} onChange={(event) => onChange(event.target.checked)} />
+        <span>{t("blind.switch")}</span>
       </label>
       <p className="hint">{t("blind.hint")}</p>
       {on && linked && <p className="hint">{t("blind.linked")}</p>}
