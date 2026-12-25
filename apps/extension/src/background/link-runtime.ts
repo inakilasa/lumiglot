@@ -20,13 +20,14 @@ const KEEPALIVE_MS = 20_000;
 const shareSchema = z.strictObject({
   tabId: z.number().int().nonnegative(),
   /** The site the tab showed when it was shared: another site in that tab ends the share. */
-  page: z.string().max(300).nullable(),
+  page: z.string().min(1).max(300),
 });
 
 const storage = idbLinkStorage();
 const serial = createSerial();
 let refused: LinkStatus["refused"] = null;
 let badgeTab: number | null = null;
+/** The site of the shared tab, given by the popup at the user's press (from the tab it was opened on). */
 let sharedPage: string | null = null;
 
 const host = new LinkHost({
@@ -72,19 +73,24 @@ function changed(): void {
   void browser.runtime.sendMessage(LINK_CHANGED).catch(() => undefined);
 }
 
-async function share(tabId: number): Promise<void> {
+async function share(tabId: number, page: string): Promise<void> {
   const link = await storage.read();
   refused = !link ? "not-paired" : boxFrame(tabId) === null ? "no-box" : null;
   if (!link || refused) return changed();
-  sharedPage = null;
-  await browser.storage.session.set({ [SHARE_KEY]: { tabId, page: null } });
+  sharedPage = page;
+  await browser.storage.session.set({ [SHARE_KEY]: { tabId, page } });
   await host.share(link, tabId);
 }
 
 async function stopSharing(): Promise<void> {
+  // host.stop() forgets the tab before its first await: no report counts as shared after this line.
+  const stopped = host.stop();
   sharedPage = null;
-  await browser.storage.session.remove(SHARE_KEY);
-  await host.stop();
+  try {
+    await stopped;
+  } finally {
+    await browser.storage.session.remove(SHARE_KEY);
+  }
 }
 
 async function status(): Promise<LinkStatus> {
@@ -103,7 +109,7 @@ async function status(): Promise<LinkStatus> {
 async function act(message: z.infer<typeof linkPageMessageSchema>): Promise<void> {
   switch (message.type) {
     case "link-share":
-      return share(message.tabId);
+      return share(message.tabId, message.page);
     case "link-stop":
       refused = null;
       return stopSharing();
@@ -111,7 +117,8 @@ async function act(message: z.infer<typeof linkPageMessageSchema>): Promise<void
       // A new room: a tab shared with the old one moves to the new one.
       const tabId = host.tabId;
       await host.stop();
-      if (tabId !== null) await share(tabId);
+      const page = sharedPage;
+      if (tabId !== null && page !== null) await share(tabId, page);
       return;
     }
     case "link-unlink":
@@ -156,18 +163,9 @@ export function answerLinkFeed(
   return true;
 }
 
-/**
- * The share belongs to the site the user shared: the first page that feeds after the press fixes it,
- * and a page of another site in the same tab (the user went elsewhere) ends the share.
- */
+/** The share belongs to the site the user shared: a page of another site in that tab ends it. */
 function samePage(access: Access): boolean {
-  if (sharedPage === null) {
-    sharedPage = access.page;
-    const tabId = access.tabId;
-    void browser.storage.session.set({ [SHARE_KEY]: { tabId, page: sharedPage } });
-    return true;
-  }
-  return sharedPage === access.page;
+  return sharedPage !== null && sharedPage === access.page;
 }
 
 /** After a worker restart: share the same tab again, if it is still there and still paired. */

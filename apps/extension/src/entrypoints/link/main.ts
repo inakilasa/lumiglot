@@ -80,9 +80,26 @@ async function showLink(): Promise<void> {
     await storage.write(current);
     await ask({ type: "link-paired" }); // the popup offers sharing from now on
   }
+  // Already linked: the QR (the room's key) stays hidden until asked for, so opening this page to
+  // stop sharing never shows it to whoever is looking at the screen.
+  if (stored) return hideQr();
+  await drawLink();
+}
+
+async function drawLink(): Promise<void> {
+  if (!current) return;
   const link = await buildPairLink(__LINK_APP_URL__, current.secret);
   drawQr($("qr"), link, t("link.qrAlt"));
   $<HTMLInputElement>("link-text").value = link;
+  $("qr-block").hidden = false;
+  $("show-qr").hidden = true;
+}
+
+function hideQr(): void {
+  $("qr").replaceChildren();
+  $<HTMLInputElement>("link-text").value = "";
+  $("qr-block").hidden = true;
+  $("show-qr").hidden = false;
 }
 
 function bindUnlink(): void {
@@ -122,6 +139,8 @@ async function main(): Promise<void> {
   await showLink();
   bindCodeFlow(() => current?.secret ?? null);
   bindUnlink();
+  $("show-qr").textContent = t("link.showQr");
+  $("show-qr").addEventListener("click", () => void drawLink());
   $("relink").textContent = t("link.relink");
   $("relink").addEventListener("click", async () => {
     unlinkedHere = false;

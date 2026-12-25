@@ -20,12 +20,15 @@
         <section aria-labelledby="qr-heading">
           <h2 id="qr-heading">Scan with your phone</h2>
           <p id="qr-hint" class="muted"></p>
-          <div id="qr" class="qr"></div>
-          <details>
-            <summary id="show-text">Show the link as text</summary>
-            <label id="link-label" for="link-text">Link</label>
-            <input id="link-text" type="text" readonly autocomplete="off" spellcheck="false" />
-          </details>
+          <button id="show-qr" type="button" hidden></button>
+          <div id="qr-block">
+            <div id="qr" class="qr"></div>
+            <details>
+              <summary id="show-text">Show the link as text</summary>
+              <label id="link-label" for="link-text">Link</label>
+              <input id="link-text" type="text" readonly autocomplete="off" spellcheck="false" />
+            </details>
+          </div>
         </section>
         <section aria-labelledby="code-heading">
           <h2 id="code-heading">Or use a short code</h2>

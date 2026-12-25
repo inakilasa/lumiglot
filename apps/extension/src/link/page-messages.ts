@@ -6,7 +6,12 @@ import { z } from "../shared/zod";
 export const linkPageMessageSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("link-status") }),
   /** The user chose to share this tab (the popup's tab). */
-  z.strictObject({ type: z.literal("link-share"), tabId: z.number().int().nonnegative() }),
+  z.strictObject({
+    type: z.literal("link-share"),
+    tabId: z.number().int().nonnegative(),
+    /** The tab's site as the popup read it (activeTab): the share ends if the tab goes elsewhere. */
+    page: z.string().min(1).max(300),
+  }),
   z.strictObject({ type: z.literal("link-stop") }),
   /** The link page stored a new link (it reloads nothing until the user shares a tab). */
   z.strictObject({ type: z.literal("link-paired") }),

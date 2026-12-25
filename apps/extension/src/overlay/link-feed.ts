@@ -7,6 +7,8 @@ import { wireLines } from "../link/track-wire";
 import type { AdapterSession } from "../services/adapter";
 
 const STATE_EVERY_MS = 1_000;
+/** The feed's limit (48 h): a live stream with a huge clock still reports, clamped. */
+const MAX_FILM_MS = 48 * 3_600_000;
 const VIDEO_EVENTS = ["play", "pause", "seeked", "ratechange", "loadedmetadata"] as const;
 
 type Send = (message: unknown) => Promise<unknown>;
@@ -52,7 +54,7 @@ export function createLinkFeed(session: AdapterSession, send: Send): LinkFeed {
     const { pause, seek } = session.capabilities;
     void send({
       type: "link-state",
-      positionMs: Math.max(0, positionMs),
+      positionMs: Math.min(MAX_FILM_MS, Math.max(0, positionMs)),
       sampledAt: Date.now(),
       rate,
       playing: session.playing(),
@@ -116,8 +118,9 @@ export function createLinkFeed(session: AdapterSession, send: Send): LinkFeed {
   };
 
   const apply = (kind: "play" | "pause" | "seek", positionMs: number | undefined) => {
-    if (kind === "play") session.play();
-    else if (kind === "pause") session.pause();
+    const { pause } = session.capabilities; // checked by the link too; again here
+    if (kind === "play" && pause) session.play();
+    else if (kind === "pause" && pause) session.pause();
     else if (positionMs !== undefined && session.capabilities.seek)
       session.seek(clampSeek(positionMs, videoOf(session)?.duration));
     sendState();

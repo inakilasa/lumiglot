@@ -28,7 +28,7 @@ function render(tabId: number, status: LinkStatus | null): void {
   else state.textContent = "";
 }
 
-export function createLinkSection(tabId: number): void {
+export function createLinkSection(tabId: number, page: string): void {
   $("phone").hidden = false;
   $("phone-heading").textContent = t("link.popup.heading");
   if (import.meta.env.BROWSER === "firefox") {
@@ -38,7 +38,10 @@ export function createLinkSection(tabId: number): void {
   $("phone-share").textContent = t("link.popup.share");
   $("phone-stop").textContent = t("link.popup.stop");
   const refresh = async (message: unknown) => render(tabId, await ask(message));
-  $("phone-share").addEventListener("click", () => void refresh({ type: "link-share", tabId }));
+  $("phone-share").addEventListener(
+    "click",
+    () => void refresh({ type: "link-share", tabId, page }),
+  );
   $("phone-stop").addEventListener("click", () => void refresh({ type: "link-stop" }));
   $("phone-page").addEventListener("click", (event) => {
     event.preventDefault();

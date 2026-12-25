@@ -176,7 +176,7 @@ async function main() {
   toggle.checked = site.enabled;
   bindSettings(tab);
   const own = createOwnSection(tab.id);
-  createLinkSection(tab.id);
+  createLinkSection(tab.id, origin);
   const lookAtFrames = async () => {
     const reply = toggle.checked ? await askFrames(tab.id) : null;
     frames.render(reply);

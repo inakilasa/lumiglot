@@ -376,9 +376,16 @@ Checked 2026-12-25 in the official docs (developer.chrome.com "Use WebSockets in
   and label live in the **extension's own IndexedDB** (only extension pages and the worker can open
   it), not in `storage.local`, which page scripts can read and whose changes they receive. They are
   never sent to page scripts, logged or put in a message. Unlink deletes the secret first, then stops
-  sharing (a failure keeps the button and says so).
+  sharing (a failure keeps the button and says so). Once linked, the page keeps the QR (the room's
+  key) hidden behind "Mostrar el código QR para vincular otro móvil", so opening it to stop sharing
+  never shows the key to whoever sees the screen. **Accepted**: as in the PWA's QR route, showing the
+  QR counts as linked (nothing confirms a scan); sharing with no phone in the room keeps one socket
+  open, quietly, until the user stops (the link page says "your phone is not connected").
 - **Sharing**: nothing connects until the user pairs **and** presses "Compartir esta pestaña con mi
-  móvil" in the popup of a tab whose box is on. One tab at a time (sharing another one moves it);
+  móvil" in the popup of a tab whose box is on. The share is pinned to that tab **and its site** (the
+  popup reads it through `activeTab`): a page of another site in the same tab ends the share, so going
+  elsewhere never sends another site's title or subtitles. Page scripts that are no longer the shared
+  frame stop feeding at the background's answer. One tab at a time (sharing another one moves it);
   the shared tab shows a badge `⇄` and a tooltip; the popup and the link page say it; closing the
   tab, stop or unlink ends it (`release` + `bye`: the phone shows "the device left").
 - **What is sent** (end to end encrypted, ADR-0009 §5): the film time, rate and play state, the
@@ -402,5 +409,7 @@ Checked 2026-12-25 in the official docs (developer.chrome.com "Use WebSockets in
   says "Cannot reach the link server… the server may not accept this version yet".
 - Tested: unit (host with an in-memory room and a phone built from `@lumiglot/link`: time, cues,
   commands only to the shared tab, moving and stopping the share, refused relay), and e2e in Chromium
-  with the real PWA as the phone through the local relay. Not tested: a real worker shutdown (cannot
-  be forced reliably), Firefox, the real store id.
+  with the real PWA as the phone through the local relay. Also e2e: the short code with the PWA typing it (both
+  sides show the same six digits), in the screenshots run. Not tested: a real worker shutdown (in
+  Playwright, `ServiceWorker.stopAllWorkers`, `Target.closeTarget` and serviceworker-internals did not
+  stop the extension's worker, so the restore path is reasoned, not run), Firefox, the real store id.

@@ -113,6 +113,11 @@ details label {
 }
 /* `display: grid` above would beat the browser's own [hidden] rule. */
 section[hidden],
-#pairing[hidden] {
+#pairing[hidden],
+#qr-block[hidden] {
   display: none;
+}
+#qr-block {
+  display: grid;
+  gap: 10px;
 }
