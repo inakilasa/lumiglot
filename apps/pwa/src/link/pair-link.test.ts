@@ -118,3 +118,11 @@ describe("pair fragment at start-up", () => {
     stop();
   });
 });
+
+describe("pairing fragment prefix", () => {
+  it("is the same in the main bundle and in @lumiglot/link (the extension builds links with it)", async () => {
+    const { PAIR_FRAGMENT_PREFIX: inPackage } = await import("@lumiglot/link");
+    const { PAIR_FRAGMENT_PREFIX: inApp } = await import("./pair-fragment");
+    expect(inApp).toBe(inPackage);
+  });
+});

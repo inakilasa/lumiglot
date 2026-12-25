@@ -1,4 +1,12 @@
-import type { LinkFacts, LinkPhase, TrackRef } from "@lumiglot/link";
+import type {
+  AnchorMessage,
+  Capabilities,
+  LinkDevice,
+  LinkFacts,
+  LinkPhase,
+  Role,
+  TrackRef,
+} from "@lumiglot/link";
 import type { KnownDevice } from "./link-store";
 
 export type LinkProblem = "full" | "offline" | "network" | "other-tab" | null;
@@ -14,6 +22,17 @@ export interface LinkFilm {
   lang: string;
 }
 
+/**
+ * The source as a remote sees it (M8-T5a): what it can be told to do, whether it plays, and whether
+ * words are saved here. A browser tab shows its own subtitles (role "screen") and no phone is its
+ * remote, so this device saves the words; a phone that listens to a TV is itself the remote.
+ */
+export interface RemoteView {
+  caps: Capabilities;
+  playing: boolean;
+  saveHere: boolean;
+}
+
 export interface LinkSnapshot {
   phase: LinkPhase;
   /** Counts connections: the app's hooks rebind when the device behind the service changed. */
@@ -27,6 +46,10 @@ export interface LinkSnapshot {
   problem: LinkProblem;
   label: string;
   devices: LinkedDeviceView[];
+  /** Null while no other device is the source, or it sent nothing yet. */
+  remote: RemoteView | null;
+  /** The source (current or gone quiet) is a browser tab, not a phone (M8-T5a): notices say so. */
+  sourceTab: boolean;
 }
 
 export interface SnapshotInput {
@@ -35,6 +58,8 @@ export interface SnapshotInput {
   epoch: number;
   facts: LinkFacts | null;
   film: TrackRef | null;
+  sourceAnchor: AnchorMessage | null;
+  sourceRoles: readonly Role[];
   sawSource: boolean;
   problem: LinkProblem;
   label: string;
@@ -57,5 +82,26 @@ export function computeSnapshot(i: SnapshotInput): LinkSnapshot {
     problem: i.transportUp ? null : i.problem,
     label: i.label,
     devices,
+    remote: remoteView(source, i.sourceAnchor, i.sourceRoles),
+    sourceTab: isTab(i.sourceRoles),
   };
+}
+
+const isTab = (roles: readonly Role[]) => roles.includes("screen") && !roles.includes("remote");
+
+function remoteView(
+  source: LinkSnapshot["source"],
+  anchor: AnchorMessage | null,
+  roles: readonly Role[],
+): RemoteView | null {
+  if (source !== "peer" || !anchor) return null;
+  return { caps: { ...anchor.caps }, playing: anchor.playing, saveHere: isTab(roles) };
+}
+
+/** The roles the current source said it has in its hello (informative, ADR-0009 §1). */
+export function sourceRolesOf(device: LinkDevice | null): readonly Role[] {
+  const status = device?.election.status;
+  if (status?.kind !== "peer" && status?.kind !== "lost") return [];
+  const id = status.claim.deviceId;
+  return device?.peer.peers.list().find((peer) => peer.deviceId === id)?.roles ?? [];
 }

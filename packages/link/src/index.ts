@@ -36,6 +36,13 @@ export {
   runsOnOwnClock,
   type StandaloneReason,
 } from "./link-state.js";
+export {
+  buildPairLink,
+  PAIR_FRAGMENT_PREFIX,
+  type PairLinkError,
+  type PairLinkParse,
+  parsePairText,
+} from "./pair-link.js";
 export * from "./pairing/index.js";
 export { LinkPeer, type PeerConfig, type Rejection } from "./peer.js";
 export { type LivePeer, PEER_SILENT_MS } from "./peer-registry.js";

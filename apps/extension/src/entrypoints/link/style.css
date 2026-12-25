@@ -1,0 +1,125 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, sans-serif;
+  /* Chrome gives extension pages a smaller default size. */
+  font-size: 16px;
+}
+body {
+  margin: 0;
+  /* Chrome's own style for extension pages makes the body smaller (75 %). */
+  font-size: 1rem;
+}
+main {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 24px 20px 48px;
+  display: grid;
+  gap: 22px;
+}
+h1 {
+  font-size: 22px;
+  margin: 0;
+}
+h2 {
+  font-size: 16px;
+  margin: 0 0 4px;
+}
+section,
+#pairing {
+  display: grid;
+  gap: 10px;
+}
+#pairing {
+  gap: 22px;
+}
+p {
+  margin: 0;
+  line-height: 1.4;
+}
+.muted {
+  opacity: 0.8;
+  font-size: 14px;
+}
+button {
+  font: inherit;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid currentColor;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  justify-self: start;
+}
+button.primary {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #fff;
+}
+button.danger {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  color: #fff;
+}
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 2px;
+}
+.buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.qr {
+  justify-self: start;
+  background: #fff;
+  padding: 16px;
+  border-radius: 8px;
+}
+.qr svg {
+  display: block;
+  width: 232px;
+  height: 232px;
+}
+details {
+  font-size: 14px;
+}
+details label {
+  display: block;
+  margin: 8px 0 4px;
+}
+#link-text {
+  width: 100%;
+  box-sizing: border-box;
+  font:
+    13px ui-monospace,
+    monospace;
+  padding: 8px;
+}
+.code,
+.digits {
+  font:
+    700 32px ui-monospace,
+    monospace;
+  letter-spacing: 0.08em;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+/* `display: grid` above would beat the browser's own [hidden] rule. */
+section[hidden],
+#pairing[hidden],
+#qr-block[hidden] {
+  display: none;
+}
+#qr-block {
+  display: grid;
+  gap: 10px;
+}

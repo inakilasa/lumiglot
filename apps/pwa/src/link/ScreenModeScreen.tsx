@@ -13,11 +13,14 @@ import { useHardWords } from "../player/useHardWords";
 import { useSubtitleMode } from "../player/useSubtitleMode";
 import { useWakeLock } from "../player/useWakeLock";
 import { LinkFactsPanel } from "./LinkFactsPanel";
+import { RemoteControls } from "./RemoteControls";
+import { ScreenHints } from "./ScreenHints";
 import { ScreenNotice } from "./ScreenNotice";
 import { UseHere } from "./UseHereButton";
 import { useFitText } from "./useFitText";
 import { useLinkService, useLinkSnapshot } from "./useLinkService";
 import { useScreenFeed } from "./useScreenFeed";
+import { useScreenSave } from "./useScreenSave";
 
 interface Props {
   profile: Profile;
@@ -41,6 +44,7 @@ export default function ScreenModeScreen({ profile, onProfile, t, onLeave }: Pro
   const modeState = useSubtitleMode(profile, lang, native.size > 0, onProfile);
   const { layers, dictionary, notice } = modeState;
   const { frequency, pack, isHard, autoMode } = useHardWords(lang, profile.cefr);
+  const save = useScreenSave(snapshot);
   useWakeLock(true);
   const [focus, setFocus] = useState(false);
   const { hidden, reveal, hide, pin } = useFocusControls(focus);
@@ -87,6 +91,7 @@ export default function ScreenModeScreen({ profile, onProfile, t, onLeave }: Pro
                   autoMode={autoMode}
                   pack={pack}
                   learnerLang={profile.nativeLang}
+                  onSave={save}
                 />
               )}
               {showLines && layers.wordGlosses && (
@@ -117,6 +122,7 @@ export default function ScreenModeScreen({ profile, onProfile, t, onLeave }: Pro
             </p>
           )}
         </div>
+        <RemoteControls service={service} snapshot={snapshot} timeMs={timeMs} t={t} />
       </FocusControls>
       <FocusControls enabled={focus} hidden={hidden} reveal={reveal}>
         <button type="button" className="primary focus-toggle" onClick={toggleFocus}>
@@ -147,9 +153,7 @@ export default function ScreenModeScreen({ profile, onProfile, t, onLeave }: Pro
           }
           t={t}
         />
-        <p className="hint">{t("link.screen.lookupOnly")}</p>
-        <p className="hint">{t("link.screen.memory")}</p>
-        <p className="hint">{t("link.screen.keepOpen")}</p>
+        <ScreenHints canSave={save !== undefined} t={t} />
         <LinkFactsPanel service={service} onOpenChange={pin} t={t} />
         <button type="button" onClick={onLeave}>
           {t("link.screen.leave")}

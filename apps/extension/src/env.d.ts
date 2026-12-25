@@ -3,3 +3,6 @@ declare const __TEST_PAGE__: boolean;
 // True in the test builds that let tests look inside the overlay (open shadow root). Real builds: false.
 declare const __OPEN_SHADOW__: boolean;
 declare const __FAKE_CAPTURE__: boolean;
+// Linked devices (M8-T5a): the app address for the pairing link, and the relay (null = the project relay).
+declare const __LINK_APP_URL__: string;
+declare const __LINK_RELAY_URL__: string | null;

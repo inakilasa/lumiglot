@@ -11,10 +11,28 @@ export default defineConfig({
   workers: 1, // one browser with the extension loaded at a time
   reporter: "line",
   use: { baseURL: `http://127.0.0.1:${PORT}` },
-  webServer: {
-    command: `node apps/extension/test-page/serve.mjs ${PORT}`,
-    url: `http://127.0.0.1:${PORT}/index.html`,
-    reuseExistingServer: false,
-    timeout: 20_000,
-  },
+  webServer: [
+    {
+      command: `node apps/extension/test-page/serve.mjs ${PORT}`,
+      url: `http://127.0.0.1:${PORT}/index.html`,
+      reuseExistingServer: false,
+      timeout: 20_000,
+    },
+    // The phone of the linked-tab test (M8-T5a): the real PWA, linked through the relay on local
+    // workerd, never the production one. Same commands and ports as playwright.config.ts.
+    {
+      command: "pnpm --filter @lumiglot/pwa build && pnpm --filter @lumiglot/pwa preview",
+      url: "http://localhost:4173",
+      env: { VITE_FAKE_ASR: "1", VITE_LINK_RELAY_URL: "http://localhost:8787" },
+      reuseExistingServer: false,
+      timeout: 120_000,
+    },
+    {
+      command: "pnpm --filter @lumiglot/relay exec vite --port 8787 --strictPort --host localhost",
+      env: { LUMIGLOT_E2E_RELAY: "1" },
+      port: 8787,
+      reuseExistingServer: false,
+      timeout: 120_000,
+    },
+  ],
 });

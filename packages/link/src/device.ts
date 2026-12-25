@@ -67,6 +67,9 @@ export class LinkDevice {
   get film(): TrackRef | null {
     return this.#sourceAnchor()?.track ?? null;
   }
+  get sourceAnchor(): AnchorMessage | null {
+    return this.#sourceAnchor();
+  }
 
   /** This device is a subtitle screen: only then does it ask for (and keep) the subtitles. */
   setScreen(on: boolean): void {
@@ -247,12 +250,8 @@ export class LinkDevice {
   #isNewer(anchor: AnchorMessage, from: string): boolean {
     if (this.#sourceId() !== from || this.election.term !== anchor.term) return false;
     const last = this.#pending;
-    return (
-      !last ||
-      last.from !== from ||
-      last.anchor.term !== anchor.term ||
-      anchor.rev > last.anchor.rev
-    );
+    if (!last || last.from !== from || last.anchor.term !== anchor.term) return true;
+    return anchor.rev > last.anchor.rev;
   }
 
   #onClaim(from: string, term: number, now: number): void {

@@ -16,9 +16,12 @@
   },
   "dependencies": {
     "@lumiglot/core": "workspace:*",
+    "@lumiglot/link": "workspace:*",
+    "@lumiglot/link-relay": "workspace:*",
     "@lumiglot/nlp": "workspace:*",
     "@lumiglot/subtitles": "workspace:*",
     "@lumiglot/sync": "workspace:*",
+    "uqr": "0.1.3",
     "zod": "4.6.7"
   },
   "devDependencies": {
