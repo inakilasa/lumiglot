@@ -334,3 +334,73 @@ injected), UI in `apps/pwa/src/link/Code*.tsx`. Follows the T4 recommendation, w
 - The subtitle mode of a screen is the screen's own (its dictionary, level and size live there; the learner sits in front of it). Screens look words up but never save, and keep subtitles in memory only.
 - One tab per device holds a Web Lock (`lumiglot-link`); a second tab says so and takes over by itself when the first closes.
 - Diagnostics: `link.state`, `link.role`, `link.source`, `link.offsetMs`, `link.lastCorrection` (no key, room, id or text).
+
+### Addendum: the browser tab as source (M8-T5a, 2026-12-25)
+Checked 2026-12-25 in the official docs (developer.chrome.com "Use WebSockets in service workers",
+"The extension service worker lifecycle", "Manifest key", "chrome.offscreen"; MDN "Background scripts").
+- **Protocol: unchanged (v1).** One read-only accessor was added to `LinkDevice` (`sourceAnchor`).
+  The extension's `hello` says roles `["source", "screen"]` (a tab shows its own subtitles); a phone
+  that listens to a TV says `["source", "remote"]` (M7c-T5). Roles stay informative, but the PWA now
+  uses them for one UI choice: a screen **saves words** only when its source is a `screen` and not a
+  `remote` (so next to a browser tab the phone saves; next to a listening phone the iPad still only
+  looks up). Old peers are unaffected (no new field, no new message).
+- **Where the socket lives: the service worker** (Chrome 116+, our `minimum_chrome_version`). Chrome
+  keeps an extension service worker alive while WebSocket messages flow at least every 30 s; the
+  extension's relay adapter sends its keep-alive every **20 s** (the docs' value; the PWA keeps
+  40 s). Offscreen documents were rejected: no `offscreen.Reason` fits a WebSocket, and Chrome allows
+  one offscreen document, which listening (M8-T4) already uses. An extension page was rejected: it
+  would have to stay open. The web page never holds the socket (its CSP and origin play no part).
+  The socket exists **only while a tab is shared**, so the worker is kept awake only then. If the
+  worker is stopped anyway (browser update, crash), the shared tab id is in `storage.session`: the
+  next event (the page script's port reconnects, the popup) starts the worker, it reconnects and the
+  box's frame is asked to feed again (`onOwnerChange`).
+- **Firefox: not supported for now.** Its background is an event page that unloads after a few
+  seconds idle; MDN does not say a WebSocket keeps it, and its `moz-extension://<uuid>` origin is
+  random per install, so the relay cannot allow "our" extension by origin. Allowing every
+  `moz-extension://` origin would let any Firefox extension open rooms on our free-plan quota; with
+  no written reason that this is safe and cheap, it is not done. The Firefox build says so (popup
+  and link page) and connects nothing. The PWA and the Chrome extension are unaffected.
+- **Chrome id**: a public `key` in the manifest (`apps/extension/src/link/extension-key.ts`) fixes the
+  id `jnnnefjhadaeellfmpclbhnncjoeepgb` for unpacked and e2e builds, and the relay allows exactly
+  `chrome-extension://jnnnefjhadaeellfmpclbhnncjoeepgb` (`LINK_EXTENSION_ORIGINS`). The key pair was
+  generated in a pipe: the private half was never written, printed or kept (it is not needed to load
+  the extension). **Store (M8-T7)**: the Chrome Web Store gives the item its own id and its own key
+  at the first upload; the docs' workflow is to copy the dashboard's public key into `key` so local
+  builds get the store id. So at M8-T7: upload without publishing, replace `EXTENSION_PUBLIC_KEY` and
+  `EXTENSION_ID` with the dashboard's, and add that origin to the relay (keep or drop the dev id).
+- **Pairing in the extension**: an extension page (`link.html`), never a web page or the popup.
+  It shows the same QR/link as the PWA (`buildPairLink` moved to `@lumiglot/link`) and the short code
+  as the **shower** (M7c-T4b, unchanged: commit-then-reveal, six digits compared on both sides; the
+  phone gets the browser's secret only after both said yes). A code pairing that ends after the
+  secret was sent but unconfirmed says "another device might have it: unlink". The secret, device id
+  and label live in the **extension's own IndexedDB** (only extension pages and the worker can open
+  it), not in `storage.local`, which page scripts can read and whose changes they receive. They are
+  never sent to page scripts, logged or put in a message. Unlink deletes the secret first, then stops
+  sharing (a failure keeps the button and says so).
+- **Sharing**: nothing connects until the user pairs **and** presses "Compartir esta pestaña con mi
+  móvil" in the popup of a tab whose box is on. One tab at a time (sharing another one moves it);
+  the shared tab shows a badge `⇄` and a tooltip; the popup and the link page say it; closing the
+  tab, stop or unlink ends it (`release` + `bye`: the phone shows "the device left").
+- **What is sent** (end to end encrypted, ADR-0009 §5): the film time, rate and play state, the
+  capabilities, the **page title** (the adapter's title, ≤ 200 characters) and the subtitles in use
+  (page track, or own file with its offset applied; native line when the page has a second track).
+  **Never** audio, the page's URL, or other page text. The title can reveal what is being watched
+  (or a private page's name) to the user's own linked devices; the relay cannot read it.
+- **Commands from the phone**: the link applies its rules (term, `seq` order, TTL, capabilities,
+  duplicates) in `LinkDevice`; the background hands an accepted command to the frame that holds the
+  box of the shared tab only (`tabs.sendMessage` with its `frameId`); the page script checks it with
+  zod (`play`, `pause`, `seek` + position, nothing else), and seeks are clamped to `[0, duration]`.
+  A command cannot name a tab, a URL or a page: it can never navigate, open pages or act on another
+  tab. Capabilities are the adapter's: play/pause and seek only when it really can.
+- **Refused sites**: sharing needs a box in that tab, and the box never runs on refused sites
+  (netflix.com as page or frame, ADR-0012/0014), so such a tab cannot be shared.
+- **Permissions: none new.** A WebSocket needs no host permission (the relay checks `Origin`).
+  `tabs.onRemoved`, `tabs.get` (for an id it already knows), `tabs.create` (opens our own page) and
+  `action.setBadgeText` need none.
+- **Before the relay is deployed** with the new origin, every socket of the extension is refused
+  (403 before the upgrade): after three connections that never opened while online, the link page
+  says "Cannot reach the link server… the server may not accept this version yet".
+- Tested: unit (host with an in-memory room and a phone built from `@lumiglot/link`: time, cues,
+  commands only to the shared tab, moving and stopping the share, refused relay), and e2e in Chromium
+  with the real PWA as the phone through the local relay. Not tested: a real worker shutdown (cannot
+  be forced reliably), Firefox, the real store id.
