@@ -4,6 +4,7 @@
 // sound is never stored, sent or logged. Closed by the background whenever listening ends.
 import { ENGINE_SAMPLE_RATE, SpeechDetector, StreamResampler } from "@lumiglot/sync";
 import { browser } from "wxt/browser";
+import { captureLagMs } from "../../audio/capture-lag";
 import { type CaptureCommand, captureCommandSchema } from "../../shared/audio-messages";
 
 const FRAMES_PER_MESSAGE = 25; // half a second
@@ -63,7 +64,11 @@ async function start(session: string, streamId: string | null): Promise<void> {
     node.port.onmessage = (event: MessageEvent<Float32Array>) => {
       batch.push(...vad.push(resampler.push(event.data)));
       if (batch.length < FRAMES_PER_MESSAGE) return;
-      report({ type: "capture-frames", session, endWallMs: wallNow(), values: batch });
+      const lag = captureLagMs({
+        detectorRate: ENGINE_SAMPLE_RATE,
+        pendingDetectorSamples: vad.pendingSamples,
+      });
+      report({ type: "capture-frames", session, endWallMs: wallNow() - lag, values: batch });
       batch = [];
     };
     for (const track of media.getAudioTracks())

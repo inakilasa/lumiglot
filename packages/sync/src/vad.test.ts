@@ -110,3 +110,12 @@ describe("smoothActivity", () => {
     expect(smooth[7]).toBeCloseTo(1 / 3);
   });
 });
+
+describe("SpeechDetector.pendingSamples", () => {
+  it("counts the samples of the unfinished frame", () => {
+    const vad = new SpeechDetector(16_000); // 20 ms = 320 samples
+    expect(vad.pendingSamples).toBe(0);
+    vad.push(new Float32Array(500));
+    expect(vad.pendingSamples).toBe(180);
+  });
+});

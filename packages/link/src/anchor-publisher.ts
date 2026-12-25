@@ -6,6 +6,9 @@ import {
   type TrackRef,
 } from "./protocol.js";
 
+/** After the first anchor of a claim: further copies at these delays (a few seconds in all). */
+const FIRST_REPEATS_MS = [1_500, 3_500, 7_000];
+
 /** What the source says about the film besides its position (changes are sent at once). */
 export interface AnchorMeta {
   caps: Capabilities;
@@ -18,6 +21,8 @@ export class AnchorPublisher {
   #last: AnchorMessage | null = null;
   #caps: Capabilities = NO_CAPABILITIES;
   #unrepeated: AnchorMessage | null = null;
+  /** Local times (ms) at which the first anchor of a claim is sent once more. */
+  #firstRepeatsAt: number[] = [];
 
   get last(): AnchorMessage | null {
     return this.#last;
@@ -44,6 +49,7 @@ export class AnchorPublisher {
   reset(): void {
     this.#last = null;
     this.#unrepeated = null;
+    this.#firstRepeatsAt = [];
   }
 
   /**
@@ -51,10 +57,16 @@ export class AnchorPublisher {
    * frame was lost, followers would otherwise wait for the keep-alive. Those that did get it
    * ignore the copy (same `rev`).
    */
-  takeRepeat(): AnchorMessage | null {
+  takeRepeat(now: number): AnchorMessage | null {
     const again = this.#unrepeated;
     this.#unrepeated = null;
-    return again;
+    if (again) return again;
+    // The first anchor of a claim is what gives followers a film time at all: a few more
+    // copies, ever further apart and then never again (the keep-alive takes over).
+    const due = this.#firstRepeatsAt[0];
+    if (due === undefined || now < due || this.#last?.rev !== 0) return null;
+    this.#firstRepeatsAt.shift();
+    return this.#last;
   }
 
   /** The anchor to send now, or null while the last one still predicts the player. */
@@ -78,6 +90,7 @@ export class AnchorPublisher {
       ...(meta.held ? { held: true } : {}),
     };
     this.#unrepeated = changedMeta || this.#last.jump ? this.#last : null;
+    this.#firstRepeatsAt = this.#last.rev === 0 ? FIRST_REPEATS_MS.map((d) => observed.at + d) : [];
     return this.#last;
   }
 }

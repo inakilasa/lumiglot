@@ -151,7 +151,7 @@ export class LinkDevice {
     this.#askCues();
     if (this.peer.state.phase === "linked") this.#cues.drain((m) => void this.peer.send(m));
     for (const again of this.#commands.due(now)) void this.peer.send(again);
-    const again = this.election.isSelf ? this.#anchors.takeRepeat() : null;
+    const again = this.election.isSelf ? this.#anchors.takeRepeat(now) : null;
     if (again) void this.peer.send(again);
     const kept = this.election.isSelf ? this.#anchors.prediction(now) : null;
     if (kept) this.observe(kept.state, kept.caps, kept.track, kept.held);

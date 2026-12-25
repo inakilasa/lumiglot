@@ -154,8 +154,9 @@ describe("mergeSaved", () => {
   it("writes nothing when the total would be too big", async () => {
     const db = open();
     await db.saved.put(item("a"));
-    const many = Array.from({ length: MAX_IMPORT_WORDS }, (_, i) => item(`w${i}`));
-    await expect(mergeSaved(db, many)).rejects.toThrow(TooManyWordsError);
+    const words = [item("b"), item("c")];
+    await expect(mergeSaved(db, words, 2)).rejects.toThrow(TooManyWordsError);
     expect(await db.saved.count()).toBe(1);
+    expect((await mergeSaved(db, words, 3)).toAdd).toHaveLength(2); // exactly at the limit
   });
 });

@@ -20,6 +20,7 @@ const en = {
   "popup.adjust": "Move and resize the box",
   "popup.adjustDone": "Done",
   "popup.statusReady": "Ready: waiting for a video.",
+  "popup.statusOwn": "Showing your subtitle file on this video.",
   "popup.statusNoPlayer": "No supported player found on this page yet.",
   "popup.statusOff": "Off: nothing is added to this page.",
   "box.label":
@@ -106,6 +107,7 @@ const es: Record<MessageKey, string> = {
   "popup.adjust": "Mover y cambiar el tamaño del cuadro",
   "popup.adjustDone": "Hecho",
   "popup.statusReady": "Listo: esperando un vídeo.",
+  "popup.statusOwn": "Mostrando tu archivo de subtítulos en este vídeo.",
   "popup.statusNoPlayer": "Todavía no hay un reproductor compatible en esta página.",
   "popup.statusOff": "Apagado: no se añade nada a esta página.",
   "box.label":

@@ -79,28 +79,20 @@ select {
 }
 [hidden],
 #settings[hidden],
-#own[hidden],
-#frames[hidden] {
+.section[hidden] {
   display: none;
 }
 .page {
   max-width: 560px;
   margin: 0 auto;
 }
-#own {
+.section {
   display: grid;
   gap: 8px;
   border-top: 1px solid rgba(128, 128, 128, 0.35);
   padding-top: 10px;
 }
-#frames {
-  display: grid;
-  gap: 8px;
-  border-top: 1px solid rgba(128, 128, 128, 0.35);
-  border-bottom: 1px solid rgba(128, 128, 128, 0.35);
-  padding: 10px 0;
-}
-#frames h2 {
+.section h2 {
   font-size: 14px;
   margin: 0;
 }
@@ -112,10 +104,6 @@ select {
 .frame-site + .frame-site {
   border-top: 1px dashed rgba(128, 128, 128, 0.35);
   padding-top: 8px;
-}
-#own h2 {
-  font-size: 14px;
-  margin: 0;
 }
 .buttons {
   display: flex;

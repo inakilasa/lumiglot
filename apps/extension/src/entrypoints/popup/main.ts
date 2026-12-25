@@ -55,12 +55,14 @@ async function send(message: BackgroundMessage): Promise<boolean> {
   return answer.success && answer.data.ok;
 }
 
+function statusText(on: boolean, status: PageStatus | null): string {
+  if (!on) return t("popup.statusOff");
+  if (status?.own?.own && status.own.hasVideo) return t("popup.statusOwn");
+  return status?.adapter ? t("popup.statusReady") : t("popup.statusNoPlayer");
+}
+
 function showStatus(on: boolean, status: PageStatus | null) {
-  $("status").textContent = !on
-    ? t("popup.statusOff")
-    : status?.adapter
-      ? t("popup.statusReady")
-      : t("popup.statusNoPlayer");
+  $("status").textContent = statusText(on, status);
   $("settings").hidden = !on;
   if (!on) $("frames").hidden = true;
   $("bare").hidden = !(on && status?.bareFullscreen);

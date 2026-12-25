@@ -16,14 +16,7 @@
         <p id="status" class="muted" role="status"></p>
         <p id="denied" role="alert" hidden></p>
         <p id="bare" role="status" hidden></p>
-        <section id="phone" aria-labelledby="phone-heading" hidden>
-          <h2 id="phone-heading">Your phone</h2>
-          <p id="phone-state" class="muted" role="status"></p>
-          <button id="phone-share" type="button" hidden></button>
-          <button id="phone-stop" type="button" hidden></button>
-          <button id="phone-page" type="button" class="link"></button>
-        </section>
-        <section id="frames" aria-labelledby="frames-heading" hidden>
+        <section id="frames" class="section" aria-labelledby="frames-heading" hidden>
           <h2 id="frames-heading">Video from another site</h2>
           <div id="frames-list"></div>
           <p id="frames-denied" role="alert" hidden></p>
@@ -39,7 +32,7 @@
             <input id="opacity" type="range" min="0" max="1" step="0.05" /></div>
           <button id="adjust" type="button"></button>
           <button id="options" type="button" class="link">More options</button>
-          <section id="own" aria-labelledby="own-heading">
+          <section id="own" class="section" aria-labelledby="own-heading">
             <h2 id="own-heading">My subtitle file</h2>
             <p id="own-none" class="muted"></p>
             <button id="own-choose" type="button"></button>
@@ -61,6 +54,13 @@
             </div>
           </section>
         </div>
+        <section id="phone" class="section" aria-labelledby="phone-heading" hidden>
+          <h2 id="phone-heading">Your phone</h2>
+          <p id="phone-state" class="muted" role="status"></p>
+          <button id="phone-share" type="button" hidden></button>
+          <button id="phone-stop" type="button" hidden></button>
+          <button id="phone-page" type="button" class="link"></button>
+        </section>
       </div>
     </main>
     <script type="module" src="./main.ts"></script>

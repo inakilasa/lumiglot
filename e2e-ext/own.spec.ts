@@ -70,6 +70,7 @@ test("own file: shown on the video's clock, moved by hand, removed", async ({
   await loadFile(context, popup, "match.srt");
   await expect(popup.locator("#own-name")).toContainText("match.srt");
   await expect(popup.locator("#own-offset")).toHaveText("Desfase: 0,0 s");
+  await expect(popup.locator("#status")).toHaveText(/Mostrando tu archivo/);
   // The first line of our file, from the page's own clock (no audio involved).
   await page.bringToFront();
   await at(page, 0);
@@ -193,6 +194,8 @@ test("a file of another part of the film: not found, the previous offset stays",
   await expect(banner(page)).toContainText("No se ha encontrado el desfase", { timeout: 200_000 });
   await expect.poll(() => offscreenCount(worker)).toBe(0);
   await expect(popup.locator("#own-offset")).toHaveText("Desfase: +0,5 s");
+  // The popup keeps saying it after the box has gone quiet.
+  await expect(popup.locator("#own-listen-state")).toHaveText(/No se ha encontrado el desfase/);
 });
 
 test("stop button, another speed, tab closed, navigation: capture always closed", async ({
