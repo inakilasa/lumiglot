@@ -1,7 +1,25 @@
 // A "site" is an origin. Only http(s) pages can be turned on; the pattern is exactly that origin.
 
-/** Services whose terms leave a real doubt about an extension like this one (docs/adr/0012). */
-const REFUSED_DOMAINS = ["netflix.com"];
+/**
+ * Services whose terms leave a real doubt about an extension like this one, or could not be read
+ * (docs/adr/0012 Netflix; docs/adr/0015 the others). One list, one code path: the maintainer can
+ * take a service off it only with a new ADR.
+ */
+const REFUSED_DOMAINS = [
+  "netflix.com",
+  "primevideo.com",
+  "disneyplus.com",
+  "hbomax.com",
+  "max.com",
+  "filmin.es",
+  "filmin.com",
+];
+
+/**
+ * Prime Video lives inside Amazon's own sites (amazon.<tld>/gp/video, watch.amazon.<tld>) and moves between
+ * pages without reloading, so the whole of Amazon's sites is refused instead of a path list (ADR-0015).
+ */
+const AMAZON_HOST = /(^|\.)amazon\.[a-z]{2,3}(\.[a-z]{2})?$/;
 
 function webUrl(url: string | undefined): URL | null {
   if (!url || !URL.canParse(url)) return null;
@@ -11,6 +29,7 @@ function webUrl(url: string | undefined): URL | null {
 
 const isRefused = (parsed: URL): boolean => {
   const host = parsed.hostname.replace(/\.$/, "");
+  if (AMAZON_HOST.test(host)) return true;
   return REFUSED_DOMAINS.some((domain) => host === domain || host.endsWith(`.${domain}`));
 };
 

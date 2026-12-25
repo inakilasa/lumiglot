@@ -9,7 +9,7 @@ export const framesEn = {
   "frames.allowedNote": "Lumiglot only uses it inside {page}.",
   "frames.remove": "Remove {site}",
   "frames.refused":
-    "The video on this page comes from {site}, where Lumiglot does not run because of its terms of use.",
+    "The video on this page comes from {site}, where Lumiglot does not run: its terms of use do not allow it, or not clearly.",
   "frames.denied": "The browser did not give access to that site, so nothing changed.",
 };
 
@@ -23,6 +23,6 @@ export const framesEs: Record<keyof typeof framesEn, string> = {
   "frames.allowedNote": "Lumiglot solo lo usa dentro de {page}.",
   "frames.remove": "Quitar {site}",
   "frames.refused":
-    "El vídeo de esta página viene de {site}, donde Lumiglot no funciona por sus condiciones de uso.",
+    "El vídeo de esta página viene de {site}, donde Lumiglot no funciona: sus condiciones de uso no lo permiten, o no con claridad.",
   "frames.denied": "El navegador no ha dado acceso a esa web, así que no ha cambiado nada.",
 };

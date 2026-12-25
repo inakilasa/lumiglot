@@ -2,7 +2,7 @@
 
 WXT browser extension (Manifest V3, Chrome + Firefox). Rules: [CLAUDE.md](CLAUDE.md).
 
-**State (M8-T1b):** a transparent subtitle box over a video that you can move and resize, with three modes (original / + my language / + hard words), a word panel (click a word: offline dictionary, save it) and an options page (mode, level, language, saved words, export, delete). It works on our local test page, on YouTube watch pages (M8-T2) and on any page with an ordinary `<video>` you turn it on for, Jellyfin's web player included (M8-T2b); Netflix is M8-T3. Saved words reach the phone in M8-T5. Not on any store.
+**State (M8-T1b):** a transparent subtitle box over a video that you can move and resize, with three modes (original / + my language / + hard words), a word panel (click a word: offline dictionary, save it) and an options page (mode, level, language, saved words, export, delete). It works on our local test page, on YouTube watch pages (M8-T2) and on any page with an ordinary `<video>` you turn it on for, Jellyfin's web player included (M8-T2b); Netflix and four other services are refused on purpose (ADR-0012, ADR-0015). Saved words reach the phone in M8-T5. Not on any store.
 
 ## Build and try it
 
@@ -22,6 +22,8 @@ node apps/extension/test-page/serve.mjs            # test page at http://127.0.0
 The box: drag it, or focus it (Tab) and use the arrow keys (Shift = bigger steps, Alt + left/right = narrower/wider, Home = back to the usual place). The edge handles and the "back to the usual place" button show when you hover it. *Move and resize the box* in the popup shows a sample line so you can place it with no subtitle on screen. The place is remembered per site, relative to the video.
 
 ## Permissions
+
+Reviewed in M8-T6 ([ADR-0015](../../docs/adr/0015-other-services-and-permissions-review.md)); `src/manifest.test.ts` fails if a permission is added without a justification. Icons: `public/icons` (`scripts/make-extension-icons.mjs`). Store texts: `docs/store/`. Refused sites (one list in `src/shared/sites.ts`): Netflix, Prime Video, Disney+, Max/HBO Max, Filmin.
 
 Nothing is requested at install except `activeTab` (the popup reads the address of the tab you click it on), `scripting` (inject the box after you turn it on) and `storage` (your settings). Site access is **optional** (`https://*/*` and `http://*/*`; http is for home servers such as Jellyfin at `http://192.168.x.y:8096`, see [ADR-0011](../../docs/adr/0011-generic-video-and-http-sites.md)) and asked one site at a time (browsers match by host name, so allowing `https://example.com:8443` allows that host on every port) when you turn the box on; turning it off gives it back. No `<all_urls>`, no remote code, no `eval`; extension pages run with `script-src 'self'`.
 
