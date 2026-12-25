@@ -18,3 +18,7 @@ allowBuilds:
 overrides:
   onnxruntime-node: "-"
   sharp: "-"
+  # Build tools only (wxt, vite-plugin-pwa): patched versions until those tools update by themselves.
+  "htmlparser2@10>domutils": "^4.1.0"
+  "workbox-build@7>glob": "^14.0.6"
+  "glob@14>minimatch": "^11.0.8"
