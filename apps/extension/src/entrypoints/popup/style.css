@@ -75,7 +75,7 @@ select {
   padding: 6px 8px;
 }
 #denied {
-  color: #c0392b;
+  color: light-dark(#c0392b, #ff8a80); /* 4.5:1 on both schemes */
 }
 [hidden],
 #settings[hidden],

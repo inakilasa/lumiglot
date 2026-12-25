@@ -1,18 +1,16 @@
 # PROGRESS (agent handoff — keep under 40 lines, overwrite, don't append forever)
 
 ## Current
+- M9-T4 (accessibility pass) done on branch `m9/t4-accessibility`, PR open. Next: M9-T5 or M9-T4b (after the VoiceOver try). Device try: `docs/prueba-m9-t4-accesibilidad.md`.
 - M9-T3 (stats & streaks) done on branch `m9/t3-stats-streaks`, PR open. Next: M9-T1b or M9-T4. Device try: `docs/prueba-m9-t3-progreso.md`.
 - M9-T2 (blind listening) done on branch `m9/t2-blind-listening`, PR open. Next: M9-T1b or M9-T3.
 - M8b-T4a/b/c ON HOLD (Kodi licence, see Blockers).
 - Pending HUMAN: M3-T8, M5-T7, M7c-T6, M8-T7, M8b-T5, real YouTube/Jellyfin tries, M8-T4/T2c/T5a/T5b, `docs/prueba-m9-t1-repetir.md` and now `docs/prueba-m9-t2-sin-subtitulos.md` on the iPhone 13.
 
 ## Last session (max 5 bullets)
-- M9-T3: core `stats/` (pure: day keys by IANA zone, steps, streak, summary, merge) + `storage/stats.ts`; PWA `stats/` (hooks, Home section). Rules: streak day = 5 min or 5 reviews, one grace day; minutes count whenever the clock runs with subtitles open (any tab/screen, not held, not linked-screen mode).
-- Not tried on a real iPhone: locked-phone counting is conservative (ticks capped). Hook logic covered by e2e only (no React renderer).
-- `player/blind.ts` (pure, tested): reveal = line on now or last spoken; hides 3 s after next line starts, on seek back (2 s nudge slack), or by button; held = frozen. Count sets passed/asked (never doubles), memory only.
-- Covered while on: current line (placeholder button, same size), previous, glossary (rebuilt per asked line), "Last lines" (closed; never the line on now; opening counts as asked), search view (no words/lines text), sync line (behind "Show the lines to sync").
-- Linked screens keep showing subtitles; the phone says so under the switch. Black view: dim placeholder, tap = reveal.
-- `display.blind` optional in the profile schema. e2e `e2e/blind.spec.ts` (hidden text not in the page); shots `e2e/blind-shots.spec.ts` with SHOTS_DIR.
+- M9-T4: audit first, then fix (Home h1→h3, 44 px summaries, 200 % text overflow, nav current page not by colour, `lang` on language buttons, Jellyfin/key errors tied to fields, forced-colours, ext popup/options `lang`, dark-mode red and link focus ring). Black-view dots stay dim by agreement (documented in `docs/ACCESSIBILITY.md`); button named, ringed, with a twin in the controls.
+- Guards: `a11y/contrast.test.ts` (tokens → ratios) and `e2e/a11y.spec.ts` (+ one call in screen-mode.spec) — no axe (MPL-2.0).
+- M9-T3/T2 details live in their ROADMAP entries; blind listening and stats were not tried on a real iPhone.
 
 ## Blockers (needs human)
 - Kodi add-on licence (ADR-0018): is a Python Kodi add-on forced to GPL? Official Kodi repo, or only a zip / own repo? Until decided, T4 stays on hold (MIT like the repo). Also: allow the relay origin `kodi-addon://service.lumiglot` and deploy it at T4b.

@@ -18,7 +18,9 @@ const literal = (source: string, pattern: RegExp) => {
 
 describe("colour tokens meet WCAG 2.2 AA", () => {
   it("reads the tokens it checks", () => {
-    expect(Object.keys(tokens)).toEqual(expect.arrayContaining(["--bg", "--fg", "--muted", "--accent"]));
+    expect(Object.keys(tokens)).toEqual(
+      expect.arrayContaining(["--bg", "--fg", "--muted", "--accent"]),
+    );
   });
 
   const backgrounds = { app: token("--bg"), "black view": BLACK };
@@ -51,7 +53,9 @@ describe("colour tokens meet WCAG 2.2 AA", () => {
 
   it("dimmed text (0.85 and 0.6 opacity) stays at least 4.5:1", () => {
     for (const a of [0.85, 0.6]) {
-      expect(contrast(over(token("--fg"), token("--bg"), a), token("--bg"))).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(over(token("--fg"), token("--bg"), a), token("--bg"))).toBeGreaterThanOrEqual(
+        4.5,
+      );
     }
   });
 

@@ -64,7 +64,7 @@ button.danger {
 button:focus-visible,
 summary:focus-visible,
 input:focus-visible {
-  outline: 3px solid #f59e0b;
+  outline: 3px solid light-dark(#1d4ed8, #f59e0b); /* 3:1 on both schemes */
   outline-offset: 2px;
 }
 .buttons {

@@ -78,6 +78,8 @@ export function JellyfinConnect({ t }: { t: Translate }) {
           autoCapitalize="none"
           spellCheck={false}
           placeholder="https://jellyfin.example.org"
+          aria-invalid={problem ? true : undefined}
+          aria-describedby="jellyfin-address-status"
           value={address}
           onChange={(event) => setAddress(event.target.value)}
         />
@@ -85,7 +87,11 @@ export function JellyfinConnect({ t }: { t: Translate }) {
           {t("jellyfin.check")}
         </button>
       </div>
-      <p role={problem ? "alert" : "status"} className={problem ? "feedback error" : "feedback"}>
+      <p
+        id="jellyfin-address-status"
+        role={problem ? "alert" : "status"}
+        className={problem ? "feedback error" : "feedback"}
+      >
         {state.step === "checking"
           ? t("jellyfin.checking")
           : problem

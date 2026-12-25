@@ -2,7 +2,7 @@ import { CEFR_LEVELS } from "@lumiglot/core";
 import { SUBTITLE_MODES } from "@lumiglot/nlp";
 import { browser } from "wxt/browser";
 import { ownStatusSchema } from "../../shared/audio-messages";
-import { translator } from "../../shared/i18n";
+import { pickLanguage, translator } from "../../shared/i18n";
 import type { BackgroundMessage, PageMessage, PageStatus } from "../../shared/messages";
 import {
   patchSettings,
@@ -19,6 +19,8 @@ import { createLinkSection } from "./link-section";
 import { createOwnSection } from "./own-section";
 
 const t = translator();
+// The page language follows the interface language (screen readers pick the voice from it).
+document.documentElement.lang = pickLanguage(browser.i18n.getUILanguage());
 const statusSchema = z.object({
   adapter: z.string().nullable(),
   adjusting: z.boolean(),

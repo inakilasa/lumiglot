@@ -57,3 +57,9 @@
     border-color: GrayText;
   }
 }
+
+/* Disclosure summaries are touch targets too (44 px; the marker stays). */
+.link-facts summary {
+  padding-block: 0.75rem;
+  cursor: pointer;
+}

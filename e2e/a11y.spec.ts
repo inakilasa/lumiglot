@@ -10,7 +10,9 @@ test.use({ viewport: { width: 320, height: 700 } });
 const go = (page: import("@playwright/test").Page, name: string) =>
   page.getByRole("button", { name, exact: true }).click();
 
-test("screens without a film: names, headings, contrast, targets, keyboard, reflow", async ({ page }) => {
+test("screens without a film: names, headings, contrast, targets, keyboard, reflow", async ({
+  page,
+}) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await auditScreen(page, "home");
@@ -30,7 +32,10 @@ test("screens without a film: names, headings, contrast, targets, keyboard, refl
   await auditScreen(page, "placement question");
   await go(page, "Settings");
   await auditScreen(page, "settings");
-  await page.getByRole("button", { name: /Linked devices|Connect|Manage/ }).first().click();
+  await page
+    .getByRole("button", { name: /Linked devices|Connect|Manage/ })
+    .first()
+    .click();
   await auditScreen(page, "linked devices");
 });
 

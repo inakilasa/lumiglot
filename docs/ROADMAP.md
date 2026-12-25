@@ -254,7 +254,10 @@ One shared piece for every player: a room where one device is the source (it own
   Done (PR open): Dexie v3 table `stats` (one row per local day, study language and device; counters only, no titles, no event log), in the backup (merge by max per same day+language+device, so importing twice never doubles; capped at 20 000 rows) and in `wipe`; "Erase my statistics" clears only it. Honest minutes (`useWatchStats`): wall time while the clock runs with subtitles open and not held, any screen of the app except linked-screen mode, steps capped at 30 s, written ~1/min and when the page hides, one tab counts (Web Lock). Reviews, blind-listening and spoken counts are stored; words saved are derived from `saved.createdAt` (a deleted word leaves the count). Streak: day = 5 min watched or 5 reviews, one grace day, local days. "Your progress" on Home (table + 14-day SVG bars + text list). Maths in `packages/core/src/stats`. Device try: `docs/prueba-m9-t3-progreso.md`.
 - [ ] M9-T3b · Stats extras (only if wanted) · S · sonnet · T3
   The screen shows the language studied last; add a per-language switcher; stats in a backup/restore UI once one exists (import count wording); count the linked screen's own viewing; words saved kept after deleting a saved word.
-- [ ] M9-T4 · Accessibility pass (WCAG AA, screen reader) · M · sonnet
+- [x] M9-T4 · Accessibility pass (WCAG AA, screen reader) · M · sonnet
+  Done (PR open): audit + fixes for names, headings, targets, 200 % text/320 px reflow, contrast guard (`a11y/contrast.test.ts`), one e2e walker (`e2e/a11y.spec.ts`, `a11y-checks.ts`, no axe), forced colours, nav not by colour alone, blind-dots exception documented, extension popup/options `lang` + colours. See `docs/ACCESSIBILITY.md` (what was and was not checked); device try: `docs/prueba-m9-t4-accesibilidad.md`.
+- [ ] M9-T4b · Accessibility: what T4 could not check · S · sonnet · T4
+  Real-device findings from the VoiceOver guide; the extension's popup/options/side panel/overlay run through the same walker (needs an extension e2e fixture); real forced-colours check; speech features and Jellyfin with a real server.
 - [ ] M9-T5 · Performance budget (JS < 250 KB initial, LCP < 2.5 s on mid phone) · S · sonnet
 
 ## M10 · Community & launch

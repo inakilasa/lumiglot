@@ -24,7 +24,9 @@ export function contrast(a: Rgb, b: Rgb): number {
 
 /** `top` drawn over `bottom` with the given opacity. */
 export function over(top: Rgb, bottom: Rgb, alpha: number): Rgb {
-  return top.map((v, i) => Math.round(v * alpha + (bottom[i] as number) * (1 - alpha))) as unknown as Rgb;
+  return top.map((v, i) =>
+    Math.round(v * alpha + (bottom[i] as number) * (1 - alpha)),
+  ) as unknown as Rgb;
 }
 
 /** Custom properties declared in the first `:root { … }` block of a stylesheet. */
