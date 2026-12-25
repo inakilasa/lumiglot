@@ -1,16 +1,12 @@
 import type { Cue } from "@lumiglot/core";
 import { applyTimeMap, IDENTITY_TIME_MAP, type TimeMap } from "../timing";
 import { type Draft, draftsToCues, removeOverlaps } from "./draft";
-import { wrapText, wrapUnits } from "./layout";
-import { isNonSpeech, sanitizeLine, sanitizeText, spokenText } from "./sanitize";
+import { dualParts, hintParts, type TvGloss, wordsOnlyParts } from "./parts";
+import { isNonSpeech, sanitizeText, spokenText } from "./sanitize";
+
+export { MAX_WORDS_PER_CUE, type TvGloss } from "./parts";
 
 export type TvTrackKind = "dual" | "originalPlusWords" | "wordsOnly";
-
-/** A hard word (or expression) and its meaning, from the offline dictionary. */
-export interface TvGloss {
-  surface: string;
-  gloss: string;
-}
 
 /** Cues of the original track that the learner's-language lines belong to (may be several). */
 export interface TvGroup {
@@ -27,18 +23,6 @@ export interface TvExportInput {
   timeMap?: TimeMap;
 }
 
-/** Hard words shown with one cue, so a hint never fills the screen. */
-export const MAX_WORDS_PER_CUE = 4;
-
-const wrapLines = (lines: readonly string[]) => lines.flatMap((line) => wrapText(line));
-
-function hintBlock(items: readonly TvGloss[]): string[] {
-  const units = items
-    .slice(0, MAX_WORDS_PER_CUE)
-    .map((item) => `${sanitizeLine(item.surface)} = ${sanitizeLine(item.gloss)}`);
-  return wrapUnits(units, undefined, " · ");
-}
-
 function groupSpan(cues: readonly Cue[]): { startMs: number; endMs: number } | undefined {
   if (cues.length === 0) return undefined;
   return {
@@ -50,20 +34,19 @@ function groupSpan(cues: readonly Cue[]): { startMs: number; endMs: number } | u
 function toDraft(input: TvExportInput, group: TvGroup): Draft | undefined {
   const span = groupSpan(group.cues);
   if (span === undefined) return undefined;
-  const lines = group.cues.flatMap((cue) => sanitizeText(cue.text));
-  const original = wrapLines(lines);
+  const original = group.cues.flatMap((cue) => sanitizeText(cue.text));
   if (input.kind === "dual") {
-    const native = wrapLines(group.native.flatMap(sanitizeText));
-    return { ...span, blocks: [original, native].filter((b) => b.length > 0) };
+    return { ...span, parts: dualParts(original, group.native.flatMap(sanitizeText)) };
   }
-  const speech = lines
+  const speech = original
     .filter((line) => !isNonSpeech(line))
     .map(spokenText)
     .join(" ");
   const items = speech === "" ? [] : (input.glosses?.(speech) ?? []);
-  const hint = items.length > 0 ? hintBlock(items) : [];
-  if (input.kind === "wordsOnly") return hint.length > 0 ? { ...span, blocks: [hint] } : undefined;
-  return { ...span, blocks: [original, hint].filter((b) => b.length > 0) };
+  if (input.kind === "wordsOnly") {
+    return { ...span, parts: wordsOnlyParts(items, speech.length + 1) };
+  }
+  return { ...span, parts: hintParts(original, items) };
 }
 
 /** Cues ready to be written as a TV subtitle file (see ADR-0016); pure and linear in the cue count. */
@@ -73,7 +56,7 @@ export function buildTvCues(input: TvExportInput): Cue[] {
   for (const group of input.groups) {
     const shifted = applyTimeMap(group.cues, map);
     const draft = toDraft(input, { cues: shifted, native: group.native });
-    if (draft !== undefined && draft.blocks.length > 0) drafts.push(draft);
+    if (draft !== undefined && draft.parts.length > 0) drafts.push(draft);
   }
   return draftsToCues(removeOverlaps(drafts));
 }

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { DictionarySense } from "./dictionary/format";
 import { parseDictionary } from "./dictionary/format";
 import { englishPack } from "./en/pack";
 import { parseFrequencyList } from "./frequency";
@@ -20,6 +21,14 @@ const hard = (word: string) => !["the", "he", "it"].includes(word.toLowerCase())
 const item = (key: string): GlossaryItem => ({ key, surface: key, gloss: key, kind: "word" });
 
 describe("shortGloss", () => {
+  it("leaves out meanings that are the word itself", () => {
+    const senses: DictionarySense[] = [
+      ["v", ["crumble", "desmigajar", "Crumbling", "desmenuzar"], []],
+    ];
+    expect(shortGloss(senses, ["crumble", "crumbling"])).toBe("desmigajar, desmenuzar");
+    expect(shortGloss([["v", ["crumble"], ["to break"]]], ["crumble"])).toBe("to break");
+  });
+
   it("keeps the first three distinct glosses", () => {
     expect(
       shortGloss([

@@ -933,4 +933,9 @@ button.primary {
 
 .tv-export fieldset label input {
   margin-top: 0.3rem;
+  min-height: 0;
+}
+
+.tv-preview button {
+  margin-bottom: 0.75rem;
 }

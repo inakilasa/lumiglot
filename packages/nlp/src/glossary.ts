@@ -17,9 +17,16 @@ export interface GlossaryItem {
 export const GLOSSARY_SIZE = 2;
 const MAX_GLOSSES = 3;
 
-/** First glosses of the first senses, without repeats; falls back to the English definition. */
-export function shortGloss(senses: readonly DictionarySense[]): string {
-  const glosses = senses.flatMap(([, g]) => g);
+/**
+ * First glosses of the first senses, without repeats; falls back to the English definition.
+ * `skip` lists forms of the word itself (surface, lemma): a "meaning" equal to one of them says nothing.
+ */
+export function shortGloss(
+  senses: readonly DictionarySense[],
+  skip: readonly string[] = [],
+): string {
+  const same = new Set(skip.map((word) => word.toLowerCase()));
+  const glosses = senses.flatMap(([, g]) => g).filter((gloss) => !same.has(gloss.toLowerCase()));
   const unique = [...new Set(glosses)].slice(0, MAX_GLOSSES);
   if (unique.length > 0) return unique.join(", ");
   return senses.flatMap(([, , defs]) => defs)[0] ?? "";
@@ -57,13 +64,23 @@ export function glossaryItems(
         .slice(mwe.start, mwe.end)
         .map((t) => t.text)
         .join(" ");
-      add({ key: mwe.canonical, surface, gloss: shortGloss(senses), kind: "expression" });
+      add({
+        key: mwe.canonical,
+        surface,
+        gloss: shortGloss(senses, [mwe.canonical, surface]),
+        kind: "expression",
+      });
       return;
     }
     const lemma = pack.lemma(token);
     const senses = lookupDictionary(dictionary, lemma);
     if (senses !== undefined) {
-      add({ key: lemma, surface: token.text, gloss: shortGloss(senses), kind: "word" });
+      add({
+        key: lemma,
+        surface: token.text,
+        gloss: shortGloss(senses, [lemma, token.text]),
+        kind: "word",
+      });
     }
   });
   return items;

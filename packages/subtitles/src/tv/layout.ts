@@ -1,9 +1,13 @@
 // Fits text on a TV: lines of at most LINE_CHARS characters, cues of at most MAX_LINES lines, and
-// time for reading. 42 characters is the usual broadcast line length (readable from a sofa);
-// 3 lines leave the picture visible while still holding a line, a translation and a hint.
+// time for reading. 42 characters is the usual broadcast line length (readable from a sofa).
+// 4 lines (2 + 2) is the usual layout of dual subtitles; a cue with only hints keeps to 3 so the
+// picture stays visible.
 
 export const LINE_CHARS = 42;
-export const MAX_LINES = 3;
+/** Lines of a cue that carries the original line (with a translation or hints). */
+export const MAX_LINES = 4;
+/** Lines of a cue with hints only. */
+export const MAX_LINES_WORDS_ONLY = 3;
 /** Target reading speed in characters per second. */
 export const READING_CPS = 17;
 /** Shortest time a page is shown, and the longest it is stretched to for reading. */
@@ -48,31 +52,50 @@ export function wrapUnits(units: readonly string[], width = LINE_CHARS, glue = "
 /** Wraps a plain line at spaces. */
 export const wrapText = (text: string, width = LINE_CHARS) => wrapUnits(text.split(" "), width);
 
-/** Lines grouped in pages of at most MAX_LINES; a page break goes where a block ends if it can. */
-export function paginate(blocks: readonly (readonly string[])[]): string[][] {
-  const pages: string[][] = [];
-  let page: string[] = [];
-  const flush = () => {
-    if (page.length > 0) pages.push(page);
-    page = [];
-  };
-  for (const block of blocks) {
-    if (page.length > 0 && page.length + block.length > MAX_LINES && block.length <= MAX_LINES) {
-      flush();
-    }
-    for (const line of block) {
-      if (page.length === MAX_LINES) flush();
-      page.push(line);
-    }
+/**
+ * Splits text into at most `count` consecutive pieces of about equal length, cutting after
+ * punctuation when one is near the ideal place, else between words. Fewer pieces when there are
+ * fewer words. Joining the pieces with a space gives the text back.
+ */
+export function splitPieces(text: string, count: number): string[] {
+  const words = text.split(" ").filter((w) => w !== "");
+  const pieces = Math.max(1, Math.min(count, words.length));
+  if (pieces === 1) return [words.join(" ")];
+  const ends: number[] = []; // length of the text up to the end of each word
+  let total = 0;
+  for (const word of words) {
+    total += word.length + 1;
+    ends.push(total);
   }
-  flush();
-  return pages;
+  const cuts: number[] = []; // index of the last word of each piece but the last
+  let from = 0;
+  for (let j = 1; j < pieces; j++) {
+    const target = (total * j) / pieces;
+    let best = from;
+    let bestCost = Number.POSITIVE_INFINITY;
+    for (let i = from; i <= words.length - (pieces - j) - 1; i++) {
+      const bonus = /[.,;:!?…—–]$/.test(words[i] ?? "") ? total / (pieces * 4) : 0;
+      const cost = Math.abs((ends[i] ?? 0) - target) - bonus;
+      if (cost < bestCost) {
+        bestCost = cost;
+        best = i;
+      }
+    }
+    cuts.push(best);
+    from = best + 1;
+  }
+  const out: string[] = [];
+  let start = 0;
+  for (const cut of [...cuts, words.length - 1]) {
+    out.push(words.slice(start, cut + 1).join(" "));
+    start = cut + 1;
+  }
+  return out;
 }
 
-/** Splits [start, end) between pages in proportion to their length; the last page ends at `end`. */
-export function splitTime(startMs: number, endMs: number, pages: readonly string[][]): number[] {
-  const weights = pages.map((p) => p.join("").length + 1);
-  const total = weights.reduce((a, b) => a + b, 0);
+/** Splits [start, end] between parts in proportion to their weights; the last part ends at `end`. */
+export function splitTime(startMs: number, endMs: number, weights: readonly number[]): number[] {
+  const total = weights.reduce((a, b) => a + b, 0) || 1;
   const bounds: number[] = [startMs];
   let acc = 0;
   for (const w of weights.slice(0, -1)) {

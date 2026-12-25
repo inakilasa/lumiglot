@@ -30,5 +30,5 @@ export {
   type TvTrackKind,
 } from "./tv/build";
 export { languageSuffix, safeTitle, suggestFileName } from "./tv/filename";
-export { LINE_CHARS, MAX_LINES } from "./tv/layout";
+export { LINE_CHARS, MAX_LINES, MAX_LINES_WORDS_ONLY } from "./tv/layout";
 export { serializeTvSrt } from "./tv/srt";
