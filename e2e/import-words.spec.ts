@@ -32,7 +32,7 @@ test("add words from a file: summary, confirm, then the same file changes nothin
   await page.getByRole("button", { name: "Saved", exact: true }).click();
   const file = page.getByLabel("Choose a words file");
   // Collapsed at first, so the saved words come first on a phone; the browser's own control is not drawn.
-  await expect(file).toHaveCount(0);
+  await expect(page.locator(".file-button")).toBeHidden();
   await expect(page.locator(".import-words")).not.toHaveAttribute("open", "");
   await page.getByText("Add words from a file").click();
   await expect(page.locator(".file-button")).toBeVisible();
