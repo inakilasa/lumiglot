@@ -12,6 +12,8 @@ const t = translator();
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const storage = idbLinkStorage();
 let current: ExtensionLink | null = null;
+/** Unlinked from this page: the status says so until the page is opened again. */
+let unlinkedHere = false;
 
 async function ask(message: unknown): Promise<LinkStatus | null> {
   const parsed = linkStatusSchema.safeParse(
@@ -45,7 +47,7 @@ function label(): void {
 }
 
 function stateText(status: LinkStatus): string {
-  if (!status.paired) return t("link.notPaired");
+  if (!status.paired) return t(unlinkedHere ? "link.unlinked" : "link.notPaired");
   if (status.problem) return t(`link.${status.problem}`);
   if (status.tabId === null) return t("link.paired");
   return status.phase === "linked" ? t("link.sharing") : t("link.connecting");
@@ -100,12 +102,12 @@ function bindUnlink(): void {
       return;
     }
     current = null;
+    unlinkedHere = true;
     render(status);
     $("pairing").hidden = true;
     $("qr").replaceChildren();
     $<HTMLInputElement>("link-text").value = "";
     confirm.hidden = true;
-    $("state").textContent = t("link.unlinked");
   });
 }
 

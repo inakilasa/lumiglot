@@ -110,13 +110,25 @@ test("the phone follows the shared tab, pauses and jumps it, gets a new file, an
   await popup.locator("#own-remove").click();
   await at(4);
   await loadFile(context, popup, "other.srt");
-  await expect(phone.locator(".current-line")).toContainText("Tomorrow she map", { timeout: 20_000 });
+  await expect(phone.locator(".current-line")).toContainText("Tomorrow she map", {
+    timeout: 20_000,
+  });
 
   // A word tapped on the phone is saved on the phone (a tab source is not a remote).
   await expect(phone.getByText(/guardarla en este dispositivo/)).toBeAttached();
   await phone.locator(".current-line").getByRole("button", { name: "Tomorrow" }).click();
   await phone.getByRole("button", { name: "Guardar palabra" }).click();
   await expect(phone.getByRole("button", { name: "Guardada ✓" })).toBeVisible();
+
+  // Chrome stops the worker (as when it sleeps): the page script's next message wakes it, it shares
+  // the same tab again and the phone can play the video again without doing anything.
+  const cdp = await context.newCDPSession(popup);
+  await cdp.send("ServiceWorker.enable");
+  await cdp.send("ServiceWorker.stopAllWorkers");
+  await expect(async () => {
+    await phone.getByRole("button", { name: "Reproducir", exact: true }).click({ timeout: 2_000 });
+    expect(await video(page).evaluate((v: HTMLVideoElement) => v.paused)).toBe(false);
+  }).toPass({ timeout: 45_000 });
 
   // Closing the tab ends the share; the phone says the source left.
   await page.close();
