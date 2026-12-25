@@ -41,7 +41,8 @@ export async function finishPendingFrames(
     }
     if (!added.includes(originPattern(pair.frame))) continue;
     await deps.remove([key]);
-    const site = parseSite(all[siteKey(pair.page)]);
+    // Read again right before writing, and change only `frames` (never write back an old `enabled`).
+    const site = parseSite((await deps.all())[siteKey(pair.page)]);
     if (!site.enabled) continue; // the page was turned off meanwhile
     await deps.set({ [siteKey(pair.page)]: withFrame(site, pair.frame) });
     await deps.enableFrame(pair.frame, pending.data.tabId).catch(() => undefined);
@@ -53,12 +54,12 @@ export async function dropFramesWithoutPermission(
   deps: FrameDeps,
   removed: readonly string[],
 ): Promise<void> {
-  const all = await deps.all();
   const dropped = new Set<string>();
-  for (const [key, value] of Object.entries(all)) {
+  for (const key of Object.keys(await deps.all())) {
     if (!key.startsWith(siteKeyPrefix) || siteOrigin(key.slice(siteKeyPrefix.length)) === null)
       continue;
-    let site = parseSite(value);
+    // Read again right before writing, and change only `frames` (never write back an old `enabled`).
+    let site = parseSite((await deps.all())[key]);
     const gone = allowedFrames(site).filter((frame) => removed.includes(originPattern(frame)));
     if (gone.length === 0) continue;
     for (const frame of gone) {

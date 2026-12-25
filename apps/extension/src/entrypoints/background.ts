@@ -134,8 +134,10 @@ export default defineBackground(() => {
     void finishPendingFrames(frameDeps, added.origins ?? []);
   });
   browser.permissions.onRemoved.addListener((removed) => {
-    void dropSitesWithoutPermission(lifecycle, removed.origins ?? []);
-    void dropFramesWithoutPermission(frameDeps, removed.origins ?? []);
+    // One after the other: both rewrite site records.
+    void dropSitesWithoutPermission(lifecycle, removed.origins ?? []).then(() =>
+      dropFramesWithoutPermission(frameDeps, removed.origins ?? []),
+    );
   });
   void dropSitesWithoutPermission(lifecycle); // permissions removed while the worker slept
   void finishPending(lifecycle, []); // forget requests nobody answered

@@ -14,24 +14,33 @@ function countBy(items: readonly string[]): Map<string, number> {
 
 /**
  * Listening hears the whole tab, so every frame counts. A frame is "seen" when the census ran in it.
- * Every frame listed by a seen frame needs a seen frame of that origin, and every ancestor of a seen
- * frame must be a seen origin (a frame we cannot read may sit between). Anything unknown refuses.
+ * Each frame a seen frame lists must be matched by a seen frame of that origin whose parent has the
+ * lister's origin; same-origin frames walked inline are taken off first (they may report themselves
+ * too), and every ancestor of a seen frame must be a seen origin. Anything unknown refuses.
  */
 export function framesForListening(seen: readonly SeenFrame[]): FramesForListening {
   const top = seen.find((frame) => frame.frameId === 0);
   if (!top) return "unseen";
   if (seen.some((frame) => frame.protectedMedia)) return "protected";
+  if (seen.some((frame) => frame.incomplete)) return "unseen";
   const inner = seen.filter((frame) => frame.frameId !== 0);
-  const available = countBy(inner.map((frame) => frame.origin));
-  const needed = countBy(seen.flatMap((frame) => frame.children.map((child) => child.origin)));
-  for (const [origin, count] of needed) {
-    if (origin === "null" || (available.get(origin) ?? 0) < count) return "unseen";
+  if (inner.some((frame) => frame.ancestors === null || frame.ancestors.length === 0))
+    return "unseen";
+  const key = (parent: string, origin: string) => `${parent} ${origin}`;
+  const available = countBy(inner.map((frame) => key(frame.ancestors?.[0] ?? "", frame.origin)));
+  for (const frame of seen) {
+    const same = key(frame.origin, frame.origin);
+    available.set(same, (available.get(same) ?? 0) - frame.inline);
+  }
+  const needed = countBy(
+    seen.flatMap((frame) => frame.children.map((child) => key(frame.origin, child.origin))),
+  );
+  for (const [pair, count] of needed) {
+    if (pair.endsWith(" null") || (available.get(pair) ?? 0) < count) return "unseen";
   }
   const origins = new Set(seen.map((frame) => frame.origin));
-  for (const frame of inner) {
-    if (frame.ancestors === null) return "unseen";
-    if (frame.ancestors.some((origin) => !origins.has(origin))) return "unseen";
-  }
+  if (inner.some((frame) => frame.ancestors?.some((origin) => !origins.has(origin))))
+    return "unseen";
   return "ok";
 }
 

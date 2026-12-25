@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Page whose video is in other sites' frames</title>
+    <link rel="stylesheet" href="./generic/style.css" />
+    <style>iframe { display: block; width: 820px; height: 560px; margin: 16px auto; border: 0; } #spacer { height: 1400px; }</style>
+  </head>
+  <body>
+    <!-- M8-T2c: each ?src= becomes a frame (another origin: localhost vs 127.0.0.1, or a test host
+         mapped to 127.0.0.1). ?own: the page also has its own video (without subtitles). -->
+    <header><h1>Page with frames</h1></header>
+    <div id="frames"></div>
+    <div id="spacer"></div>
+    <script src="./generic/host.js"></script>
+  </body>
+</html>

@@ -13,6 +13,8 @@ import {
 } from "../../shared/settings";
 import { isRefusedSite, originPattern, pendingKey, siteOrigin } from "../../shared/sites";
 import { z } from "../../shared/zod";
+import { askBox } from "./ask-box";
+import { askFrames, createFramesSection } from "./frames-section";
 import { createOwnSection } from "./own-section";
 
 const t = translator();
@@ -37,10 +39,11 @@ async function targetTab(): Promise<{ id: number; url: string | undefined } | nu
 
 async function askPage(tabId: number, message: PageMessage): Promise<PageStatus | null> {
   try {
-    const reply = statusSchema.safeParse(await browser.tabs.sendMessage(tabId, message));
+    // To the frame holding the box (the top page, or an allowed frame): docs/adr/0014.
+    const reply = statusSchema.safeParse(await askBox(tabId, message));
     return reply.success ? reply.data : null;
   } catch {
-    return null; // nothing injected there: the site is off
+    return null;
   }
 }
 
@@ -58,6 +61,7 @@ function showStatus(on: boolean, status: PageStatus | null) {
       ? t("popup.statusReady")
       : t("popup.statusNoPlayer");
   $("settings").hidden = !on;
+  if (!on) $("frames").hidden = true;
   $("bare").hidden = !(on && status?.bareFullscreen);
 }
 
@@ -107,8 +111,8 @@ async function turnOn(tab: Tab, origin: string, toggle: HTMLInputElement) {
 
 async function turnOff(origin: string) {
   await patchSite(origin, { enabled: false });
+  // The background gives the permissions back (this site's and its frames'), unless still needed.
   await send({ type: "disable-site", origin });
-  await browser.permissions.remove({ origins: [originPattern(origin)] }).catch(() => false);
   showStatus(false, null);
 }
 
@@ -171,17 +175,28 @@ async function main() {
   toggle.checked = site.enabled;
   bindSettings(tab);
   const own = createOwnSection(tab.id);
+  const lookAtFrames = async () => {
+    const reply = toggle.checked ? await askFrames(tab.id) : null;
+    frames.render(reply);
+    own.blockListening(reply && reply.listen !== "ok" ? reply.listen : null);
+  };
+  const frames = createFramesSection(tab.id, origin, () => void lookAtFrames());
   const first = site.enabled ? await askPage(tab.id, { type: "status" }) : null;
   showStatus(site.enabled, first);
+  await lookAtFrames();
   own.render(first?.own ?? null);
-  // While the popup is open: the offset and the listening state change under it.
+  // While the popup is open: the offset and the listening state change under it, and the box can
+  // start a moment after turning on (or move to a frame).
   setInterval(async () => {
     if (!toggle.checked) return own.render(null);
-    own.render((await askPage(tab.id, { type: "status" }))?.own ?? null);
+    const status = await askPage(tab.id, { type: "status" });
+    showStatus(true, status);
+    own.render(status?.own ?? null);
   }, STATUS_EVERY_MS);
   toggle.addEventListener("change", async () => {
     $("denied").hidden = true;
     await (toggle.checked ? turnOn(tab, origin, toggle) : turnOff(origin));
+    await lookAtFrames();
   });
 }
 

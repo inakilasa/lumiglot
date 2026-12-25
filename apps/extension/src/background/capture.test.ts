@@ -26,8 +26,10 @@ const fake = {
     {
       frameId: 0,
       origin: "https://video.example",
-      ancestors: [],
+      ancestors: [] as string[],
       protectedMedia: false,
+      inline: 0,
+      incomplete: false,
       children: [] as Array<{ origin: string; area: number }>,
     },
   ],

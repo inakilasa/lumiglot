@@ -71,7 +71,9 @@ export default defineConfig({
     // lets an extension ask for what its manifest names. http: is for home servers (Jellyfin at
     // http://192.168.x.y:8096); see docs/adr/0011-generic-video-and-http-sites.md.
     optional_host_permissions: ["https://*/*", "http://*/*"],
-    ...(e2e ? { host_permissions: ["http://127.0.0.1/*"] } : {}),
+    // localhost: the frames of another site in the frame tests (docs/adr/0014). Allowing a frame inside
+    // a page is still the user's press in the popup; only the browser's prompt is skipped.
+    ...(e2e ? { host_permissions: ["http://127.0.0.1/*", "http://localhost/*"] } : {}),
     content_security_policy: {
       extension_pages:
         "script-src 'self'; object-src 'self'; base-uri 'none'; frame-ancestors 'none'",

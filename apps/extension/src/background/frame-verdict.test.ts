@@ -13,6 +13,8 @@ function frame(frameId: number, origin: string, extra: Partial<SeenFrame> = {}):
     ancestors: frameId === 0 ? [] : [PAGE],
     protectedMedia: false,
     children: [],
+    inline: 0,
+    incomplete: false,
     ...extra,
   };
 }
@@ -44,6 +46,23 @@ describe("framesForListening", () => {
     const nested = frame(4, PLAYER, { ancestors: ["https://middle.example", PAGE] });
     expect(framesForListening([top, nested])).toBe("unseen");
     expect(framesForListening([top, frame(4, PLAYER, { ancestors: null })])).toBe("unseen");
+  });
+
+  it("fails closed: frames it could not count, and a same-origin frame that hides an unseen one", () => {
+    expect(framesForListening([frame(0, PAGE, { incomplete: true })])).toBe("unseen");
+    // The player frame walked its own same-origin child inline, which ALSO reported itself; the
+    // second frame the page lists (a blob: frame of the player's origin) was never seen.
+    const top = frame(0, PAGE, {
+      children: [
+        { origin: PLAYER, area: BIG },
+        { origin: PLAYER, area: BIG },
+      ],
+    });
+    const player = frame(3, PLAYER, { inline: 1 });
+    const walkedChild = frame(5, PLAYER, { ancestors: [PLAYER, PAGE] });
+    expect(framesForListening([top, player, walkedChild])).toBe("unseen");
+    const oneFrame = frame(0, PAGE, { children: [{ origin: PLAYER, area: BIG }] });
+    expect(framesForListening([oneFrame, player, walkedChild])).toBe("ok");
   });
 
   it("refuses protected media anywhere it can see, and without the top page", () => {
