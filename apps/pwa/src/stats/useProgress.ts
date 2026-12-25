@@ -1,0 +1,33 @@
+import { clearStats, listStats, type ProgressSummary, summarize } from "@lumiglot/core";
+import { useCallback, useEffect, useState } from "react";
+import { studyDb } from "../data/db";
+import { localZone } from "./record";
+
+/** Reads the study language's numbers from this device. `erase` clears only the statistics. */
+export function useProgress(lang: string) {
+  const [summary, setSummary] = useState<ProgressSummary | null>(null);
+  const [failed, setFailed] = useState(false);
+  const load = useCallback(async () => {
+    try {
+      const db = studyDb();
+      const rows = await listStats(db);
+      const savedAt: number[] = [];
+      await db.saved
+        .where("lang")
+        .equals(lang)
+        .each((item) => void savedAt.push(item.createdAt));
+      setSummary(summarize(rows, savedAt, lang, Date.now(), localZone()));
+      setFailed(false);
+    } catch {
+      setFailed(true);
+    }
+  }, [lang]);
+  useEffect(() => {
+    void load();
+  }, [load]);
+  const erase = async () => {
+    await clearStats(studyDb());
+    await load();
+  };
+  return { summary, failed, erase };
+}

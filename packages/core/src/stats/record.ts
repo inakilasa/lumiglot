@@ -22,6 +22,9 @@ export type StatsDay = z.infer<typeof statsDaySchema>;
 export type StatsKey = Pick<StatsDay, "day" | "lang" | "device">;
 export type StatsDelta = Partial<Omit<StatsDay, "id" | "day" | "lang" | "device">>;
 
+/** Most rows a backup holds (about 18 years of one language on one device). Oldest days go first. */
+export const STATS_LIMIT = 20_000;
+
 const COUNTERS = ["watchedSec", "reviews", "blindPassed", "blindAsked", "spoken"] as const;
 
 export const statsId = (key: StatsKey): string => `${key.day}|${key.lang}|${key.device}`;
@@ -67,5 +70,11 @@ export function mergeStats(local: readonly StatsDay[], incoming: readonly StatsD
     for (const field of COUNTERS) best[field] = Math.max(have[field], row[field]);
     merged.set(row.id, best);
   }
-  return [...merged.values()];
+  return capStats([...merged.values()]);
+}
+
+/** Keeps the newest days when there are more rows than a backup may hold. */
+export function capStats(rows: StatsDay[], limit = STATS_LIMIT): StatsDay[] {
+  if (rows.length <= limit) return rows;
+  return [...rows].sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : 0)).slice(0, limit);
 }

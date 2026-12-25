@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { recordStats } from "../stats/record";
 import { playRecording } from "./playback";
 import { type CreateTranscriber, useLineCompare } from "./useLineCompare";
 import { useRecording } from "./useRecording";
@@ -27,9 +28,10 @@ export function useShadowLine(options: Options) {
   const onTake = useCallback(
     (pcm: Float32Array) => {
       setAudio(pcm);
+      recordStats(lang, { spoken: 1 });
       if (canCompare) void compare(pcm);
     },
-    [canCompare, compare],
+    [canCompare, compare, lang],
   );
   const take = useRecording(onTake);
   const { stop: stopPlaying } = player;

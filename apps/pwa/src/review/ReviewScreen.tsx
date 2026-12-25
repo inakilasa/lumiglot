@@ -3,6 +3,7 @@ import type { Grade } from "@lumiglot/srs";
 import { useEffect, useRef, useState } from "react";
 import { studyDb } from "../data/db";
 import type { Translate } from "../i18n/i18n";
+import { recordStats } from "../stats/record";
 import { answerCard, clozeSentence, type DueCard, listDue } from "./store";
 
 const GRADES: readonly { grade: Grade; key: "again" | "hard" | "good" | "easy" }[] = [
@@ -32,6 +33,7 @@ export function ReviewScreen({ t }: { t: Translate }) {
     answering.current = true;
     try {
       await answerCard(studyDb(), current, grade);
+      recordStats(current.item.lang, { reviews: 1 });
       setFailed(false);
       setRevealed(false);
       setPosition((p) => p + 1);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { addDays, dayKey, dayNumber, isDayKey, lastDays } from "./days";
-import { addDelta, emptyDay, mergeStats, statsDaySchema } from "./record";
+import { addDelta, capStats, emptyDay, mergeStats, statsDaySchema } from "./record";
 import { streakOf, summarize } from "./summary";
 import { accumulate, drain, MAX_STEP_MS, stepMs } from "./watch-time";
 
@@ -96,6 +96,14 @@ describe("records", () => {
   it("merge keeps another device's row apart", () => {
     const other = addDelta(emptyDay({ ...key, device: "zzzz9999" }), { watchedSec: 120 });
     expect(mergeStats([emptyDay(key)], [other])).toHaveLength(2);
+  });
+});
+
+describe("row cap", () => {
+  it("keeps the newest days when over the limit", () => {
+    const rows = ["2026-01-03", "2026-01-01", "2026-01-02"].map((day) => emptyDay({ ...key, day }));
+    expect(capStats(rows, 2).map((r) => r.day)).toEqual(["2026-01-03", "2026-01-02"]);
+    expect(mergeStats(rows, []).length).toBe(3);
   });
 });
 

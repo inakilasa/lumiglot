@@ -1,8 +1,10 @@
 export { addDays, dayKey, dayNumber, isDayKey, keyOfDayNumber, lastDays } from "./days";
 export {
   addDelta,
+  capStats,
   emptyDay,
   mergeStats,
+  STATS_LIMIT,
   type StatsDay,
   type StatsDelta,
   type StatsKey,

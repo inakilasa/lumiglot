@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { mergeStats, statsDaySchema } from "../stats/record";
+import { capStats, mergeStats, STATS_LIMIT, statsDaySchema } from "../stats/record";
 import { type LumiglotDb, TABLE_NAMES, type TableName } from "./db";
 import { HISTORY_LIMIT, historyEntrySchema } from "./history-schema";
 import {
@@ -28,7 +28,7 @@ const tablesSchema = z.object({
   /** Absent in backups made before M7d-T2: they stay importable (no history). */
   history: z.array(historyEntrySchema).max(HISTORY_LIMIT).default([]),
   /** Absent in backups made before M9-T3. */
-  stats: z.array(statsDaySchema).max(20_000).default([]),
+  stats: z.array(statsDaySchema).max(STATS_LIMIT).default([]),
 });
 
 type Tables = z.infer<typeof tablesSchema>;
@@ -85,11 +85,13 @@ export async function exportBackup(db: LumiglotDb, now: () => number): Promise<B
     const entries = await Promise.all(
       TABLE_NAMES.map(async (name) => [name, await db.table(name).toArray()]),
     );
+    const tables = Object.fromEntries(entries) as Tables;
+    tables.stats = capStats(tables.stats); // an export can always be imported again
     return {
       format: BACKUP_FORMAT,
       version: BACKUP_VERSION,
       exportedAt: now(),
-      tables: Object.fromEntries(entries) as Tables,
+      tables,
     };
   });
 }
