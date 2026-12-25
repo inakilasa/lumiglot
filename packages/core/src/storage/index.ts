@@ -68,3 +68,4 @@ export {
   type TitleRef,
   trackSchema,
 } from "./schema";
+export { addStats, clearStats, listStats } from "./stats";

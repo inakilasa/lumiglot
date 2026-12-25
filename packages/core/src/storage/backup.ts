@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { capStats, mergeStats, STATS_LIMIT, statsDaySchema } from "../stats/record";
 import { type LumiglotDb, TABLE_NAMES, type TableName } from "./db";
 import { HISTORY_LIMIT, historyEntrySchema } from "./history-schema";
 import {
@@ -9,6 +10,7 @@ import {
   savedItemSchema,
   trackSchema,
 } from "./schema";
+import { listStats } from "./stats";
 
 export const BACKUP_FORMAT = "lumiglot-backup";
 export const BACKUP_VERSION = 1;
@@ -25,6 +27,8 @@ const tablesSchema = z.object({
   analyses: z.array(analysisSchema).max(2_000),
   /** Absent in backups made before M7d-T2: they stay importable (no history). */
   history: z.array(historyEntrySchema).max(HISTORY_LIMIT).default([]),
+  /** Absent in backups made before M9-T3. */
+  stats: z.array(statsDaySchema).max(STATS_LIMIT).default([]),
 });
 
 type Tables = z.infer<typeof tablesSchema>;
@@ -81,11 +85,13 @@ export async function exportBackup(db: LumiglotDb, now: () => number): Promise<B
     const entries = await Promise.all(
       TABLE_NAMES.map(async (name) => [name, await db.table(name).toArray()]),
     );
+    const tables = Object.fromEntries(entries) as Tables;
+    tables.stats = capStats(tables.stats); // an export can always be imported again
     return {
       format: BACKUP_FORMAT,
       version: BACKUP_VERSION,
       exportedAt: now(),
-      tables: Object.fromEntries(entries) as Tables,
+      tables,
     };
   });
 }
@@ -116,8 +122,14 @@ export function parseBackup(input: unknown): Backup {
 export async function importBackup(db: LumiglotDb, input: unknown): Promise<number> {
   const backup = parseBackup(input);
   await db.transaction("rw", TABLE_NAMES, async () => {
+    // Statistics are counters that only grow: merge, so an older file never lowers a day.
+    const keptStats = await listStats(db);
     await clearAll(db);
-    for (const name of TABLE_NAMES) await db.table(name).bulkPut(backup.tables[name]);
+    for (const name of TABLE_NAMES) {
+      const rows =
+        name === "stats" ? mergeStats(keptStats, backup.tables.stats) : backup.tables[name];
+      await db.table(name).bulkPut(rows);
+    }
   });
   return TABLE_NAMES.reduce((total, name) => total + backup.tables[name].length, 0);
 }

@@ -9,6 +9,7 @@ import { LinkStatusLine } from "../link/LinkStatusLine";
 import { useLinkService, useLinkSnapshot } from "../link/useLinkService";
 import { ListenPanel } from "../mic/ListenPanel";
 import { saveItem } from "../saved/store";
+import { useBlindStats } from "../stats/useBlindStats";
 import { BlindSwitch } from "./BlindControls";
 import { BlindGlossary } from "./BlindGlossary";
 import { ClockButtons } from "./ClockButtons";
@@ -93,6 +94,7 @@ export function PlayerScreen({
   const linked = useLinkSnapshot(useLinkService())?.phase === "linked";
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const blind = useBlind(track.cues, clock.timeMs, held, display.blind);
+  useBlindStats(blind.counts, track.lang);
   const revealedCue = blind.view.revealed === null ? undefined : track.cues[blind.view.revealed];
 
   return (

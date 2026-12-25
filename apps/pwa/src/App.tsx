@@ -19,6 +19,8 @@ import { useClock } from "./player/useClock";
 import { ReviewScreen } from "./review/ReviewScreen";
 import { SavedScreen } from "./saved/SavedScreen";
 import { SettingsScreen } from "./settings/SettingsScreen";
+import { ProgressSection } from "./stats/ProgressSection";
+import { useWatchStats } from "./stats/useWatchStats";
 import type { Selection } from "./watch/flow";
 import type { WatchContext } from "./watch/useSubtitleSearch";
 import { WatchScreen } from "./watch/WatchScreen";
@@ -107,6 +109,11 @@ export function App() {
       setScreen("watch");
     },
   });
+  // Real watch time: the clock runs, subtitles are open, not held; a linked screen never counts.
+  useWatchStats(
+    jellyfin.playerClock.running && track !== null && !held && screen !== "screen",
+    track?.lang ?? null,
+  );
   // A subtitle screen never claims the film, even if a film was opened on it earlier.
   const { cuesRefused } = useLinkSource(
     linkService,
@@ -177,6 +184,7 @@ export function App() {
           <p className="tagline">{t("app.tagline")}</p>
           <p className="status">{t("app.status")}</p>
           {history(3, false, () => setScreen("watch"))}
+          <ProgressSection t={t} locale={locale} lang={profile.targetLang} />
         </>
       ) : screen === "watch" ? (
         <WatchScreen
