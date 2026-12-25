@@ -18,3 +18,4 @@ test-results/
 .shots/
 .output-test/
 apps/extension/test-page/generated/
+.shots-tmp/
