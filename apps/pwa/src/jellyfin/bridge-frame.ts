@@ -1,7 +1,7 @@
 // The bridge frame's code (ADR-0017 §2): runs in `jellyfin/bridge.html`, sandboxed with
 // `allow-scripts` only (opaque origin, no app storage). Talks to the app over one MessagePort.
 import { authorizationHeader, type PlannedCall, planCall } from "./bridge-request";
-import { type BridgeReply, portOfferSchema, READY, requestSchema } from "./protocol";
+import { type BridgeReply, NONCE, portOfferSchema, READY, requestSchema } from "./protocol";
 
 const TIMEOUT_MS = 8000;
 
@@ -87,13 +87,16 @@ export async function handleRequest(
 
 interface FrameWindow {
   parent: { postMessage(message: unknown, targetOrigin: string): void };
-  location: { href: string };
+  location: { href: string; hash: string };
   addEventListener(type: "message", listener: (event: MessageEvent) => void): void;
 }
 
 /** Waits for the one port from the app (our parent, our real origin), then serves requests on it. */
 export function installBridge(win: FrameWindow, fetcher: FetchLike, allowLocalHttp: boolean): void {
   const appOrigin = new URL(win.location.href).origin;
+  // The app's nonce: a page navigated into this frame by someone else cannot know it.
+  const nonce = win.location.hash.startsWith("#n=") ? win.location.hash.slice(3) : "";
+  if (!NONCE.test(nonce)) return;
   let port: MessagePort | null = null;
   win.addEventListener("message", (event) => {
     if (port || event.source !== win.parent || event.origin !== appOrigin) return;
@@ -108,5 +111,5 @@ export function installBridge(win: FrameWindow, fetcher: FetchLike, allowLocalHt
     };
   });
   // READY carries nothing; only our real parent origin may receive it.
-  win.parent.postMessage(READY, appOrigin);
+  win.parent.postMessage({ ...READY, n: nonce }, appOrigin);
 }

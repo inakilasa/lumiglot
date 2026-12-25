@@ -39,7 +39,11 @@ function useFollowLoop(connection: Connection | null | undefined, sessionId: str
         loop = new FollowLoop(api, connection.userId, sessionId, {
           now: Date.now,
           visible: isVisible,
-          onChange: setView,
+          onChange: (next) => {
+            setView(next);
+            // Bound to this loop's own connection: a newer one is never dropped by mistake.
+            if (next.status === "signed-out") void dropRevokedConnection(connection);
+          },
         });
         loopRef.current = loop;
         loop.start();
@@ -59,9 +63,6 @@ function useFollowLoop(connection: Connection | null | undefined, sessionId: str
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [connection, sessionId, attempt]);
-  useEffect(() => {
-    if (view?.status === "signed-out" && connection) void dropRevokedConnection();
-  }, [view?.status, connection]);
   const wake = useCallback(() => {
     if (loopRef.current) loopRef.current.wake();
     else setAttempt((n) => n + 1);

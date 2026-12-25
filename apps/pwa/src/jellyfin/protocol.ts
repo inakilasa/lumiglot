@@ -5,10 +5,13 @@ import { z } from "zod";
 export const BRIDGE_VERSION = 1;
 /** First message of the frame to its parent; the app answers by transferring a MessagePort. */
 export const READY = { t: "lumiglot-jellyfin-ready", v: BRIDGE_VERSION } as const;
+/** A fresh random value per frame, given in the frame's URL fragment and echoed in `ready`. */
+export const NONCE = /^[0-9a-f]{32}$/;
 export const PORT_OFFER = { t: "lumiglot-jellyfin-port", v: BRIDGE_VERSION } as const;
 export const readySchema = z.strictObject({
   t: z.literal(READY.t),
   v: z.literal(BRIDGE_VERSION),
+  n: z.string().regex(NONCE),
 });
 export const portOfferSchema = z.strictObject({
   t: z.literal(PORT_OFFER.t),

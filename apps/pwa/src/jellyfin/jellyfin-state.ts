@@ -71,10 +71,20 @@ export async function disconnect(connection: Connection): Promise<boolean> {
   return revoked;
 }
 
-/** The server said the token is no longer valid: forget it here. */
-export async function dropRevokedConnection(): Promise<void> {
+/** The server said this connection's token is no longer valid: forget it here (only if still current). */
+export async function dropRevokedConnection(revoked: Connection): Promise<void> {
+  if (current?.token !== revoked.token) return;
   await forgetConnection(storage(), keyStore()).catch(() => undefined);
-  publish(null);
+  if (current?.token === revoked.token) publish(null);
+}
+
+/** Lumiglot inside someone else's frame: Jellyfin is not offered (ADR-0017 §2, nonce + top check). */
+export function isFramed(): boolean {
+  try {
+    return window.top !== window.self;
+  } catch {
+    return true;
+  }
 }
 
 /** After "delete all keys": read the stored connection again (the token is gone). */

@@ -609,5 +609,6 @@
   "jellyfin.nowPlaying": "Now playing:",
   "jellyfin.findSubtitles": "Find its subtitles",
   "jellyfin.stop": "Stop following Jellyfin",
-  "jellyfin.command.unconfirmed": "Your TV has not confirmed the command. If nothing happened, try again or use its remote."
+  "jellyfin.command.unconfirmed": "Your TV has not confirmed the command. If nothing happened, try again or use its remote.",
+  "jellyfin.framed": "Jellyfin only works with Lumiglot opened directly, not inside another page."
 }

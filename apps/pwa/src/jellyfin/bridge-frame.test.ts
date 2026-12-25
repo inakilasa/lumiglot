@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { type FetchLike, handleRequest, installBridge } from "./bridge-frame";
 import { PORT_OFFER, READY } from "./protocol";
 
+const NONCE = "0123456789abcdef0123456789abcdef";
 const auth = {
   deviceId: "0123456789abcdef",
   device: "Lumiglot",
@@ -115,19 +116,36 @@ describe("bridge frame requests", () => {
 });
 
 describe("bridge frame handshake", () => {
+  it("stays silent without the app's nonce (a page navigated into the frame)", () => {
+    const parent = { postMessage: vi.fn() };
+    installBridge(
+      {
+        parent,
+        location: { href: "https://app.example/x.html", hash: "" },
+        addEventListener: () => undefined,
+      },
+      recorder().fetcher,
+      false,
+    );
+    expect(parent.postMessage).not.toHaveBeenCalled();
+  });
+
   it("announces itself to its parent's origin and takes a port only from it", () => {
     const listeners: ((e: MessageEvent) => void)[] = [];
     const parent = { postMessage: vi.fn() };
     installBridge(
       {
         parent,
-        location: { href: "https://app.example/lumiglot/jellyfin/bridge.html" },
+        location: {
+          href: `https://app.example/lumiglot/jellyfin/bridge.html#n=${NONCE}`,
+          hash: `#n=${NONCE}`,
+        },
         addEventListener: (_t, l) => listeners.push(l),
       },
       recorder().fetcher,
       false,
     );
-    expect(parent.postMessage).toHaveBeenCalledWith(READY, "https://app.example");
+    expect(parent.postMessage).toHaveBeenCalledWith({ ...READY, n: NONCE }, "https://app.example");
     const channel = new MessageChannel();
     const send = (source: unknown, origin: string) =>
       listeners[0]?.({

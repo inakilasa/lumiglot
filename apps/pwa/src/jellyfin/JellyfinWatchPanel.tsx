@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Translate } from "../i18n/i18n";
 import "./jellyfin.css";
-import { apiFor, useJellyfinConnection } from "./jellyfin-state";
+import { apiFor, isFramed, useJellyfinConnection } from "./jellyfin-state";
 import { itemTitle, type PlayingSession, playingSessions } from "./sessions";
 
 type Look =
@@ -20,7 +20,7 @@ export function JellyfinWatchPanel({
 }) {
   const connection = useJellyfinConnection();
   const [look, setLook] = useState<Look>({ phase: "idle" });
-  if (!connection) return null;
+  if (!connection || isFramed()) return null;
 
   const lookNow = async () => {
     setLook({ phase: "busy" });

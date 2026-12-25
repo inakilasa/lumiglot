@@ -609,5 +609,6 @@
   "jellyfin.nowPlaying": "Ahora se reproduce:",
   "jellyfin.findSubtitles": "Buscar sus subtítulos",
   "jellyfin.stop": "Dejar de seguir a Jellyfin",
-  "jellyfin.command.unconfirmed": "Tu tele no ha confirmado la orden. Si no ha hecho caso, vuelve a intentarlo o usa su mando."
+  "jellyfin.command.unconfirmed": "Tu tele no ha confirmado la orden. Si no ha hecho caso, vuelve a intentarlo o usa su mando.",
+  "jellyfin.framed": "Jellyfin solo funciona con Lumiglot abierto directamente, no dentro de otra página."
 }

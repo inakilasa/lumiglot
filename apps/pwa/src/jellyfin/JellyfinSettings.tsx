@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Translate } from "../i18n/i18n";
 import { JellyfinConnect } from "./JellyfinConnect";
-import { disconnect, useJellyfinConnection } from "./jellyfin-state";
+import { disconnect, isFramed, useJellyfinConnection } from "./jellyfin-state";
 
 /** Settings → Jellyfin: connect, status, disconnect (ADR-0017 §3). */
 export function JellyfinSettings({ t }: { t: Translate }) {
@@ -9,6 +9,7 @@ export function JellyfinSettings({ t }: { t: Translate }) {
   const [busy, setBusy] = useState(false);
   const [left, setLeft] = useState<"revoked" | "local" | null>(null);
 
+  if (isFramed()) return <p className="hint">{t("jellyfin.framed")}</p>;
   if (connection === undefined) return null;
   const feedback = left && (
     <p role="status" className="feedback ok">
