@@ -6,6 +6,8 @@ import { HistoryList } from "./history/HistoryList";
 import { loadResumable } from "./history/resume";
 import { useWatchHistory } from "./history/useWatchHistory";
 import { useI18n } from "./i18n/useI18n";
+import { JellyfinWatchPanel } from "./jellyfin/JellyfinWatchPanel";
+import { useJellyfinWatch } from "./jellyfin/useJellyfinWatch";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { FilmBanner } from "./link/FilmBanner";
 import { hasPendingPairFragment, subscribePairFragment } from "./link/pair-fragment";
@@ -60,15 +62,11 @@ export function App() {
   }, [startAt, track, clock.seek]);
   // The subtitles are held while the phone looks for the film again; linked screens hold too.
   const [held, setHeld] = useState(false);
-  // A subtitle screen never claims the film, even if a film was opened on it earlier.
-  const { cuesRefused } = useLinkSource(
-    useLinkService(),
-    screen === "screen" ? null : track,
-    clock,
-    held,
-  );
+  const linkService = useLinkService();
   useEffect(() => subscribePairFragment(() => setScreen("devices")), []);
   const { profile, update } = useProfile(locale);
+  // A title the catalog could not match for sure (Jellyfin, ADR-0017): typed in the search box.
+  const [prefill, setPrefill] = useState<{ text: string; key: number } | null>(null);
   const screens: Exclude<Screen, "devices" | "screen">[] = track
     ? ["home", "watch", "player", "saved", "review", "placement", "settings"]
     : ["home", "watch", "saved", "review", "placement", "settings"];
@@ -92,9 +90,31 @@ export function App() {
     setTrack((current) => (current && current.id === next.id ? next : current));
   const startSearch = (selection: Selection, lang: string) => {
     setStart({ selection, lang, key: Date.now() });
+    setPrefill(null);
     setChanging(false);
     setScreen("watch");
   };
+  const jellyfin = useJellyfinWatch({
+    clock,
+    track,
+    targetLang: profile.targetLang,
+    t,
+    onSearch: startSearch,
+    onPrefill: (text) => {
+      setStart(null);
+      setPrefill({ text, key: Date.now() });
+      setChanging(false);
+      setScreen("watch");
+    },
+  });
+  // A subtitle screen never claims the film, even if a film was opened on it earlier.
+  const { cuesRefused } = useLinkSource(
+    linkService,
+    screen === "screen" ? null : track,
+    clock,
+    held,
+    jellyfin.control,
+  );
   // One tap on a remembered title: no network. If its track is gone, search again for the known title.
   const opening = useRef(false);
   const resumeEntry = async (entry: HistoryEntry, positionMs?: number) => {
@@ -140,6 +160,7 @@ export function App() {
             onClick={() => {
               setChanging(false);
               setStart(null);
+              setPrefill(null);
               setScreen(option);
             }}
           >
@@ -159,8 +180,10 @@ export function App() {
         </>
       ) : screen === "watch" ? (
         <WatchScreen
-          key={changing ? "change" : `new-${start?.key ?? 0}`}
+          key={changing ? "change" : `new-${start?.key ?? 0}-${prefill?.key ?? 0}`}
           historyList={history(5, true)}
+          sourcePanel={<JellyfinWatchPanel t={t} onPick={jellyfin.pick} />}
+          {...(prefill ? { query: prefill.text } : {})}
           {...(start && !changing ? { start } : {})}
           locale={locale}
           profile={profile}
@@ -176,7 +199,8 @@ export function App() {
       ) : screen === "player" && track ? (
         <PlayerScreen
           track={track}
-          clock={clock}
+          clock={jellyfin.playerClock}
+          sourceLine={jellyfin.line}
           profile={profile}
           onProfile={update}
           onHold={setHeld}

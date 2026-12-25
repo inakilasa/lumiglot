@@ -228,8 +228,10 @@ One shared piece for every player: a room where one device is the source (it own
 - [x] M8b-T1 · Subtitle track export for TVs (dual, or hard words only) · M · sonnet · M7c-T1
   Check first that the subtitle provider's terms allow it; own uploads always work.
   Done (PR open): ADR-0016. Terms could not be read, so export is limited to the user's own uploads until the maintainer decides (PROGRESS Blockers).
-- [ ] M8b-T2 · Jellyfin as source: session time and playback commands from the phone · M · opus · M7c
+- [x] M8b-T2 · Jellyfin as source: session time and playback commands from the phone · M · opus · M7c
   Through the user's own server; some clients ignore remote commands, so read the capabilities and say so.
+  Done (PR open): ADR-0017. https servers only, sandboxed bridge frame (app CSP unchanged), Quick Connect, polling, commands confirmed by state. Commands were kept in this PR (no T2b). Real TV + iPhone try in M8b-T5 (`docs/prueba-m8b-t2-jellyfin.md`).
+  Possible follow-up: subtitle files from Jellyfin (its own tracks) — not done.
 - [ ] M8b-T3 · Spike: Kodi add-on (time, commands, own subtitle box) · S · opus · M7c
 - [ ] M8b-T4 · Kodi add-on · M · opus · T3
 - [ ] M8b-T5 · HUMAN · Try both on the maintainer's devices

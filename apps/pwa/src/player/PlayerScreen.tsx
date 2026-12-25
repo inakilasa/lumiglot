@@ -1,6 +1,6 @@
 import { type Cue, formatClock, type Profile, type StoredTrack } from "@lumiglot/core";
 import { type Selection, trackDifficulty } from "@lumiglot/nlp";
-import { useMemo, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { studyDb } from "../data/db";
 import type { ProfilePatch } from "../data/profile";
 import { TvExportPanel } from "../export/TvExportPanel";
@@ -37,6 +37,7 @@ export function PlayerScreen({
   cuesRefused = false,
   subtitleName,
   onChangeSubtitles,
+  sourceLine,
   t,
 }: {
   track: StoredTrack;
@@ -52,6 +53,8 @@ export function PlayerScreen({
   /** Which subtitles are in use and a way to pick others (M7d-T1); the black view never shows it. */
   subtitleName?: string;
   onChangeSubtitles?: (() => void) | undefined;
+  /** Where the film time comes from when it is not this phone (a Jellyfin session, ADR-0017). */
+  sourceLine?: ReactNode;
   t: Translate;
 }) {
   useWakeLock(clock.running);
@@ -185,6 +188,7 @@ export function PlayerScreen({
           onChange={(changed) => onProfile({ display: changed })}
           t={t}
         />
+        {sourceLine}
         <LinkStatusLine t={t} held={held} cuesRefused={cuesRefused} />
         <ClockButtons
           running={clock.running}
@@ -192,17 +196,20 @@ export function PlayerScreen({
           onToggle={manual(clock.toggle)}
           t={t}
         />
-        <ListenPanel
-          cues={track.cues}
-          language={track.lang}
-          onClock={clock.follow}
-          clockNow={clock.now}
-          manualSyncs={manualSyncs}
-          onDiagnosticsOpen={pin}
-          {...(onHold ? { onHold } : {})}
-          searchSlot={slot}
-          t={t}
-        />
+        {/* One source of film time: the microphone never fights the followed player. */}
+        {!sourceLine && (
+          <ListenPanel
+            cues={track.cues}
+            language={track.lang}
+            onClock={clock.follow}
+            clockNow={clock.now}
+            manualSyncs={manualSyncs}
+            onDiagnosticsOpen={pin}
+            {...(onHold ? { onHold } : {})}
+            searchSlot={slot}
+            t={t}
+          />
+        )}
         <TvExportPanel track={track} profile={profile} t={t} />
         <SyncControls
           cues={track.cues}

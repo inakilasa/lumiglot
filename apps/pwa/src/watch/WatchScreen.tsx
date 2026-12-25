@@ -25,6 +25,10 @@ interface Props {
   start?: { selection: Selection; lang: string };
   /** Open a remembered title (history list at the top). */
   historyList?: ReactNode;
+  /** Another source of the title (Jellyfin, ADR-0017), shown on the search step. */
+  sourcePanel?: ReactNode;
+  /** Text for the title search, searched at once (a title Jellyfin named). */
+  query?: string;
   onBackToPlayer?: () => void;
 }
 
@@ -38,6 +42,8 @@ export function WatchScreen({
   resume,
   start,
   historyList,
+  sourcePanel,
+  query,
   onBackToPlayer,
 }: Props) {
   const [details, setDetails] = useState<Selection["details"] | null>(
@@ -101,8 +107,16 @@ export function WatchScreen({
           )}
         </p>
       )}
+      {step === "search" && sourcePanel}
       {step === "search" && historyList}
-      {!details && <TitleSearch t={t} disabled={busy} onPick={pickTitle} />}
+      {!details && (
+        <TitleSearch
+          t={t}
+          disabled={busy}
+          onPick={pickTitle}
+          {...(query ? { initialQuery: query } : {})}
+        />
+      )}
       <TaskStatus busy={busy} error={error} detail={detail} t={t} />
       {details && !selection && (
         <EpisodePicker

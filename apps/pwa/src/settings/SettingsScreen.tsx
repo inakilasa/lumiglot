@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Translate } from "../i18n/i18n";
+import { JellyfinSettings } from "../jellyfin/JellyfinSettings";
+import { disconnectStored, reloadConnection } from "../jellyfin/jellyfin-state";
 import {
   errorMessage,
   keyStore,
@@ -20,6 +22,7 @@ export function SettingsScreen({ t, onOpenDevices }: { t: Translate; onOpenDevic
   const [osSet, setOsSet] = useState<string[]>([]);
   const [session, setSession] = useState<OpenSubtitlesSession>({ loggedIn: false });
   const [storageError, setStorageError] = useState(false);
+  const [jellyfinLocal, setJellyfinLocal] = useState(false);
   const titleRef = useRef<HTMLHeadingElement>(null);
 
   const refresh = useCallback(async () => {
@@ -52,7 +55,10 @@ export function SettingsScreen({ t, onOpenDevices }: { t: Translate; onOpenDevic
   };
   const clearAll = async () => {
     if (!window.confirm(t("settings.clearAllConfirm"))) return;
+    // The Jellyfin session is ended on the server first, then every key goes.
+    setJellyfinLocal((await disconnectStored()) === false);
     await keyStore().clearAll();
+    reloadConnection();
     await refresh();
   };
 
@@ -74,6 +80,9 @@ export function SettingsScreen({ t, onOpenDevices }: { t: Translate; onOpenDevic
           <span aria-hidden="true"> →</span>
         </button>
       </div>
+
+      <h3>{t("jellyfin.title")}</h3>
+      <JellyfinSettings t={t} />
 
       <p className="hint">{t("settings.privacy")}</p>
 
@@ -112,6 +121,11 @@ export function SettingsScreen({ t, onOpenDevices }: { t: Translate; onOpenDevic
       <button type="button" className="danger" onClick={clearAll}>
         {t("settings.clearAll")}
       </button>
+      {jellyfinLocal && (
+        <p role="status" className="feedback">
+          {t("jellyfin.disconnectedLocal")}
+        </p>
+      )}
       <p className="attribution">{t("settings.tmdbAttribution")}</p>
       <p className="attribution">
         {t("settings.frequencyAttribution")}{" "}
