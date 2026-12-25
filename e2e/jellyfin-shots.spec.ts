@@ -55,6 +55,8 @@ for (const size of [
     await shot(page, `${size.name}-6-reproductor`);
     mock.state.obeys = false;
     await page.getByRole("button", { name: es["player.pause"], exact: true }).click();
+    await expect(page.getByText(es["jellyfin.command.unconfirmed"])).toBeVisible({ timeout: 8000 });
+    await page.getByRole("button", { name: es["player.pause"], exact: true }).click();
     await expect(page.getByText(es["jellyfin.command.refused"])).toBeVisible({ timeout: 8000 });
     await shot(page, `${size.name}-7-orden-rechazada`);
   });

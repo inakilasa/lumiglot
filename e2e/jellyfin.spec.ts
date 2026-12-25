@@ -60,6 +60,10 @@ test("connects with Quick Connect, follows the TV's time, pauses it and disconne
   // A TV that ignores commands: said plainly, and the button is not offered as working.
   mock.state.obeys = false;
   await page.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(page.getByText(/Your TV has not confirmed the command/)).toBeVisible({
+    timeout: 8000,
+  });
+  await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByText("Your TV does not accept this command. Use its remote.")).toBeVisible(
     {
       timeout: 8000,
