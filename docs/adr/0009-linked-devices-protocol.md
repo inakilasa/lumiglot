@@ -413,3 +413,6 @@ Checked 2026-12-25 in the official docs (developer.chrome.com "Use WebSockets in
   sides show the same six digits), in the screenshots run. Not tested: a real worker shutdown (in
   Playwright, `ServiceWorker.stopAllWorkers`, `Target.closeTarget` and serviceworker-internals did not
   stop the extension's worker, so the restore path is reasoned, not run), Firefox, the real store id.
+
+### Addendum: a lost first anchor (M7c-T7, 2026-12-25)
+Without its first anchor a follower has no film time and refuses remote commands until the 30 s keep-alive. The source already sent that anchor once more at the next tick and again when a device became live; with a few losses in a row that was not enough. Decision: the source alone sends the first anchor of a claim three more times (1.5, 3.5 and 7 s later, then never again). A follower on the older protocol ignores copies of a `rev` it has, so nothing changes for it, and a newer follower works with an older source. A follower-side "anchor?" request was rejected: it needs a new message that older devices cannot read, and with several devices every one would ask at once. Cost: at most 3 extra frames per claim, far under the relay's rate limits. Tests: `first-anchor.test.ts` (deterministic, 4 copies lost).

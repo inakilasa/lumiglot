@@ -48,7 +48,7 @@ describe("simulated room (not real devices)", () => {
   });
 
   it("remote pause and seek reach the player once, followers snap and settle", async () => {
-    const setup = await threeDevices(11);
+    const setup = await threeDevices(12);
     const iphone = handle(setup, "iphone");
     const acks: boolean[] = [];
     iphone.device.onAck = (ack) => acks.push(ack.ok);
