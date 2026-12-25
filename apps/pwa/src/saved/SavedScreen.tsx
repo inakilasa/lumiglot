@@ -3,6 +3,7 @@ import { savedItemsToAnkiCsv, savedItemsToApkg } from "@lumiglot/srs";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { studyDb } from "../data/db";
 import type { Translate } from "../i18n/i18n";
+import { ImportWords } from "./ImportWords";
 import { listSaved, removeSaved } from "./store";
 
 /** Words and phrases saved while watching, newest first, each with its line and where it came from. */
@@ -65,6 +66,7 @@ export function SavedScreen({ t }: { t: Translate }) {
       <h2 id="saved-title" ref={titleRef} tabIndex={-1}>
         {t("saved.title")}
       </h2>
+      <ImportWords t={t} onDone={() => void refresh()} />
       {failed && <p role="alert">{t("saved.storageError")}</p>}
       {items?.length === 0 && <p className="hint">{t("saved.empty")}</p>}
       {items !== null && items.length > 0 && (

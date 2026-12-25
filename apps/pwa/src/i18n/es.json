@@ -521,5 +521,22 @@
   "history.empty": "Aún no hay nada. Las películas y series que abras aparecerán aquí.",
   "history.file": "Archivo de subtítulos propio",
   "history.nextMissing": "No se ha encontrado ese episodio.",
-  "history.listLabel": "Títulos vistos hace poco"
+  "history.listLabel": "Títulos vistos hace poco",
+  "saved.add.title": "Añadir palabras desde un archivo",
+  "saved.add.help": "Elige el archivo de palabras guardado por la extensión de Lumiglot. Sus palabras se suman a las tuyas; no se borra ni se cambia nada de lo que ya tienes.",
+  "saved.add.choose": "Elegir archivo de palabras",
+  "saved.add.fullBackup": "Es una copia de seguridad completa. Solo se añaden sus palabras guardadas; el resto se ignora.",
+  "saved.add.new": "Palabras nuevas que se añadirán: {n}",
+  "saved.add.already": "Ya guardadas, se quedan como están: {n}",
+  "saved.add.completed": "Datos que faltaban completados en {n} palabras guardadas.",
+  "saved.add.bad": "No se pueden leer, se dejan fuera: {n}",
+  "saved.add.nothing": "No hay nada nuevo que añadir.",
+  "saved.add.confirm": "Añadir estas palabras",
+  "saved.add.cancel": "Cancelar",
+  "saved.add.close": "Cerrar",
+  "saved.add.done": "Listo. Se han añadido {n} palabras nuevas.",
+  "saved.add.errNotFile": "Esto no es un archivo de palabras de Lumiglot. No se ha añadido nada.",
+  "saved.add.errTooBig": "El archivo es demasiado grande (máximo 50 MB). No se ha añadido nada.",
+  "saved.add.errTooMany": "Habría demasiadas palabras guardadas (máximo 50 000). No se ha añadido nada.",
+  "saved.add.errRead": "No se ha podido leer o guardar el archivo. No se ha añadido nada."
 }

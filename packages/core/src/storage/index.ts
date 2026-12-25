@@ -37,6 +37,18 @@ export {
 export { JSON_LIMITS } from "./json-value";
 export { DEFAULT_KEYS_DB_NAME, type KeyStore, KeyStoreError, openKeyStore } from "./keys";
 export {
+  completeSaved,
+  MAX_IMPORT_WORDS,
+  type MergePlan,
+  mergeSaved,
+  type ParsedWords,
+  parseWordsFile,
+  planMerge,
+  previewMerge,
+  TooManyWordsError,
+  WordsFileError,
+} from "./merge-saved";
+export {
   type Analysis,
   analysisSchema,
   type Card,

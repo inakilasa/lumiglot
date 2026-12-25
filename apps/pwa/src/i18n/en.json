@@ -521,5 +521,22 @@
   "history.empty": "Nothing here yet. The films and series you open will appear here.",
   "history.file": "Own subtitle file",
   "history.nextMissing": "That episode was not found.",
-  "history.listLabel": "Recently watched titles"
+  "history.listLabel": "Recently watched titles",
+  "saved.add.title": "Add words from a file",
+  "saved.add.help": "Choose the words file saved by the Lumiglot extension. Its words are added to yours; nothing you have is deleted or changed.",
+  "saved.add.choose": "Choose a words file",
+  "saved.add.fullBackup": "This is a full backup. Only its saved words are added; everything else in it is ignored.",
+  "saved.add.new": "New words to add: {n}",
+  "saved.add.already": "Already saved, left as they are: {n}",
+  "saved.add.completed": "Missing details completed in {n} saved words.",
+  "saved.add.bad": "Not readable, left out: {n}",
+  "saved.add.nothing": "There is nothing new to add.",
+  "saved.add.confirm": "Add these words",
+  "saved.add.cancel": "Cancel",
+  "saved.add.close": "Close",
+  "saved.add.done": "Done. Added {n} new words.",
+  "saved.add.errNotFile": "This is not a Lumiglot words file. Nothing was added.",
+  "saved.add.errTooBig": "This file is too big (limit 50 MB). Nothing was added.",
+  "saved.add.errTooMany": "That would be too many saved words (limit 50,000). Nothing was added.",
+  "saved.add.errRead": "Could not read or save the file. Nothing was added."
 }
