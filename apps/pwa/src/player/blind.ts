@@ -55,7 +55,7 @@ export function observe(
 /** The learner asks to see the line (nothing to show before the first line starts). */
 export function reveal(state: BlindState, cues: readonly Cue[], timeMs: number): BlindState {
   const index = lastStarted(cues, timeMs);
-  if (index < 0 || !cues[index]) return state;
+  if (index < 0 || expired(cues, index, timeMs)) return state;
   return { revealed: index, passed: plus(state.passed, index), asked: plus(state.asked, index) };
 }
 

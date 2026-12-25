@@ -45,6 +45,10 @@ describe("blind listening state", () => {
     expect(observe(shown, cues, 100, false).revealed).toBeNull();
   });
 
+  it("does not reveal (or count) a line that would hide at once", () => {
+    expect(reveal(INITIAL_BLIND, cues, 10000 + AFTER_NEXT_MS)).toBe(INITIAL_BLIND);
+  });
+
   it("holds everything while the subtitles are held", () => {
     const shown = reveal(INITIAL_BLIND, cues, 1500);
     expect(observe(shown, cues, 60000, true)).toBe(shown);
