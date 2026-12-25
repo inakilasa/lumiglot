@@ -41,7 +41,12 @@ async function bridgeScript(root: string): Promise<string> {
       write: false,
       emptyOutDir: false,
       minify: true,
-      lib: { entry: ENTRY, formats: ["iife"], name: "lumiglotJellyfinBridge", fileName: () => "bridge.js" },
+      lib: {
+        entry: ENTRY,
+        formats: ["iife"],
+        name: "lumiglotJellyfinBridge",
+        fileName: () => "bridge.js",
+      },
     },
   });
   const results = Array.isArray(output) ? output : [output];

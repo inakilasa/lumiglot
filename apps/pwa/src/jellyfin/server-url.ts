@@ -31,11 +31,18 @@ export function normaliseServerUrl(typed: string, allowLocalHttp = false): Serve
     return { ok: false, problem: "not-https" };
   }
   if (url.username !== "" || url.password !== "") return { ok: false, problem: "credentials" };
-  if (url.search !== "" || url.hash !== "" || withScheme.includes("?") || withScheme.includes("#")) {
+  if (
+    url.search !== "" ||
+    url.hash !== "" ||
+    withScheme.includes("?") ||
+    withScheme.includes("#")
+  ) {
     return { ok: false, problem: "extra" };
   }
   if (url.hostname === "") return { ok: false, problem: "invalid" };
   const path = url.pathname.replace(/\/+$/, "");
   const normalised = `${url.protocol}//${url.host}${path}`;
-  return normalised.length > MAX_URL_CHARS ? { ok: false, problem: "invalid" } : { ok: true, url: normalised };
+  return normalised.length > MAX_URL_CHARS
+    ? { ok: false, problem: "invalid" }
+    : { ok: true, url: normalised };
 }

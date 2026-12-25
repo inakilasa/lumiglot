@@ -42,7 +42,12 @@ export function planCall(request: BridgeRequest, allowLocalHttp: boolean): Plann
     case "qcEnabled":
       return { url: at("/QuickConnect/Enabled"), method: "GET", maxBytes: SMALL };
     case "qcInitiate":
-      return { url: at("/QuickConnect/Initiate"), method: "POST", auth: request.auth, maxBytes: SMALL };
+      return {
+        url: at("/QuickConnect/Initiate"),
+        method: "POST",
+        auth: request.auth,
+        maxBytes: SMALL,
+      };
     case "qcCheck":
       // The server takes the Quick Connect secret (not the token) only in the query string.
       return {
@@ -72,7 +77,12 @@ function planTokenCall(
   const auth = request.auth;
   switch (request.op) {
     case "sessions":
-      return { url: at("/Sessions?activeWithinSeconds=900"), method: "GET", auth, maxBytes: SESSIONS };
+      return {
+        url: at("/Sessions?activeWithinSeconds=900"),
+        method: "GET",
+        auth,
+        maxBytes: SESSIONS,
+      };
     case "logout":
       return { url: at("/Sessions/Logout"), method: "POST", auth, maxBytes: SMALL };
     case "command": {

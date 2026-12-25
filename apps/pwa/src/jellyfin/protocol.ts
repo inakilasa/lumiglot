@@ -36,11 +36,7 @@ export const sessionIdSchema = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
 export const commandSchema = z.enum(["Pause", "Unpause", "Seek"]);
 export type BridgeCommand = z.infer<typeof commandSchema>;
 /** 100 ns ticks; at most a 1000-hour film. */
-const ticks = z
-  .number()
-  .int()
-  .nonnegative()
-  .max(36_000_000_000_000_000);
+const ticks = z.number().int().nonnegative().max(36_000_000_000_000_000);
 
 export const requestSchema = z.discriminatedUnion("op", [
   z.strictObject({ id, op: z.literal("publicInfo"), base }),
