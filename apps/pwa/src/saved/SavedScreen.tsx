@@ -3,6 +3,7 @@ import { savedItemsToAnkiCsv, savedItemsToApkg } from "@lumiglot/srs";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { studyDb } from "../data/db";
 import type { Translate } from "../i18n/i18n";
+import { ShadowPractice } from "../shadow/ShadowPractice";
 import { ImportWords } from "./ImportWords";
 import { listSaved, removeSaved } from "./store";
 
@@ -10,6 +11,8 @@ import { listSaved, removeSaved } from "./store";
 export function SavedScreen({ t }: { t: Translate }) {
   const [items, setItems] = useState<SavedItem[] | null>(null);
   const [failed, setFailed] = useState(false);
+  /** The saved line being practised aloud (M9-T1), by position in `items`. */
+  const [practising, setPractising] = useState<number | null>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
 
   const refresh = useCallback(async () => {
@@ -21,9 +24,10 @@ export function SavedScreen({ t }: { t: Translate }) {
     }
   }, []);
   useEffect(() => {
+    if (practising !== null) return;
     titleRef.current?.focus();
     void refresh();
-  }, [refresh]);
+  }, [refresh, practising]);
 
   const remove = async (id: string) => {
     try {
@@ -61,6 +65,18 @@ export function SavedScreen({ t }: { t: Translate }) {
     );
   };
 
+  if (practising !== null && items?.[practising]) {
+    return (
+      <ShadowPractice
+        items={items}
+        index={practising}
+        onIndex={setPractising}
+        onClose={() => setPractising(null)}
+        t={t}
+      />
+    );
+  }
+
   return (
     <section className="saved" aria-labelledby="saved-title">
       <h2 id="saved-title" ref={titleRef} tabIndex={-1}>
@@ -81,7 +97,7 @@ export function SavedScreen({ t }: { t: Translate }) {
         </>
       )}
       <ul className="saved-list">
-        {items?.map((item) => (
+        {items?.map((item, index) => (
           <li key={item.id}>
             <p className="saved-text" lang={item.lang}>
               {item.text}
@@ -97,6 +113,13 @@ export function SavedScreen({ t }: { t: Translate }) {
                 .filter(Boolean)
                 .join(" · ")}
             </p>
+            <button
+              type="button"
+              aria-label={`${t("shadow.open")}: ${item.text}`}
+              onClick={() => setPractising(index)}
+            >
+              {t("shadow.open")}
+            </button>{" "}
             <button
               type="button"
               aria-label={`${t("saved.removeShort")}: ${item.text}`}

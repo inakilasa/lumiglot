@@ -1,0 +1,74 @@
+/* Shadowing practice (M9-T1). */
+.shadow {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.shadow-target {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid var(--accent);
+  border-radius: 0.25rem;
+}
+
+.shadow-target p {
+  margin: 0 0 0.35rem;
+  font-size: 1.3rem;
+  overflow-wrap: anywhere;
+}
+
+.shadow-line,
+.shadow-voice,
+.shadow-model {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.shadow-voice p,
+.shadow-line p,
+.shadow-result p {
+  margin: 0;
+}
+
+.shadow-result {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid var(--muted);
+  border-radius: 0.5rem;
+}
+
+.shadow-count {
+  font-weight: 600;
+}
+
+.shadow-words {
+  font-size: 1.2rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.shadow-word.heard {
+  color: var(--fg);
+}
+
+/* Not by colour alone: missed words are struck through and dimmed, numbers dotted. */
+.shadow-word.missed {
+  color: var(--muted);
+  text-decoration: line-through 2px;
+}
+
+.shadow-word.unchecked {
+  text-decoration: underline dotted 2px;
+}
+
+.shadow-result q {
+  overflow-wrap: anywhere;
+}
+
+.shadow-model summary {
+  cursor: pointer;
+  color: var(--accent);
+  min-height: 44px;
+  padding: 0.5rem 0;
+}
