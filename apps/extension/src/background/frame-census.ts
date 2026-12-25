@@ -33,52 +33,47 @@ const MAX_DEPTH = 5;
  * ones are listed as children. Anything it cannot account for sets `incomplete` (fails closed).
  */
 export function censusFrame(): FrameReport {
-  const report = {
-    children: [] as ChildFrame[],
-    inline: 0,
-    incomplete: false,
-    protectedMedia: false,
-  };
-  const originOf = (src: string, base: string) => {
-    try {
-      return src ? new URL(src, base).origin : "null";
-    } catch {
-      return "null";
-    }
-  };
+  const out = { children: [] as ChildFrame[], inline: 0, incomplete: false, protectedMedia: false };
+  type Dom = { dom?: { openOrClosedShadowRoot?: (el: Element) => ShadowRoot | null } };
+  const shadowOf = (globalThis as { chrome?: Dom }).chrome?.dom?.openOrClosedShadowRoot;
+  if (!shadowOf) out.incomplete = true; // closed shadow roots could hide frames: fail closed
   const walk = (doc: Document, depth: number) => {
-    for (const media of Array.from(doc.querySelectorAll("video, audio")))
-      if ((media as HTMLMediaElement).mediaKeys) report.protectedMedia = true;
-    const frames = Array.from(doc.querySelectorAll("iframe, frame")) as HTMLIFrameElement[];
-    // Frames in shadow roots, <object>/<embed> documents: the DOM walk would miss them.
-    if (frames.length !== (doc.defaultView?.length ?? 0) || doc.querySelector("object, embed"))
-      report.incomplete = true;
-    for (const frame of frames) {
-      let inner: Document | null = null;
+    const roots: Array<Document | ShadowRoot> = [doc]; // frames and players can be in either
+    for (let i = 0; i < roots.length; i++)
+      for (const el of Array.from(roots[i]?.querySelectorAll("*") ?? [])) {
+        const root = shadowOf ? shadowOf(el) : el.shadowRoot;
+        if (root && roots.length < 500) roots.push(root);
+        else if (root) out.incomplete = true;
+      }
+    const all = (sel: string) => roots.flatMap((root) => Array.from(root.querySelectorAll(sel)));
+    if (all("video, audio").some((m) => (m as HTMLMediaElement).mediaKeys))
+      out.protectedMedia = true;
+    // A count that does not add up, or plugin documents: frames we cannot list, fail closed.
+    const inTree = doc.querySelectorAll("iframe, frame").length;
+    if (inTree !== (doc.defaultView?.length ?? 0) || all("object, embed").length > 0)
+      out.incomplete = true;
+    for (const frame of all("iframe, frame") as HTMLIFrameElement[]) {
+      const inner = frame.contentDocument; // null when cross-origin
+      let origin = "null";
       try {
-        inner = frame.contentDocument;
+        origin = frame.src ? new URL(frame.src, doc.baseURI).origin : "null";
       } catch {
-        inner = null;
+        // no usable address: stays "null" (never matched, so it refuses)
       }
       if (inner && depth < 5) {
-        report.inline++;
+        out.inline++;
         walk(inner, depth + 1);
         continue;
       }
-      if (inner || report.children.length >= 50) report.incomplete = true;
-      const rect = frame.getBoundingClientRect();
-      const area = Math.round(Math.max(0, rect.width) * Math.max(0, rect.height));
-      report.children.push({ origin: originOf(frame.src, doc.baseURI), area });
+      if (inner || out.children.length >= 50) out.incomplete = true;
+      const r = frame.getBoundingClientRect();
+      out.children.push({ origin, area: Math.round(Math.max(0, r.width) * Math.max(0, r.height)) });
     }
   };
   walk(document, 0);
   const list = location.ancestorOrigins;
-  return {
-    ...report,
-    children: report.children.slice(0, 50),
-    origin: location.origin,
-    ancestors: list ? Array.from(list) : null,
-  };
+  const ancestors = list ? Array.from(list) : null;
+  return { ...out, children: out.children.slice(0, 50), origin: location.origin, ancestors };
 }
 
 const originText = z.string().max(300);

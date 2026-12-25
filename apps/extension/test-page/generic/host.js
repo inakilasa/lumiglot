@@ -20,3 +20,14 @@ for (const src of params.getAll("src")) {
   frame.src = src;
   holder.append(frame);
 }
+// ?shadow=: a frame inside a CLOSED shadow root (the page's script alone can reach it).
+for (const src of params.getAll("shadow")) {
+  const holderOfRoot = document.createElement("div");
+  const root = holderOfRoot.attachShadow({ mode: "closed" });
+  const frame = document.createElement("iframe");
+  frame.title = "hidden player";
+  frame.style.cssText = "display:block;width:820px;height:300px;border:0";
+  frame.src = src;
+  root.append(frame);
+  holder.append(holderOfRoot);
+}
