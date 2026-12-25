@@ -659,7 +659,7 @@
   "progress.empty": "Nothing here yet. Minutes watched, words saved, reviews and listening practice will appear here as you use the app. It stays on this device.",
   "progress.local": "Kept only on this device. Not shared, not compared with anyone.",
   "progress.streak": "Days in a row: {n}.",
-  "progress.streakHelp": "A day counts with 5 minutes of film or 5 reviews. One missed day does not break it.",
+  "progress.streakHelp": "A day counts with {minutes} minutes of film or {reviews} reviews. One missed day does not break it.",
   "progress.week": "Last 7 days",
   "progress.total": "Total",
   "progress.watched": "Time watched",

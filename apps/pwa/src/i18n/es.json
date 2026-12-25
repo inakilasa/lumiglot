@@ -659,7 +659,7 @@
   "progress.empty": "Aún no hay nada. Aquí aparecerán los minutos vistos, las palabras guardadas, los repasos y la práctica de escucha según uses la app. Se queda en este dispositivo.",
   "progress.local": "Solo se guarda en este dispositivo. No se comparte ni se compara con nadie.",
   "progress.streak": "Días seguidos: {n}.",
-  "progress.streakHelp": "Un día cuenta con 5 minutos de peli o 5 repasos. Saltarte un día no lo rompe.",
+  "progress.streakHelp": "Un día cuenta con {minutes} minutos de peli o {reviews} repasos. Saltarte un día no lo rompe.",
   "progress.week": "Últimos 7 días",
   "progress.total": "Total",
   "progress.watched": "Tiempo visto",

@@ -1,3 +1,4 @@
+import { ACTIVE_MIN_REVIEWS, ACTIVE_MIN_SECONDS } from "@lumiglot/core";
 import { useState } from "react";
 import { fill } from "../history/fill";
 import type { Translate } from "../i18n/i18n";
@@ -28,7 +29,13 @@ export function ProgressSection({
         <>
           <p className="progress-streak">
             {fill(t("progress.streak"), { n: String(summary.streak) })}
-            <span className="hint"> {t("progress.streakHelp")}</span>
+            <span className="hint">
+              {" "}
+              {fill(t("progress.streakHelp"), {
+                minutes: String(ACTIVE_MIN_SECONDS / 60),
+                reviews: String(ACTIVE_MIN_REVIEWS),
+              })}
+            </span>
           </p>
           <ProgressTable week={summary.week} total={summary.total} t={t} />
           <MinutesChart days={summary.chart} locale={locale} t={t} />
@@ -39,10 +46,13 @@ export function ProgressSection({
               <button
                 type="button"
                 onClick={() => {
-                  void erase().then(() => {
-                    setAsking(false);
-                    setErased(true);
-                  });
+                  void erase().then(
+                    () => {
+                      setAsking(false);
+                      setErased(true);
+                    },
+                    () => setAsking(false),
+                  );
                 }}
               >
                 {t("progress.eraseYes")}

@@ -26,6 +26,15 @@ export function deviceId(): string {
   }
 }
 
+/** Erasing the statistics also drops the random device label; a new one is made on next use. */
+export function forgetDevice(): void {
+  try {
+    localStorage.removeItem(DEVICE_KEY);
+  } catch {
+    // nothing to forget
+  }
+}
+
 export function recordStats(lang: string, delta: StatsDelta, day?: string): void {
   const key = { day: day ?? dayKey(Date.now(), localZone()), lang, device: deviceId() };
   void addStats(studyDb(), key, delta).catch(() => undefined);

@@ -1,7 +1,7 @@
 import { clearStats, listStats, type ProgressSummary, summarize } from "@lumiglot/core";
 import { useCallback, useEffect, useState } from "react";
 import { studyDb } from "../data/db";
-import { localZone } from "./record";
+import { forgetDevice, localZone } from "./record";
 
 /** Reads the study language's numbers from this device. `erase` clears only the statistics. */
 export function useProgress(lang: string) {
@@ -27,6 +27,7 @@ export function useProgress(lang: string) {
   }, [load]);
   const erase = async () => {
     await clearStats(studyDb());
+    forgetDevice();
     await load();
   };
   return { summary, failed, erase };

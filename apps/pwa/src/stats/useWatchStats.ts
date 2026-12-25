@@ -7,7 +7,9 @@ const TICK_MS = 5_000;
 const FLUSH_MS = 60_000;
 
 /**
- * Counts real wall time while `counting` (clock running, subtitles open, not held). Steps between
+ * Counts real wall time while `counting` (clock running, subtitles open, not held), on any
+ * screen of the app and with the phone locked: the film plays on the TV, not on this screen.
+ * Ticks of a throttled hidden page are capped too, so a locked phone undercounts rather than overcounts. Steps between
  * ticks are capped, so a frozen page adds little; a seek adds nothing (it is not wall time). It
  * writes about once a minute, when it stops and when the page hides.
  */
@@ -43,7 +45,7 @@ export function useWatchStats(counting: boolean, lang: string | null): void {
     };
     const onVisibility = () => {
       if (document.visibilityState === "hidden") write();
-      else last = Date.now(); // the time asleep is not counted
+      else last = Date.now(); // the gap while the page was asleep is not counted
     };
 
     void tryExclusive("lumiglot-watch-stats").then((got) => {

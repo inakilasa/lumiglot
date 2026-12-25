@@ -2,22 +2,28 @@
 import { z } from "zod";
 import { isDayKey } from "./days";
 
+/** Same device and day always land on the same row. */
+export const statsId = (key: { day: string; lang: string; device: string }): string =>
+  `${key.day}|${key.lang}|${key.device}`;
+
 const MAX_COUNT = 100_000;
 const count = z.number().int().min(0).max(MAX_COUNT);
 
-export const statsDaySchema = z.object({
-  /** `day|lang|device`: the same device and day always lands on the same row. */
-  id: z.string().min(1).max(100),
-  day: z.string().refine(isDayKey),
-  lang: z.string().regex(/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$/),
-  /** Random per install; only keeps two devices' rows apart. */
-  device: z.string().regex(/^[a-z0-9]{4,32}$/),
-  watchedSec: z.number().int().min(0).max(86_400),
-  reviews: count,
-  blindPassed: count,
-  blindAsked: count,
-  spoken: count,
-});
+export const statsDaySchema = z
+  .object({
+    /** `day|lang|device`: the same device and day always lands on the same row. */
+    id: z.string().min(1).max(100),
+    day: z.string().refine(isDayKey),
+    lang: z.string().regex(/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})?$/),
+    /** Random per install; only keeps two devices' rows apart. */
+    device: z.string().regex(/^[a-z0-9]{4,32}$/),
+    watchedSec: z.number().int().min(0).max(86_400),
+    reviews: count,
+    blindPassed: count,
+    blindAsked: count,
+    spoken: count,
+  })
+  .refine((row) => row.id === statsId(row), { message: "id does not match day, lang and device" });
 export type StatsDay = z.infer<typeof statsDaySchema>;
 export type StatsKey = Pick<StatsDay, "day" | "lang" | "device">;
 export type StatsDelta = Partial<Omit<StatsDay, "id" | "day" | "lang" | "device">>;
@@ -26,8 +32,6 @@ export type StatsDelta = Partial<Omit<StatsDay, "id" | "day" | "lang" | "device"
 export const STATS_LIMIT = 20_000;
 
 const COUNTERS = ["watchedSec", "reviews", "blindPassed", "blindAsked", "spoken"] as const;
-
-export const statsId = (key: StatsKey): string => `${key.day}|${key.lang}|${key.device}`;
 
 export function emptyDay(key: StatsKey): StatsDay {
   return {
