@@ -1,6 +1,8 @@
 :root {
   color-scheme: light dark;
   font-family: system-ui, sans-serif;
+  /* Chrome gives extension pages a smaller default size. */
+  font-size: 16px;
 }
 body {
   margin: 0;

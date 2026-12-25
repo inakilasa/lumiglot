@@ -288,6 +288,9 @@
 
 /* Play, pause and jumps for a browser tab that is the source (M8-T5a). */
 .remote-controls {
+  border: 0;
+  padding: 0;
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
