@@ -14,6 +14,7 @@ export function LanguageSwitcher({ locale, onChange, t }: Props) {
         <button
           key={option}
           type="button"
+          lang={option} // each name is written in its own language (WCAG 3.1.2)
           aria-pressed={option === locale}
           onClick={() => onChange(option)}
         >

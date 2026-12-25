@@ -5,6 +5,7 @@ import { App } from "./App";
 import { startLinkIfPaired } from "./link/link-runtime";
 import { watchPairFragments } from "./link/pair-fragment";
 import "./styles.css";
+import "./a11y.css";
 
 // Before anything renders: a pairing secret in the address must leave the address bar at once.
 watchPairFragments(window);

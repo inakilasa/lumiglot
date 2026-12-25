@@ -40,11 +40,13 @@ interface SwitchProps {
   counts: { passed: number; asked: number };
   /** A linked screen keeps showing the subtitles: said here, not hidden. */
   linked: boolean;
+  /** Same action as the dots in the subtitle view, for those who cannot or do not want to find them. */
+  view: BlindView;
   t: Translate;
 }
 
 /** The switch, the honest count of this film session, and the one thing it cannot do. */
-export function BlindSwitch({ on, onChange, counts, linked, t }: SwitchProps) {
+export function BlindSwitch({ on, onChange, counts, linked, view, t }: SwitchProps) {
   return (
     <div className="blind-switch">
       <label className="listen-saver">
@@ -52,6 +54,16 @@ export function BlindSwitch({ on, onChange, counts, linked, t }: SwitchProps) {
         <span>{t("blind.switch")}</span>
       </label>
       <p className="hint">{t("blind.hint")}</p>
+      {on && (
+        <button
+          type="button"
+          className="blind-toggle"
+          disabled={view.revealed === null && !view.canReveal}
+          onClick={view.revealed === null ? view.onReveal : view.onHide}
+        >
+          {t(view.revealed === null ? "blind.controlShow" : "blind.controlHide")}
+        </button>
+      )}
       {on && linked && <p className="hint">{t("blind.linked")}</p>}
       {counts.passed > 0 && (
         <p className="hint blind-count">

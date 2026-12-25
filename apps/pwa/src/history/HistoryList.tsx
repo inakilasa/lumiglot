@@ -38,11 +38,13 @@ export function HistoryList({ t, locale, visible, full, onOpen, onNext, onSeeAll
     void remove(entry);
   };
 
+  // Under the app's h1 on Home it is an h2; on Watch it sits under that screen's own h2.
+  const Heading = full ? "h3" : "h2";
   return (
     <section className="history" ref={root} aria-labelledby="history-title">
-      <h3 id="history-title" tabIndex={-1}>
+      <Heading id="history-title" tabIndex={-1}>
         {t("history.title")}
-      </h3>
+      </Heading>
       {entries.length === 0 && <p className="hint">{t("history.empty")}</p>}
       {entries.length > 0 && (
         <ul className="history-list" aria-label={t("history.listLabel")}>

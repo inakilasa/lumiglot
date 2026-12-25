@@ -104,10 +104,12 @@ button:disabled {
 .key-field,
 .login {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* the field never forces the page wider (200% text) */
   gap: 0.5rem;
 }
 
 input {
+  max-width: 100%;
   min-height: 44px;
   padding: 0 0.75rem;
   border: 1px solid var(--muted);
@@ -123,6 +125,7 @@ input {
 
 .login label {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.25rem;
 }
 
@@ -137,6 +140,7 @@ input {
 .key-status,
 .attribution {
   margin: 0;
+  overflow-wrap: anywhere; /* a long address or code wraps instead of scrolling the page */
   color: var(--muted);
 }
 
@@ -200,6 +204,7 @@ select {
 
 .search input {
   flex: 1;
+  min-width: 0; /* the field shrinks instead of pushing the page sideways at 200% text */
 }
 
 .breadcrumb {
@@ -275,6 +280,7 @@ select {
 }
 
 .display-prefs summary {
+  padding-block: 0.75rem; /* 44 px target, marker kept */
   cursor: pointer;
 }
 
@@ -975,6 +981,16 @@ button.primary {
   color: rgb(255 255 255 / 0.14);
 }
 
+/* The dots stay this dim on purpose (docs/ACCESSIBILITY.md); the keyboard ring and the control with the same action are not. */
+.player.focus .blind-placeholder:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.blind-toggle {
+  margin-top: 0.5rem;
+}
+
 /* Only the subtitle: the line covers itself, and the button appears with the controls. */
 html[data-focus="hidden"] .blind-hide:not(:focus-visible) {
   opacity: 0;
@@ -1043,4 +1059,11 @@ html[data-focus="hidden"] .blind-hide:not(:focus-visible) {
 .progress-days {
   margin: 0;
   padding-left: 1.25rem;
+}
+
+/* Section headings on Home are h2 (heading order) but keep the size they had as h3. */
+.history > h2,
+.progress > h2 {
+  margin-block: 1em;
+  font-size: 1.17em;
 }
