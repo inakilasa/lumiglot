@@ -248,7 +248,8 @@ One shared piece for every player: a room where one device is the source (it own
   Done (PR open): ADR-0019. From saved words: line, optional local system voice (synthetic, labelled), record ≤ 15 s in memory, listen, "words understood" by the app's speech model (`compareSpokenLine` in `@lumiglot/nlp`). No model: record/listen only, download offered. Device try: `docs/prueba-m9-t1-repetir.md`.
 - [ ] M9-T1b · Shadowing from the player's recent lines + small extras · S · sonnet · T1
   "Practise aloud" on a recent line in the normal player view (never the black view), keeping the player uncluttered; slower example voice option; per-word tap to hear it. Unit tests for the shadowing hooks if a React test renderer is added.
-- [ ] M9-T2 · Blind listening mode · S · sonnet
+- [x] M9-T2 · Blind listening mode · S · sonnet
+  Done (PR open): switch `display.blind` (off by default); placeholder of constant size, tap = the line on now / last spoken; hides 3 s after the next line starts, on seeking back, or by button; nothing else leaks (previous/native/glossary/recent/search/sync covered). Count of lines passed/asked in memory (`player/blind.ts`). Device try: `docs/prueba-m9-t2-sin-subtitulos.md`.
 - [ ] M9-T3 · Stats & streaks · S · sonnet
 - [ ] M9-T4 · Accessibility pass (WCAG AA, screen reader) · M · sonnet
 - [ ] M9-T5 · Performance budget (JS < 250 KB initial, LCP < 2.5 s on mid phone) · S · sonnet
