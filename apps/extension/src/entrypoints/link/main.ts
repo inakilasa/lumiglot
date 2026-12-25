@@ -66,14 +66,18 @@ function render(status: LinkStatus | null): void {
 
 /** The QR and the text link carry the secret in the fragment of the app's address (ADR-0009). */
 async function showLink(): Promise<void> {
-  current = (await storage.read()) ?? {
+  const stored = await storage.read();
+  current = stored ?? {
     v: 1,
     secret: newRoomSecret(webRandom),
     deviceId: randomId(webRandom),
     label: "Chrome",
     pairedAt: Date.now(),
   };
-  await storage.write(current);
+  if (!stored) {
+    await storage.write(current);
+    await ask({ type: "link-paired" }); // the popup offers sharing from now on
+  }
   const link = await buildPairLink(__LINK_APP_URL__, current.secret);
   drawQr($("qr"), link, t("link.qrAlt"));
   $<HTMLInputElement>("link-text").value = link;
