@@ -13,7 +13,7 @@ Fecha de lo leído en las tiendas: 25-12-2026; vuelve a mirar las cifras en los 
 ## 1. Cuentas y tarifas
 - [ ] **Chrome Web Store**: cuenta de desarrollador con tu correo (luego no se puede cambiar) y pago único de registro
   (la página oficial no daba la cifra: míralo en el panel; suele ser unos 5 USD). Aceptar el acuerdo de desarrollador.
-  Verificación en dos pasos en la cuenta de Google. Un editor nuevo puede publicar como máximo dos extensiones.
+  La tienda tiene una página sobre verificación en dos pasos (no la leí): mírala. Un editor nuevo puede publicar como máximo dos extensiones.
   https://developer.chrome.com/docs/webstore/register
 - [ ] **Firefox AMO**: cuenta de Mozilla en https://addons.mozilla.org/developers/ . Las páginas leídas no hablan de tarifas
   (que se sepa, es gratis; compruébalo en el alta).

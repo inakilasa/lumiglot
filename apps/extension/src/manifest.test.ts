@@ -43,7 +43,8 @@ describe.each(["chrome", "firefox"] as const)("%s release manifest", (browser) =
   it("has the icons the stores and the toolbar need, all inside the package", () => {
     const icons = manifest.icons as Record<string, string>;
     expect(Object.keys(icons).sort()).toEqual(["128", "16", "32", "48"]);
-    for (const path of Object.values(icons)) expect(existsSync(resolve("public", path))).toBe(true);
+    for (const path of Object.values(icons))
+      expect(existsSync(resolve(import.meta.dirname, "../public", path))).toBe(true);
   });
 
   it("exposes nothing to web pages and has no page-to-extension channel", () => {
