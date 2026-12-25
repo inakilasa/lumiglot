@@ -18,8 +18,8 @@ export interface Draft {
 /** A cue that overlaps the next by less than this is merged with it instead of being trimmed. */
 const MIN_KEPT_MS = 300;
 
-/** Simultaneous lines share a screen when they fit; otherwise they follow one another. */
-function joinParts(a: Part[], b: Part[]): Part[] {
+/** Simultaneous lines share a screen when they fit (one part each); otherwise null. */
+function joinParts(a: Part[], b: Part[]): Part[] | null {
   const [one, two] = [a[0], b[0]];
   if (
     a.length === 1 &&
@@ -30,7 +30,7 @@ function joinParts(a: Part[], b: Part[]): Part[] {
   ) {
     return [{ lines: [...one.lines, ...two.lines], weight: one.weight + two.weight }];
   }
-  return [...a, ...b];
+  return null;
 }
 
 /** Sorted drafts with no overlap: a long overlap trims the earlier one, a short one joins the two. */
@@ -45,8 +45,15 @@ export function removeOverlaps(input: readonly Draft[]): Draft[] {
       prev.endMs = draft.startMs;
       out.push({ ...draft, endMs: Math.max(draft.endMs, draft.startMs + 1) });
     } else {
-      prev.parts = joinParts(prev.parts, draft.parts);
-      prev.endMs = Math.max(prev.endMs, draft.endMs);
+      const joined = joinParts(prev.parts, draft.parts);
+      if (joined !== null) {
+        prev.parts = joined;
+        prev.endMs = Math.max(prev.endMs, draft.endMs);
+      } else {
+        // Cannot share one screen: the second starts when the first ends.
+        const startMs = prev.endMs;
+        out.push({ ...draft, startMs, endMs: Math.max(draft.endMs, startMs + 1) });
+      }
     }
   }
   return out;

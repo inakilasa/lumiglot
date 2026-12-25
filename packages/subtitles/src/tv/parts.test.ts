@@ -188,3 +188,62 @@ describe("the two reviewed examples", () => {
     expect(out[1]?.text).toContain("crumbling harbour before the storm\narrived.\nruinas");
   });
 });
+
+describe("hard cases", () => {
+  it("a one-word original with a long translation stays within 4 lines", () => {
+    const out = buildTvCues({
+      kind: "dual",
+      groups: [
+        group(cue(0, 3000, "Yes."), ["Sí, claro que sí, por supuesto que sí. ".repeat(8).trim()]),
+      ],
+    });
+    for (const c of out) expect(lines(c).length).toBeLessThanOrEqual(MAX_LINES);
+    expect(out[0]?.text.startsWith("Yes.")).toBe(true);
+  });
+
+  it("a hint is matched by whole words: 'is' is not 'this'", () => {
+    const out = buildTvCues({
+      kind: "originalPlusWords",
+      groups: [group(cue(0, 4000, "Look at this. Anything is possible."))],
+      glosses: () => [{ surface: "is", gloss: "es" }],
+    });
+    expect(out.map((c) => c.text).join("\n")).toContain("is = es");
+    const withHint = out.find((c) => c.text.includes("is = es"));
+    expect(withHint?.text).toContain("Anything is");
+  });
+
+  it("a hint whose word is not in the line is dropped, never put elsewhere", () => {
+    const out = buildTvCues({
+      kind: "originalPlusWords",
+      groups: [group(cue(0, 3000, "Just a plain line"))],
+      glosses: () => [{ surface: "ghost", gloss: "fantasma" }],
+    });
+    expect(out[0]?.text).toBe("Just a plain line");
+  });
+
+  it("two overlapping cues that cannot share a screen follow one another", () => {
+    const out = buildTvCues({
+      kind: "dual",
+      groups: [
+        group(cue(0, 3000, "Hello there"), ["Hola"]),
+        group(cue(100, 9000, LONG_EN), [LONG_ES]),
+      ],
+    });
+    for (let i = 1; i < out.length; i++) {
+      expect(out[i]?.startMs).toBeGreaterThanOrEqual(out[i - 1]?.endMs ?? 0);
+    }
+    expect(out[0]?.text).toBe("Hello there\nHola");
+    expect(out[0]?.endMs).toBeGreaterThanOrEqual(3000);
+  });
+
+  it("3,000 cues of 300 characters stay fast and within 4 lines", () => {
+    const long = "word ".repeat(60).trim();
+    const groups = Array.from({ length: 3000 }, (_, i) =>
+      group(cue(i * 20000, i * 20000 + 15000, long), [long]),
+    );
+    const t0 = performance.now();
+    const out = buildTvCues({ kind: "dual", groups });
+    expect(performance.now() - t0).toBeLessThan(2000);
+    for (const c of out) expect(lines(c).length).toBeLessThanOrEqual(MAX_LINES);
+  });
+});

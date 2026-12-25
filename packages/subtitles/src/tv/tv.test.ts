@@ -190,10 +190,13 @@ describe("buildTvCues hard words", () => {
       : [];
 
   it("adds the hard words under the original and only for lines that have some", () => {
-    const groups = [single(cue(1, 0, 3000, "An apple")), single(cue(2, 4000, 6000, "Nothing"))];
+    const groups = [
+      single(cue(1, 0, 3000, "An apple, a pear")),
+      single(cue(2, 4000, 6000, "Nothing")),
+    ];
     const out = buildTvCues({ kind: "originalPlusWords", groups, glosses });
     expect(out).toHaveLength(2);
-    expect(out[0]?.text).toContain("An apple\napple = manzana · pear = pera");
+    expect(out[0]?.text).toContain("An apple, a pear\napple = manzana · pear = pera");
     expect(out[1]?.text).toBe("Nothing");
     expect((out[0]?.text.split("=").length ?? 0) - 1).toBeLessThanOrEqual(MAX_WORDS_PER_CUE);
     expectTvShape(out);
