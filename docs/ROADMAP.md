@@ -191,6 +191,9 @@ One shared piece for every player: a room where one device is the source (it own
 - [x] M7c-T7 · A lost first anchor is re-sent at once, not only at the next keep-alive · S · sonnet · T2
   Found in M8-T4 while making the link simulation deterministic: if the source's first anchor is lost (seeded loss, seed 11 with per-frame draws), a follower has no film time until the 30 s keep-alive (`ANCHOR_KEEPALIVE_MS`) and refuses remote commands as "not-supported" meanwhile. Fix idea: a follower that joins without an anchor asks for one, or the source re-sends after a new member's hello. Test first in `packages/link` (simulated loss of exactly that frame).
   Done: the source sends the claim's first anchor 3 more times (1.5, 3.5, 7 s), ADR-0009 addendum; old followers ignore the copies.
+- [x] M7c-T8 · A lost hello must not leave a device "linked" but deaf · S · opus · T2
+  Found running the `threeDevices` simulation over seeds 1–60 (seed 47): the iPhone's proof hello to the source and the source's request for it are lost; the iPhone counts the source live (phase "linked"), the source ignores the iPhone's frames and pings, so no clock offset, no film time, every command blocked, and nothing retries for 2 minutes. Seeds 22 and 31 hide the same case for the iPad (no film time for 90 s; the scenario test skips null samples).
+  Done: a device whose pings to a peer go unanswered since that peer became live proves itself again (addressed hello, `live: false`) and pings again, 3 s then backing off to 60 s; the first pong ends it, so no extra frames when all is well. Facts report `unansweredMs`; after 15 s the PWA shows "waiting" instead of "working"; a remote without a clock says "still measuring" instead of "not supported". ADR-0009 addendum. Tests: `one-sided-liveness.test.ts`, `clock-pinger.test.ts`.
 
 ## M7d · Less searching (maintainer request 2026-12-24)
 - [x] M7d-T1 · Fast subtitle search and automatic pick, with a way to change it · M · sonnet
