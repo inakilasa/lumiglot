@@ -40,7 +40,7 @@ official add-on repo as `script.module.pycryptodome` (omega/nexus listings: abse
 licence: "BSD-2-Clause AND Unlicense"; X25519 arrived in **3.21.0** (2024-09-30). Whether the module is
 importable by add-ons on Android TV, LibreELEC, desktop Linux: **not verified**.
 
-**Proof run here (not kept in the repo):** a frame sealed by `packages/link` (WebCrypto HKDF + AES-GCM,
+**Proof run here (not kept in the repo; T4a re-confirms it with committed shared vectors):** a frame sealed by `packages/link` (WebCrypto HKDF + AES-GCM,
 real `frameAad`) was opened in Python with pycryptodome **3.12.0 and 3.9.4**: same room id, plaintext
 read, a changed AAD refused. Both versions refuse `ECC.generate(curve="curve25519")`. So the link
 protocol (§5 of ADR-0009) is reachable on Kodi 21 with Kodi's own module; the **short-code pairing
@@ -64,108 +64,161 @@ decided** (PROGRESS Blockers).
 ## Decision
 
 ### 1. Channel: the add-on is one more linked device on the existing relay (option a)
-- The add-on speaks **link protocol v1 unchanged** (ADR-0009 §5): HKDF-SHA-256 room id and per-session
-  keys, AES-256-GCM, same AAD, nonces, replay window and `hello`/echo liveness, all through Kodi's own
-  pycryptodome (`Crypto.Protocol.KDF.HKDF`, `AES.MODE_GCM`), randomness from `secrets`. **No home-made
-  crypto, no crypto we ship.** No pycryptodome → the add-on says so and connects nothing.
-- Outbound only: a TLS WebSocket to the relay (stdlib `ssl`, certificate checked). Nothing listens on
-  the Kodi device; the user changes no Kodi network setting. The phone and the PWA are unchanged except
-  for §4; without Kodi nothing changes.
+- The add-on speaks **link protocol v1** (ADR-0009 §5): HKDF-SHA-256 room id (empty salt) and
+  per-session keys (salt = 16-byte session id, info `lumiglot-link/1 send ` + device id), AES-256-GCM,
+  same AAD, nonces, replay window, `hello`/echo liveness and floors, all through Kodi's own
+  pycryptodome (`Crypto.Protocol.KDF.HKDF`, `AES.MODE_GCM`). **No home-made crypto, none shipped by
+  us.** No pycryptodome → the add-on says so and connects nothing. Only additions: the optional
+  `film` message (§2) and the one-time QR pairing (§3); old peers reject unknown types as `unknown-type`
+  (`codec.ts` → `Peer` `onRejected`, nothing shown), so they are harmless.
+- **Python rules that keep GCM safe** (a port's usual traps):
+  - a new random session id (`secrets.token_bytes(16)`) on **every** connection and service start;
+    session id and `n` are never stored and a session never resumes;
+  - one sender: `n` is taken and the frame sealed under **one lock** (Player callbacks, timers and the
+    socket thread run at once; `n += 1` is not atomic). `n` ≤ 2⁵³−1 as in `Frame`;
+  - `AES.new(key, MODE_GCM, nonce=<12 bytes>, mac_len=16)` (pycryptodome's default nonce is random and
+    16 bytes), `update(aad)` first, a new cipher object per frame; tag = last 16 bytes of `c`; open only
+    with `decrypt_and_verify` catching `ValueError`, then strict UTF-8;
+  - every id, challenge and secret from `secrets`, never `random`; `time.monotonic()` for TTLs and
+    clock offsets (a LibreELEC wall clock can jump when NTP syncs after boot).
+- **Outbound only**: TLS WebSocket to a hard-coded relay host, `ssl.create_default_context()` with host
+  check; **never `CERT_NONE`** (easy to reach through a client's `sslopt`). If a box has no CA store, the
+  fix is a pinned vendored CA bundle (licence to check), never turning checks off. Nothing listens on
+  Kodi; the add-on never reads or changes `services.*` settings (webserver, remote control, ZeroConf).
+- **When it connects** (free relay quota; LibreELEC boxes run 24/7): only while a video plays, while
+  "Link a phone" is open, and 5 minutes after stop; full-jitter backoff 1–30 s (ADR-0009 §7); after
+  HTTP 403/404 on the upgrade (origin not allowed, rooms off) it stops until the next playback, so the
+  kill switch does not cause endless retries.
 - **WebSocket client**: T4a vendors a pinned pure-Python client if one with an allowed licence still
-  supports Python 3.8 (candidate: `websocket-client`, Apache-2.0 — version support **not verified**);
-  otherwise a small RFC 6455 client on stdlib `socket`/`ssl` (framing only; TLS stays stdlib).
+  supports Python 3.8 (candidate `websocket-client`, Apache-2.0 — **not verified**); otherwise a small
+  RFC 6455 client on stdlib `socket`/`ssl` (framing only; TLS stays stdlib).
 - **Relay origin**: the relay checks `Origin` on the upgrade. A non-browser client can send any value,
-  so this is quota policy, not security. The add-on sends its own fixed value
-  `kodi-addon://service.lumiglot` (never the app's origin), added to `LINK_EXTENSION_ORIGINS`, so the
-  maintainer can switch Kodi off on its own. **Needs a relay deploy (maintainer).**
+  so this is quota policy, not security, and no browser page can send it. The add-on sends its own fixed
+  value `kodi-addon://service.lumiglot` (never the app's origin), in a new `LINK_NATIVE_ORIGINS` list
+  next to `LINK_EXTENSION_ORIGINS`. Removing it switches off *our* add-on, not an abuser who changes
+  origin. Rate limits do not depend on the origin. **Needs a relay deploy (maintainer).**
 - Rejected (b) Kodi JSON-RPC from the phone: an https PWA may not open `http:`/`ws:` to the LAN (mixed
   content, ADR-0017 §1; Chrome's Local Network Access is Chrome-only); Kodi's TLS webserver needs a
   certificate the phone trusts; and "allow control from other systems" opens an unauthenticated control
-  port to the whole LAN. Rejected (c1) a local HTTP server in the add-on: same mixed-content wall plus a
-  listening port. (c2) Kodi as a Jellyfin client already works through M8b-T2 with no new code
-  (whether those Kodi clients obey remote commands: **not verified**, T5). (c3) relay HTTP polling: a
-  new relay API for no gain.
+  port to the whole LAN. (c1) a local server in the add-on: same wall plus a listening port. (c2) Kodi as
+  a Jellyfin client already works through M8b-T2 with no new code (whether those clients obey remote
+  commands: **not verified**, T5). (c3) relay HTTP polling: a new relay API for no gain.
 
-### 2. Reading time and taking commands (role `source`)
-- Anchors from `getTime()` + `time.monotonic()`, sent on `onAVStarted`, pause/resume, seek, speed
-  change, and every 5 s while playing; the phone's existing clock logic (ADR-0009 §3) does the rest.
-- Commands (`cmd` play/pause/seek, ADR-0009 §4): pause/play check `xbmc.getCondVisibility("Player.Paused")`
-  first because `pause()` toggles; seek clamps to `0..getTotalTime()`. The `ack` is sent after the call;
-  **confirmation is the next anchor** (as with Jellyfin): the phone shows the state Kodi reports, not
-  the command it sent. Capabilities `{play, pause, seek}` all true while a video plays.
-- **Film identity** (new): an optional message `film` {tmdb?, imdb?, title, year?, show?, season?,
-  episode?} from the info tag, only for library items; a plain file sends nothing (the phone's search
-  box stays empty, never the file path). Old PWAs drop the unknown type as undecodable (to check in
-  T4a with `decodeMessage`). The PWA starts the subtitle search like the Jellyfin path.
+### 2. Kodi as the film's source (time, commands, film identity)
+- Kodi does everything a source does in ADR-0009 §3–4, ported from `packages/link`: answers `ping` with
+  `pong` (t1/t2 on its monotonic clock, ms; without it the phone says `clock-unknown` and offers no
+  commands); `claim {term}` and the election rules (higher term wins, tie → smaller device id); re-sends
+  claim + last anchor when a peer becomes live; `release` on stop.
+- **Anchors** as `anchor-publisher.ts`: `term`, rising `rev`, `positionMs` from `getTime()`, `rate`,
+  `playing`, `at` on the pong clock, `jump` (seek, play/pause, speed), `caps`, `track: null` (Kodi has
+  no subtitles), `held`. Sent on Player callbacks, on drift > 200 ms (checked every 1 s against
+  `getTime()`), and a keep-alive every 30 s — the same policy as `limits.ts`, no 5 s stream.
+- **Commands**: a port of `CommandGate` (dedupe by id with the first verdict, `stale-term`,
+  `not-supported`, `bad-request` for a seek without a finite position, `out-of-order`, `expired` by
+  `sourceNow − issuedAt`). **`ack` = the gate's verdict; confirmation = the next anchor.** Then only
+  fixed calls: pause/play read `Player.Paused` with a constant condition string first (`pause()` toggles),
+  `seekTime` clamped to `0..getTotalTime()`. Network data never reaches `executebuiltin`,
+  `executeJSONRPC` (in-process JSON-RPC has every permission) or `getCondVisibility`.
+- **Film identity**: optional v1 message `film` {tmdb? (int ≤ 10⁹), imdb? (`tt\d{1,10}`), title ≤ 200,
+  year?, show?, season?, episode?}, only for library items; a plain file sends nothing (never a path).
+  The PWA starts a subtitle search at most once per film change and never while one runs (a room member
+  must not burn the user's provider quota).
+- **The phone keeps the subtitles** (PWA change in T4b): today a phone with a film open claims the source
+  (`useLinkSource` → `claimSource`). With a Kodi source it enters a new mode: follow Kodi's anchors while
+  holding its own subtitles and hints, never claim, and offer its cues for the TV box (§4).
 
-### 3. Pairing with a TV remote
-- **Kodi 21 (no X25519): QR only.** The add-on makes the room secret (`secrets.token_bytes(32)`) and
-  shows the **same pair link** as the PWA (`#link=1&k=…&c=…`, `buildPairLink` rules) as a QR on the TV,
-  only when the user opens "Link a phone", hidden after 2 minutes or once a device says `hello`. The
-  phone's camera opens it; a phone already linked gets the PWA's existing "replace" choice (the TV's room
-  wins; an iPad must scan the TV too). QR generation: vendored pure-Python generator (candidate `segno`,
-  BSD-3 — **not verified**), rendered to a PNG in the add-on's data folder, shown with `ControlImage`.
-- **Short code** (ADR-0009 M7c-T4b, the add-on as *enterer*, digits typed with the remote): only where
-  pycryptodome ≥ 3.21 has X25519, feature-detected (later task, T4c). Never a home-made X25519.
-- Keys: one JSON file in `special://profile/addon_data/service.lumiglot/` (`xbmcvfs.translatePath`),
-  mode 0600 where the OS has it, never in `settings.xml`, never logged. "Unlink" deletes it and makes a
-  new secret next time. Same trust level as a browser's storage: whoever controls the Kodi device can
-  read it (no OS keystore is offered to add-ons — not verified otherwise).
+### 3. Pairing with a TV remote: a one-time QR, confirmed on the TV
+- The QR never holds the room secret (a TV is seen by guests, phones and screen captures). Kodi makes a
+  **one-time pairing secret** (32 bytes, `secrets`), valid 2 minutes for one device, shown as a link
+  `#kodi=1&k=…&c=…` (production PWA URL fixed in the add-on; same check as `pair-link.ts`) only after the
+  user picks "Link a phone". Rendezvous room and a box key come from it with HKDF (new info strings
+  `lumiglot-pair/1 qr rendezvous|qr box|qr mac`); both sides use the existing `secret`/`done` shapes.
+- The phone opens the link **in the installed PWA's scanner** (the iPhone camera opens Safari, whose
+  storage is not the app's: ROADMAP M7c note), joins the rendezvous, sends its label; the TV asks
+  "Link «label»? Yes/No" with the remote. On yes, an **already-linked phone sends its own room secret**
+  (sealed under the box key), so Kodi joins the phone's room and nothing else re-links; an unlinked phone
+  gets a new secret from Kodi. A second device in the rendezvous → both stop ("another device used
+  this code"). The QR hides on success, cancel or 2 minutes, and the one-time secret is then void.
+- Kodi lists linked devices ("New device: «label»" note when a never-seen device id becomes live) and has
+  "Unlink all" (new room secret, new device id).
+- **Short code** (ADR-0009 M7c-T4b, Kodi as *enterer* with the remote's digits): only where pycryptodome
+  ≥ 3.21 has X25519, feature-detected — a later task after T4c. Never a home-made X25519.
+- **QR drawing**: from solid-colour `ControlImage` blocks (one per dark run), so the one-time secret never
+  touches disk or Kodi's texture cache; vendored pure-Python QR encoder (candidate `segno`, BSD-3 — **not
+  verified**).
+- **Keys at rest**: one JSON file in `special://profile/addon_data/service.lumiglot/`
+  (`xbmcvfs.translatePath`), created with `os.open(O_CREAT|O_EXCL|O_WRONLY, 0o600)` then `os.replace`,
+  never in `settings.xml`. Honest limits: on Android Kodi's userdata may be on shared storage
+  (`Android/data/…`, readable by apps with storage permission on Android ≤ 10, where 0600 does nothing —
+  **not verified**), and backup add-ons copy `addon_data`. Same trust level as a browser profile:
+  whoever controls the Kodi device has the room. The ADR-0009 rule stands: link only your own devices.
 
-### 4. Subtitles on the TV (role `screen`, later than the source role)
-- **Own box**: `ControlLabel`s added to the fullscreen video window (`xbmcgui.Window(12005)`, labels are
+### 4. Subtitles on the TV (role `screen`, after the source role)
+- **Own box**: `ControlLabel`s added to the fullscreen video window (`xbmcgui.Window(12005)`; labels are
   not focusable, so the remote should stay with the player) — **not verified**: OSD, skins, font names,
-  focus. Never a `WindowDialog` (modal: steals the remote). Cues arrive over the link (ADR-0009 §8,
-  memory only, never written to disk), shown with the optional translation line (`n`).
-- **Highlights**: the add-on cannot run `packages/nlp`; level-aware highlighting needs the phone to send
-  marked spans (protocol addition, later). **Glosses stay on the phone** (no tapping with a remote).
-- **Untrusted text**: Kodi labels interpret `[B]`, `[COLOR]`… tags (label formatting: not verified from
-  docs); cue text is stripped of `[` `]` before display and length-capped.
-- `Player.setSubtitles(file)`: Kodi renders it with the user's own settings, but it writes the subtitles
-  to the TV's disk = an export, so it follows ADR-0016 (own uploads only until the maintainer decides).
-  Kept as the fallback when the overlay fails on a skin. The M8b-T1 `.srt` export stays as is.
+  focus. Never a `WindowDialog` (modal: steals the remote). Cues come from the phone over the link
+  (ADR-0009 §8, memory only): the phone tells Kodi its track ref, Kodi puts it in its anchors, screens ask
+  the phone with `cues?` as today. Exact message: T4c.
+- **Highlights** need the phone to send marked spans (later). **Glosses stay on the phone** (no tapping
+  with a remote).
+- **One sanitizer for every network string Kodi shows** (cue text and `n`, device labels, film titles,
+  notes): remove `[`, `]` and `$` (Kodi labels parse `[B]`, `[COLOR]`, `[CR]` and `$INFO[…]`,
+  `$LOCALIZE[…]`, `$ADDON[…]`, `$VAR[…]`, `$ESCINFO[…]` — whether `setLabel` goes through that parser:
+  **not verified**, so assume it does), control characters, bidi overrides (U+202A–202E, U+2066–2069),
+  long runs of combining marks; cap in code points.
+- `Player.setSubtitles(file)` writes subtitles to the TV's disk = an export → ADR-0016 rules (own uploads
+  only until the maintainer decides). Fallback only. The M8b-T1 `.srt` export stays as is.
 
 ### 5. Packaging, tests, CI
-- Code in `apps/kodi/` (add-on id `service.lumiglot`, `xbmc.service` extension — schema **not verified**
-  on the wiki; copy from a current official add-on in T4a). Pure modules in `resources/lib/lumiglot/`
-  (no `xbmc*` imports), a thin Kodi layer, tests with fakes in `apps/kodi/tests/`. Installed from a zip
-  built by a script (`zip` of the folder); "Unknown sources" requirement: **not verified**.
-- **Shared test vectors**: TS tests write `packages/link/test-vectors/*.json` (frames, AAD, room ids, a
-  tampered frame, a replay); Python tests read them, so protocol drift fails CI on both sides.
-- CI: one job, matrix Python 3.8 + 3.11 with pycryptodome 3.9.4 / 3.12.0 (the Kodi 21 pairs), `pytest`
+- Code in `apps/kodi/` (Python, outside the pnpm workspace; ARCHITECTURE.md updated in T4a), add-on id
+  `service.lumiglot`, `xbmc.service` extension (schema **not verified** on the wiki; copied from a current
+  official add-on in T4a). Pure modules in `resources/lib/lumiglot/` (no `xbmc*` imports), a thin Kodi
+  layer, tests with fakes in `apps/kodi/tests/`. Zip built by a script; "Unknown sources": **not verified**.
+- **Shared test vectors**: TS tests write `packages/link/test-vectors/*.json`; pytest reads them. Single
+  frames (good, tampered AAD, bad tag, oversized, bad base64) **and stateful scripts**: replayed old
+  session, replay across our own reconnect, stale proof, challenge rotation, expired and out-of-order
+  `cmd`, pairing transcripts.
+- **Validators** mirror the zod schemas with Python's traps handled: bools are not numbers
+  (`isinstance(True, int)`), `json.loads(parse_constant=…)` refuses NaN/Infinity, base64url checked by
+  regex and exact length (22/43) before decoding and re-encoded to compare, session id exactly 16 bytes
+  before HKDF, frame size capped before `json.loads`, unknown keys refused.
+- CI: one job, matrix Python 3.8 + pycryptodome 3.9.4 and 3.11 + 3.12.0 (the Kodi 21 pairs), `pytest`
   only, pinned. Estimate 30–60 s per leg, not measured. No Kodi in CI.
-- Licence: the add-on is MIT like the repo **unless the maintainer decides otherwise** (Blockers).
-  Vendored modules must be MIT/Apache/BSD/ISC; pycryptodome is Kodi's, not shipped by us.
+- Licence: MIT like the repo **unless the maintainer decides otherwise** (Blockers). Vendored modules
+  must be MIT/Apache/BSD/ISC; pycryptodome is Kodi's, not shipped by us.
 
-### 6. Security
-- Every frame is untrusted: size cap before `json.loads`, strict validators mirroring the zod schemas
-  (unknown keys refused), numbers bounded, commands rate-limited and seek clamped; the vectors include
-  bad frames. No `eval`, no shell, no file path from the network.
-- No telemetry, no logs of secrets, cue text or titles at default log level. The add-on never reads or
-  downloads the stream or its URL, never touches DRM (inputstream/`xbmcdrm`); it only asks the player
-  for time, state and the info tag.
+### 6. Privacy
+- No telemetry. **Never log**, at any level, the room or one-time secret, the pair link, cue text, titles
+  or decrypted frames; exceptions never carry frame contents (Kodi's log uploader publishes logs).
+- The add-on never reads or downloads the stream or its URL and never touches DRM (inputstream,
+  `xbmcdrm`); it only asks the player for time, state and the info tag.
 
 ## Consequences (good / bad)
-- Good: no new crypto, no relay protocol change, no listening port; the phone keeps its role; the
-  same Python core can later serve other boxes.
+- Good: no new crypto, the relay protocol only gains optional messages, no listening port; the phone
+  keeps subtitles and hints; a captured QR is worthless after 2 minutes and needs a yes on the TV.
 - Good: subtitles stay in memory on the TV; the export rules of ADR-0016 are not bypassed.
 - Bad: a second implementation of the link protocol in Python, kept honest only by shared vectors.
-- Bad: QR-only pairing on Kodi 21 makes the TV's room win (other devices re-link).
+- Bad: one-time QR pairing is new PWA code (scanner flow + "follow Kodi" mode) in T4b.
 - Bad: needs a relay deploy for the new origin; depends on Kodi shipping pycryptodome (unverified on
-  several platforms).
+  several platforms); key file protection is weak on some Android boxes.
 
 ## Alternatives considered
 See §1 (JSON-RPC, local server, Jellyfin client, polling) and §4 (`WindowDialog`, `setSubtitles`).
-Also rejected: shipping our own crypto wheels (native binaries per platform; a new crypto dependency),
-and a pure-Python AES/X25519 (home-made crypto).
+Also rejected: the room secret itself in the TV's QR (long-lived, seen by anyone in the room); anchors
+every 5 s (needless frames); shipping our own crypto wheels (native binaries per platform; a new crypto
+dependency); a pure-Python AES/X25519 (home-made crypto).
 
 ## What only real devices can confirm (M8b-T5)
 1. On each Kodi (Android TV, LibreELEC, Windows, desktop Linux): the add-on's "Check" screen shows
    Python and pycryptodome versions, and whether X25519 is there.
 2. The relay connection over TLS works (certificate store on Android TV/LibreELEC).
-3. Scan the TV's QR with the iPhone: link done, then pause/play/seek from the phone; note how fast the
+3. "Link a phone" on the TV, scan the QR with the PWA's scanner on the iPhone, say yes on the TV: link done, then pause/play/seek from the phone; note how fast the
    TV reacts and whether the phone's subtitles stay in time (measure the offset after a seek).
 4. `getTime()` precision: pause on a subtitle change, compare with the phone.
 5. Subtitle box over the film in Estuary and one other skin: readable, remote still controls the film,
    OSD open/close, box gone after stop.
 6. Optional: Kodi as a Jellyfin client (JellyCon / Jellyfin for Kodi) with M8b-T2's phone path.
+7. Android TV: where Kodi's `addon_data` lives (app-private or shared storage) and whether the key
+   file's mode holds; the QR leaves nothing in `userdata/Thumbnails`.
+8. Labels: does a cue reading `$INFO[System.BuildVersion]` show the version if not sanitized? (Test
+   build only; decides whether `$` stripping is required or just careful.)

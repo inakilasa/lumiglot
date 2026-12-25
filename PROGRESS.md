@@ -6,11 +6,11 @@
 - Pending HUMAN: M3-T8, M5-T7, M7c-T6, real YouTube/Jellyfin tries (`docs/prueba-m8b-t2-jellyfin.md`), M8-T4 real tab capture, M8-T2c frames, M8-T5a with the real phone, M8-T5b, M8-T7.
 
 ## Last session (max 5 bullets)
-- ADR-0018: the Kodi add-on is one more linked device on the relay (link protocol v1 unchanged), outbound TLS only, nothing listens on Kodi; crypto = Kodi's own pycryptodome (Omega 3.12.0, Windows 3.9.4).
-- Proof (not committed): a frame sealed by `packages/link` opens in Python with pycryptodome 3.12.0 and 3.9.4; tampered AAD refused; neither has X25519 (arrived in 3.21) → QR pairing only on Kodi 21.
+- ADR-0018 (facts from the Kodi source; kodi.wiki/docs.kodi.tv refuse tools): the Kodi add-on is one more linked device on the relay (link protocol v1 + optional messages), outbound TLS only, nothing listens on Kodi; crypto = Kodi's own pycryptodome (Omega 3.12.0, Windows 3.9.4).
+- Proof (not committed): a frame sealed by `packages/link` opens in Python with pycryptodome 3.12.0 and 3.9.4; tampered AAD refused; neither has X25519 (arrived in 3.21) → on Kodi 21 pairing is a one-time QR (never the room secret) confirmed on the TV.
 - Rejected: Kodi JSON-RPC from the phone (mixed content, unauthenticated LAN control port), local server in the add-on, relay polling. Kodi-as-Jellyfin-client already uses M8b-T2.
+- Reviews (code + security) applied: Kodi does ping/pong, election and `CommandGate` like a TS source; Python GCM/nonce rules; connects only while playing/pairing; phone keeps subtitles in a new "follow Kodi" mode.
 - Subtitle box: labels on the fullscreen video window (WindowDialog is modal → steals the remote); cues in memory; `setSubtitles` = export → ADR-0016 rules.
-- kodi.wiki and docs.kodi.tv refuse automated reading: facts come from the Kodi source; unverified items listed in the ADR.
 
 ## Blockers (needs human)
 - Kodi add-on licence (ADR-0018): is a Python Kodi add-on forced to GPL (Kodi is GPL; the official repo rules are on kodi.wiki, unreadable by tools)? Do you want it in the official Kodi repo, or only a zip / own repo? Until you decide, T4 keeps it MIT like the repo. Also: allow the relay origin `kodi-addon://service.lumiglot` and deploy it at T4b.
@@ -19,7 +19,7 @@
 
 ## Notes for next session (max 5 bullets)
 - At M8-T7: replace `EXTENSION_PUBLIC_KEY`/`EXTENSION_ID`, add the store origin to the relay and deploy it, change the gecko id from `.invalid` (see PUBLICAR.md).
-- Kodi T4a: check first that `websocket-client` (Apache-2.0) still supports Python 3.8 (Kodi 21 Windows); else a small RFC 6455 client on stdlib. HKDF: pycryptodome's, with empty salt (matches WebCrypto).
-- Kodi: an unknown message type (`film`) must be dropped quietly by old PWAs — check `decodeMessage` before adding it.
+- Kodi T4a: check first that `websocket-client` (Apache-2.0) still supports Python 3.8 (Kodi 21 Windows); else a small RFC 6455 client on stdlib. HKDF via pycryptodome: room id with empty salt, session keys with the 16-byte session id as salt (as `crypto.ts`).
+- Kodi: unknown message types (`film`) are dropped quietly by old PWAs (`codec.ts` unknown-type → `Peer` onRejected). The proof script was not committed: T4a's shared vectors re-confirm it.
 - Jellyfin not measured on real TVs; Safari on iPhone not tried with the bridge (Playwright WebKit only).
 - Docker e2e runs leave node_modules linked to /work: run `pnpm install --frozen-lockfile` afterwards.
