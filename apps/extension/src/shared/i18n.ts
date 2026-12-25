@@ -78,7 +78,7 @@ const en = {
   "options.savedCount": "Saved words: {n}",
   "options.export": "Export saved words",
   "options.exportHint":
-    "A file in the Lumiglot app's backup format. The app cannot import it by itself yet.",
+    "To study them on your phone: send this file to it, then in the Lumiglot app open Saved words → Add words from a file.",
   "options.delete": "Delete all saved words",
   "options.deleteConfirm": "Delete all saved words ({n})? This cannot be undone.",
   "options.deleteYes": "Yes, delete them",
@@ -166,7 +166,7 @@ const es: Record<MessageKey, string> = {
   "options.savedCount": "Palabras guardadas: {n}",
   "options.export": "Exportar palabras guardadas",
   "options.exportHint":
-    "Un archivo con el formato de copia de seguridad de la app de Lumiglot. La app todavía no puede importarlo sola.",
+    "Para estudiarlas en el móvil: pásale este archivo y, en la app de Lumiglot, abre Palabras guardadas → Añadir palabras desde un archivo.",
   "options.delete": "Borrar todas las palabras guardadas",
   "options.deleteConfirm": "¿Borrar todas las palabras guardadas ({n})? No se puede deshacer.",
   "options.deleteYes": "Sí, borrarlas",
