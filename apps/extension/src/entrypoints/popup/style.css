@@ -11,6 +11,12 @@ main {
   display: grid;
   gap: 10px;
 }
+/* Chrome sizes a popup to its content's preferred width (up to 800 px): long notes would make it that
+   wide. A fixed width keeps it narrow; the subtitle-file page (.page) is a normal tab. */
+main:not(.page) {
+  width: 340px;
+  box-sizing: border-box;
+}
 h1 {
   font-size: 16px;
   margin: 0;
@@ -74,4 +80,46 @@ select {
 [hidden],
 #settings[hidden] {
   display: none;
+}
+.page {
+  max-width: 560px;
+  margin: 0 auto;
+}
+#own {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid rgba(128, 128, 128, 0.35);
+  padding-top: 10px;
+}
+#own h2 {
+  font-size: 14px;
+  margin: 0;
+}
+.buttons {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.buttons button {
+  flex: 1 1 auto;
+}
+.line-pick {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 6px;
+  align-items: center;
+}
+.line-pick p {
+  font-style: italic;
+  overflow-wrap: anywhere;
+  max-height: 3.9em;
+  overflow: hidden;
+}
+#own-listen-state {
+  font-weight: 600;
+}
+#own-stop {
+  background: #b3261e;
+  color: #fff;
+  border: 1px solid #b3261e;
 }

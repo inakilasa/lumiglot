@@ -1,6 +1,7 @@
 import { CEFR_LEVELS } from "@lumiglot/core";
 import { SUBTITLE_MODES } from "@lumiglot/nlp";
 import { browser } from "wxt/browser";
+import { ownStatusSchema } from "../../shared/audio-messages";
 import { translator } from "../../shared/i18n";
 import type { BackgroundMessage, PageMessage, PageStatus } from "../../shared/messages";
 import {
@@ -12,13 +13,16 @@ import {
 } from "../../shared/settings";
 import { isRefusedSite, originPattern, pendingKey, siteOrigin } from "../../shared/sites";
 import { z } from "../../shared/zod";
+import { createOwnSection } from "./own-section";
 
 const t = translator();
 const statusSchema = z.object({
   adapter: z.string().nullable(),
   adjusting: z.boolean(),
   bareFullscreen: z.boolean(),
+  own: ownStatusSchema.nullable(),
 });
+const STATUS_EVERY_MS = 1_000;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
 async function targetTab(): Promise<{ id: number; url: string | undefined } | null> {
@@ -166,7 +170,15 @@ async function main() {
   const site = await readSite(origin);
   toggle.checked = site.enabled;
   bindSettings(tab);
-  showStatus(site.enabled, site.enabled ? await askPage(tab.id, { type: "status" }) : null);
+  const own = createOwnSection(tab.id);
+  const first = site.enabled ? await askPage(tab.id, { type: "status" }) : null;
+  showStatus(site.enabled, first);
+  own.render(first?.own ?? null);
+  // While the popup is open: the offset and the listening state change under it.
+  setInterval(async () => {
+    if (!toggle.checked) return own.render(null);
+    own.render((await askPage(tab.id, { type: "status" }))?.own ?? null);
+  }, STATUS_EVERY_MS);
   toggle.addEventListener("change", async () => {
     $("denied").hidden = true;
     await (toggle.checked ? turnOn(tab, origin, toggle) : turnOff(origin));

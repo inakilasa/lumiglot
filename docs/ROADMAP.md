@@ -188,6 +188,8 @@ One shared piece for every player: a room where one device is the source (it own
 - [x] M7c-T5b · Remote refinements on the phone · S · sonnet · T5a
   A short list of the last lines on the phone so a word just heard is still reachable, "use it here" for a second tab that holds the link, a bigger default size on a screen, remote side of the held notice.
 - [ ] M7c-T6 · HUMAN · Try iPad + iPhone next to the TV
+- [ ] M7c-T7 · A lost first anchor is re-sent at once, not only at the next keep-alive · S · sonnet · T2
+  Found in M8-T4 while making the link simulation deterministic: if the source's first anchor is lost (seeded loss, seed 11 with per-frame draws), a follower has no film time until the 30 s keep-alive (`ANCHOR_KEEPALIVE_MS`) and refuses remote commands as "not-supported" meanwhile. Fix idea: a follower that joins without an anchor asks for one, or the source re-sends after a new member's hello. Test first in `packages/link` (simulated loss of exactly that frame).
 
 ## M7d · Less searching (maintainer request 2026-12-24)
 - [x] M7d-T1 · Fast subtitle search and automatic pick, with a way to change it · M · sonnet
@@ -204,7 +206,10 @@ One shared piece for every player: a room where one device is the source (it own
 - [x] M8-T2b · Generic HTML5 video adapter (sites the user enables one by one, incl. Jellyfin web) · M · opus · T1
 - [ ] M8-T2c · Videos inside cross-origin iframes (allFrames, the frame's own site permission, box placed in the top page) · M · opus · T2b
 - [x] M8-T3 · Netflix adapter · DROPPED 2026-12-24 by the maintainer: terms of use (ADR-0012). The extension refuses to run on netflix.com.
-- [ ] M8-T4 · Tab-audio sync fallback (tabCapture + offscreen) · M · opus · M5, T1
+- [x] M8-T4 · Tab-audio sync fallback (tabCapture + offscreen) · M · opus · M5, T1
+  Done: own .srt/.vtt on the video's clock, ±0.5 s, "this line is being said now", listening in Chrome (ADR-0013). Real tab capture not tried yet: `docs/prueba-m8-t4-escuchar-pestana.md` (HUMAN).
+- [ ] M8-T4b · Popup polish for the own file · S · sonnet · T4
+  The popup says "Ready: waiting for a video" while the own file is shown on a video, and shows no line after "Offset not found" (only the box does). Also: remove the frames' constant 40–100 ms lag (worklet block and detector buffer not subtracted in `offscreen/main.ts`).
 - [ ] M8-T5 · The phone as remote for the extension · M · opus · T2, M7c
   The tab is the source of a room: exact time, play/pause/seek from the phone, tap and save words on the phone while the film goes on.
 - [ ] M8-T6 · Permissions review + store listing texts · S · sonnet · T2–T4 · security-auditor required

@@ -27,6 +27,27 @@
             <input id="opacity" type="range" min="0" max="1" step="0.05" /></div>
           <button id="adjust" type="button"></button>
           <button id="options" type="button" class="link">More options</button>
+          <section id="own" aria-labelledby="own-heading">
+            <h2 id="own-heading">My subtitle file</h2>
+            <p id="own-none" class="muted"></p>
+            <button id="own-choose" type="button"></button>
+            <div id="own-loaded" hidden>
+              <p id="own-name" class="muted"></p>
+              <p id="own-offset" role="status"></p>
+              <div class="buttons"><button id="own-earlier" type="button"></button><button id="own-later" type="button"></button></div>
+              <p id="own-line-label" class="muted"></p>
+              <div class="line-pick"><button id="own-prev" type="button"></button><p id="own-line"></p><button id="own-next" type="button"></button></div>
+              <button id="own-line-now" type="button"></button>
+              <div id="own-audio">
+                <button id="own-listen" type="button"></button>
+                <button id="own-stop" type="button" hidden></button>
+                <p id="own-listen-state" role="status"></p>
+                <p id="own-listen-note" class="muted"></p>
+              </div>
+              <p id="own-audio-absent" class="muted" hidden></p>
+              <button id="own-remove" type="button" class="link"></button>
+            </div>
+          </section>
         </div>
       </div>
     </main>

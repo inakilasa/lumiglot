@@ -25,6 +25,9 @@ export default defineConfig({
     define: {
       __TEST_PAGE__: JSON.stringify(testBuild),
       __OPEN_SHADOW__: JSON.stringify(testBuild && !closedRoot),
+      // End-to-end build only: a fake microphone stands in for the tab's sound (a test cannot press
+      // the toolbar button that tab capture needs). Real builds: false.
+      __FAKE_CAPTURE__: JSON.stringify(e2e),
     },
   }),
   imports: false,
@@ -44,14 +47,26 @@ export default defineConfig({
       );
     },
   },
-  manifest: {
+  manifest: ({ browser }) => ({
     name: "Lumiglot",
     description:
       "Learn languages with films: subtitles you can move, word lookup and your own level.",
     version: "0.1.0",
     // activeTab: the popup reads the address of the tab you click it on. storage: your settings.
     // scripting: turn the box on for one site after you allow it. Nothing else is requested at install.
-    permissions: ["activeTab", "scripting", "storage"],
+    permissions: [
+      "activeTab",
+      "scripting",
+      "storage",
+      // The e2e build cannot answer a permission prompt: it has the listening ones from the start.
+      ...(e2e && browser === "chrome" ? ["tabCapture", "offscreen"] : []),
+    ],
+    // Chrome only, asked at the first press of "find the offset by listening" (docs/adr/0013):
+    // tabCapture hears the tab the popup was opened on; offscreen holds the sound to analyse it.
+    // Firefox has no tab capture: the file and the manual offset work there without these.
+    ...(browser === "chrome" && !e2e ? { optional_permissions: ["tabCapture", "offscreen"] } : {}),
+    // A tab's stream id used in the offscreen document, and runtime.getContexts: Chrome 116+.
+    ...(browser === "chrome" ? { minimum_chrome_version: "116" } : {}),
     // Asked one site at a time, when the user turns it on there. Listed here because the browser only
     // lets an extension ask for what its manifest names. http: is for home servers (Jellyfin at
     // http://192.168.x.y:8096); see docs/adr/0011-generic-video-and-http-sites.md.
@@ -70,5 +85,5 @@ export default defineConfig({
       gecko_android: { strict_min_version: "142.0" },
     },
     action: { default_title: "Lumiglot" },
-  },
+  }),
 });

@@ -3,7 +3,9 @@
 // content script's dictionary and save requests. Nothing is injected anywhere else.
 import { browser } from "wxt/browser";
 import { defineBackground } from "wxt/utils/define-background";
+import { watchCaptureEnds } from "../background/capture";
 import { glosses, lookup, save } from "../background/lookup";
+import { answerOwnFeature, answerPageOwn, watchOwnTabs } from "../background/own-messages";
 import {
   dropSitesWithoutPermission,
   finishPending,
@@ -109,12 +111,13 @@ function answerPage(raw: unknown, respond: (reply: unknown) => void): boolean {
 
 export default defineBackground(() => {
   browser.runtime.onMessage.addListener((raw, sender, respond) => {
-    if (fromOwnPage(sender)) return answerOwnPage(raw, respond);
+    if (fromOwnPage(sender)) return answerOwnPage(raw, respond) || answerOwnFeature(raw, respond);
     // Page scripts are checked first (sync cannot await): answer once the site is known to be on.
     fromEnabledSitePage(sender).then(
       (ok) => {
-        if (ok) answerPage(raw, respond);
-        else respond(undefined);
+        if (ok) {
+          if (!answerPageOwn(raw, sender, respond)) answerPage(raw, respond);
+        } else respond(undefined);
       },
       () => respond(undefined),
     );
@@ -128,4 +131,6 @@ export default defineBackground(() => {
   });
   void dropSitesWithoutPermission(lifecycle); // permissions removed while the worker slept
   void finishPending(lifecycle, []); // forget requests nobody answered
+  watchCaptureEnds();
+  watchOwnTabs();
 });

@@ -1,5 +1,6 @@
 // Public API of @lumiglot/sync. Export only from this file.
 
+export { ActivityRun } from "./activity-run";
 export {
   ALIGN_LIMITS,
   alignEnvelope,
@@ -153,6 +154,19 @@ export {
   type SyncSessionOptions,
   type SyncStopReason,
 } from "./sync-session";
+export {
+  DEFAULT_TAB_OFFSET_OPTIONS,
+  fitTwoLocks,
+  KNOWN_SCALES,
+  searchTabOffset,
+  type TabLockPoint,
+  type TabOffsetDecision,
+  type TabOffsetMap,
+  type TabOffsetOptions,
+  type TabOffsetPeak,
+  type TabOffsetSearch,
+  TWO_LOCKS_MIN_APART_MS,
+} from "./tab-offset";
 export {
   type CandidateScore,
   matchTranscript,

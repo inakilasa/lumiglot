@@ -18,6 +18,7 @@
     "@lumiglot/core": "workspace:*",
     "@lumiglot/nlp": "workspace:*",
     "@lumiglot/subtitles": "workspace:*",
+    "@lumiglot/sync": "workspace:*",
     "zod": "4.6.7"
   },
   "devDependencies": {

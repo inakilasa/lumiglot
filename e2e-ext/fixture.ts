@@ -24,6 +24,8 @@ export interface Box {
 interface Fixtures {
   /** Which test build to load: the one with an open shadow root (default) or the real, closed one. */
   root: "open" | "closed";
+  /** More browser switches (the fake microphone of the listening tests). */
+  extraArgs: string[];
   context: BrowserContext;
   worker: Worker;
   extensionId: string;
@@ -32,13 +34,18 @@ interface Fixtures {
 export const test = base.extend<Fixtures>({
   // biome-ignore lint/correctness/noEmptyPattern: Playwright fixture signature
   root: ["open", { option: true }],
-  context: async ({ root }, use) => {
+  extraArgs: [[], { option: true }],
+  context: async ({ root, extraArgs }, use) => {
     const EXTENSION = EXTENSIONS[root];
     const context = await chromium.launchPersistentContext("", {
       channel: "chromium",
       viewport: { width: 1280, height: 720 },
       locale: "es-ES",
-      args: [`--disable-extensions-except=${EXTENSION}`, `--load-extension=${EXTENSION}`],
+      args: [
+        `--disable-extensions-except=${EXTENSION}`,
+        `--load-extension=${EXTENSION}`,
+        ...extraArgs,
+      ],
     });
     await use(context);
     await context.close();
