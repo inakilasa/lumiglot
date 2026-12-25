@@ -232,9 +232,15 @@ One shared piece for every player: a room where one device is the source (it own
   Through the user's own server; some clients ignore remote commands, so read the capabilities and say so.
   Done (PR open): ADR-0017. https servers only, sandboxed bridge frame (app CSP unchanged), Quick Connect, polling, commands confirmed by state. Commands were kept in this PR (no T2b). Real TV + iPhone try in M8b-T5 (`docs/prueba-m8b-t2-jellyfin.md`).
   Possible follow-up: subtitle files from Jellyfin (its own tracks) — not done.
-- [ ] M8b-T3 · Spike: Kodi add-on (time, commands, own subtitle box) · S · opus · M7c
-- [ ] M8b-T4 · Kodi add-on · M · opus · T3
-- [ ] M8b-T5 · HUMAN · Try both on the maintainer's devices
+- [x] M8b-T3 · Spike: Kodi add-on (time, commands, own subtitle box) · S · opus · M7c
+  Done (PR open): ADR-0018. The add-on is one more linked device on the relay (protocol v1 unchanged, Kodi's own pycryptodome; proof: frames from `packages/link` open with pycryptodome 3.12.0 and 3.9.4). Kodi 21 has no X25519 → QR pairing only. JSON-RPC from the phone rejected. Licence question in PROGRESS Blockers.
+- [ ] M8b-T4a · Kodi add-on core: link protocol in Python + shared test vectors + CI job · M · opus · T3
+  `apps/kodi/` (`service.lumiglot`), pure modules without `xbmc*`: frame/AAD, HKDF keys, seal/open, replay window, hello/echo liveness, strict validators, pair link + check. TS tests write `packages/link/test-vectors/*.json`; pytest reads them (good, tampered, replayed, oversized). WebSocket client (vendor pinned `websocket-client` if Apache-2.0 + Python 3.8 hold, else small RFC 6455 on stdlib). CI job: Python 3.8/pycryptodome 3.9.4 and 3.11/3.12.0. No Kodi UI yet. security-auditor required.
+- [ ] M8b-T4b · Kodi add-on as source: QR pairing, time anchors, play/pause/seek, film identity · M · opus · T4a
+  Service with `xbmc.Player` callbacks + 5 s anchors; pause/play check `Player.Paused` (pause() toggles); seek clamped; confirmation = next anchor. QR "Link a phone" (vendored pure-Python QR, licence checked), keys in addon_data 0600, Unlink, "Check" screen (Python, pycryptodome, X25519). New optional `film` message + PWA starts the subtitle search. Relay: origin `kodi-addon://service.lumiglot` in code, **deploy by the maintainer**. Zip build script + `docs/prueba-m8b-t4-kodi.md`. security-auditor required.
+- [ ] M8b-T4c · Kodi subtitle box on the TV (role screen, cues in memory, `[`/`]` stripped) · S · opus · T4b
+  Labels on window 12005, never a WindowDialog; setting to turn it off; `setSubtitles` fallback only for exportable sources (ADR-0016). Highlights and short-code pairing (needs pycryptodome ≥ 3.21) are later tasks.
+- [ ] M8b-T5 · HUMAN · Try both on the maintainer's devices (Kodi: steps at the end of ADR-0018)
 
 ## M9 · Modes & polish
 - [ ] M9-T1 · Shadowing mode (record, compare, local only) · M · opus
