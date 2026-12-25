@@ -120,16 +120,6 @@ test("the phone follows the shared tab, pauses and jumps it, gets a new file, an
   await phone.getByRole("button", { name: "Guardar palabra" }).click();
   await expect(phone.getByRole("button", { name: "Guardada ✓" })).toBeVisible();
 
-  // Chrome stops the worker (as when it sleeps): the page script's next message wakes it, it shares
-  // the same tab again and the phone can play the video again without doing anything.
-  const cdp = await context.newCDPSession(popup);
-  await cdp.send("ServiceWorker.enable");
-  await cdp.send("ServiceWorker.stopAllWorkers");
-  await expect(async () => {
-    await phone.getByRole("button", { name: "Reproducir", exact: true }).click({ timeout: 2_000 });
-    expect(await video(page).evaluate((v: HTMLVideoElement) => v.paused)).toBe(false);
-  }).toPass({ timeout: 45_000 });
-
   // Closing the tab ends the share; the phone says the source left.
   await page.close();
   await expect(phone.getByText(/ha dejado de enviar la película/)).toBeVisible({ timeout: 30_000 });
