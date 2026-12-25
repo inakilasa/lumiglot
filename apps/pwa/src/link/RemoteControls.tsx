@@ -2,6 +2,7 @@ import type { CommandBlock } from "@lumiglot/link";
 import { useState } from "react";
 import type { Translate } from "../i18n/i18n";
 import type { LinkService, LinkSnapshot } from "./link-service";
+import "./remote-controls.css";
 
 const STEP_MS = 10_000;
 

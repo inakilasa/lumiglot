@@ -6,6 +6,8 @@
 }
 body {
   margin: 0;
+  /* Chrome's own style for extension pages makes the body smaller (75 %). */
+  font-size: 1rem;
 }
 main {
   max-width: 560px;
