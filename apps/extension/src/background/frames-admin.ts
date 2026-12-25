@@ -3,7 +3,7 @@
 import { browser } from "wxt/browser";
 import { allowedFrames, patternInUse, withoutFrame } from "../shared/frames";
 import { type FrameAdmin, type FramesReply, frameAdminSchema } from "../shared/messages";
-import { parseSite, readSite, siteKey } from "../shared/settings";
+import { parseSite, readSite, siteKey, updateSite } from "../shared/settings";
 import { originPattern } from "../shared/sites";
 import { boxFrame } from "./box-ports";
 import { censusFrame, readCensus, type SeenFrame } from "./frame-census";
@@ -62,6 +62,8 @@ export async function releasePattern(origin: string): Promise<void> {
 /** A page was turned off: its frames' scripts and permissions go too, unless used elsewhere. */
 export async function pageTurnedOff(page: string): Promise<void> {
   const frames = allowedFrames({ ...(await readSite(page)), enabled: true });
+  // Forgotten, not just paused: turning the page on again must not bring them back without a press.
+  if (frames.length > 0) await updateSite(page, (site) => ({ ...site, frames: {} }));
   await unregisterUnused(frameDeps, frames);
   for (const frame of [page, ...frames]) await releasePattern(frame);
 }

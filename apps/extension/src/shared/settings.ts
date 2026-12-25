@@ -97,6 +97,19 @@ export async function writeSite(origin: string, state: SiteState): Promise<void>
   await browser.storage.local.set({ [siteKey(origin)]: state });
 }
 
+/** Change a site's state from its CURRENT value (read in the same queue). `onlyIfEnabled` as below. */
+export function updateSite(
+  origin: string,
+  change: (site: SiteState) => SiteState,
+  onlyIfEnabled = false,
+): Promise<void> {
+  return serial(async () => {
+    const current = await readSite(origin);
+    if (onlyIfEnabled && !current.enabled) return;
+    await writeSite(origin, change(current));
+  });
+}
+
 /** Change part of a site's state and keep the rest. `onlyIfEnabled`: do nothing for a site that is off (a late save must not undo "off"). */
 export function patchSite(
   origin: string,

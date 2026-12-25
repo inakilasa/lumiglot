@@ -2,7 +2,7 @@
 // the top page uses its own site's record; a frame uses the record of the TAB's page, under the
 // frame's site, so a frame allowed in one page never turns anything on elsewhere.
 import { frameAllowedIn } from "../shared/frames";
-import { readSite, type SiteState, siteKey, writeSite } from "../shared/settings";
+import { readSite, type SiteState, siteKey, updateSite, writeSite } from "../shared/settings";
 import type { Placement } from "./placement";
 
 export interface PageScope {
@@ -39,9 +39,12 @@ export function frameScope(page: string, frame: string): PageScope {
       return { enabled: true, placement: last.frames?.[frame]?.placement };
     },
     savePlacement(placement) {
-      if (!frameAllowedIn(last, frame)) return;
-      const frames = { ...(last.frames ?? {}), [frame]: { placement } };
-      void writeSite(page, { ...last, frames });
+      // Read again before writing (a drag is no hurry): never brings back a frame or "on" undone meanwhile.
+      void updateSite(page, (site) =>
+        frameAllowedIn(site, frame)
+          ? { ...site, frames: { ...(site.frames ?? {}), [frame]: { placement } } }
+          : site,
+      );
     },
   };
 }

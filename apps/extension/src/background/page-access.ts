@@ -60,9 +60,16 @@ export const frameHelloSchema = z.object({
 });
 export type FrameHello = z.infer<typeof frameHelloSchema>;
 
-/** No refused site anywhere above, and the chain ends at the tab's page. Unknown chain: only a direct child. */
-export function ancestorsOk(hello: FrameHello, page: string): boolean {
+/**
+ * The chain ends at the tab's page, holds no refused site, and every frame in between is the page's
+ * own site or one the user allowed in it. Unknown chain (older Firefox): only a direct child.
+ */
+export function ancestorsOk(hello: FrameHello, page: string, allowed: readonly string[]): boolean {
   if (hello.ancestors === null) return hello.direct;
   if (hello.ancestors.length === 0 || hello.ancestors.at(-1) !== page) return false;
-  return !hello.ancestors.some((origin) => origin === "null" || isRefusedSite(`${origin}/`));
+  if (hello.ancestors.some((origin) => origin === "null" || isRefusedSite(`${origin}/`)))
+    return false;
+  return hello.ancestors
+    .slice(0, -1)
+    .every((origin) => origin === page || allowed.includes(origin));
 }

@@ -3,7 +3,7 @@
 // the page), whether its frame has a video, and is told whether the box is its own. A frame that is
 // removed or navigates closes its port by itself: its claim goes, and the box moves.
 import { type Browser, browser } from "wxt/browser";
-import { BOX_PORT } from "../shared/frames";
+import { allowedFrames, BOX_PORT } from "../shared/frames";
 import { readSite } from "../shared/settings";
 import { z } from "../shared/zod";
 import { BoxOwners } from "./box-owner";
@@ -62,7 +62,8 @@ async function welcome(
   const hello = frameHelloSchema.safeParse(raw);
   const access = await pageAccess(port.sender ?? {}, browser.runtime.id, readSite);
   if (!hello.success || !access) return null;
-  if (access.frame !== null && !ancestorsOk(hello.data, access.page)) return null;
+  const allowed = allowedFrames(await readSite(access.page));
+  if (access.frame !== null && !ancestorsOk(hello.data, access.page, allowed)) return null;
   port.postMessage({ type: "welcome", page: access.page });
   return { tabId: access.tabId, frameId: access.frameId };
 }

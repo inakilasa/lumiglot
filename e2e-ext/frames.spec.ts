@@ -101,6 +101,17 @@ test("a frame's site: asked in plain words, allowed in this page only, one box w
     "dentro de un marco de otra web",
   );
   await expect(first.locator("lumiglot-overlay")).toHaveCount(0);
+  // Turning the page off forgets its frames: on again, the frame is not allowed without a new press.
+  await allowPlayer(popup);
+  await expect(boxIn(first)).toBeVisible();
+  await popup.locator("#toggle").uncheck();
+  await expect(first.locator("lumiglot-overlay")).toHaveCount(0);
+  await popup.locator("#toggle").check();
+  await expect(page.locator("lumiglot-overlay .notice")).toContainText("dentro de un marco");
+  await expect(
+    popup.getByRole("button", { name: "Permitir localhost:4180 en esta página" }),
+  ).toBeVisible();
+  expect(await first.locator("lumiglot-overlay").count()).toBe(0);
 });
 
 test("nested frame: follows scroll and resize, full screen inside the frame, clicks reach the player", async ({

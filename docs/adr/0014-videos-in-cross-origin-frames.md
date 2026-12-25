@@ -37,7 +37,8 @@ frames", `scripting.RegisteredContentScript`, `activeTab`, `tabs.sendMessage`); 
    starts in a frame asks the background, which allows it only if the TAB's page (from
    `sender.tab.url`) is on and lists that frame's site. A frame site allowed in one page does
    nothing in another page and does not turn its own site on as a page (e2e). "Quitar
-   player.example" takes it back; turning the page off takes back its frames; the permission is
+   player.example" takes it back; turning the page off forgets its frames (on again, each needs a
+   new press; e2e); the permission is
    given back as soon as no page that is on, and no allowed frame, needs it.
 2. **The box lives inside the frame.** Evidence: when a frame's element goes full screen, the top
    document's full-screen element is the `<iframe>` and only it is drawn (top layer): nothing of the
@@ -57,7 +58,9 @@ frames", `scripting.RegisteredContentScript`, `activeTab`, `tabs.sendMessage`); 
    sender's tab, frame id, URL and (Chrome) origin from the browser. No `window.postMessage`, no DOM
    events, no wildcard targets. Pages cannot reach the extension (no `externally_connectable`). The
    frame says where it sits from its own `location.ancestorOrigins`; the chain must end at the tab's
-   page and hold no refused site. Without `ancestorOrigins` (Firefox < 148) only a direct child of
+   page, hold no refused site, and every frame in between must be the page's own site or one allowed
+   in it. Messages from a frame are answered only while its port is accepted (so the ancestor check
+   also gates lookups, saving and the own file). Without `ancestorOrigins` (Firefox < 148) only a direct child of
    the page runs. Page text, cues and saved words never go to the page.
 5. **Refused sites.** `isRefusedSite`/`siteOrigin` (ADR-0012) refuse netflix.com as page and as frame;
    a frame anywhere below a refused frame does not run (ancestor chain). The popup names a refused
@@ -93,4 +96,7 @@ frames", `scripting.RegisteredContentScript`, `activeTab`, `tabs.sendMessage`); 
   background from a `pendingframe:` note, unit-tested), and a refusal.
 - Firefox: frames work through the same code; not in the e2e (Chromium only). Firefox has no tab
   listening.
+- The top page saves the box's place in one write without reading first (as before this task: a page
+  that is going away may not finish a read); a drag made just as the site is turned off could write
+  "on" back. A frame's place is written after a fresh read.
 - To review again in M8-T6 (permissions review before the stores).

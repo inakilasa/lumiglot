@@ -57,17 +57,29 @@ describe("pageAccess", () => {
 
 describe("ancestorsOk", () => {
   it("needs the chain to end at the page and to hold no refused site", () => {
-    expect(ancestorsOk({ type: "frame-hello", ancestors: [PAGE], direct: true }, PAGE)).toBe(true);
+    expect(
+      ancestorsOk({ type: "frame-hello", ancestors: [PAGE], direct: true }, PAGE, [PLAYER]),
+    ).toBe(true);
     const nested = { type: "frame-hello" as const, ancestors: [PLAYER, PAGE], direct: false };
-    expect(ancestorsOk(nested, PAGE)).toBe(true);
+    expect(ancestorsOk(nested, PAGE, [PLAYER])).toBe(true);
     const viaNetflix = { ...nested, ancestors: ["https://www.netflix.com", PAGE] };
-    expect(ancestorsOk(viaNetflix, PAGE)).toBe(false);
-    expect(ancestorsOk({ ...nested, ancestors: ["https://evil.example"] }, PAGE)).toBe(false);
-    expect(ancestorsOk({ ...nested, ancestors: ["null", PAGE] }, PAGE)).toBe(false);
+    expect(ancestorsOk(viaNetflix, PAGE, [PLAYER])).toBe(false);
+    expect(ancestorsOk({ ...nested, ancestors: ["https://evil.example"] }, PAGE, [PLAYER])).toBe(
+      false,
+    );
+    expect(ancestorsOk({ ...nested, ancestors: ["null", PAGE] }, PAGE, [PLAYER])).toBe(false);
+    // A frame in between that the user did not allow in this page: refused.
+    const viaOther = { ...nested, ancestors: ["https://middle.example", PAGE] };
+    expect(ancestorsOk(viaOther, PAGE, [PLAYER])).toBe(false);
+    expect(ancestorsOk(viaOther, PAGE, [PLAYER, "https://middle.example"])).toBe(true);
   });
 
   it("without ancestorOrigins (older Firefox) only a direct child of the page runs", () => {
-    expect(ancestorsOk({ type: "frame-hello", ancestors: null, direct: true }, PAGE)).toBe(true);
-    expect(ancestorsOk({ type: "frame-hello", ancestors: null, direct: false }, PAGE)).toBe(false);
+    expect(
+      ancestorsOk({ type: "frame-hello", ancestors: null, direct: true }, PAGE, [PLAYER]),
+    ).toBe(true);
+    expect(
+      ancestorsOk({ type: "frame-hello", ancestors: null, direct: false }, PAGE, [PLAYER]),
+    ).toBe(false);
   });
 });
