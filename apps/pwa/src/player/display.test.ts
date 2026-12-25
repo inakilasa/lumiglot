@@ -19,6 +19,7 @@ describe("display settings", () => {
       highlight: true,
       previousLine: true,
       nativeMode: "auto",
+      blind: false,
     });
   });
 
@@ -42,6 +43,7 @@ describe("display settings", () => {
       highlight: false,
       previousLine: false,
       nativeMode: "blur" as const,
+      blind: false,
     };
     expect(displayWithDefaults(display)).toEqual(display);
   });

@@ -25,6 +25,8 @@ interface Props {
   onHold?: (held: boolean) => void;
   /** Where the search view takes the subtitles' place (the player's stage). */
   searchSlot?: HTMLElement | null;
+  /** Blind listening: the search view shows no subtitle text. */
+  textless?: boolean;
   t: Translate;
 }
 
@@ -145,6 +147,7 @@ export function ListenPanel(props: Props) {
             state={listening.search}
             cues={cues}
             lang={language}
+            textless={props.textless ?? false}
             onRetry={canIdentify ? listening.identifyAgain : start}
             t={t}
           />,

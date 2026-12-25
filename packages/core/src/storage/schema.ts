@@ -30,6 +30,8 @@ export const profileSchema = z.object({
     nativeMode: z.enum(["auto", "always", "blur", "hidden", "off"]).optional(),
     /** Subtitle mode (M7c-T1); absent = the behaviour from before the modes (native line + glossary strip). */
     subtitleMode: z.enum(["original", "native", "hardWords"]).optional(),
+    /** Blind listening (M9-T2): the phone hides the lines until asked; absent = off. */
+    blind: z.boolean().optional(),
   }),
 });
 

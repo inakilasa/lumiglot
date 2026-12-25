@@ -18,11 +18,13 @@ interface Props {
   cues: readonly Cue[];
   lang: string;
   onRetry: () => void;
+  /** Blind listening: no subtitle text, no heard words; only places and times. */
+  textless?: boolean;
   t: Translate;
 }
 
 /** Takes the subtitles' place while the film is being located. Real engine data only. */
-export function SearchView({ state, cues, lang, onRetry, t }: Props) {
+export function SearchView({ state, cues, lang, onRetry, textless = false, t }: Props) {
   const root = useRef<HTMLDivElement>(null);
   useFlights(root, state.flights, state.flightSeq);
   const live = useAnnouncement(state, t);
@@ -36,12 +38,12 @@ export function SearchView({ state, cues, lang, onRetry, t }: Props) {
       <p className="search-status" aria-hidden="true">
         {headline(state, t)}
       </p>
-      {withWords && state.words.length === 0 && state.status === "listening" && (
+      {withWords && (textless || state.words.length === 0) && state.status === "listening" && (
         <LevelBar levelDb={state.levelDb} label={t("search.level")} />
       )}
       {!withWords && <p className="search-note">{t("search.noModel")}</p>}
       {state.model === "failing" && <p className="search-note">{t("search.failing")}</p>}
-      {withWords && <HeardWords words={state.words} places={state.places} t={t} />}
+      {withWords && !textless && <HeardWords words={state.words} places={state.places} t={t} />}
       <Timeline
         places={state.places}
         peaks={withWords ? [] : state.peaks}
@@ -51,7 +53,11 @@ export function SearchView({ state, cues, lang, onRetry, t }: Props) {
       />
       <ol className="search-lines" lang={lang}>
         {leading.map((p) => (
-          <PlaceLine key={p.id} place={p} cue={p.cue === null ? undefined : cues[p.cue]} />
+          <PlaceLine
+            key={p.id}
+            place={p}
+            cue={p.cue === null || textless ? undefined : cues[p.cue]}
+          />
         ))}
       </ol>
       {state.status === "not-found" && <NotFound onRetry={onRetry} t={t} />}

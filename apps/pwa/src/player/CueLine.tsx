@@ -12,6 +12,8 @@ interface Props {
   onWord?: (offset: number) => void;
   /** Words to highlight as above the learner's level. */
   isHard?: ((word: string) => boolean) | undefined;
+  /** Keeps the line's place but renders nothing (blind listening). */
+  hidden?: boolean;
 }
 
 /** One subtitle line; words become buttons when `onWord` is given. Text only, never HTML. */
@@ -23,12 +25,14 @@ export function CueLine({
   selected = null,
   onWord,
   isHard,
+  hidden = false,
 }: Props) {
   const segments = useMemo(() => segmentLine(text, lang), [text, lang]);
   const isSelected = (offset: number) =>
     selected !== null &&
     offset >= Math.min(selected.from, selected.to) &&
     offset <= Math.max(selected.from, selected.to);
+  if (hidden) return null;
   return (
     <p className={className} lang={lang} aria-current={current ? "true" : undefined}>
       {glueTrailingPunctuation(

@@ -13,6 +13,7 @@ export type DisplaySettings = Display & {
   highlight: boolean;
   previousLine: boolean;
   nativeMode: NativeMode;
+  blind: boolean;
 };
 
 export function displayWithDefaults(display: Display): DisplaySettings {
@@ -24,6 +25,7 @@ export function displayWithDefaults(display: Display): DisplaySettings {
     highlight: display.highlight ?? true,
     previousLine: display.previousLine ?? true,
     nativeMode: display.nativeMode ?? "auto",
+    blind: display.blind ?? false,
   };
 }
 

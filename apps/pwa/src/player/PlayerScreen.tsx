@@ -9,6 +9,8 @@ import { LinkStatusLine } from "../link/LinkStatusLine";
 import { useLinkService, useLinkSnapshot } from "../link/useLinkService";
 import { ListenPanel } from "../mic/ListenPanel";
 import { saveItem } from "../saved/store";
+import { BlindSwitch } from "./BlindControls";
+import { BlindGlossary } from "./BlindGlossary";
 import { ClockButtons } from "./ClockButtons";
 import { DifficultyBadge } from "./DifficultyBadge";
 import { DisplayPrefs, displayWithDefaults } from "./DisplayPrefs";
@@ -20,6 +22,7 @@ import { nativeByCue } from "./nativeLines";
 import { RecentLines } from "./RecentLines";
 import { SubtitleView } from "./SubtitleView";
 import { SyncControls } from "./SyncControls";
+import { useBlind } from "./useBlind";
 import type { PlayerClock } from "./useClock";
 import { useFocusControls } from "./useFocusControls";
 import { useHardWords } from "./useHardWords";
@@ -89,6 +92,8 @@ export function PlayerScreen({
   const { manualSyncs, manual } = useManualSyncs();
   const linked = useLinkSnapshot(useLinkService())?.phase === "linked";
   const [slot, setSlot] = useState<HTMLElement | null>(null);
+  const blind = useBlind(track.cues, clock.timeMs, held, display.blind);
+  const revealedCue = blind.view.revealed === null ? undefined : track.cues[blind.view.revealed];
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: tapping empty space is a pointer shortcut; the controls are always reachable by keyboard and screen reader.
@@ -129,8 +134,9 @@ export function PlayerScreen({
             pack={pack}
             learnerLang={profile.nativeLang}
             onSave={save}
+            blind={display.blind ? blind.view : undefined}
           />
-          {layers.wordGlosses && (
+          {layers.wordGlosses && !display.blind && (
             <GlossaryStrip
               key={`glossary-${track.id}`}
               cues={track.cues}
@@ -140,6 +146,17 @@ export function PlayerScreen({
               dictionary={dictionary}
               notice={notice}
               isHard={frequency ? isHard : undefined}
+              t={t}
+            />
+          )}
+          {display.blind && layers.wordGlosses && frequency && (
+            <BlindGlossary
+              cue={revealedCue}
+              lang={track.lang}
+              dictionary={dictionary}
+              pack={pack}
+              notice={notice}
+              isHard={isHard}
               t={t}
             />
           )}
@@ -165,6 +182,9 @@ export function PlayerScreen({
           learnerLang={profile.nativeLang}
           onSave={save}
           defaultOpen={linked}
+          blind={
+            display.blind ? { revealed: blind.view.revealed, onAsked: blind.asked } : undefined
+          }
         />
       )}
       <FocusControls enabled={focus} hidden={hidden} reveal={reveal}>
@@ -176,6 +196,13 @@ export function PlayerScreen({
           onChange={modeState.pick}
           notice={notice}
           onRetry={modeState.retry}
+          t={t}
+        />
+        <BlindSwitch
+          on={display.blind}
+          onChange={(blindOn) => onProfile({ display: { ...display, blind: blindOn } })}
+          counts={blind.counts}
+          linked={linked}
           t={t}
         />
         {frequency && (display.highlight || layers.wordGlosses) && (
@@ -207,6 +234,7 @@ export function PlayerScreen({
             onDiagnosticsOpen={pin}
             {...(onHold ? { onHold } : {})}
             searchSlot={slot}
+            textless={display.blind}
             t={t}
           />
         )}
@@ -217,6 +245,7 @@ export function PlayerScreen({
           t={t}
           onSync={manual(clock.syncTo)}
           onSeek={manual(clock.seek)}
+          blind={display.blind}
         />
         {focus && (
           <button type="button" onClick={hide}>
