@@ -232,9 +232,15 @@ One shared piece for every player: a room where one device is the source (it own
   Through the user's own server; some clients ignore remote commands, so read the capabilities and say so.
   Done (PR open): ADR-0017. https servers only, sandboxed bridge frame (app CSP unchanged), Quick Connect, polling, commands confirmed by state. Commands were kept in this PR (no T2b). Real TV + iPhone try in M8b-T5 (`docs/prueba-m8b-t2-jellyfin.md`).
   Possible follow-up: subtitle files from Jellyfin (its own tracks) — not done.
-- [ ] M8b-T3 · Spike: Kodi add-on (time, commands, own subtitle box) · S · opus · M7c
-- [ ] M8b-T4 · Kodi add-on · M · opus · T3
-- [ ] M8b-T5 · HUMAN · Try both on the maintainer's devices
+- [x] M8b-T3 · Spike: Kodi add-on (time, commands, own subtitle box) · S · opus · M7c
+  Done (PR open): ADR-0018. The add-on is one more linked device on the relay (protocol v1 unchanged, Kodi's own pycryptodome; proof: frames from `packages/link` open with pycryptodome 3.12.0 and 3.9.4). Kodi 21 has no X25519 → one-time QR pairing with digits compared on both screens. JSON-RPC from the phone rejected. Licence question in PROGRESS Blockers.
+- [ ] M8b-T4a · Kodi add-on core: link protocol in Python + shared test vectors + CI job · M · opus · T3
+  `apps/kodi/` (`service.lumiglot`), pure modules without `xbmc*`: frame/AAD, HKDF keys, seal/open under one lock (ADR-0018 §1 GCM rules), replay window, hello/echo liveness + floors, ping/pong, claim/release election, `CommandGate`, anchor policy (change, drift > 200 ms, 30 s keep-alive), strict validators (§5 traps), one display sanitizer. TS tests write `packages/link/test-vectors/*.json` (single frames + stateful scripts); pytest reads them. WebSocket client (vendor pinned `websocket-client` if Apache-2.0 + Python 3.8 hold, else small RFC 6455 on stdlib; never `CERT_NONE`). CI job: Python 3.8/pycryptodome 3.9.4 and 3.11/3.12.0. ARCHITECTURE.md. No Kodi UI yet. security-auditor required.
+- [ ] M8b-T4b · Kodi as source + one-time QR pairing + PWA "follow Kodi" mode · M · opus · T4a
+  Kodi: service with `xbmc.Player` callbacks, connect only while playing / pairing / 5 min after stop, stop after 403/404; commands through the gate then fixed Player calls (`Player.Paused` first, seek clamped); `film` message from the info tag; "Link a phone" one-time QR (drawn with ControlImage blocks, never on disk) + 6 digits compared on TV and phone (commit-then-reveal, ADR-0018 §3), device list, "Unlink all", "Check" screen; keys in addon_data (O_EXCL 0600 + replace). PWA: `#kodi=` link in the in-app scanner, digits + yes, sends its own room secret if linked (per-direction box keys); follow a Kodi source without claiming, keep own subtitles; `film` starts one search per film change. Relay: `LINK_NATIVE_ORIGINS` = `kodi-addon://service.lumiglot`, **deploy by the maintainer**. Zip build script + `docs/prueba-m8b-t4-kodi.md`. Constant-time compares (`hmac.compare_digest`); a new commitment after the phone's `key` = second device; digits = 64 bits of HKDF mod 10⁶ as M7c-T4b, pinned in the shared vectors. If too big, split PWA part into T4b2. security-auditor required.
+- [ ] M8b-T4c · Kodi subtitle box on the TV (role screen, cues from the phone, in memory, sanitized) · S · opus · T4b
+  Labels on window 12005, never a WindowDialog; the phone's track ref goes into Kodi's anchors so `cues?` reaches the phone; setting to turn the box off; `setSubtitles` fallback only for exportable sources (ADR-0016). Later, not in T4: highlight spans, short-code pairing (needs pycryptodome ≥ 3.21).
+- [ ] M8b-T5 · HUMAN · Try both on the maintainer's devices (Kodi: steps at the end of ADR-0018)
 
 ## M9 · Modes & polish
 - [ ] M9-T1 · Shadowing mode (record, compare, local only) · M · opus
