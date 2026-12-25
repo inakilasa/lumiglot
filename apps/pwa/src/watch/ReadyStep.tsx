@@ -1,4 +1,5 @@
 import type { Profile, StoredTrack } from "@lumiglot/core";
+import { TvExportPanel } from "../export/TvExportPanel";
 import type { Translate } from "../i18n/i18n";
 import type { Selection } from "./flow";
 import { NativeStep } from "./NativeStep";
@@ -75,6 +76,7 @@ export function ReadyStep({
           }}
         />
       )}
+      <TvExportPanel track={track} profile={profile} t={t} />
       <button type="button" className="primary" onClick={onOpen}>
         {t("watch.openPlayer")}
       </button>
