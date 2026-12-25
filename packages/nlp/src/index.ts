@@ -73,6 +73,13 @@ export {
 } from "./placement";
 export { type Segment, type Selection, segmentLine, selectionText } from "./segment";
 export {
+  type ComparedPart,
+  compareSpokenLine,
+  type LineComparison,
+  MAX_COMPARED_CHARS,
+  type SpokenWordStatus,
+} from "./shadow/compare-line";
+export {
   DICTIONARY_GLOSS_LANG,
   type DictionaryStatus,
   effectiveMode,
