@@ -25,14 +25,19 @@ function cutChars(text: string, max: number): string {
   return kept.join("");
 }
 
+/** Without dots or spaces at either end (hidden files; Windows drops trailing ones). */
+function trimDots(text: string): string {
+  let start = 0;
+  let end = text.length;
+  while (start < end && ". ".includes(text.charAt(start))) start++;
+  while (end > start && ". ".includes(text.charAt(end - 1))) end--;
+  return text.slice(start, end);
+}
+
 /** A file name base that is safe on any system: no separators, no reserved characters or names. */
 export function safeTitle(title: string): string {
-  const cleaned = cutChars(
-    withoutControls(title).replace(RESERVED_CHARS, " ").replace(/\s+/g, " "),
-    MAX_TITLE_CHARS,
-  )
-    .replace(/^[.\s]+/, "")
-    .replace(/[.\s]+$/, "");
+  const plain = withoutControls(title).replace(RESERVED_CHARS, " ").replace(/\s+/g, " ");
+  const cleaned = trimDots(cutChars(plain, MAX_TITLE_CHARS));
   if (cleaned === "") return "subtitles";
   // Windows treats "CON.anything" as the device too.
   return RESERVED_NAMES.test(cleaned.split(".", 1)[0] ?? "") ? `${cleaned}_` : cleaned;
