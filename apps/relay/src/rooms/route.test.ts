@@ -36,12 +36,23 @@ describe("rooms: which upgrades reach a room", () => {
     expect(decide(request)).toMatchObject({ kind: "http", status: 403 });
   });
 
-  it("uses the same app origins as the subtitle routes, extension origins only when added (M8)", () => {
+  it("uses the same app origins as the subtitle routes plus the Chrome extension's fixed id (M8-T5a)", () => {
     expect(defaultConfig.linkOrigins).toEqual([
       ...defaultConfig.allowedOrigins,
       ...LINK_EXTENSION_ORIGINS,
     ]);
-    expect(LINK_EXTENSION_ORIGINS).toEqual([]);
+    expect(LINK_EXTENSION_ORIGINS).toEqual(["chrome-extension://jnnnefjhadaeellfmpclbhnncjoeepgb"]);
+    const room = `/link/v1/rooms/${ROOM}`;
+    const extension = upgrade(room, {
+      Origin: "chrome-extension://jnnnefjhadaeellfmpclbhnncjoeepgb",
+    });
+    expect(decide(extension)).toMatchObject({ kind: "room" });
+    for (const other of [
+      "chrome-extension://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "moz-extension://0d6c1c2a-1111-4222-8333-444455556666",
+    ]) {
+      expect(decide(upgrade(room, { Origin: other }))).toMatchObject({ status: 403 });
+    }
   });
 
   it("asks for a WebSocket upgrade on GET only", () => {

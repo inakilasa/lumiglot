@@ -21,11 +21,14 @@ const APP_ORIGINS = [
 ];
 
 /**
- * Browser extension origins allowed to open a room. Empty until M8 (extension as source):
- * add `chrome-extension://<published id>` here. Firefox gives each install a random
- * `moz-extension://` origin, so M8 must decide how its rooms are allowed (security review).
+ * Browser extension origins allowed to open a room (M8-T5a, ADR-0009 addendum). Chrome: the id fixed
+ * by the manifest `key` (apps/extension/src/link/extension-key.ts). The Chrome Web Store id is added
+ * here when the extension is first uploaded (M8-T7). Firefox gives each install a random
+ * `moz-extension://` origin: not allowed for now (no rule found that keeps strangers out).
  */
-export const LINK_EXTENSION_ORIGINS: readonly string[] = [];
+export const LINK_EXTENSION_ORIGINS: readonly string[] = [
+  "chrome-extension://jnnnefjhadaeellfmpclbhnncjoeepgb",
+];
 
 export const defaultConfig: RelayConfig = {
   allowedOrigins: APP_ORIGINS,

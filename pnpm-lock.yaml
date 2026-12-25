@@ -221,6 +221,12 @@ importers:
       '@lumiglot/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@lumiglot/link':
+        specifier: workspace:*
+        version: link:../../packages/link
+      '@lumiglot/link-relay':
+        specifier: workspace:*
+        version: link:../../packages/link-relay
       '@lumiglot/nlp':
         specifier: workspace:*
         version: link:../../packages/nlp
@@ -230,6 +236,9 @@ importers:
       '@lumiglot/sync':
         specifier: workspace:*
         version: link:../../packages/sync
+      uqr:
+        specifier: 0.1.3
+        version: 0.1.3
       zod:
         specifier: 4.6.7
         version: 4.6.7

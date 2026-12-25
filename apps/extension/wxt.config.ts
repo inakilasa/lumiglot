@@ -1,5 +1,6 @@
 import { resolve } from "node:path";
 import { defineConfig } from "wxt";
+import { EXTENSION_PUBLIC_KEY } from "./src/link/extension-key";
 
 // The closed-root end-to-end build is the real shadow-root mode (closed) with the test adapter: it proves
 // the page cannot look inside. The other test builds open the root so tests can.
@@ -28,6 +29,12 @@ export default defineConfig({
       // End-to-end build only: a fake microphone stands in for the tab's sound (a test cannot press
       // the toolbar button that tab capture needs). Real builds: false.
       __FAKE_CAPTURE__: JSON.stringify(e2e),
+      // Linked devices (M8-T5a): the app the phone opens from the QR, and the relay rooms. The e2e build
+      // uses the PWA preview and the relay on this machine (playwright.ext.config.ts), never production.
+      __LINK_APP_URL__: JSON.stringify(
+        e2e ? "http://localhost:4173/" : "https://inakilasa.github.io/lumiglot/",
+      ),
+      __LINK_RELAY_URL__: JSON.stringify(e2e ? "http://localhost:8787" : null),
     },
   }),
   imports: false,
@@ -87,5 +94,8 @@ export default defineConfig({
       gecko_android: { strict_min_version: "142.0" },
     },
     action: { default_title: "Lumiglot" },
+    // Fixes the Chrome id, so the relay can allow exactly this extension (docs/adr/0009, M8-T5a addendum).
+    // Public half only. Firefox has its own gecko id and a random origin per install (no link there yet).
+    ...(browser === "chrome" ? { key: EXTENSION_PUBLIC_KEY } : {}),
   }),
 });
