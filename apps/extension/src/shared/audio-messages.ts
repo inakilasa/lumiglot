@@ -14,6 +14,8 @@ export const LISTEN_ENDS = [
   "notFound",
   "paused",
   "protected",
+  /** A frame the extension cannot look at appeared (docs/adr/0014). */
+  "frames",
   "stopped",
   "lost",
 ] as const;
@@ -38,6 +40,8 @@ export const LISTEN_PROBLEMS = [
   "noFile",
   "protected",
   "noVideo",
+  /** Part of the page comes from a site the extension cannot look at (docs/adr/0014). */
+  "frames",
   "denied",
   "failed",
 ] as const;

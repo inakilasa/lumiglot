@@ -48,9 +48,19 @@ export const DEFAULT_SETTINGS: Settings = {
   pauseOnWord: true,
 };
 
+/** Another site's frame the user allowed inside this page only (docs/adr/0014). Key = the frame's origin. */
+const frameStateSchema = z.object({ placement: placementSchema.optional().catch(undefined) });
+const MAX_FRAMES = 20;
+const framesSchema = z
+  .record(z.string().max(300), frameStateSchema)
+  .refine((frames) => Object.keys(frames).length <= MAX_FRAMES)
+  .optional()
+  .catch(undefined);
+
 const siteSchema = z.object({
   enabled: z.boolean().catch(false),
   placement: placementSchema.optional().catch(undefined),
+  frames: framesSchema,
 });
 export type SiteState = z.infer<typeof siteSchema>;
 

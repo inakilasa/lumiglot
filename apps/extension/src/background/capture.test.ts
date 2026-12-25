@@ -21,7 +21,20 @@ const fake = {
   offscreenReply: { ok: true } as unknown,
   siteOn: true,
   toPage: [] as unknown[],
+  /** What the frame census sees (docs/adr/0014). */
+  frames: [
+    {
+      frameId: 0,
+      origin: "https://video.example",
+      ancestors: [],
+      protectedMedia: false,
+      children: [] as Array<{ origin: string; area: number }>,
+    },
+  ],
 };
+
+vi.mock("./box-ports", () => ({ boxFrame: () => 0, onOwnerChange: () => undefined }));
+vi.mock("./frames-admin", () => ({ takeCensus: async () => fake.frames }));
 
 vi.mock("../shared/settings", () => ({
   readSite: async () => ({ enabled: fake.siteOn }),
@@ -115,6 +128,27 @@ describe("startListening / stopListening", () => {
     expect(await startListening(7)).toEqual({ ok: false, problem: "failed" });
     expect(fake.created).toBe(0);
     expect(isListening(7)).toBe(false);
+  });
+
+  it("a frame it cannot look at, or protected media in a frame: nothing opens (docs/adr/0014)", async () => {
+    const top = fake.frames[0];
+    if (!top) throw new Error("no top frame");
+    fake.frames = [{ ...top, children: [{ origin: "https://player.example", area: 1 }] }];
+    expect(await startListening(7)).toEqual({ ok: false, problem: "frames" });
+    fake.frames = [
+      { ...top, children: [{ origin: "https://player.example", area: 1 }] },
+      {
+        ...top,
+        frameId: 3,
+        origin: "https://player.example",
+        ancestors: [top.origin],
+        protectedMedia: true,
+      },
+    ];
+    expect(await startListening(7)).toEqual({ ok: false, problem: "protected" });
+    expect(fake.created).toBe(0);
+    expect(fake.toPage).toEqual([]); // the page was not even asked
+    fake.frames = [top];
   });
 
   it("the offscreen document fails to open the stream: closed again, 'denied'", async () => {

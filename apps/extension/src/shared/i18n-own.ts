@@ -12,6 +12,8 @@ export const ownEn = {
   "listen.paused": "Listening stopped: the video was paused for too long.",
   "listen.protected": "Listening stopped: this video is protected (DRM).",
   "listen.lost": "Listening stopped.",
+  "listen.frames":
+    "Listening stopped: part of this page now comes from another site Lumiglot cannot check.",
   "own.heading": "My subtitle file",
   "own.choose": "Load my subtitles (.srt, .vtt)…",
   "own.none":
@@ -41,6 +43,8 @@ export const ownEn = {
   "own.listenDenied": "Chrome did not allow listening to this tab. Nothing was recorded.",
   "own.listenFailed": "Listening could not start. Try again after clicking the Lumiglot button.",
   "own.noVideo": "No video on this page to listen to.",
+  "own.frames":
+    "Lumiglot does not listen to this tab: part of the page comes from another site it cannot check, and it could hold a protected (DRM) video. Use −0.5 s / +0.5 s or “This line is being said now”.",
   "subs.title": "Load my subtitles",
   "subs.intro":
     "Choose an .srt or .vtt file from your computer. It stays in this browser for this tab and page only, until you remove it or close the tab.",
@@ -71,6 +75,8 @@ export const ownEs: Record<OwnMessageKey, string> = {
   "listen.stopped": "Escucha parada. No ha cambiado nada.",
   "listen.paused": "Escucha parada: el vídeo ha estado en pausa demasiado tiempo.",
   "listen.protected": "Escucha parada: este vídeo está protegido (DRM).",
+  "listen.frames":
+    "Escucha parada: ahora parte de esta página viene de otra web que Lumiglot no puede revisar.",
   "listen.lost": "Escucha parada.",
   "own.heading": "Mi archivo de subtítulos",
   "own.choose": "Cargar mis subtítulos (.srt, .vtt)…",
@@ -102,6 +108,8 @@ export const ownEs: Record<OwnMessageKey, string> = {
   "own.listenFailed":
     "No se ha podido empezar a escuchar. Vuelve a intentarlo tras pulsar el botón de Lumiglot.",
   "own.noVideo": "En esta página no hay ningún vídeo que escuchar.",
+  "own.frames":
+    "Lumiglot no escucha esta pestaña: parte de la página viene de otra web que no puede revisar y podría tener un vídeo protegido (DRM). Usa −0,5 s / +0,5 s o «Esta frase se está diciendo ahora».",
   "subs.title": "Cargar mis subtítulos",
   "subs.intro":
     "Elige un archivo .srt o .vtt de tu ordenador. Se queda en este navegador solo para esta pestaña y esta página, hasta que lo quites o cierres la pestaña.",

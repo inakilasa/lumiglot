@@ -21,6 +21,7 @@ const PROBLEM_TEXT: Record<(typeof LISTEN_PROBLEMS)[number], MessageKey> = {
   noFile: "own.listenFailed",
   protected: "own.protected",
   noVideo: "own.noVideo",
+  frames: "own.frames",
   denied: "own.listenDenied",
   failed: "own.listenFailed",
 };
