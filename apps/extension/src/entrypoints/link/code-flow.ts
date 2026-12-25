@@ -30,7 +30,9 @@ function render(state: PairingState): void {
     line.textContent = t("link.codeDone");
     $("code").hidden = true;
   } else if (state.phase === "failed") {
-    line.textContent = t("link.codeFailed");
+    // The secret may have left this browser without the other side saying it is the phone.
+    const leaked = state.reason === "unconfirmed-after-share";
+    line.textContent = t(leaked ? "link.codeLeaked" : "link.codeFailed");
     $("code").hidden = true;
   } else line.textContent = t("link.codeWaiting");
   $<HTMLButtonElement>("code-show").hidden = state.phase !== "done" && state.phase !== "failed";

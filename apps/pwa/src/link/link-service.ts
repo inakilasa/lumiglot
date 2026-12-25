@@ -11,7 +11,12 @@ import {
   type TransportPort,
 } from "@lumiglot/link";
 import type { RelayCloseReason } from "@lumiglot/link-relay";
-import { computeSnapshot, type LinkProblem, type LinkSnapshot } from "./link-snapshot";
+import {
+  computeSnapshot,
+  type LinkProblem,
+  type LinkSnapshot,
+  sourceRolesOf,
+} from "./link-snapshot";
 import {
   type KeyValueStore,
   loadLink,
@@ -282,6 +287,8 @@ export class LinkService {
       epoch: this.#epoch,
       facts,
       film: device?.film ?? null,
+      sourceAnchor: device?.sourceAnchor ?? null,
+      sourceRoles: sourceRolesOf(device),
       sawSource: this.#sawSource,
       problem: this.#problem(),
       label: this.#link.label,

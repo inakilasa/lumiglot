@@ -108,9 +108,14 @@ async function act(message: z.infer<typeof linkPageMessageSchema>): Promise<void
       return;
     }
     case "link-unlink":
-      await stopSharing();
-      await storage.clear();
-      return changed();
+      // The secret goes first: a share that fails to stop must not keep it.
+      try {
+        await storage.clear();
+      } finally {
+        await stopSharing();
+        changed();
+      }
+      return;
     default:
       return;
   }

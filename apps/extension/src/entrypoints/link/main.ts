@@ -90,8 +90,13 @@ function bindUnlink(): void {
     $("unlink").focus();
   });
   $("unlink-yes").addEventListener("click", async () => {
+    const status = await ask({ type: "link-unlink" });
+    if (!status || status.paired) {
+      $("state").textContent = t("link.unlinkFailed");
+      return;
+    }
     current = null;
-    render(await ask({ type: "link-unlink" }));
+    render(status);
     $("pairing").hidden = true;
     $("qr").replaceChildren();
     $<HTMLInputElement>("link-text").value = "";

@@ -67,6 +67,10 @@ export class LinkDevice {
   get film(): TrackRef | null {
     return this.#sourceAnchor()?.track ?? null;
   }
+  /** The source's last anchor (capabilities, play state, film): a remote's buttons follow it. */
+  get sourceAnchor(): AnchorMessage | null {
+    return this.#sourceAnchor();
+  }
 
   /** This device is a subtitle screen: only then does it ask for (and keep) the subtitles. */
   setScreen(on: boolean): void {
@@ -202,27 +206,22 @@ export class LinkDevice {
         }
         return;
       case "pong":
-        this.#onPong(message, from, now);
-        return;
+        return this.#onPong(message, from, now);
       case "claim":
-        this.#onClaim(from, message.term, now);
-        return;
+        return this.#onClaim(from, message.term, now);
       case "release":
         this.election.released({ deviceId: from, term: message.term }, now);
         this.onSourceChange();
         return;
       case "anchor":
-        this.#onAnchor(message, from, now);
-        return;
+        return this.#onAnchor(message, from, now);
       case "cmd":
-        this.#onCommandMessage(message, session, now);
-        return;
+        return this.#onCommandMessage(message, session, now);
       case "ack":
         if (this.#commands.acked(message.id)) this.onAck(message);
         return;
       case "cues?":
-        this.#cues.request(message, from, now);
-        return;
+        return this.#cues.request(message, from, now);
       case "cues": {
         const result = this.#cues.chunk(message);
         if (result) this.onCues(message.track, result);

@@ -20,6 +20,7 @@ const snap = (over: Partial<LinkSnapshot> = {}): LinkSnapshot => ({
   problem: null,
   label: "iPad",
   devices: [],
+  remote: null,
   ...over,
 });
 

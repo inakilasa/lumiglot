@@ -31,6 +31,9 @@ export const linkEn = {
   "link.waitOther": "Waiting for your phone to confirm…",
   "link.codeDone": "Phone linked.",
   "link.codeFailed": "Linking did not finish. Try again with a new code.",
+  "link.codeLeaked":
+    "Linking did not finish after the link was sent. Another device might have it: unlink this browser below, then link your phone again.",
+  "link.unlinkFailed": "Could not unlink. Try again.",
   "link.codeUnsupported": "This browser cannot use short codes. Use the QR code.",
   "link.statusHeading": "Now",
   "link.notPaired": "No phone linked yet.",
@@ -94,6 +97,9 @@ export const linkEs: Record<keyof typeof linkEn, string> = {
   "link.waitOther": "Esperando a que tu móvil confirme…",
   "link.codeDone": "Móvil vinculado.",
   "link.codeFailed": "La vinculación no ha terminado. Inténtalo de nuevo con un código nuevo.",
+  "link.codeLeaked":
+    "La vinculación no ha terminado después de enviar el enlace. Puede que otro dispositivo lo tenga: desvincula este navegador aquí abajo y vuelve a vincular tu móvil.",
+  "link.unlinkFailed": "No se ha podido desvincular. Inténtalo de nuevo.",
   "link.codeUnsupported": "Este navegador no puede usar códigos cortos. Usa el código QR.",
   "link.statusHeading": "Ahora",
   "link.notPaired": "Todavía no hay ningún móvil vinculado.",
