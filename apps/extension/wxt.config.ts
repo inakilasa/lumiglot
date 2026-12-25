@@ -13,6 +13,13 @@ const e2e = process.env.LUMIGLOT_E2E === "1" || closedRoot;
 // The test-page build also knows our local test page (adapter + localhost access). Real builds do not.
 const testBuild = closedRoot || e2e || process.env.LUMIGLOT_TEST_PAGE === "1";
 
+const ICONS = {
+  "16": "icons/16.png",
+  "32": "icons/32.png",
+  "48": "icons/48.png",
+  "128": "icons/128.png",
+};
+
 export default defineConfig({
   srcDir: "src",
   outDir: closedRoot
@@ -93,7 +100,9 @@ export default defineConfig({
       },
       gecko_android: { strict_min_version: "142.0" },
     },
-    action: { default_title: "Lumiglot" },
+    // The project's own mark (scripts/make-extension-icons.mjs); the stores need the 128 px one.
+    icons: ICONS,
+    action: { default_title: "Lumiglot", default_icon: ICONS },
     // Fixes the Chrome id, so the relay can allow exactly this extension (docs/adr/0009, M8-T5a addendum).
     // Public half only. Firefox has its own gecko id and a random origin per install (no link there yet).
     ...(browser === "chrome" ? { key: EXTENSION_PUBLIC_KEY } : {}),

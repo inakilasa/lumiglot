@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import config from "../wxt.config";
 
@@ -36,6 +38,12 @@ describe.each(["chrome", "firefox"] as const)("%s release manifest", (browser) =
     expect(manifest.content_scripts).toBeUndefined();
     expect(list(manifest, "optional_host_permissions")).toEqual(JUSTIFIED_OPTIONAL_HOSTS);
     expect(JSON.stringify(manifest)).not.toContain("<all_urls>");
+  });
+
+  it("has the icons the stores and the toolbar need, all inside the package", () => {
+    const icons = manifest.icons as Record<string, string>;
+    expect(Object.keys(icons).sort()).toEqual(["128", "16", "32", "48"]);
+    for (const path of Object.values(icons)) expect(existsSync(resolve("public", path))).toBe(true);
   });
 
   it("exposes nothing to web pages and has no page-to-extension channel", () => {
