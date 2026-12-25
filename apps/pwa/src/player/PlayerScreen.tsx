@@ -3,6 +3,7 @@ import { type Selection, trackDifficulty } from "@lumiglot/nlp";
 import { useMemo, useState } from "react";
 import { studyDb } from "../data/db";
 import type { ProfilePatch } from "../data/profile";
+import { TvExportPanel } from "../export/TvExportPanel";
 import type { Translate } from "../i18n/i18n";
 import { LinkStatusLine } from "../link/LinkStatusLine";
 import { useLinkService, useLinkSnapshot } from "../link/useLinkService";
@@ -202,6 +203,7 @@ export function PlayerScreen({
           searchSlot={slot}
           t={t}
         />
+        <TvExportPanel track={track} profile={profile} t={t} />
         <SyncControls
           cues={track.cues}
           timeMs={clock.timeMs}

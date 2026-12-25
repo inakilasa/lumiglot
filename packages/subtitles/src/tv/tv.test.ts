@@ -179,7 +179,7 @@ describe("buildTvCues hard words", () => {
     expect(out).toHaveLength(2);
     expect(out[0]?.text).toContain("An apple\napple = manzana · pear = pera");
     expect(out[1]?.text).toBe("Nothing");
-    expect(out[0]?.text.split("=").length - 1).toBeLessThanOrEqual(MAX_WORDS_PER_CUE);
+    expect((out[0]?.text.split("=").length ?? 0) - 1).toBeLessThanOrEqual(MAX_WORDS_PER_CUE);
     expectTvShape(out);
   });
 
