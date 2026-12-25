@@ -137,12 +137,12 @@ export async function previewMerge(
 export async function mergeSaved(
   db: LumiglotDb,
   incoming: readonly SavedItem[],
+  maxWords = MAX_IMPORT_WORDS,
 ): Promise<MergePlan> {
   return db.transaction("rw", db.saved, async () => {
     const { map, raw } = await existingById(db, incoming);
     const plan = planMerge(map, incoming);
-    if ((await db.saved.count()) + plan.toAdd.length > MAX_IMPORT_WORDS)
-      throw new TooManyWordsError();
+    if ((await db.saved.count()) + plan.toAdd.length > maxWords) throw new TooManyWordsError();
     // Completed words keep any field this version does not know about.
     const completed = plan.toComplete.map((item) => ({ ...(raw.get(item.id) as object), ...item }));
     await db.saved.bulkPut([...plan.toAdd, ...completed] as SavedItem[]);
