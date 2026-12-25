@@ -47,6 +47,9 @@ test("connects with Quick Connect, follows the TV's time, pauses it and disconne
   await page.getByRole("button", { name: "Start watching" }).click();
   await expect(page.getByText("The time comes from Jellyfin · Salón")).toBeVisible();
   await expect(page.getByText("Wake up 1")).toBeVisible();
+  // One source of film time: no microphone while following.
+  const listen = page.getByRole("heading", { name: "Listen to the film" });
+  await expect(listen).toHaveCount(0);
   for (const name of ["Pause", "Stop following Jellyfin"]) {
     await page.getByRole("button", { name, exact: true }).scrollIntoViewIfNeeded();
     await expectFits(page, [name]);

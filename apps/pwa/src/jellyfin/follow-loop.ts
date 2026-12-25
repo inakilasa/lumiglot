@@ -47,6 +47,12 @@ export function commandCaps(view: FollowView): Record<CommandKind, boolean> {
   return { play: ok("play"), pause: ok("pause"), seek: ok("seek") && Boolean(s?.canSeek) };
 }
 
+/** A late report shows the film already past the target: by at most the time since the command. */
+function seekLanded(anchor: Anchor, targetMs: number, sentAt: number, now: number): boolean {
+  const past = filmTimeAt(anchor, now) - targetMs;
+  return past >= -SEEK_TOLERANCE_MS && past <= now - sentAt + SEEK_TOLERANCE_MS;
+}
+
 export class FollowLoop {
   #view: FollowView = {
     status: "starting",
@@ -202,7 +208,7 @@ export class FollowLoop {
         ? anchor.paused
         : pending.kind === "play"
           ? !anchor.paused
-          : Math.abs(filmTimeAt(anchor, now) - (pending.targetMs ?? 0)) <= SEEK_TOLERANCE_MS;
+          : seekLanded(anchor, pending.targetMs ?? 0, pending.sentAt, now);
     if (done) {
       this.#pending = null;
       this.#misses.delete(pending.kind);

@@ -120,6 +120,19 @@ describe("FollowLoop", () => {
     expect(h.server.commands).toHaveLength(2);
   });
 
+  it("confirms a seek the TV reports late, when the film has already moved on", async () => {
+    const h = harness(false);
+    h.loop.start();
+    await h.step();
+    await h.loop.command("seek", 300_000);
+    for (let i = 0; i < 3; i += 1) await h.step();
+    // 3.5 s after the command; the next poll (4.9 s) sees the film 4.5 s past the target.
+    h.server.state.positionTicks = 3_045_000_000;
+    for (let i = 0; i < 3 && h.loop.view.pending; i += 1) await h.step();
+    expect(h.loop.view.pending).toBeNull();
+    expect(h.loop.view.notice).toBeNull();
+  });
+
   it("stops polling when the session is gone, and on a revoked token", async () => {
     const h = harness();
     h.loop.start();

@@ -15,6 +15,7 @@ Qué se prueba: el móvil sigue la hora de lo que se reproduce en tu Jellyfin, s
 5. En el móvil: Ver > «Ver qué se reproduce». Debe salir la película con el nombre de la tele. Si hay varias, elige. Pulsa «Seguir: …».
 6. Debe buscar los subtítulos sola (si tienes la clave de TMDB). Pulsa «Empezar a ver».
 7. Comprueba que los subtítulos van con la tele (anota cuánto se adelantan o retrasan, a ojo). Pausa la tele con su mando: el móvil debe pausar en unos 2 s. Salta en la tele: el móvil debe saltar.
+   Mientras sigue a Jellyfin no sale «Escuchar la película»: vuelve al pulsar «Dejar de seguir».
 8. Pulsa «Pausa» en el móvil: la tele debe pausar. Si tu tele no hace caso, a la segunda debe decir «Tu tele no acepta esta orden».
 9. Si tienes el iPad vinculado como pantalla, debe seguir también.
 10. Ajustes > Jellyfin > «Desconectar». En Jellyfin, Panel de control > Dispositivos: «Lumiglot» ya no debe estar.

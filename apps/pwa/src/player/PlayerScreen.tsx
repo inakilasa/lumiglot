@@ -196,17 +196,20 @@ export function PlayerScreen({
           onToggle={manual(clock.toggle)}
           t={t}
         />
-        <ListenPanel
-          cues={track.cues}
-          language={track.lang}
-          onClock={clock.follow}
-          clockNow={clock.now}
-          manualSyncs={manualSyncs}
-          onDiagnosticsOpen={pin}
-          {...(onHold ? { onHold } : {})}
-          searchSlot={slot}
-          t={t}
-        />
+        {/* One source of film time: the microphone never fights the followed player. */}
+        {!sourceLine && (
+          <ListenPanel
+            cues={track.cues}
+            language={track.lang}
+            onClock={clock.follow}
+            clockNow={clock.now}
+            manualSyncs={manualSyncs}
+            onDiagnosticsOpen={pin}
+            {...(onHold ? { onHold } : {})}
+            searchSlot={slot}
+            t={t}
+          />
+        )}
         <TvExportPanel track={track} profile={profile} t={t} />
         <SyncControls
           cues={track.cues}
