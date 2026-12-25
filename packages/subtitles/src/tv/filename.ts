@@ -1,16 +1,28 @@
+import { isUnsafeChar } from "./sanitize";
+
 const RESERVED_CHARS = /[<>:"/\\|?*]/g;
 const RESERVED_NAMES = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
 export const MAX_TITLE_CHARS = 80;
+/** File systems allow about 255 bytes; the rest of the name (".en.srt") needs a few. */
+const MAX_TITLE_BYTES = 200;
 
 function withoutControls(text: string): string {
   return Array.from(text, (ch) => {
     const code = ch.codePointAt(0) ?? 0;
-    return code < 0x20 || (code >= 0x7f && code <= 0x9f) ? " " : ch;
+    return code < 0x20 || isUnsafeChar(code) ? " " : ch;
   }).join("");
 }
 
 function cutChars(text: string, max: number): string {
-  return [...text].slice(0, max).join("");
+  const encoder = new TextEncoder();
+  let bytes = 0;
+  const kept: string[] = [];
+  for (const ch of text) {
+    bytes += encoder.encode(ch).length;
+    if (kept.length >= max || bytes > MAX_TITLE_BYTES) break;
+    kept.push(ch);
+  }
+  return kept.join("");
 }
 
 /** A file name base that is safe on any system: no separators, no reserved characters or names. */
@@ -22,7 +34,8 @@ export function safeTitle(title: string): string {
     .replace(/^[.\s]+/, "")
     .replace(/[.\s]+$/, "");
   if (cleaned === "") return "subtitles";
-  return RESERVED_NAMES.test(cleaned) ? `${cleaned}_` : cleaned;
+  // Windows treats "CON.anything" as the device too.
+  return RESERVED_NAMES.test(cleaned.split(".", 1)[0] ?? "") ? `${cleaned}_` : cleaned;
 }
 
 /** "en-US" → "en"; anything that is not a short letter code becomes "und". */

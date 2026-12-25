@@ -35,7 +35,8 @@ export function wrapUnits(units: readonly string[], width = LINE_CHARS, glue = "
     if (current !== "") lines.push(current);
     current = "";
     for (const word of unit.split(" ")) {
-      for (let i = 0; i < word.length; i += width) push(word.slice(i, i + width), " ");
+      const chars = Array.from(word);
+      for (let i = 0; i < chars.length; i += width) push(chars.slice(i, i + width).join(""), " ");
     }
     lines.push(current);
     current = "";

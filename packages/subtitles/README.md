@@ -23,3 +23,6 @@ const { format, cues } = parseSubtitles(fileText); // "srt" | "vtt", Cue[] sorte
 Fixtures: `fixtures/bilingual/` (original en/es dialogue: jitter, re-segmentation, offset + extra cues) with `*.expected.json`.
 
 Tests: real-world malformed fixtures in `fixtures/malformed/` and fast-check round-trip properties.
+
+## Subtitle files for a TV (M8b-T1, ADR-0016)
+`buildTvCues({ kind, groups, glosses?, timeMap? })` → cues for a player: `kind` is `dual` (original + learner's language), `originalPlusWords` or `wordsOnly` (hard words from the `glosses` callback; this package does not know the dictionary). Text is sanitised (no tags, `-->`, control/bidi/invisible characters, blank lines), lines ≤ 42 characters, ≤ 3 lines per cue (longer text becomes consecutive cues), no overlaps, cues stretched up to ~17 characters/second without reaching the next one. `serializeTvSrt(cues)` writes UTF-8 SRT without BOM and without `&amp;` escapes; `suggestFileName(title, lang)` gives `<title>.<lang>.srt` (sanitised, ≤ 200 bytes of title). Pure and linear: 3,000 cues take milliseconds.

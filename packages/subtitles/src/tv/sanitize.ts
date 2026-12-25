@@ -6,7 +6,7 @@ const MAX_LINE_CHARS = 300;
 
 /**
  * Controls (C0 but tab, DEL, C1), line/paragraph separators, bidi overrides/isolates, BOM and
- * zero-width space: they can hide text, reorder it or end a line where the file does not expect it.
+ * zero-width and invisible format characters, Unicode tags: they can hide text, reorder it or end a line where the file does not expect it.
  */
 export function isUnsafeChar(code: number): boolean {
   return (
@@ -14,10 +14,14 @@ export function isUnsafeChar(code: number): boolean {
     (code >= 0x7f && code <= 0x9f) ||
     code === 0x2028 ||
     code === 0x2029 ||
+    code === 0x00ad ||
+    code === 0x061c ||
+    (code >= 0x200b && code <= 0x200f) ||
     (code >= 0x202a && code <= 0x202e) ||
-    (code >= 0x2066 && code <= 0x2069) ||
+    (code >= 0x2060 && code <= 0x206f) ||
     code === 0xfeff ||
-    code === 0x200b
+    (code >= 0xfff9 && code <= 0xfffb) ||
+    (code >= 0xe0000 && code <= 0xe007f)
   );
 }
 
@@ -42,7 +46,13 @@ export function sanitizeLine(raw: string): string {
     .replace(ENTITY_START, "\uff06")
     .replace(/\s+/g, " ")
     .trim();
-  return text.length > MAX_LINE_CHARS ? `${text.slice(0, MAX_LINE_CHARS - 1).trimEnd()}…` : text;
+  const chars = Array.from(text);
+  return chars.length > MAX_LINE_CHARS
+    ? `${chars
+        .slice(0, MAX_LINE_CHARS - 1)
+        .join("")
+        .trimEnd()}…`
+    : text;
 }
 
 /** Lines of cue text (split at newlines), each sanitised, empty ones dropped. */

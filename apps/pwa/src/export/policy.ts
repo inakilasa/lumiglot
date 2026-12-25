@@ -19,3 +19,19 @@ export function exportRefusal(track: StoredTrack, kind: TvTrackKind): ExportRefu
   }
   return null;
 }
+
+export type ExportBlock =
+  `refused.${ExportRefusal}` | "needNative" | "needSpanish" | "needWords" | null;
+
+/** What stops this kind of file from being made now (message key suffix), or null. */
+export function exportBlock(
+  track: StoredTrack,
+  kind: TvTrackKind,
+  context: { glossLangOk: boolean; wordsReady: boolean },
+): ExportBlock {
+  const refusal = exportRefusal(track, kind);
+  if (refusal !== null) return `refused.${refusal}`;
+  if (kind === "dual") return track.native ? null : "needNative";
+  if (!context.glossLangOk) return "needSpanish";
+  return context.wordsReady ? null : "needWords";
+}

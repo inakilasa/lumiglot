@@ -2,9 +2,9 @@ import type { StoredTrack } from "@lumiglot/core";
 import { describe, expect, it, vi } from "vitest";
 import { groupsFromTrack } from "./groups";
 import { makeTvFile, shiftMap } from "./make-file";
-import { exportRefusal } from "./policy";
+import { exportBlock, exportRefusal } from "./policy";
 import { saveTextFile } from "./save-file";
-import { defaultKind } from "./TvExportForm";
+import { defaultKind } from "./useTvExport";
 
 const track = (provider: string, nativeProvider?: string): StoredTrack => ({
   id: "t",
@@ -39,6 +39,22 @@ describe("policy", () => {
     expect(exportRefusal(track("opensubtitles"), "wordsOnly")).toBe("provider");
     expect(exportRefusal(track("manual", "opensubtitles"), "dual")).toBe("nativeProvider");
     expect(exportRefusal(track("manual", "opensubtitles"), "originalPlusWords")).toBeNull();
+  });
+});
+
+describe("exportBlock", () => {
+  const ok = { glossLangOk: true, wordsReady: true };
+  it("says what is missing, in order", () => {
+    expect(exportBlock(track("opensubtitles"), "dual", ok)).toBe("refused.provider");
+    expect(exportBlock(track("manual"), "dual", ok)).toBe("needNative");
+    expect(exportBlock(track("manual"), "wordsOnly", { ...ok, glossLangOk: false })).toBe(
+      "needSpanish",
+    );
+    expect(exportBlock(track("manual"), "wordsOnly", { ...ok, wordsReady: false })).toBe(
+      "needWords",
+    );
+    expect(exportBlock(track("manual"), "wordsOnly", ok)).toBeNull();
+    expect(exportBlock(track("manual", "manual"), "dual", ok)).toBeNull();
   });
 });
 
@@ -87,6 +103,12 @@ describe("saveTextFile", () => {
     expect(await saveTextFile("a.srt", "x", { canShare: () => true, share }, download)).toBe(
       "downloaded",
     );
+  });
+
+  it("retries with plain text when the browser refuses the subtitle type", async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    const canShare = vi.fn((data: ShareData) => data.files?.[0]?.type === "text/plain");
+    expect(await saveTextFile("a.srt", "x", { canShare, share }, vi.fn())).toBe("shared");
   });
 
   it("does nothing more when the user cancels the share sheet", async () => {

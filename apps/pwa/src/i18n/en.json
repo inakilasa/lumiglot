@@ -554,12 +554,12 @@
   "tv.refused.nativeProvider": "The lines in your language came from a site whose terms could not be read yet, so this file is only offered for subtitles you uploaded yourself.",
   "tv.prepare": "Show a preview",
   "tv.preview": "Preview of the file",
-  "tv.cues": "subtitles",
   "tv.empty": "Nothing to show with this choice and your level.",
   "tv.save": "Save file",
   "tv.outcome.shared": "Shared. Choose where to keep the file.",
   "tv.outcome.downloaded": "Download started. If nothing appears, check your downloads.",
   "tv.outcome.cancelled": "Cancelled.",
   "tv.outcome.error": "The file could not be saved on this device.",
-  "tv.howto": "Copy the file next to the film (a USB stick, or the Jellyfin or Kodi folder). Rename it so its name starts like the film file, keeping the language part (Film.en.srt next to Film.mkv). Then pick it in the TV's subtitle menu."
+  "tv.howto": "Copy the file next to the film (a USB stick, or the Jellyfin or Kodi folder). Rename it so its name starts like the film file, keeping the language part (Film.en.srt next to Film.mkv). Then pick it in the TV's subtitle menu.",
+  "tv.count": "Subtitles in the file:"
 }

@@ -42,9 +42,11 @@ export function draftsToCues(drafts: readonly Draft[]): Cue[] {
     const endMs = Math.max(draft.endMs, wanted);
     const room = Math.max(endMs, draft.startMs + pages.length);
     const bounds = splitTime(draft.startMs, room, pages);
+    let previousStop = draft.startMs;
     pages.forEach((page, p) => {
-      const startMs = bounds[p] ?? draft.startMs;
+      const startMs = Math.max(bounds[p] ?? draft.startMs, previousStop);
       const stop = Math.max(bounds[p + 1] ?? room, startMs + 1);
+      previousStop = stop;
       cues.push({ id: String(cues.length + 1), startMs, endMs: stop, text: page.join("\n") });
     });
   });

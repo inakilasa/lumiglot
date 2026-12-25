@@ -17,14 +17,16 @@ export async function saveTextFile(
   nav: ShareApi = navigator,
   download: (name: string, blob: Blob) => void = downloadBlob,
 ): Promise<SaveOutcome> {
-  const file = new File([text], name, { type: MIME });
-  if (nav.canShare?.({ files: [file] }) && nav.share) {
+  // Some browsers (iOS) accept only common types: try the real one, then plain text.
+  for (const type of [MIME, "text/plain"]) {
+    const file = new File([text], name, { type });
+    if (!(nav.canShare?.({ files: [file] }) && nav.share)) continue;
     try {
       await nav.share({ files: [file], title: name });
       return "shared";
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") return "cancelled";
-      // Any other refusal: fall back to a download.
+      break; // any other refusal: download instead
     }
   }
   download(name, new Blob([text], { type: MIME }));

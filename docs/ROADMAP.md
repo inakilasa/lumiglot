@@ -225,8 +225,9 @@ One shared piece for every player: a room where one device is the source (it own
 - [ ] M8-T7 · HUMAN · Publish to Chrome Web Store / Firefox AMO
 
 ## M8b · Jellyfin and Kodi
-- [ ] M8b-T1 · Subtitle track export for TVs (dual, or hard words only) · M · sonnet · M7c-T1
+- [x] M8b-T1 · Subtitle track export for TVs (dual, or hard words only) · M · sonnet · M7c-T1
   Check first that the subtitle provider's terms allow it; own uploads always work.
+  Done (PR open): ADR-0016. Terms could not be read, so export is limited to the user's own uploads until the maintainer decides (PROGRESS Blockers).
 - [ ] M8b-T2 · Jellyfin as source: session time and playback commands from the phone · M · opus · M7c
   Through the user's own server; some clients ignore remote commands, so read the capabilities and say so.
 - [ ] M8b-T3 · Spike: Kodi add-on (time, commands, own subtitle box) · S · opus · M7c

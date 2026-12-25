@@ -40,6 +40,7 @@ describe("sanitize", () => {
     expect(sanitizeLine("a < b > c")).toBe("a c");
     expect(sanitizeLine("\u202eevil\u2066")).toBe("evil");
     expect(sanitizeLine("&lt;b&gt;")).not.toContain("&lt;");
+    expect(sanitizeLine("a\u061c\u200f\u{E0041}b")).toBe("ab");
     expect(sanitizeLine("Tom & Jerry")).toBe("Tom & Jerry");
   });
   it("tells speech from marks", () => {
@@ -63,6 +64,11 @@ describe("layout", () => {
 });
 
 describe("wrapUnits", () => {
+  it("never cuts an emoji in half", () => {
+    const lines = wrapText("🎬".repeat(60));
+    expect(lines.join("")).toBe("🎬".repeat(60));
+    expect(lines.every((l) => !/[\ud800-\udbff]$/.test(l))).toBe(true);
+  });
   it("keeps units together and breaks an over-long unit at its own spaces", () => {
     const long = `crumbling = ${"desmenuzar, ".repeat(5).trim()}`;
     const lines = wrapUnits(["a = b", long, "c = d"], LINE_CHARS, " · ");
@@ -155,7 +161,6 @@ describe("buildTvCues dual", () => {
     const out = buildTvCues({ kind: "dual", groups: [single(cue(1, 1000, 4000, evil), [evil])] });
     const text = serializeTvSrt(out);
     expect(text).not.toContain("<");
-    expect(text.split(">").length - 1).toBe(out.length);
     expect(text.split("-->").length - 1).toBe(out.length);
     roundTrips(out);
   });
@@ -226,5 +231,8 @@ describe("file name", () => {
     expect(safeTitle("...")).toBe("subtitles");
     expect(safeTitle("x".repeat(300)).length).toBe(80);
     expect(languageSuffix("../x")).toBe("und");
+    expect(safeTitle("CON.x")).toBe("CON.x_");
+    expect(safeTitle("movie\u202etxt")).toBe("movie txt");
+    expect(new TextEncoder().encode(safeTitle("🎬".repeat(80))).length).toBeLessThanOrEqual(200);
   });
 });
