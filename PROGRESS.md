@@ -6,7 +6,7 @@
 - Pending HUMAN: M3-T8, M5-T7, M7c-T6, real YouTube/Jellyfin tries, M8-T4 real tab capture (also check the frame timing), M8-T2c frames, M8-T5a with the real phone, M8-T5b.
 
 ## Last session (max 5 bullets)
-- Link: a pinged peer that never answered since it became live gets our proof again (addressed hello `live: false`) + a new ping burst, 3 s → 60 s backoff; first pong ends it (`ClockPinger.stalled`, `LinkPeer.reprove`).
+- Link: a pinged peer that never answered since it became live gets our proof again (addressed hello `live: false`) + pings to it alone; backoff per target 3 s → 60 s, max 8 tries; its own first pong ends it (`ClockPinger.stalled`, `LinkPeer.reprove`).
 - `LinkFacts.unansweredMs`; PWA snapshot `quiet` after 15 s → "waiting" texts instead of "working"/"a screen follows".
 - Remote without a clock now says `clock-unknown`, not `not-supported` (caps from the source's latest anchor).
 - Sim "remote pause and seek" seeds 1–60: 4 → 3 failures (47 fixed; 11, 18, 45 known); seeds 22/31 had a hidden deaf iPad, fixed too.
