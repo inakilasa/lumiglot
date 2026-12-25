@@ -4,7 +4,7 @@ import { parseSubtitles } from "../parse";
 import { offsetTimeMap } from "../timing";
 import { buildTvCues, MAX_WORDS_PER_CUE, type TvGroup } from "./build";
 import { languageSuffix, safeTitle, suggestFileName } from "./filename";
-import { LINE_CHARS, MAX_LINES, wrapText } from "./layout";
+import { LINE_CHARS, MAX_LINES, wrapText, wrapUnits } from "./layout";
 import { isNonSpeech, sanitizeLine, spokenText } from "./sanitize";
 import { serializeTvSrt } from "./srt";
 
@@ -59,6 +59,17 @@ describe("layout", () => {
     expect(lines.every((l) => l.length <= LINE_CHARS)).toBe(true);
     expect(lines.join(" ")).toBe(text);
     expect(wrapText("x".repeat(100)).every((l) => l.length <= LINE_CHARS)).toBe(true);
+  });
+});
+
+describe("wrapUnits", () => {
+  it("keeps units together and breaks an over-long unit at its own spaces", () => {
+    const long = `crumbling = ${"desmenuzar, ".repeat(5).trim()}`;
+    const lines = wrapUnits(["a = b", long, "c = d"], LINE_CHARS, " · ");
+    expect(lines[0]).toBe("a = b");
+    expect(lines.every((l) => l.length <= LINE_CHARS)).toBe(true);
+    expect(lines.join("\n")).toContain("crumbling = desmenuzar,");
+    expect(lines.join(" ")).not.toMatch(/crumbling · =/);
   });
 });
 

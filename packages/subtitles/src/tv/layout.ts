@@ -17,8 +17,8 @@ export const MAX_STRETCH_MS = 7_000;
 export function wrapUnits(units: readonly string[], width = LINE_CHARS, glue = " "): string[] {
   const lines: string[] = [];
   let current = "";
-  const push = (piece: string) => {
-    const joined = current === "" ? piece : `${current}${glue}${piece}`;
+  const push = (piece: string, separator: string) => {
+    const joined = current === "" ? piece : `${current}${separator}${piece}`;
     if (joined.length <= width) {
       current = joined;
       return;
@@ -28,12 +28,17 @@ export function wrapUnits(units: readonly string[], width = LINE_CHARS, glue = "
   };
   for (const unit of units) {
     if (unit.length <= width) {
-      push(unit);
+      push(unit, glue);
       continue;
     }
+    // Too long for a line: it gets its own lines, broken at its own spaces (never at the glue).
+    if (current !== "") lines.push(current);
+    current = "";
     for (const word of unit.split(" ")) {
-      for (let i = 0; i < word.length; i += width) push(word.slice(i, i + width));
+      for (let i = 0; i < word.length; i += width) push(word.slice(i, i + width), " ");
     }
+    lines.push(current);
+    current = "";
   }
   if (current !== "") lines.push(current);
   return lines;
