@@ -39,6 +39,10 @@ export function onOwnerChange(listener: (tabId: number, before: number | null) =
   changeListeners.add(listener);
 }
 
+/** A frame whose port the background accepted (its ancestor chain was checked): only those talk. */
+export const acceptedFrame = (tabId: number, frameId: number): boolean =>
+  ports.has(portKey(tabId, frameId));
+
 /** The frame holding the box in this tab (0 = the top page). */
 export const boxFrame = (tabId: number): number | null => owners.owner(tabId);
 

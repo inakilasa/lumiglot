@@ -3,7 +3,7 @@
 // content script's dictionary and save requests. Nothing is injected anywhere else.
 import { browser } from "wxt/browser";
 import { defineBackground } from "wxt/utils/define-background";
-import { watchBoxPorts } from "../background/box-ports";
+import { acceptedFrame, watchBoxPorts } from "../background/box-ports";
 import { watchCaptureEnds } from "../background/capture";
 import { dropFramesWithoutPermission, finishPendingFrames } from "../background/frame-lifecycle";
 import { answerFrameAdmin, frameDeps, pageTurnedOff } from "../background/frames-admin";
@@ -27,9 +27,15 @@ function fromOwnPage(sender: PageSender): boolean {
   return sender.id === browser.runtime.id && !!sender.url?.startsWith(browser.runtime.getURL("/"));
 }
 
-/** A script we injected: in the top frame of a site that is on, or in a frame allowed inside it. */
-const fromAllowedPage = (sender: PageSender): Promise<Access | null> =>
-  pageAccess(sender, browser.runtime.id, readSite);
+/**
+ * A script we injected: in the top frame of a site that is on, or in a frame allowed inside it whose
+ * port was accepted (its ancestor chain holds no refused site, docs/adr/0014).
+ */
+async function fromAllowedPage(sender: PageSender): Promise<Access | null> {
+  const access = await pageAccess(sender, browser.runtime.id, readSite);
+  if (access?.frame && !acceptedFrame(access.tabId, access.frameId)) return null;
+  return access;
+}
 
 // Turning on and off one at a time: the popup and the permission event can both ask for the same site.
 const serial = createSerial();

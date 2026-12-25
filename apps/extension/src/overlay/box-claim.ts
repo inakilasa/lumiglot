@@ -33,60 +33,71 @@ function hello() {
   };
 }
 
-export function openClaim(deps: ClaimDeps): { dispose(): void } {
-  let port: ReturnType<typeof browser.runtime.connect> | null = null;
-  let welcomed = false;
-  let sent: boolean | null = null;
-  let ended = false;
-  const probe = () => {
-    const video = deps.hasVideo();
-    if (!port || !welcomed || video === sent) return;
-    sent = video;
-    port.postMessage({ type: "claim", video });
-  };
-  const timer = setInterval(probe, PROBE_EVERY_MS);
-  const end = () => {
-    if (ended) return;
-    ended = true;
-    clearInterval(timer);
-    const was = port;
-    port = null;
-    was?.disconnect();
-    deps.onEnd();
-  };
-  const onMessage = (raw: unknown) => {
+class BoxClaim {
+  private port: ReturnType<typeof browser.runtime.connect> | null = null;
+  private welcomed = false;
+  private sent: boolean | null = null;
+  private ended = false;
+  private reconnect: ReturnType<typeof setTimeout> | undefined;
+  private readonly timer = setInterval(() => this.probe(), PROBE_EVERY_MS);
+
+  constructor(private readonly deps: ClaimDeps) {
+    this.connect();
+  }
+
+  private probe(): void {
+    const video = this.deps.hasVideo();
+    if (!this.port || !this.welcomed || video === this.sent) return;
+    this.sent = video;
+    this.port.postMessage({ type: "claim", video });
+  }
+
+  private readonly onMessage = (raw: unknown) => {
     const message = fromBackgroundSchema.safeParse(raw);
-    if (!message.success || message.data.type === "refused") return end();
-    if (message.data.type === "owner") return deps.onOwner(message.data.yours);
-    if (!welcomed) deps.onWelcome(message.data.page);
-    welcomed = true;
-    probe();
+    if (!message.success || message.data.type === "refused") return this.end();
+    if (message.data.type === "owner") return this.deps.onOwner(message.data.yours);
+    if (!this.welcomed) this.deps.onWelcome(message.data.page);
+    this.welcomed = true;
+    this.probe();
   };
-  const connect = () => {
+
+  private connect(): void {
     try {
-      port = browser.runtime.connect({ name: BOX_PORT });
+      this.port = browser.runtime.connect({ name: BOX_PORT });
     } catch {
-      return end(); // the extension was reloaded or removed
+      this.end(); // the extension was reloaded or removed
+      return;
     }
-    port.onMessage.addListener(onMessage);
+    this.port.onMessage.addListener(this.onMessage);
     // The worker stopped (it sleeps when idle): connect again and say everything again.
-    port.onDisconnect.addListener(() => {
-      if (ended) return;
-      if (!welcomed) return end(); // never accepted: do not knock again
-      port = null;
-      sent = null;
-      setTimeout(() => !ended && connect(), RECONNECT_MS);
+    this.port.onDisconnect.addListener(() => {
+      if (this.ended) return;
+      if (!this.welcomed) return this.end(); // never accepted: do not knock again
+      this.port = null;
+      this.sent = null;
+      this.reconnect = setTimeout(() => !this.ended && this.connect(), RECONNECT_MS);
     });
-    port.postMessage(hello());
-  };
-  connect();
-  return {
-    dispose() {
-      if (ended) return;
-      ended = true;
-      clearInterval(timer);
-      port?.disconnect();
-      port = null;
-    },
-  };
+    this.port.postMessage(hello());
+  }
+
+  /** Refused, or the extension went away: tell the page script to stop. */
+  private end(): void {
+    if (this.ended) return;
+    this.dispose();
+    this.deps.onEnd();
+  }
+
+  dispose(): void {
+    if (this.ended) return;
+    this.ended = true;
+    clearInterval(this.timer);
+    clearTimeout(this.reconnect);
+    const port = this.port;
+    this.port = null;
+    port?.disconnect();
+  }
+}
+
+export function openClaim(deps: ClaimDeps): { dispose(): void } {
+  return new BoxClaim(deps);
 }

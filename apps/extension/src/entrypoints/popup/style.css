@@ -96,6 +96,9 @@ select {
 #frames {
   display: grid;
   gap: 8px;
+  border-top: 1px solid rgba(128, 128, 128, 0.35);
+  border-bottom: 1px solid rgba(128, 128, 128, 0.35);
+  padding: 10px 0;
 }
 #frames h2 {
   font-size: 14px;
@@ -105,6 +108,10 @@ select {
   display: grid;
   gap: 6px;
   overflow-wrap: anywhere;
+}
+.frame-site + .frame-site {
+  border-top: 1px dashed rgba(128, 128, 128, 0.35);
+  padding-top: 8px;
 }
 #own h2 {
   font-size: 14px;
