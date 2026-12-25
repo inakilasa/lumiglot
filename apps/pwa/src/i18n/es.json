@@ -608,5 +608,6 @@
   "jellyfin.noCommands": "Tu tele no acepta órdenes desde aquí: usa su mando. Los subtítulos la siguen igual.",
   "jellyfin.nowPlaying": "Ahora se reproduce:",
   "jellyfin.findSubtitles": "Buscar sus subtítulos",
-  "jellyfin.stop": "Dejar de seguir a Jellyfin"
+  "jellyfin.stop": "Dejar de seguir a Jellyfin",
+  "jellyfin.command.unconfirmed": "Tu tele no ha confirmado la orden. Si no ha hecho caso, vuelve a intentarlo o usa su mando."
 }

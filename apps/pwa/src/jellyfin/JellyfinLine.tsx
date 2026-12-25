@@ -11,6 +11,12 @@ const STATUS_KEYS: Record<FollowStatus, MessageKey> = {
   "signed-out": "jellyfin.status.signedOut",
 };
 
+const NOTICE_KEYS: Record<NonNullable<FollowView["notice"]>, MessageKey> = {
+  unconfirmed: "jellyfin.command.unconfirmed",
+  refused: "jellyfin.command.refused",
+  failed: "jellyfin.command.failed",
+};
+
 interface Props {
   view: FollowView;
   /** The item whose subtitles are open; another one playing offers a new search. */
@@ -35,10 +41,10 @@ export function JellyfinLine({
   const { session, status } = view;
   const paused = status === "following" && view.anchor?.paused;
   const otherItem = session && openItemId !== null && session.item.id !== openItemId;
-  const notice = view.pending
+  const notice: MessageKey | null = view.pending
     ? "jellyfin.command.pending"
     : view.notice
-      ? `jellyfin.command.${view.notice}`
+      ? NOTICE_KEYS[view.notice]
       : null;
   return (
     <div className="jellyfin-line">
@@ -52,7 +58,7 @@ export function JellyfinLine({
           role={view.notice ? "alert" : "status"}
           className={view.notice ? "feedback error" : "feedback"}
         >
-          {t(notice as MessageKey)}
+          {t(notice)}
         </p>
       )}
       {status === "following" && !canCommand && <p className="hint">{t("jellyfin.noCommands")}</p>}

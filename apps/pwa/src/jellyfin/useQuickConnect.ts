@@ -1,6 +1,6 @@
 // Connecting with Quick Connect (ADR-0017 §3): address → confirm the server → code → approved.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { JellyfinError } from "./api";
+import { type JellyfinApi, JellyfinError } from "./api";
 import { newDeviceId } from "./connection";
 import { ALLOW_LOCAL_HTTP, apiFor, rememberConnection } from "./jellyfin-state";
 import { normaliseServerUrl, type ServerUrlProblem } from "./server-url";
@@ -35,6 +35,19 @@ const pause = (ms: number, signal: AbortSignal) =>
     });
   });
 
+/** One check; a passing network blip is "not yet", not the end of the wait. */
+async function approvedYet(api: JellyfinApi, secret: string): Promise<boolean> {
+  try {
+    return await api.quickConnectApproved(secret);
+  } catch (error) {
+    const transient =
+      error instanceof JellyfinError &&
+      (error.problem === "unreachable" || error.problem === "timeout");
+    if (transient) return false;
+    throw error;
+  }
+}
+
 async function waitForApproval(
   url: string,
   name: string,
@@ -50,7 +63,7 @@ async function waitForApproval(
   while (!signal.aborted && Date.now() < until) {
     await pause(CHECK_EVERY_MS, signal);
     if (signal.aborted) return "cancelled" as const;
-    if (!(await api.quickConnectApproved(secret))) continue;
+    if (!(await approvedYet(api, secret))) continue;
     const { token, userId } = await api.quickConnectFinish(secret);
     if (signal.aborted) return "cancelled" as const;
     await rememberConnection({ v: 1, base: url, userId, serverName: name, deviceId, token });

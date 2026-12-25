@@ -21,7 +21,7 @@ export interface FollowView {
   anchor: Anchor | null;
   /** Commands this session showed it ignores: not offered again. */
   refused: readonly CommandKind[];
-  notice: "refused" | "failed" | null;
+  notice: "unconfirmed" | "refused" | "failed" | null;
   pending: CommandKind | null;
 }
 
@@ -34,6 +34,8 @@ export interface LoopDeps {
 }
 
 const OFFSET_EVERY_MS = 10 * 60_000;
+/** After a failed time request, try again a minute later (not at every poll). */
+const OFFSET_RETRY_MS = 60_000;
 const CONFIRM_WITHIN_MS = 5000;
 const SEEK_TOLERANCE_MS = 3000;
 const SOON_MS = 700;
@@ -63,6 +65,8 @@ export class FollowLoop {
   #stopped = false;
   #busy = false;
   #pending: { kind: CommandKind; targetMs?: number; sentAt: number } | null = null;
+  /** Unconfirmed commands per kind: a slow client gets a second chance before "refused". */
+  readonly #misses = new Map<CommandKind, number>();
 
   constructor(
     private readonly api: JellyfinApi,
@@ -175,7 +179,7 @@ export class FollowLoop {
 
   async #refreshOffset(): Promise<void> {
     if (this.deps.now() - this.#offsetAt < OFFSET_EVERY_MS) return;
-    this.#offsetAt = this.deps.now();
+    const startedAt = this.deps.now();
     const samples: TimeSample[] = [];
     for (let i = 0; i < 3; i += 1) {
       try {
@@ -184,7 +188,9 @@ export class FollowLoop {
         break;
       }
     }
-    this.#offset = bestOffset(samples) ?? this.#offset;
+    const found = bestOffset(samples);
+    this.#offset = found ?? this.#offset;
+    this.#offsetAt = found ? startedAt : startedAt - OFFSET_EVERY_MS + OFFSET_RETRY_MS;
   }
 
   #checkPending(now: number): void {
@@ -199,18 +205,23 @@ export class FollowLoop {
           : Math.abs(filmTimeAt(anchor, now) - (pending.targetMs ?? 0)) <= SEEK_TOLERANCE_MS;
     if (done) {
       this.#pending = null;
+      this.#misses.delete(pending.kind);
       this.#update({ pending: null });
     } else if (now - pending.sentAt > CONFIRM_WITHIN_MS) {
       this.#pending = null;
-      this.#update({
-        pending: null,
-        notice: "refused",
-        refused: [...this.#view.refused, pending.kind],
-      });
+      const misses = (this.#misses.get(pending.kind) ?? 0) + 1;
+      this.#misses.set(pending.kind, misses);
+      if (misses < 2) this.#update({ pending: null, notice: "unconfirmed" });
+      else {
+        const refused = [...this.#view.refused, pending.kind];
+        this.#update({ pending: null, notice: "refused", refused });
+      }
     }
   }
 
   #update(patch: Partial<FollowView>): void {
+    // A stopped loop (another session, disconnected) never writes over the next one's view.
+    if (this.#stopped) return;
     this.#view = { ...this.#view, ...patch };
     this.deps.onChange(this.#view);
   }

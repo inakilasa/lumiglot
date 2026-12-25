@@ -608,5 +608,6 @@
   "jellyfin.noCommands": "Your TV does not take commands from here: use its remote. The subtitles still follow it.",
   "jellyfin.nowPlaying": "Now playing:",
   "jellyfin.findSubtitles": "Find its subtitles",
-  "jellyfin.stop": "Stop following Jellyfin"
+  "jellyfin.stop": "Stop following Jellyfin",
+  "jellyfin.command.unconfirmed": "Your TV has not confirmed the command. If nothing happened, try again or use its remote."
 }

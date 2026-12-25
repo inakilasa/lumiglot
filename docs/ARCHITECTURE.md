@@ -91,6 +91,10 @@ interface SyncEngine {
 - Transport port: relay room (T3) first, WebRTC later. Simulated network for tests in `@lumiglot/link/testing`.
 - Relay room (M7c-T3): `wss://<relay>/link/v1/rooms/<22-char room id>`. The Worker checks the Origin, the id and a per-client attempt rate, then hands the upgrade to the `LinkRoom` Durable Object of that id, which forwards each text frame to the other sockets (≤ 4, ≤ 64 KiB, rate-limited, idle sockets closed after 10 min, dead ones after 100 s without keep-alive) and stores nothing. `@lumiglot/link-relay` is the browser adapter (`createRelayTransport`): keep-alive ping answered by the runtime without waking the object, close codes mapped to reasons (`full`, `tooFast`, `tooBig`, `idle`, `badRequest`), no reconnection of its own.
 
+## Jellyfin as source (M8b-T2, ADR-0017)
+- `apps/pwa/src/jellyfin`: the phone follows a session of the user's own Jellyfin server (https only) and becomes the film's source. Network goes only through `jellyfin/bridge.html`, a same-origin page in an `<iframe sandbox="allow-scripts">` (opaque origin, its own CSP `connect-src https:`) built by `apps/pwa/bridge-build.ts`; the app talks to it over a `MessageChannel` with a narrow zod protocol (`protocol.ts`: public info, time, Quick Connect, sessions, Pause/Unpause/Seek, logout). The app's own CSP is unchanged.
+- `FollowLoop` polls `/Sessions` (2 s playing, 5 s paused, 15 s hidden, backoff, stops when the session ends), `SessionFollower` turns reports into anchors on the server's clock (`/System/Time`, NTP-style) and `useJellyfinSource` feeds the existing player clock (corrections > 300 ms; manual nudges kept as an offset). Commands count only when a later poll shows them.
+
 ## LLM usage
 - Only for: explanations, "what just happened", stop-marker generation, quiz generation.
 - Prompt = fixed system instructions + subtitle text inside clear delimiters, marked as data. Output must match a zod schema; otherwise discard.

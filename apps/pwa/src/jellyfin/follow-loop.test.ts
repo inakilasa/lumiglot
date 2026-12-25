@@ -109,10 +109,15 @@ describe("FollowLoop", () => {
     await h.loop.command("seek", 300_000);
     expect(h.server.commands).toEqual(["Seek:3000000000"]);
     for (let i = 0; i < 6 && h.loop.view.pending; i += 1) await h.step();
+    // A slow client gets a second chance: the first miss is only "not confirmed".
+    expect(h.loop.view.notice).toBe("unconfirmed");
+    expect(commandCaps(h.loop.view).seek).toBe(true);
+    await h.loop.command("seek", 300_000);
+    for (let i = 0; i < 6 && h.loop.view.pending; i += 1) await h.step();
     expect(h.loop.view.notice).toBe("refused");
     expect(commandCaps(h.loop.view).seek).toBe(false);
     expect(await h.loop.command("seek", 0)).toBe(false);
-    expect(h.server.commands).toHaveLength(1);
+    expect(h.server.commands).toHaveLength(2);
   });
 
   it("stops polling when the session is gone, and on a revoked token", async () => {
@@ -132,6 +137,18 @@ describe("FollowLoop", () => {
     await h.step();
     expect(h.loop.view.status).toBe("signed-out");
     expect(h.scheduled()).toBeNull();
+  });
+
+  it("never reports after stop(), even for a poll already on its way", async () => {
+    const h = harness();
+    h.loop.start();
+    await h.step();
+    const seen = h.views.length;
+    const pending = h.scheduled();
+    h.loop.stop();
+    pending?.run();
+    for (let i = 0; i < 20; i += 1) await Promise.resolve();
+    expect(h.views).toHaveLength(seen);
   });
 
   it("backs off after network errors", async () => {
