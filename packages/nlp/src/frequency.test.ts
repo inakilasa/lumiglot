@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { CEFR_RANK_CUTOFF, isAboveLevel, parseFrequencyList, wordRank } from "./frequency";
 
@@ -16,8 +16,8 @@ describe("parseFrequencyList", () => {
     ]);
   });
 
-  it("never fails on arbitrary text and ranks stay consecutive", () => {
-    fc.assert(
+  it("never fails on arbitrary text and ranks stay consecutive", async () => {
+    await fc.assert(
       fc.property(fc.string(), (text) => {
         const ranks = [...parseFrequencyList(text).values()];
         return ranks.every((rank, i) => rank === i + 1);

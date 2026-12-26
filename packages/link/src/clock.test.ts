@@ -1,11 +1,11 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { ClockOffset } from "./clock-offset.js";
 import { FollowerClock, filmTimeAt, publishReason } from "./film-clock.js";
 
 describe("clock offset", () => {
-  it("finds the true offset within ± half the best round trip", () => {
-    fc.assert(
+  it("finds the true offset within ± half the best round trip", async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: -1e9, max: 1e9 }),
         fc.array(fc.tuple(fc.integer({ min: 1, max: 300 }), fc.integer({ min: 1, max: 300 })), {

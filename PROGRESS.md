@@ -1,6 +1,8 @@
 # PROGRESS (agent handoff — keep under 40 lines, overwrite, don't append forever)
 
 ## Current
+- M10-T3 PREPARED (branch `m10/t3-npm-prep`, PR open; publishing is HUMAN, task left unticked): `@lumiglot/subtitles` + `@lumiglot/sync` build to `dist` (ESM + .d.ts, no new dependency), public subset in `src/public.ts`, `pnpm check:packages` in CI, `publish-npm.yml` (manual, off, dry run default, OIDC), guide `docs/publicar-npm.md`. Maintainer steps there. Old package READMEs are now `NOTES.md`.
+- M10-T4 done (branch `m10/t4-release-please`, PR open): release-please, off by default. Next: M10-T3 preparation (publish is HUMAN), or M9 leftovers. Maintainer steps in `docs/publicar-version.md`; v0.1 waits for M3-T8/M5-T7.
 - M10-T2 done: issues #136 to #167 created. Next: M10-T4 (release-please), then M10-T3 preparation (publishing is HUMAN).
 - M10-T1 (contributor walkthroughs) done on branch `m10/t1-contributing`, PR open. Next: M10-T2 (issues, human-approved) or M9 leftovers T1b/T3b/T4b. M8b-T4 stays on hold.
 - M9-T5 (performance budget) done on branch `m9/t5-performance`, PR open. Next: M9-T1b/T3b/T4b leftovers or M10.

@@ -19,16 +19,17 @@
     "e2e": "playwright test",
     "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm deps",
     "verify:fast": "pnpm typecheck && pnpm lint && vitest run --changed main && pnpm deps",
-    "deps": "depcruise --config .dependency-cruiser.cjs --output-type err packages apps"
+    "deps": "depcruise --config .dependency-cruiser.cjs --output-type err packages apps",
+    "check:packages": "node scripts/check-packages.mjs"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
-    "@playwright/test": "1.66.0",
+    "@biomejs/biome": "2.6.12",
+    "@playwright/test": "1.66.1",
     "@types/node": "26.6.12",
     "dependency-cruiser": "18.9.1",
     "fake-indexeddb": "6.2.9",
-    "fast-check": "4.11.0",
-    "typescript": "7.0.2",
+    "fast-check": "5.0.1",
+    "typescript": "7.1.2",
     "vitest": "5.1.2"
   }
 }

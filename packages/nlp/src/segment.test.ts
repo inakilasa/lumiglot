@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { segmentLine, selectionText } from "./segment";
 
@@ -46,8 +46,8 @@ describe("segmentLine", () => {
     }
   });
 
-  it("never loses text and tolerates bad language tags", () => {
-    fc.assert(
+  it("never loses text and tolerates bad language tags", async () => {
+    await fc.assert(
       fc.property(fc.string(), fc.constantFrom("en", "es", "xx-invalid", ""), (text, lang) => {
         return (
           segmentLine(text, lang)
