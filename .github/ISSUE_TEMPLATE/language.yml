@@ -18,4 +18,12 @@ body:
     attributes:
       label: Which part would you do?
       multiple: true
-      options: [Data file and SOURCE.md, Tokenizer, Lemmatizer / irregular forms, Expressions, Tests, Review only]
+      options:
+        [
+          Data file and SOURCE.md,
+          Tokenizer,
+          Lemmatizer / irregular forms,
+          Expressions,
+          Tests,
+          Review only,
+        ]
