@@ -24,11 +24,12 @@ Sin esa variable el flujo se salta y `main` no se pone rojo. Para apagarlo: borr
   versión del manifiesto de la extensión) y `.release-please-manifest.json`.
 - Aparece (o se actualiza solo) cuando entra en `main` un commit `feat:` o `fix:`.
   Los `docs:`, `chore:`, `ci:`… no lo disparan.
+- **La primera versión sale como 0.1.0 si el primer commit publicable es un `feat:`**; si fuera un `fix:` saldría 0.0.1: en ese caso añade `Release-As: 0.1.0` al final del cuerpo de un commit (o edita las versiones a mano en el PR).
 - Reglas de versión mientras sea 0.x: `feat` → sube el **minor** (0.1 → 0.2), `fix` → patch,
   cambio incompatible (`feat!`) → también minor. El 1.0 lo decides tú (`Release-As: 1.0.0`
   en el cuerpo de un commit).
 - El CHANGELOG empieza en el commit `994679b` (`bootstrap-sha`): no vuelca los ~130 PR
-  anteriores. **Antes de fusionar la 0.1.0, edita `CHANGELOG.md` en el PR** y añade arriba
+  anteriores. **Antes de fusionar la 0.1.0, edita `CHANGELOG.md` en el PR** (lo crea release-please en ese PR; hoy no existe) y añade arriba
   un resumen a mano de 5-8 líneas (qué es Lumiglot, qué hace la PWA y la extensión).
 
 ## Los checks del PR (el único truco)
