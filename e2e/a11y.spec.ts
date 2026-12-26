@@ -91,6 +91,8 @@ test("200% text and reduced motion: no sideways scroll", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(() => {
     document.documentElement.style.fontSize = "200%";
+    // Very wide letters: a machine with a wider font must not overflow either.
+    document.body.style.letterSpacing = "0.3em";
   });
   for (const name of ["Home", "Watch", "Settings", "Saved", "Review"]) {
     await go(page, name);
