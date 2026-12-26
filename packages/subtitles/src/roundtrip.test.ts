@@ -1,5 +1,5 @@
 import type { Cue } from "@lumiglot/core";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { parseSubtitles } from "./parse";
 import { serializeSrt, serializeVtt } from "./serialize";
@@ -45,8 +45,8 @@ const subtitleLikeNoise = fc
   .map((parts) => parts.join(""));
 
 describe("round-trip (property-based)", () => {
-  it("parse(serializeSrt(cues)) equals cues", () => {
-    fc.assert(
+  it("parse(serializeSrt(cues)) equals cues", async () => {
+    await fc.assert(
       fc.property(cues, (input) => {
         const parsed = parseSubtitles(serializeSrt(input));
         expect(parsed.format).toBe("srt");
@@ -55,8 +55,8 @@ describe("round-trip (property-based)", () => {
     );
   });
 
-  it("parse(serializeVtt(cues)) equals cues", () => {
-    fc.assert(
+  it("parse(serializeVtt(cues)) equals cues", async () => {
+    await fc.assert(
       fc.property(cues, (input) => {
         const parsed = parseSubtitles(serializeVtt(input));
         expect(parsed.format).toBe("vtt");
@@ -86,8 +86,8 @@ describe("round-trip (property-based)", () => {
     },
   );
 
-  it("never throws anything but SubtitleParseError on arbitrary input", () => {
-    fc.assert(
+  it("never throws anything but SubtitleParseError on arbitrary input", async () => {
+    await fc.assert(
       fc.property(subtitleLikeNoise, (input) => {
         try {
           parseSubtitles(input);

@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { fromBase64Url, toBase64Url } from "./base64url.js";
 import { decodeMessage, encodeMessage } from "./codec.js";
@@ -8,8 +8,8 @@ import { PROTOCOL_VERSION } from "./limits.js";
 const id = "AAAAAAAAAAAAAAAAAAAAAA";
 
 describe("base64url", () => {
-  it("round-trips any bytes and rejects foreign characters", () => {
-    fc.assert(
+  it("round-trips any bytes and rejects foreign characters", async () => {
+    await fc.assert(
       fc.property(fc.uint8Array({ maxLength: 80 }), (bytes) => {
         expect(fromBase64Url(toBase64Url(bytes))).toEqual(bytes);
       }),
@@ -45,8 +45,8 @@ describe("message codec (everything received is untrusted)", () => {
     expect(decodeMessage('{"v":1,"t":"bye","__proto__":{"x":1}}').ok).toBe(false);
   });
 
-  it("never throws on arbitrary input", () => {
-    fc.assert(
+  it("never throws on arbitrary input", async () => {
+    await fc.assert(
       fc.property(fc.oneof(fc.string(), fc.json()), (text) => {
         expect(() => decodeMessage(text)).not.toThrow();
         expect(() => parseFrame(text)).not.toThrow();
