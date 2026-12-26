@@ -1,11 +1,29 @@
 name: New language pack
-description: Add support for a target language
-labels: [language, good first issue]
+description: Add support for a target language (a language to learn)
+labels: [enhancement, help wanted]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        A pack is days of work. Read [the guide](https://github.com/inakilasa/lumiglot/blob/main/docs/contributing/language-pack.md) first. Parts can be done by different people (data file, tokenizer, irregular forms). To translate the app's buttons instead, see the [interface-language guide](https://github.com/inakilasa/lumiglot/blob/main/docs/contributing/interface-language.md).
   - type: input
     id: lang
     attributes: { label: Language (ISO code) }
     validations: { required: true }
   - type: textarea
     id: data
-    attributes: { label: Open-licensed frequency / phrase lists you know (URL + license) }
+    attributes: { label: Open-licensed frequency / phrase lists you know (URL + licence) }
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part would you do?
+      multiple: true
+      options:
+        [
+          Data file and SOURCE.md,
+          Tokenizer,
+          Lemmatizer / irregular forms,
+          Expressions,
+          Tests,
+          Review only,
+        ]

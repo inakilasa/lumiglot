@@ -1,11 +1,15 @@
-name: Feature idea
+name: Idea
 description: Propose an improvement
-labels: [idea]
+labels: [enhancement]
 body:
   - type: textarea
     id: problem
-    attributes: { label: What learner problem does it solve? }
+    attributes: { label: "What learner problem does it solve?" }
     validations: { required: true }
   - type: textarea
     id: idea
     attributes: { label: Your idea }
+  - type: markdown
+    attributes:
+      value: |
+        Read [the rules that get a PR refused](https://github.com/inakilasa/lumiglot/blob/main/docs/contributing/rules.md) first: no telemetry, no refused streaming services, no closed-licence data. An idea that breaks one cannot be accepted.

@@ -1,0 +1,19 @@
+name: New site for the browser extension
+description: Add a player site to the extension
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read [the guide](https://github.com/inakilasa/lumiglot/blob/main/docs/contributing/extension-site.md) first. Netflix, Prime Video, Disney+, Max/HBO Max and Filmin are refused and cannot be added ([rules](https://github.com/inakilasa/lumiglot/blob/main/docs/contributing/rules.md)). The generic adapter may already work on the site: try it first.
+  - type: input
+    id: site
+    attributes: { label: Site name and address }
+    validations: { required: true }
+  - type: textarea
+    id: terms
+    attributes: { label: "Link to the site's terms of use, and what they say about add-ons" }
+    validations: { required: true }
+  - type: textarea
+    id: generic
+    attributes: { label: "What happens with the generic adapter on that site?" }

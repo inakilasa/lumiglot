@@ -1,12 +1,16 @@
-name: New subtitle provider
-description: Add a subtitle or catalog source
-labels: [provider]
+name: New subtitle or catalog provider
+description: Add a subtitle or catalog source (or check one's terms)
+labels: [enhancement]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Read [the guide](https://github.com/inakilasa/lumiglot/blob/main/docs/contributing/subtitle-provider.md) and [the rules](https://github.com/inakilasa/lumiglot/blob/main/docs/contributing/rules.md). A provider needs a public API whose terms let a client app use it. If you cannot read the terms, or they forbid it, say so here and stop. Never paste an API key.
   - type: input
     id: name
     attributes: { label: Provider name and URL }
     validations: { required: true }
   - type: textarea
     id: terms
-    attributes: { label: API docs and terms of use (link) }
+    attributes: { label: "API docs and terms of use (links), and what they say" }
     validations: { required: true }
