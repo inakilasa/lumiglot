@@ -263,7 +263,7 @@
   "listen.crash.retry": "Probar otra vez el modelo de voz",
   "diag.title": "Diagnóstico de la sincronización",
   "diag.private": "Lo que oye el móvil, en números y solo en este móvil. No se graba ni se envía audio. El informe no lleva audio: contiene números, la hora, la versión de tu navegador y sistema (a menudo el modelo del móvil), los ajustes del micrófono, el idioma de la película, los puntos de la película encontrados, rechazados con Identificar de nuevo o puestos a mano (con lo seguro que estaba el móvil), y las últimas palabras que ha reconocido el móvil en esta búsqueda y hasta dos anteriores (pueden incluir a gente hablando cerca). Solo se copia si pulsas Copiar informe.",
-  "diag.empty": "Empieza a escuchar para ver lo que oye el móvil.",
+  "diag.empty": "Pulsa «Que escuche el móvil» para ver lo que oye el móvil.",
   "diag.level": "Nivel del micrófono",
   "diag.speech": "Voz oída",
   "diag.margin": "Margen del patrón de sonido",

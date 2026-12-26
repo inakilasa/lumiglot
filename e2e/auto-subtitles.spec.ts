@@ -174,7 +174,10 @@ test("changing film quickly never saves or opens the previous film's subtitles",
   await page.getByRole("button", { name: "Change", exact: true }).click(); // leaves the film while it downloads
   await page.getByLabel("Film or series title").fill("breaking bad");
   await page.getByRole("button", { name: "Search", exact: true }).click();
-  await page.getByRole("button", { name: /Breaking Bad \(2008\)/ }).click();
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: /Breaking Bad \(2008\)/ })
+    .click();
   await page.getByRole("button", { name: "1. Pilot" }).click();
   await page.waitForTimeout(2500); // the first film's download has answered by now
   const titles = await page.evaluate(

@@ -158,8 +158,6 @@ test("the big text fits any window, with long lines in both languages", async ({
   );
   expect(size).toBeGreaterThan(36);
   // The learner's size is the screen's own: the phone's player does not change.
-  await openSheet(tablet, "More");
-  await tablet.getByText("Display").first().click();
   await tablet.getByLabel("Subtitle size").fill("0.75");
   await tablet.waitForTimeout(300);
   expect(

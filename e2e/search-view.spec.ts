@@ -59,6 +59,7 @@ async function setup(page: Page, model: boolean) {
     [model, JSON.stringify(script)] as const,
   );
   await openPlayer(page, { srt });
+  await openSheet(page, "Sync"); // the listening tools live in «Sync»
 }
 
 /** Visible text outside the search view and the subtitle stage (must be none in the black view). */
@@ -145,6 +146,7 @@ test("without the speech model: says so, offers the download before the first se
   page,
 }) => {
   await setup(page, false);
+  await openSheet(page, "Sync");
   await expect(page.getByText("You can download it before the first search")).toBeVisible();
   await openSheet(page, "Sync");
   await expect(page.getByRole("button", { name: /Download speech model/ })).toContainText("69 MB");

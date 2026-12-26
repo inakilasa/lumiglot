@@ -56,6 +56,7 @@ test("identify again: subtitles hold at once, a manual sync wins, the report kee
     localStorage.setItem("lumiglot.mic", '{"noticeAccepted":true,"batterySaver":false}'),
   );
   await openPlayer(page, { srt });
+  await openSheet(page, "Sync"); // the listening tools live in «Sync»
   await expect(page.getByRole("button", { name: "Identify again" })).toBeHidden();
   await openSheet(page, "Sync");
   await page.getByRole("button", { name: "Let the phone listen" }).click();

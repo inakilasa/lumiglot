@@ -263,7 +263,7 @@
   "listen.crash.retry": "Try the speech model again",
   "diag.title": "Sync diagnostics",
   "diag.private": "What the phone hears, as numbers, on this phone only. No audio is recorded or sent. The report has no audio: it holds numbers, the time, your browser and system version (often the phone model), the microphone settings, the film language, the film positions found, rejected with Identify again or set by hand (with how sure the phone was), and the last words the phone recognised in this search and up to two earlier ones (which may include people talking nearby). It is copied only if you tap Copy report.",
-  "diag.empty": "Start listening to see what the phone hears.",
+  "diag.empty": "Let the phone listen to see what the phone hears.",
   "diag.level": "Microphone level",
   "diag.speech": "Speech heard",
   "diag.margin": "Sound pattern margin",

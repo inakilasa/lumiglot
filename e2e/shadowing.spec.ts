@@ -44,7 +44,6 @@ test("record, compare the words understood, listen, next line; mic released", as
   await expect(page.getByText("not a pronunciation score", { exact: false })).toBeVisible();
   await expect(page.getByRole("button", { name: "Listen to yourself" })).toBeVisible();
 
-  await openSheet(page, "Sync");
   await page.getByRole("button", { name: "Next line" }).click();
   await expect(page.getByText("Wait for the storm.")).toBeVisible();
   await expect(page.getByText("Words understood", { exact: false })).toHaveCount(0);
@@ -66,7 +65,6 @@ test("no model and only an online voice: no comparison, no download by itself", 
   await expect(page.getByText("only has an online voice", { exact: false })).toBeVisible();
   await expect(page.getByRole("button", { name: "Listen to a synthetic voice" })).toHaveCount(0);
   await page.getByText("To compare what you said, download the speech model.").click();
-  await openSheet(page, "Sync");
   await expect(page.getByRole("button", { name: "Download speech model" })).toBeVisible();
 
   await page.getByRole("button", { name: "Record (up to 15 s)" }).click();

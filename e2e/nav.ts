@@ -32,7 +32,12 @@ export async function openSheet(page: Page, label: SheetLabel) {
   const opener = page.getByRole("button", { name: label, exact: true });
   if ((await opener.getAttribute("aria-expanded")) === "true") return;
   // Another panel may cover the controls (it rises over them on a tall screen): close it first.
+  await closeSheet(page);
+  await opener.click();
+}
+
+/** Closes the open panel, if any (it may cover the controls under it). */
+export async function closeSheet(page: Page) {
   const open = page.locator(".sheet:not([hidden]) .sheet-close");
   if ((await open.count()) > 0) await open.first().click();
-  await opener.click();
 }

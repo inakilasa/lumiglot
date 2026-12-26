@@ -14,7 +14,10 @@ test("search → film → best subtitle track is saved", async ({ page }) => {
   await page.getByRole("button", { name: /^Search by title/ }).click();
   await page.getByLabel("Film or series title").fill("matrix");
   await page.getByRole("button", { name: "Search" }).click();
-  await page.getByRole("button", { name: /The Matrix \(1999\)/ }).click();
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: /The Matrix \(1999\)/ })
+    .click();
   await page.getByRole("button", { name: /Best match/ }).click();
   await expect(page.getByText("Subtitles ready: 1 lines.")).toBeVisible();
 });
@@ -47,7 +50,10 @@ test("series → season → episode → own uploaded file", async ({ page }) => 
   await page.getByRole("button", { name: /^Search by title/ }).click();
   await page.getByLabel("Film or series title").fill("breaking bad");
   await page.getByRole("button", { name: "Search" }).click();
-  await page.getByRole("button", { name: /Breaking Bad \(2008\)/ }).click();
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: /Breaking Bad \(2008\)/ })
+    .click();
   await page.getByRole("button", { name: "1. Pilot" }).click();
   await expect(page.getByText("Breaking Bad · S01E01 · Pilot")).toBeVisible();
 
@@ -71,7 +77,10 @@ test("player: sync to a line, follow time, nudge and pause", async ({ page }) =>
   await page.getByRole("button", { name: /^Search by title/ }).click();
   await page.getByLabel("Film or series title").fill("matrix");
   await page.getByRole("button", { name: "Search" }).click();
-  await page.getByRole("button", { name: /The Matrix \(1999\)/ }).click();
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: /The Matrix \(1999\)/ })
+    .click();
   await page.getByLabel("Or upload a .srt / .vtt file from this device").setInputFiles({
     name: "matrix.en.srt",
     mimeType: "text/plain",
@@ -109,6 +118,7 @@ test("player: sync to a line, follow time, nudge and pause", async ({ page }) =>
   await page.getByRole("button", { name: "Go" }).click();
   await expect(clock).toHaveText("1:03");
   await expect(line).toHaveText("Follow the white rabbit.");
+  await openSheet(page, "Sync");
   await jump.getByLabel("s", { exact: true }).fill("75");
   await openSheet(page, "Sync");
   await page.getByRole("button", { name: "Go" }).click();

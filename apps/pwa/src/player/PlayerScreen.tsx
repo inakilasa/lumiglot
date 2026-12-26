@@ -4,6 +4,7 @@ import { type ReactNode, useMemo, useState } from "react";
 import { studyDb } from "../data/db";
 import type { ProfilePatch } from "../data/profile";
 import type { Translate } from "../i18n/i18n";
+import { LinkStatusLine } from "../link/LinkStatusLine";
 import { useLinkService, useLinkSnapshot } from "../link/useLinkService";
 import { saveItem } from "../saved/store";
 import { useBlindStats } from "../stats/useBlindStats";
@@ -103,6 +104,9 @@ export function PlayerScreen(props: PlayerProps) {
           state={state}
           t={t}
         />
+        {/* Where the time comes from and what a linked screen is doing: always in sight. */}
+        {props.sourceLine}
+        <LinkStatusLine t={t} held={held} cuesRefused={props.cuesRefused ?? false} />
       </FocusControls>
       <PlayerStage {...shared} nativeLines={nativeLines} timeMs={clock.timeMs} setSlot={setSlot} />
       <FocusControls enabled={focus} hidden={hidden} reveal={reveal}>

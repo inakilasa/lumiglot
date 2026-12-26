@@ -8,9 +8,9 @@ import { SearchView } from "../search/SearchView";
 import { useUiMode } from "../ui-mode/UiModeContext";
 import { AsrModelPanel } from "./AsrModelPanel";
 import { BatterySaver } from "./BatterySaver";
-import { CrashNote } from "./CrashNote";
+import { CrashNote, crashedModels } from "./CrashNote";
 import { DiagnosticsPanel } from "./DiagnosticsPanel";
-import { ListenNotice } from "./ListenNotice";
+import { ListenControls } from "./ListenControls";
 import { loadMicPrefs, type MicPrefs, saveMicPrefs } from "./prefs";
 import { useListening } from "./useListening";
 
@@ -34,6 +34,8 @@ interface Props {
   textless?: boolean;
   /** The listening phase, for the player's status line (the panel itself may be folded away). */
   onPhase?: (phase: string) => void;
+  /** Something here needs to be seen now (a crash note, a microphone or model error). */
+  onAttention?: (attention: boolean) => void;
   t: Translate;
 }
 
@@ -58,8 +60,12 @@ export function ListenPanel(props: Props) {
   const { phase, note, asrFailed, diagnostics, start, stop, canIdentify } = listening;
   const { show } = useUiMode();
   useManualSyncs(props.manualSyncs, listening.manualSync);
-  const { onPhase } = props;
+  const { onPhase, onAttention } = props;
   useEffect(() => onPhase?.(phase), [phase, onPhase]);
+  // Errors are never folded away: the player opens «Sync» when one appears here.
+  const attention =
+    crashedModels(asr).length > 0 || Boolean(note) || (asrFailed && phase !== "idle");
+  useEffect(() => onAttention?.(attention), [attention, onAttention]);
   const { onHold } = props;
   const holding = listening.searchVisible;
   useEffect(() => {
@@ -91,35 +97,18 @@ export function ListenPanel(props: Props) {
     <section className="listen" aria-labelledby="listen-title">
       <h4 id="listen-title">{t(props.title ?? "listen.title")}</h4>
       <CrashNote model={asr} busy={phase !== "idle"} t={t} />
-      {phase !== "idle" ? (
-        <>
-          <p className="listening-indicator" role="status">
-            <span className="listening-dot" aria-hidden="true" />
-            {t(`listen.phase.${phase}`)}
-          </p>
-          <p className="hint">{t("listen.onDevice")}</p>
-          {identify}
-          <button type="button" className={canIdentify ? undefined : "primary"} onClick={stop}>
-            {t("listen.stop")}
-          </button>
-        </>
-      ) : reading ? (
-        <ListenNotice onCancel={() => setReading(false)} onAccept={accept} t={t} />
-      ) : (
-        <>
-          <p className="hint">{t("listen.help")}</p>
-          {offer && (
-            <>
-              <p className="listen-note">{t("listen.noModelOffer")}</p>
-              {modelPanel}
-            </>
-          )}
-          {identify}
-          <button type="button" className={canIdentify ? undefined : "primary"} onClick={begin}>
-            {t("listen.start")}
-          </button>
-        </>
-      )}
+      <ListenControls
+        phase={phase}
+        reading={reading}
+        identify={identify}
+        canIdentify={canIdentify}
+        offer={offer ? modelPanel : null}
+        onStop={stop}
+        onBegin={begin}
+        onCancelNotice={() => setReading(false)}
+        onAccept={accept}
+        t={t}
+      />
       {asrFailed && phase !== "idle" && (
         <p className="listen-note" role="alert">
           {t("listen.note.asr-failed")}

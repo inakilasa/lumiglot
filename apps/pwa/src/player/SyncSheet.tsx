@@ -18,6 +18,7 @@ interface Props {
   slot: HTMLElement | null;
   textless: boolean;
   onPhase: (phase: string) => void;
+  onAttention: (attention: boolean) => void;
   t: Translate;
 }
 
@@ -48,6 +49,7 @@ export function SyncSheet(p: Props): ReactNode {
           searchSlot={p.slot}
           textless={p.textless}
           onPhase={p.onPhase}
+          onAttention={p.onAttention}
           title="player.autoTitle"
           t={t}
         />

@@ -148,7 +148,10 @@ test("a series offers the next episode through the automatic pick; a missing one
   await toWatch(page, steer);
   await page.getByLabel("Film or series title").fill("breaking bad");
   await page.getByRole("button", { name: "Search", exact: true }).click();
-  await page.getByRole("button", { name: /Breaking Bad \(2008\)/ }).click();
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: /Breaking Bad \(2008\)/ })
+    .click();
   await page.getByRole("button", { name: "1. Pilot" }).click();
   await page.getByRole("button", { name: "Start watching" }).click();
   await toWatchScreen(page);
@@ -162,7 +165,8 @@ test("a series offers the next episode through the automatic pick; a missing one
   await page.getByRole("button", { name: "Next: S01E03" }).click();
   await expect(page.getByText("That episode was not found.")).toBeVisible();
   await expect(page.getByRole("button", { name: /^Breaking Bad.*S01E02/ })).toBeVisible();
-  await expect(page.getByLabel("Film or series title")).toBeVisible();
+  // Nothing breaks: the other ways to choose a film are still there (the search among them).
+  await expect(page.getByRole("button", { name: /^Search by title/ })).toBeVisible();
 });
 
 test("remove with undo, then clear everything after a confirmation; saved subtitles stay", async ({

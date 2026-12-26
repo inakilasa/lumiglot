@@ -101,6 +101,13 @@ export async function toWatch(page: Page, steer: Steer, { es = false } = {}) {
   await mockApis(page);
   await steerOpenSubtitles(page, steer);
   await page.goto("/");
+  if (es) {
+    // A newcomer starts in "+ Hard words", which needs no track in their language: pick
+    // "+ My language" once (on the example), so the search looks for one too.
+    await page.getByRole("button", { name: /^Try an example/ }).click();
+    await page.getByRole("radio", { name: /^\+ My language/ }).click();
+    await page.getByRole("button", { name: "Watch", exact: true }).click();
+  }
   await page.getByRole("button", { name: "Settings" }).click();
   await saveKey(page, "TMDB API read access token", "tmdb-e2e", 0);
   await saveKey(page, "OpenSubtitles API key", "os-e2e", 1);
@@ -119,7 +126,10 @@ export async function pickMatrix(page: Page, es = false) {
     .getByLabel(es ? "Título de la película o serie" : "Film or series title")
     .fill("matrix");
   await page.getByRole("button", { name: es ? "Buscar" : "Search", exact: true }).click();
-  await page.getByRole("button", { name: /The Matrix \(1999\)/ }).click();
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: /The Matrix \(1999\)/ })
+    .click();
 }
 
 /** Nothing cut off or covered: no sideways scroll, and every named control sits inside the viewport. */

@@ -3,7 +3,7 @@ import { join } from "node:path";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { openPlayer } from "./helpers";
-import { openSheet, toFilm } from "./nav";
+import { closeSheet, openSheet, toFilm } from "./nav";
 
 const FR = "1\n00:00:00,000 --> 00:10:00,000\nIl faut se réveiller, Neo.\n";
 const FR_NATIVE = "1\n00:00:00,000 --> 00:10:00,000\nYou must wake up, Neo.\n";
@@ -17,7 +17,10 @@ async function shot(page: Page, name: string) {
   await page.screenshot({ path: join(dir, `${name}.png`), fullPage: true });
 }
 
-const pick = (page: Page, name: RegExp | string) => page.getByRole("radio", { name }).click();
+const pick = async (page: Page, name: RegExp | string) => {
+  await closeSheet(page); // an open panel covers the mode picker on a tall screen
+  await page.getByRole("radio", { name }).click();
+};
 const original = (page: Page) => page.locator(".current-line");
 
 async function startPlaying(page: Page) {
@@ -138,7 +141,6 @@ test("a later Display choice for the native line survives leaving and coming bac
   await expect(page.locator(".native-line .blurred")).toHaveCount(0);
 
   await openSheet(page, "More");
-  await page.getByText("Display", { exact: true }).click();
   await page.getByLabel("Native-language line").selectOption("blur");
   await expect(page.locator(".native-line .blurred")).toHaveCount(1);
 

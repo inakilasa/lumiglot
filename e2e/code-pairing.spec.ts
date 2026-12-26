@@ -12,11 +12,13 @@ const IPAD = { width: 820, height: 1180 };
 const NARROW = { width: 320, height: 640 };
 
 async function device(browser: Browser, viewport: { width: number; height: number }) {
-  return (await browser.newContext({ viewport })).newPage();
+  const page = await (await browser.newContext({ viewport })).newPage();
+  await prepare(page);
+  return page;
 }
 
 async function openLinkedDevices(page: Page, fromHome = true) {
-  if (fromHome) await prepare(page);
+  if (fromHome) await page.goto("/");
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("button", { name: /^Linked devices/ }).click();
 }

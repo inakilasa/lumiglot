@@ -59,7 +59,10 @@ export async function openPlayer(
   await page.getByRole("button", { name: /^Search by title/ }).click();
   await page.getByLabel("Film or series title").fill("matrix");
   await page.getByRole("button", { name: "Search" }).click();
-  await page.getByRole("button", { name: /The Matrix \(1999\)/ }).click();
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: /The Matrix \(1999\)/ })
+    .click();
   if (lang !== "en") await page.getByLabel("Subtitle language").selectOption(lang);
   await page.getByLabel("Or upload a .srt / .vtt file from this device").setInputFiles({
     name: `matrix.${lang}.srt`,

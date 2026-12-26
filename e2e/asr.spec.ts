@@ -18,6 +18,7 @@ test("shows the pick with its reason before any download, one tap, progress, reu
 }) => {
   await page.addInitScript((value) => localStorage.setItem("lumiglot.mic", value), prefs);
   await openPlayer(page);
+  await openSheet(page, "Sync"); // the listening tools live in «Sync»
 
   const offer = page.locator(".asr-offer");
   await expect(offer).toContainText("Recommended for this film on this device:");
@@ -155,6 +156,7 @@ test("after a page died with Whisper in memory (old mark): not picked by itself,
     }
   }, prefs);
   await openPlayer(page);
+  await openSheet(page, "Sync"); // the listening tools live in «Sync»
   const note = page.getByRole("alert").filter({ hasText: "no longer picks it by itself" });
   await expect(note).toContainText("Whisper tiny");
   await expect(page.locator(".asr-offer")).toContainText("Moonshine tiny"); // the other one fits
@@ -175,6 +177,7 @@ test("after a page died with Whisper in memory (old mark): not picked by itself,
   // Still there on the next visit: one crash must not become a crash on every other visit.
   await page.reload();
   await openPlayer(page);
+  await openSheet(page, "Sync"); // the listening tools live in «Sync»
   await expect(note).toBeVisible();
   await page.getByRole("button", { name: "Try the speech model again" }).click();
   await expect(note).toHaveCount(0);
@@ -190,6 +193,7 @@ test("after a page died with Whisper in memory (old mark): not picked by itself,
   await page.evaluate(() => localStorage.setItem("lumiglot.asr-active", "load"));
   await page.reload();
   await openPlayer(page);
+  await openSheet(page, "Sync"); // the listening tools live in «Sync»
   await expect(note).toBeVisible(); // a crash after "try again" wins over the user's choice
   await note.getByRole("button", { name: "Delete speech model" }).click();
   await expect(note).toHaveCount(0);
@@ -211,6 +215,7 @@ test("WebGPU runtime: offered on a device with the CPU-only one, never automatic
     }
   }, prefs);
   await openPlayer(page);
+  await openSheet(page, "Sync");
   const offer = page.getByRole("button", { name: "Try graphics acceleration (27 MB)" });
   await expect(offer).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("lumiglot.fake-asr-gpu"))).toBe("offer");

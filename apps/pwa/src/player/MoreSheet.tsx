@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import type { ProfilePatch } from "../data/profile";
 import { TvExportPanel } from "../export/TvExportPanel";
 import type { Translate } from "../i18n/i18n";
-import { LinkStatusLine } from "../link/LinkStatusLine";
 import { useUiMode } from "../ui-mode/UiModeContext";
 import { DisplayPrefs, type DisplaySettings } from "./DisplayPrefs";
 import { LevelPicker } from "./LevelPicker";
@@ -22,10 +21,6 @@ interface Props {
   source: ReactNode;
   recent: ReactNode;
   blind: ReactNode;
-  /** Where the film time comes from (Jellyfin), when not this phone. */
-  sourceLine: ReactNode;
-  held: boolean;
-  cuesRefused: boolean;
   t: Translate;
 }
 
@@ -64,8 +59,6 @@ export function MoreContent(props: Props) {
           t={t}
         />
       </section>
-      {props.sourceLine}
-      <LinkStatusLine t={t} held={props.held} cuesRefused={props.cuesRefused} />
       {mode === "simple" && display.blind && <h4>{t("player.moreActive")}</h4>}
       {advanced}
     </>

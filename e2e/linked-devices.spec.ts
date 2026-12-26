@@ -66,8 +66,9 @@ test("pairs with the QR's link, shows both devices, unlinks", async ({ browser }
   await tablet.getByRole("button", { name: "Save name" }).click();
   await expect(pc.locator(".link-devices li")).toContainText("Salón tablet", { timeout: 20_000 });
 
-  // After a reload the pairing is still there and reconnects by itself.
-  await tablet.reload();
+  // After a reload the pairing is still there and reconnects by itself. The tablet only ever
+  // opened the link: on reload it meets its first use, skipped here (simple mode).
+  await prepare(tablet, "simple");
   await tablet.getByRole("button", { name: "Settings" }).click();
   await tablet.getByRole("button", { name: /^Linked devices/ }).click();
   await linked(tablet);

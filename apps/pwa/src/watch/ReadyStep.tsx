@@ -1,6 +1,7 @@
 import type { Profile, StoredTrack } from "@lumiglot/core";
 import { TvExportPanel } from "../export/TvExportPanel";
 import type { Translate } from "../i18n/i18n";
+import { useUiMode } from "../ui-mode/UiModeContext";
 import type { Selection } from "./flow";
 import { NativeStep } from "./NativeStep";
 import type { useSubtitleSearch } from "./useSubtitleSearch";
@@ -37,6 +38,7 @@ export function ReadyStep({
   onOpen,
   onTrack,
 }: Props) {
+  const { show } = useUiMode();
   const { chosen, native } = search.state;
   const name = chosen
     ? chosen.release || t("watch.track.noName")
@@ -76,7 +78,7 @@ export function ReadyStep({
           }}
         />
       )}
-      <TvExportPanel track={track} profile={profile} t={t} />
+      {show("tvExport") && <TvExportPanel track={track} profile={profile} t={t} />}
       <button type="button" className="primary" onClick={onOpen}>
         {t("watch.openPlayer")}
       </button>

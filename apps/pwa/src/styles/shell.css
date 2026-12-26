@@ -137,9 +137,10 @@
   display: none;
 }
 
-/* On a tall screen the sheet rises at the thumb over the controls, and the subtitle stays in
-   sight above it. On a short one (a phone on its side) it simply follows the controls. */
-@media (min-height: 560px) {
+/* On a phone held upright the sheet rises at the thumb over the controls, and the subtitle stays
+   in sight above it. On a short screen (a phone on its side) or a wide one (tablet, computer) it
+   simply follows the controls: there is room, and nothing gets covered. */
+@media (min-height: 560px) and (max-width: 47.99rem) {
   .player .sheet {
     position: fixed;
     inset-inline: 0;

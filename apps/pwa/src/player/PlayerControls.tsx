@@ -1,6 +1,6 @@
 import type { Cue, Profile, StoredTrack } from "@lumiglot/core";
 import type { Selection } from "@lumiglot/nlp";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useCallback, useState } from "react";
 import type { ProfilePatch } from "../data/profile";
 import type { Translate } from "../i18n/i18n";
 import { Icon } from "../ui/Icon";
@@ -49,6 +49,10 @@ export function PlayerControls(p: Props) {
   const { clock } = props;
   const [sheet, setSheet] = useState<SheetName | null>(null);
   const toggle = (name: SheetName) => setSheet((open) => (open === name ? null : name));
+  // An error or a crash note in «Sync» is never folded away: it opens the panel.
+  const onAttention = useCallback((attention: boolean) => {
+    if (attention) setSheet("sync");
+  }, []);
   const close = () => setSheet(null);
   const { manualSyncs, manual } = useManualSyncs();
   const [listening, setListening] = useState(false);
@@ -68,6 +72,21 @@ export function PlayerControls(p: Props) {
         {t("watch.auto.change")}
       </button>
     </p>
+  );
+  const recent = (
+    <RecentLines
+      key={track.id}
+      cues={track.cues}
+      lang={track.lang}
+      timeMs={clock.timeMs}
+      t={t}
+      isHard={frequency && display.highlight ? p.hard.isHard : undefined}
+      pack={p.hard.pack}
+      learnerLang={props.profile.nativeLang}
+      onSave={p.save}
+      defaultOpen={p.linked}
+      blind={display.blind ? { revealed: blind.view.revealed, onAsked: blind.asked } : undefined}
+    />
   );
   return (
     <div className="player-bar">
@@ -97,6 +116,8 @@ export function PlayerControls(p: Props) {
         onSheet={toggle}
         t={t}
       />
+      {/* A phone that drives a linked screen reads and saves from the last lines: kept in sight. */}
+      {p.linked && recent}
       {p.focus && (
         <button type="button" className="quiet" onClick={p.focusControls.hide}>
           {t("player.hideControls")}
@@ -114,6 +135,7 @@ export function PlayerControls(p: Props) {
         slot={p.slot}
         textless={display.blind}
         onPhase={onPhase}
+        onAttention={onAttention}
         t={t}
       />
       <Sheet
@@ -144,23 +166,7 @@ export function PlayerControls(p: Props) {
             p.hasNative && (modeState.layers.nativeLine || display.subtitleMode === undefined)
           }
           source={source}
-          recent={
-            <RecentLines
-              key={track.id}
-              cues={track.cues}
-              lang={track.lang}
-              timeMs={clock.timeMs}
-              t={t}
-              isHard={frequency && display.highlight ? p.hard.isHard : undefined}
-              pack={p.hard.pack}
-              learnerLang={props.profile.nativeLang}
-              onSave={p.save}
-              defaultOpen={p.linked}
-              blind={
-                display.blind ? { revealed: blind.view.revealed, onAsked: blind.asked } : undefined
-              }
-            />
-          }
+          recent={p.linked ? null : recent}
           blind={
             <BlindSwitch
               on={display.blind}
@@ -171,9 +177,6 @@ export function PlayerControls(p: Props) {
               t={t}
             />
           }
-          sourceLine={props.sourceLine}
-          held={props.held ?? false}
-          cuesRefused={props.cuesRefused ?? false}
           t={t}
         />
       </Sheet>
