@@ -21,6 +21,13 @@ pnpm verify       # must pass before opening a PR
 ```
 Node 22 or newer. `pnpm verify` runs type check, lint, unit tests, dependency rules and the Markdown link check.
 
+## How to claim an issue
+1. Pick an issue labelled `good first issue` (small and self-contained) or `help wanted` (bigger). Read it to the end: it says where to edit, how to test and when it is done.
+2. Comment "I'll take this" so nobody does the same work twice. A maintainer replies; if you hear nothing for a few days, go ahead and say so in the comment.
+3. Work on a branch, keep the PR to what the issue asks, and say `Closes #<number>` in the description.
+4. Stuck for more than an hour, or the issue turns out wrong? Say so in the issue; that is useful, not a failure. If you stop, write it there so someone else can take it.
+5. An issue with no word from its claimer for two weeks is open again for others.
+
 ## Rules of thumb
 - One PR = one thing. Small PRs get merged fast.
 - TypeScript strict, tests for logic, `pnpm verify` green.

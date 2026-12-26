@@ -2,13 +2,22 @@ name: Bug
 description: Something does not work
 labels: [bug]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste an API key, token, password or personal address here** (no OpenSubtitles or TMDB key, no Jellyfin login, no link that contains one). Do not attach a subtitle file you may not share; a few made-up lines that show the problem are enough. Screenshots: check them first.
   - type: textarea
     id: what
-    attributes: { label: What happened and what did you expect? }
+    attributes: { label: "What happened and what did you expect?" }
     validations: { required: true }
   - type: textarea
     id: steps
     attributes: { label: Steps to reproduce }
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where does it happen?
+      options: [Web app (PWA), Browser extension, Both, Not sure]
   - type: input
     id: env
     attributes: { label: Device / browser / version }
