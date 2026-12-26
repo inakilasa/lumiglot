@@ -23,7 +23,8 @@ export default defineConfig({
     // The sandboxed Jellyfin bridge frame (ADR-0017); the e2e build also reaches the mock server.
     jellyfinBridge(process.env.VITE_JELLYFIN_TEST === "1"),
     VitePWA({
-      registerType: "autoUpdate",
+      // Never "autoUpdate": it reloads the page by itself, even in the middle of a film.
+      registerType: "prompt",
       injectRegister: null,
       includeAssets: ["favicon.svg", "apple-touch-icon.png"],
       manifest: {
@@ -41,6 +42,7 @@ export default defineConfig({
         ],
       },
       workbox: {
+        clientsClaim: true, // the first visit already works offline
         globPatterns: ["**/*.{js,css,html,svg,png,webmanifest,json}"],
         // The speech runtime is optional and big: never precached (ADR-0004). It is cached the
         // first time it is used, after the user downloaded the model, so offline listening works.
