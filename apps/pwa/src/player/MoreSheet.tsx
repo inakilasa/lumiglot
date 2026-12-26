@@ -16,6 +16,7 @@ interface Props {
   onProfile: (patch: ProfilePatch) => void;
   /** Word frequency exists for this language (hard words, level). */
   canHighlight: boolean;
+  difficulty: ReactNode;
   hasNative: boolean;
   /** "Subtitles chosen: … Change". */
   source: ReactNode;
@@ -42,6 +43,7 @@ export function MoreContent(props: Props) {
   return (
     <>
       {props.source}
+      {props.difficulty}
       {props.recent}
       {props.canHighlight && (
         <LevelPicker

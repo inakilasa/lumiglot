@@ -7,6 +7,7 @@ import type { Translate } from "../i18n/i18n";
 import { useLinkService, useLinkSnapshot } from "../link/useLinkService";
 import { saveItem } from "../saved/store";
 import { useBlindStats } from "../stats/useBlindStats";
+import { DifficultyBadge } from "./DifficultyBadge";
 import { displayWithDefaults } from "./DisplayPrefs";
 import { FocusControls, isInteractive } from "./FocusControls";
 import { nativeByCue } from "./nativeLines";
@@ -100,7 +101,6 @@ export function PlayerScreen(props: PlayerProps) {
           title={track.title ?? t("player.title")}
           timeMs={clock.timeMs}
           state={state}
-          difficulty={difficulty}
           t={t}
         />
       </FocusControls>
@@ -115,6 +115,7 @@ export function PlayerScreen(props: PlayerProps) {
           slot={slot}
           onListenPhase={setListenPhase}
           hasNative={nativeLines.size > 0}
+          difficulty={difficulty && <DifficultyBadge difficulty={difficulty} t={t} />}
         />
       </FocusControls>
     </section>

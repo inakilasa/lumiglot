@@ -66,6 +66,11 @@ time,
   outline-offset: 2px;
 }
 
+/* Headings that receive the focus on a change of screen are not controls: no ring on them. */
+:where(h1, h2, h3, h4)[tabindex="-1"]:focus {
+  outline: none;
+}
+
 /* Buttons: a quiet raised field with a visible edge; the label says exactly what happens. */
 button,
 .button {

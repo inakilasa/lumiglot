@@ -68,12 +68,15 @@
   padding: var(--s-4) 0 var(--s-2);
 }
 
+/* Lines sit centred, low, like a broadcast subtitle. */
 .lines {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
   gap: var(--s-3);
   min-height: 9rem;
   align-content: end;
+  text-align: center;
 }
 
 .lines:focus {
@@ -98,7 +101,6 @@
   max-width: 100%;
   min-height: 1.45em;
   padding: 0.1em 0.35em;
-  margin-inline-start: -0.35em;
   background: var(--c-black);
   font-size: calc(var(--t-caption) * var(--subtitle-scale, 1));
   font-weight: 700;

@@ -2,7 +2,7 @@ import { CEFR_LEVELS, type Profile } from "@lumiglot/core";
 import type { ProfilePatch } from "../data/profile";
 import { hasLevelTest, nativeOffersFor, TARGET_OFFERS } from "../first-use/languages";
 import type { Translate } from "../i18n/i18n";
-import { languageName } from "../watch/language-name";
+import { languageLabel } from "../watch/language-name";
 
 /** Settings → Languages and level: what I learn, my language, my level, the level test. */
 export function StudySection({
@@ -32,7 +32,7 @@ export function StudySection({
       >
         {TARGET_OFFERS.map(({ code }) => (
           <option key={code} value={code}>
-            {languageName(locale, code)}
+            {languageLabel(locale, code)}
           </option>
         ))}
       </select>
@@ -43,10 +43,10 @@ export function StudySection({
         value={native ? profile.nativeLang : ""}
         onChange={(event) => onProfile({ nativeLang: event.target.value })}
       >
-        {!native && <option value="">{languageName(locale, profile.nativeLang)}</option>}
+        {!native && <option value="">{languageLabel(locale, profile.nativeLang)}</option>}
         {natives.map(({ code }) => (
           <option key={code} value={code}>
-            {languageName(locale, code)}
+            {languageLabel(locale, code)}
           </option>
         ))}
       </select>

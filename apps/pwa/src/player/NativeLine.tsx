@@ -21,6 +21,7 @@ export function NativeLine({ text, lang, mode, t }: Props) {
   const toggle = (
     <button
       type="button"
+      className="native-toggle"
       aria-expanded={view === "text"}
       onClick={() => setRevealed(view !== "text")}
     >

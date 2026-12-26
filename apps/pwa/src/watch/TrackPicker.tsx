@@ -2,7 +2,7 @@ import type { RankedCandidate } from "@lumiglot/core";
 import { type ReactNode, useEffect, useRef } from "react";
 import type { MessageKey, Translate } from "../i18n/i18n";
 import type { Selection } from "./flow";
-import { languageName } from "./language-name";
+import { languageLabel, languageName } from "./language-name";
 import { SUBTITLE_LANGS } from "./study-lang";
 import { TaskStatus } from "./TaskStatus";
 import type { useSubtitleSearch } from "./useSubtitleSearch";
@@ -65,7 +65,7 @@ export function TrackPicker({ selection, locale, t, search, onBack, keySetup }: 
       >
         {SUBTITLE_LANGS.map((code) => (
           <option key={code} value={code}>
-            {languageName(locale, code)}
+            {languageLabel(locale, code)}
           </option>
         ))}
       </select>

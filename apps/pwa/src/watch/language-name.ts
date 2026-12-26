@@ -6,3 +6,9 @@ export function languageName(locale: string, code: string): string {
     return code;
   }
 }
+
+/** The same name as a label standing alone (a row, an option): first letter in capitals. */
+export function languageLabel(locale: string, code: string): string {
+  const name = languageName(locale, code);
+  return name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
+}

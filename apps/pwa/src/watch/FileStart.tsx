@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Translate } from "../i18n/i18n";
 import { Icon } from "../ui/Icon";
 import { uploadTrack } from "./flow";
-import { languageName } from "./language-name";
+import { languageLabel } from "./language-name";
 import { uploadNativeTrack } from "./native";
 import { defaultStudyLang, readLastLang, rememberLang, SUBTITLE_LANGS } from "./study-lang";
 import { TaskStatus } from "./TaskStatus";
@@ -58,7 +58,7 @@ export function FileStart({ profile, locale, t, onOpen, onBack }: Props) {
       <select id="file-lang" value={lang} disabled={busy} onChange={(e) => setLang(e.target.value)}>
         {SUBTITLE_LANGS.map((code) => (
           <option key={code} value={code}>
-            {languageName(locale, code)}
+            {languageLabel(locale, code)}
           </option>
         ))}
       </select>

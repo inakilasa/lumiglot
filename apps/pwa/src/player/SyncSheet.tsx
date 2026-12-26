@@ -1,0 +1,57 @@
+import type { Cue } from "@lumiglot/core";
+import type { ReactNode } from "react";
+import type { Translate } from "../i18n/i18n";
+import { ListenPanel } from "../mic/ListenPanel";
+import type { PlayerProps } from "./PlayerScreen";
+import { Sheet } from "./Sheet";
+import { SyncControls } from "./SyncControls";
+
+interface Props {
+  props: PlayerProps;
+  cues: Cue[];
+  language: string;
+  open: boolean;
+  onClose: () => void;
+  manualSyncs: number;
+  manual: <A extends unknown[]>(run: (...args: A) => void) => (...args: A) => void;
+  onDiagnosticsOpen: (open: boolean) => void;
+  slot: HTMLElement | null;
+  textless: boolean;
+  onPhase: (phase: string) => void;
+  t: Translate;
+}
+
+/** «Sync»: let the phone listen, or say which line is on now. */
+export function SyncSheet(p: Props): ReactNode {
+  const { props, t } = p;
+  const { clock } = props;
+  return (
+    <Sheet name="sync" open={p.open} title={t("player.syncTitle")} onClose={p.onClose} t={t}>
+      {/* One source of film time: the microphone never fights the followed player. */}
+      {!props.sourceLine && (
+        <ListenPanel
+          cues={p.cues}
+          language={p.language}
+          onClock={clock.follow}
+          clockNow={clock.now}
+          manualSyncs={p.manualSyncs}
+          onDiagnosticsOpen={p.onDiagnosticsOpen}
+          {...(props.onHold ? { onHold: props.onHold } : {})}
+          searchSlot={p.slot}
+          textless={p.textless}
+          onPhase={p.onPhase}
+          t={t}
+        />
+      )}
+      <h4>{t("player.hearTitle")}</h4>
+      <SyncControls
+        cues={p.cues}
+        timeMs={clock.timeMs}
+        t={t}
+        onSync={p.manual(clock.syncTo)}
+        onSeek={p.manual(clock.seek)}
+        blind={p.textless}
+      />
+    </Sheet>
+  );
+}

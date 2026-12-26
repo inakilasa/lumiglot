@@ -1,9 +1,8 @@
 import type { Cue, Profile, StoredTrack } from "@lumiglot/core";
 import type { Selection } from "@lumiglot/nlp";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import type { ProfilePatch } from "../data/profile";
 import type { Translate } from "../i18n/i18n";
-import { ListenPanel } from "../mic/ListenPanel";
 import { Icon } from "../ui/Icon";
 import { BlindSwitch } from "./BlindControls";
 import type { DisplaySettings } from "./DisplayPrefs";
@@ -14,7 +13,7 @@ import { QuickRow } from "./QuickRow";
 import { RecentLines } from "./RecentLines";
 import { Sheet, type SheetName } from "./Sheet";
 import { SizeControls } from "./SizeControls";
-import { SyncControls } from "./SyncControls";
+import { SyncSheet } from "./SyncSheet";
 import { TimingControls } from "./TimingSheet";
 import type { useBlind } from "./useBlind";
 import type { useFocusControls } from "./useFocusControls";
@@ -39,6 +38,8 @@ interface Props {
   slot: HTMLElement | null;
   onListenPhase: (phase: string) => void;
   hasNative: boolean;
+  /** How hard this film is for the level, shown in «More». */
+  difficulty: ReactNode;
   t: Translate;
 }
 
@@ -99,39 +100,20 @@ export function PlayerControls(p: Props) {
           {t("player.hideControls")}
         </button>
       )}
-      <Sheet
-        name="sync"
+      <SyncSheet
+        props={props}
+        cues={track.cues}
+        language={track.lang}
         open={sheet === "sync"}
-        title={t("player.syncTitle")}
         onClose={close}
+        manualSyncs={manualSyncs}
+        manual={manual}
+        onDiagnosticsOpen={p.focusControls.pin}
+        slot={p.slot}
+        textless={display.blind}
+        onPhase={onPhase}
         t={t}
-      >
-        {/* One source of film time: the microphone never fights the followed player. */}
-        {!props.sourceLine && (
-          <ListenPanel
-            cues={track.cues}
-            language={track.lang}
-            onClock={clock.follow}
-            clockNow={clock.now}
-            manualSyncs={manualSyncs}
-            onDiagnosticsOpen={p.focusControls.pin}
-            {...(props.onHold ? { onHold: props.onHold } : {})}
-            searchSlot={p.slot}
-            textless={display.blind}
-            onPhase={onPhase}
-            t={t}
-          />
-        )}
-        <h4>{t("player.hearTitle")}</h4>
-        <SyncControls
-          cues={track.cues}
-          timeMs={clock.timeMs}
-          t={t}
-          onSync={manual(clock.syncTo)}
-          onSeek={manual(clock.seek)}
-          blind={display.blind}
-        />
-      </Sheet>
+      />
       <Sheet
         name="timing"
         open={sheet === "timing"}
@@ -155,6 +137,7 @@ export function PlayerControls(p: Props) {
           display={display}
           onProfile={onProfile}
           canHighlight={frequency}
+          difficulty={p.difficulty}
           hasNative={
             p.hasNative && (modeState.layers.nativeLine || display.subtitleMode === undefined)
           }

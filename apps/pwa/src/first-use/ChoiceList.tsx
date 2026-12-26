@@ -1,8 +1,37 @@
 import type { Translate } from "../i18n/i18n";
-import { languageName } from "../watch/language-name";
+import { Icon } from "../ui/Icon";
+import { languageLabel } from "../watch/language-name";
 import type { LanguageOffer } from "./languages";
 
-/** One question, big rows; the chosen row is pressed. Each language says its limit, if any. */
+function ChoiceRows({
+  offers,
+  value,
+  locale,
+  onPick,
+}: {
+  offers: readonly LanguageOffer[];
+  value: string;
+  locale: string;
+  onPick: (code: string) => void;
+}) {
+  return (
+    <ul className="choices">
+      {offers.map(({ code }) => (
+        <li key={code}>
+          <button type="button" aria-pressed={value === code} onClick={() => onPick(code)}>
+            <strong>{languageLabel(locale, code)}</strong>
+            {value === code && <Icon name="check" />}
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * One question, big rows; the chosen row is pressed and ticked. The languages that work fully
+ * come first; the limited ones follow under one line that says their limit.
+ */
 export function LanguageChoices({
   offers,
   value,
@@ -16,18 +45,18 @@ export function LanguageChoices({
   onPick: (code: string) => void;
   t: Translate;
 }) {
+  const full = offers.filter((offer) => offer.limit === null);
+  const limited = offers.filter((offer) => offer.limit !== null);
+  const limit = limited[0]?.limit;
   return (
-    <ul className="choices">
-      {offers.map(({ code, limit }) => (
-        <li key={code}>
-          <button type="button" aria-pressed={value === code} onClick={() => onPick(code)}>
-            <span>
-              <strong>{languageName(locale, code)}</strong>
-              {limit && <span className="choice-note">{t(limit)}</span>}
-            </span>
-          </button>
-        </li>
-      ))}
-    </ul>
+    <div className="choice-groups">
+      <ChoiceRows offers={full} value={value} locale={locale} onPick={onPick} />
+      {limit && (
+        <>
+          <p className="choice-note">{t(limit)}</p>
+          <ChoiceRows offers={limited} value={value} locale={locale} onPick={onPick} />
+        </>
+      )}
+    </div>
   );
 }

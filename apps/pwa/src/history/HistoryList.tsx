@@ -26,12 +26,14 @@ export function HistoryList({ t, locale, visible, full, onOpen, onNext, onSeeAll
   const { entries, removed, remove, undo, clear } = useHistory();
   const [all, setAll] = useState(false);
   const [asking, setAsking] = useState(false);
+  // A newcomer sees no empty list at all; the empty text answers only "Clear the list".
+  const [cleared, setCleared] = useState(false);
   const root = useRef<HTMLElement>(null);
   const [now] = useState(() => Date.now());
 
   const focusAt = useFocusAfterRemoval(root, entries);
   if (!entries) return null;
-  if (!full && entries.length === 0 && !removed) return null;
+  if (entries.length === 0 && !removed && !(full && cleared)) return null;
   const shown = all ? entries : entries.slice(0, visible);
   const removeAt = (entry: HistoryEntry) => {
     focusAt.current = entries.indexOf(entry);
@@ -78,6 +80,7 @@ export function HistoryList({ t, locale, visible, full, onOpen, onNext, onSeeAll
           t={t}
           onYes={() => {
             setAsking(false);
+            setCleared(true);
             focusAt.current = 0;
             void clear();
           }}

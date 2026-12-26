@@ -235,9 +235,47 @@
   font-size: var(--t-small);
 }
 
+/* Choices are rows of a list, not cards: hairlines between them, the chosen one ticked. */
+.first-use .choices {
+  gap: 0;
+  border-top: 1px solid var(--c-rule);
+}
+
+.first-use .choices li {
+  border-bottom: 1px solid var(--c-rule);
+}
+
+.first-use .choices button {
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: 3.5rem;
+  padding: var(--s-2) var(--s-1);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.first-use .choices button:hover {
+  background: var(--c-raised);
+}
+
 .first-use .choices button[aria-pressed="true"] {
-  border: 2px solid var(--c-ink);
   background: var(--c-raised-2);
+}
+
+.first-use .choices button[aria-pressed="true"] strong {
+  text-decoration: underline 2px;
+  text-underline-offset: 0.25em;
+}
+
+.choice-groups {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-2);
+}
+
+.choice-groups .choice-note {
+  margin-top: var(--s-3);
 }
 
 .choice-note {

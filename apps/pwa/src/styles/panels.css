@@ -207,7 +207,8 @@
 .controls-hidden,
 :root[data-focus] .app-title,
 :root[data-focus] .film-bar,
-:root[data-focus="hidden"] .tabbar:not(:focus-within) {
+:root[data-focus="hidden"] .tabbar:not(:focus-within),
+:root[data-focus="hidden"] .player.focus .glossary {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -222,7 +223,8 @@
   color: rgb(255 255 255 / 0.14);
 }
 
-html[data-focus="hidden"] .blind-hide:not(:focus-visible) {
+html[data-focus="hidden"] .blind-hide:not(:focus-visible),
+html[data-focus="hidden"] .player.focus .native-toggle:not(:focus-visible) {
   opacity: 0;
   pointer-events: none;
 }

@@ -137,6 +137,39 @@
   display: none;
 }
 
+/* On a tall screen the sheet rises at the thumb over the controls, and the subtitle stays in
+   sight above it. On a short one (a phone on its side) it simply follows the controls. */
+@media (min-height: 560px) {
+  .player .sheet {
+    position: fixed;
+    inset-inline: 0;
+    bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+    z-index: 30;
+    width: min(100%, var(--measure));
+    max-height: min(62dvh, calc(100dvh - var(--tabbar-h) - 13rem));
+    margin: 0 auto;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-bottom: 0;
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  }
+
+  .player .sheet-head {
+    position: sticky;
+    top: calc(-1 * var(--s-4));
+    margin: calc(-1 * var(--s-4)) calc(-1 * var(--s-4)) 0;
+    padding: var(--s-3) var(--s-4);
+    background: var(--c-raised);
+    border-bottom: 1px solid var(--c-rule);
+  }
+}
+
+.sheet-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+}
+
 .sheet-head {
   display: flex;
   align-items: center;

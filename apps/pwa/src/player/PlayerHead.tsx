@@ -1,7 +1,5 @@
 import { formatClock } from "@lumiglot/core";
-import type { TrackDifficulty } from "@lumiglot/nlp";
 import type { Translate } from "../i18n/i18n";
-import { DifficultyBadge } from "./DifficultyBadge";
 
 export type SyncState = "idle" | "paused" | "running" | "listening";
 
@@ -10,13 +8,11 @@ export function PlayerHead({
   title,
   timeMs,
   state,
-  difficulty,
   t,
 }: {
   title: string;
   timeMs: number;
   state: SyncState;
-  difficulty: TrackDifficulty | undefined;
   t: Translate;
 }) {
   const seconds = Math.floor(timeMs / 1000);
@@ -34,7 +30,6 @@ export function PlayerHead({
         />
         {t(`player.state.${state}`)}
       </p>
-      {difficulty && <DifficultyBadge difficulty={difficulty} t={t} />}
     </header>
   );
 }
