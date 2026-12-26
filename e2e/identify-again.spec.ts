@@ -62,8 +62,10 @@ test("identify again: subtitles hold at once, a manual sync wins, the report kee
   await page.getByRole("button", { name: "Let the phone listen" }).click();
   // The button only appears once listening follows the film.
   await expect(page.getByRole("button", { name: "Identify again" })).toBeHidden();
-  const following = page.getByRole("status").filter({ hasText: "subtitles follow the film" });
-  await expect(following).toBeVisible({ timeout: 75_000 });
+  // Once found, «Sync» folds away by itself and the head line says how time is kept.
+  const following = page.locator(".player-state");
+  await expect(following).toHaveText("Listening… subtitles follow the film", { timeout: 75_000 });
+  await expect(page.locator("#sheet-sync")).toBeHidden();
   expect(Math.abs((await clockMs(page)) - START_MS)).toBeLessThan(90_000);
 
   // From the black view's controls.

@@ -6,6 +6,7 @@ import type { ProfilePatch } from "../data/profile";
 import type { Translate } from "../i18n/i18n";
 import { LinkStatusLine } from "../link/LinkStatusLine";
 import { useLinkService, useLinkSnapshot } from "../link/useLinkService";
+import type { ListenPhase } from "../mic/mic-session";
 import { saveItem } from "../saved/store";
 import { useBlindStats } from "../stats/useBlindStats";
 import { DifficultyBadge } from "./DifficultyBadge";
@@ -74,7 +75,7 @@ export function PlayerScreen(props: PlayerProps) {
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const blind = useBlind(track.cues, clock.timeMs, held, display.blind);
   useBlindStats(blind.counts, track.lang);
-  const [listenPhase, setListenPhase] = useState("idle");
+  const [listenPhase, setListenPhase] = useState<ListenPhase>("idle");
   const state: SyncState =
     listenPhase !== "idle"
       ? "listening"
@@ -102,6 +103,7 @@ export function PlayerScreen(props: PlayerProps) {
           title={track.title ?? t("player.title")}
           timeMs={clock.timeMs}
           state={state}
+          listenPhase={listenPhase}
           t={t}
         />
         {/* Where the time comes from and what a linked screen is doing: always in sight. */}

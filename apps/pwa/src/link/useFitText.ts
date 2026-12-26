@@ -1,5 +1,5 @@
 import { type RefObject, useLayoutEffect, useRef } from "react";
-import { fitCap, largestFitting } from "./fit-size";
+import { fitCap, largestFitting, scaledFit } from "./fit-size";
 
 /**
  * Sizes the text inside `box` (its first child is measured) as large as fits the box, up to
@@ -25,7 +25,8 @@ export function useFitText(box: RefObject<HTMLElement | null>, scale: number): v
           inner.offsetHeight <= element.clientHeight && inner.scrollWidth <= element.clientWidth
         );
       };
-      element.style.setProperty("--fit", `${largestFitting(fitCap(side, scale), fits)}px`);
+      const fitted = largestFitting(fitCap(side, Math.max(1, scale)), fits);
+      element.style.setProperty("--fit", `${scaledFit(fitted, scale)}px`);
     };
     refit.current = fit;
     fit();

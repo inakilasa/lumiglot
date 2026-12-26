@@ -1,7 +1,7 @@
 import { auditScreen, keyboardProblems, lowContrast, unnamedControls } from "./a11y-checks";
 import { expect, test } from "./fixtures";
 import { openPlayer } from "./helpers";
-import { openSheet, toLevelTest, toWords } from "./nav";
+import { closeSheet, openSheet, toLevelTest, toWords } from "./nav";
 import { seedSavedLines } from "./shadow-helpers";
 
 // M9-T4: one walk over the main screens at 320 px (the narrowest width WCAG 1.4.10 asks for).
@@ -112,6 +112,7 @@ test("blind listening in the black view: the dots are named, ringed on focus and
   await expect(page.getByRole("button", { name: "Show the line", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Show the line now/ })).toBeVisible();
   await auditScreen(page, "blind listening");
+  await closeSheet(page);
   await page.getByRole("button", { name: "Black view" }).click();
   const dots = page.getByRole("button", { name: "Show the line", exact: true });
   for (let i = 0; i < 40 && !(await dots.evaluate((el) => el === document.activeElement)); i++)

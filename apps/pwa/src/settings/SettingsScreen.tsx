@@ -102,6 +102,7 @@ export function SettingsScreen(props: Props) {
       </section>
       <section className="section" aria-labelledby="settings-credits">
         <h3 id="settings-credits">{t("settings.credits")}</h3>
+        <p className="hint">{t("app.status")}</p>
         <p className="attribution">{t("settings.tmdbAttribution")}</p>
         <p className="attribution">
           {t("settings.frequencyAttribution")}{" "}

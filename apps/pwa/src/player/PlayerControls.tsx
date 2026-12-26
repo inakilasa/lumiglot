@@ -1,8 +1,9 @@
 import type { Cue, Profile, StoredTrack } from "@lumiglot/core";
 import type { Selection } from "@lumiglot/nlp";
-import { type ReactNode, useCallback, useState } from "react";
+import type { ReactNode } from "react";
 import type { ProfilePatch } from "../data/profile";
 import type { Translate } from "../i18n/i18n";
+import type { ListenPhase } from "../mic/mic-session";
 import { Icon } from "../ui/Icon";
 import { BlindSwitch } from "./BlindControls";
 import type { DisplaySettings } from "./DisplayPrefs";
@@ -11,7 +12,7 @@ import { MoreContent } from "./MoreSheet";
 import type { PlayerProps } from "./PlayerScreen";
 import { QuickRow } from "./QuickRow";
 import { RecentLines } from "./RecentLines";
-import { Sheet, type SheetName } from "./Sheet";
+import { Sheet } from "./Sheet";
 import { SizeControls } from "./SizeControls";
 import { SyncSheet } from "./SyncSheet";
 import { TimingControls } from "./TimingSheet";
@@ -19,6 +20,7 @@ import type { useBlind } from "./useBlind";
 import type { useFocusControls } from "./useFocusControls";
 import type { useHardWords } from "./useHardWords";
 import { useManualSyncs } from "./useManualSyncs";
+import { usePlayerSheets } from "./usePlayerSheets";
 import type { useSubtitleMode } from "./useSubtitleMode";
 
 interface Props {
@@ -36,7 +38,7 @@ interface Props {
   onToggleFocus: () => void;
   focusControls: ReturnType<typeof useFocusControls>;
   slot: HTMLElement | null;
-  onListenPhase: (phase: string) => void;
+  onListenPhase: (phase: ListenPhase) => void;
   hasNative: boolean;
   /** How hard this film is for the level, shown in «More». */
   difficulty: ReactNode;
@@ -47,19 +49,10 @@ interface Props {
 export function PlayerControls(p: Props) {
   const { props, track, display, onProfile, modeState, blind, t } = p;
   const { clock } = props;
-  const [sheet, setSheet] = useState<SheetName | null>(null);
-  const toggle = (name: SheetName) => setSheet((open) => (open === name ? null : name));
-  // An error or a crash note in «Sync» is never folded away: it opens the panel.
-  const onAttention = useCallback((attention: boolean) => {
-    if (attention) setSheet("sync");
-  }, []);
-  const close = () => setSheet(null);
+  const { sheet, toggle, close, onAttention, listening, onPhase } = usePlayerSheets(
+    p.onListenPhase,
+  );
   const { manualSyncs, manual } = useManualSyncs();
-  const [listening, setListening] = useState(false);
-  const onPhase = (phase: string) => {
-    setListening(phase !== "idle");
-    p.onListenPhase(phase);
-  };
   const frequency = p.hard.frequency !== null;
   const setDisplay = (patch: Partial<DisplaySettings>) =>
     onProfile({ display: { ...display, ...patch } });
@@ -117,7 +110,7 @@ export function PlayerControls(p: Props) {
         t={t}
       />
       {/* A phone that drives a linked screen reads and saves from the last lines: kept in sight. */}
-      {p.linked && recent}
+      {p.linked && !p.focus && recent}
       {p.focus && (
         <button type="button" className="quiet" onClick={p.focusControls.hide}>
           {t("player.hideControls")}
@@ -161,6 +154,7 @@ export function PlayerControls(p: Props) {
           display={display}
           onProfile={onProfile}
           canHighlight={frequency}
+          showLevel={frequency && (display.highlight || modeState.layers.wordGlosses)}
           difficulty={p.difficulty}
           hasNative={
             p.hasNative && (modeState.layers.nativeLine || display.subtitleMode === undefined)

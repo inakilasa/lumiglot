@@ -61,9 +61,7 @@ test("identify again holds the screen's subtitles until the phone knows the time
   await phone.getByRole("button", { name: "Let the phone listen" }).click();
   await openSheet(phone, "Sync");
   await phone.getByRole("button", { name: "Understood, start" }).click();
-  await expect(
-    phone.getByRole("status").filter({ hasText: "subtitles follow the film" }),
-  ).toBeVisible({
+  await expect(phone.locator(".player-state")).toHaveText("Listening… subtitles follow the film", {
     timeout: 75_000,
   });
   await expect(tablet.locator(".current-line")).not.toBeEmpty({ timeout: 20_000 });

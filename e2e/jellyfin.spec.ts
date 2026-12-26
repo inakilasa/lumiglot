@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 import { expectFits, newSteer, toWatch } from "./auto-subtitles";
 import { expect, test } from "./fixtures";
 import { type MockJellyfin, startMockJellyfin } from "./jellyfin-mock";
+import { closeSheet, openSheet } from "./nav";
 
 // M8b-T2 (ADR-0017): connect with Quick Connect through the sandboxed bridge, follow a session's
 // time, pause it from the phone, disconnect. Against a mock server on this machine only.
@@ -47,10 +48,14 @@ test("connects with Quick Connect, follows the TV's time, pauses it and disconne
   await expect(page.getByText(/Subtitles ready: \d+ lines/)).toBeVisible();
   await page.getByRole("button", { name: "Start watching" }).click();
   await expect(page.getByText("The time comes from Jellyfin · Salón")).toBeVisible();
-  await expect(page.getByText("Wake up 1")).toBeVisible();
-  // One source of film time: no microphone while following.
-  const listen = page.getByRole("heading", { name: "Listen to the film" });
+  await openSheet(page, "Sync");
+  // The line to sync by hand follows the TV's time (it moves on while the sheet opens).
+  await expect(page.locator("#sheet-sync blockquote")).toHaveText(/^Wake up \d+$/);
+  // One source of film time: no microphone while following (in «Sync», only the manual way).
+  await expect(page.getByRole("heading", { name: "By hand" })).toBeVisible();
+  const listen = page.getByRole("heading", { name: "Automatic" });
   await expect(listen).toHaveCount(0);
+  await closeSheet(page);
   for (const name of ["Pause", "Stop following Jellyfin"]) {
     await page.getByRole("button", { name, exact: true }).scrollIntoViewIfNeeded();
     await expectFits(page, [name]);

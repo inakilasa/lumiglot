@@ -10,6 +10,8 @@ test("saves a dual subtitle file for a TV from the player, at 320 px", async ({ 
   await openPlayer(page, { lang: "fr", srt: FR, nativeSrt: FR_NATIVE });
   await openSheet(page, "More");
   await page.getByText("Subtitle file for a TV").click();
+  // Skipping the first use leaves the newcomer's "hard words"; this file needs the two languages.
+  await page.getByRole("radio", { name: "Original + my language" }).check();
   await page.getByRole("button", { name: "Show a preview" }).click();
   const preview = page.getByRole("region", { name: "Preview of the file" });
   await expect(preview).toContainText("Il faut se réveiller, Neo.");

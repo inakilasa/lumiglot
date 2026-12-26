@@ -15,6 +15,8 @@ interface Props {
   onProfile: (patch: ProfilePatch) => void;
   /** Word frequency exists for this language (hard words, level). */
   canHighlight: boolean;
+  /** The level picker matters only while words are marked or glossed by level. */
+  showLevel: boolean;
   difficulty: ReactNode;
   hasNative: boolean;
   /** "Subtitles chosen: … Change". */
@@ -40,7 +42,7 @@ export function MoreContent(props: Props) {
       {props.source}
       {props.difficulty}
       {props.recent}
-      {props.canHighlight && (
+      {props.showLevel && (
         <LevelPicker
           level={props.profile.cefr as CefrLevel}
           onChange={(cefr) => props.onProfile({ cefr })}

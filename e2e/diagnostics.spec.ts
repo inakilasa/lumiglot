@@ -18,7 +18,6 @@ test("diagnostics: live mic level from the focus view, controls stay, report cop
     localStorage.setItem("lumiglot.mic", '{"noticeAccepted":true,"batterySaver":false}'),
   );
   await openPlayer(page, { focus: true });
-  await openSheet(page, "Sync"); // the listening tools live in «Sync»
   const hidden = page.locator("html[data-focus=hidden] .controls-hidden");
   await expect(hidden).toHaveCount(2);
 

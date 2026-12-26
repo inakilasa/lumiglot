@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FIT_MAX_PX, FIT_MIN_PX, fitCap, largestFitting } from "./fit-size";
+import { FIT_MAX_PX, FIT_MIN_PX, fitCap, largestFitting, scaledFit } from "./fit-size";
 
 describe("fit size", () => {
   it("is big by default and follows the learner's scale, within limits", () => {
@@ -18,5 +18,15 @@ describe("fit size", () => {
   });
   it("never goes under the minimum", () => {
     expect(largestFitting(160, () => false)).toBe(FIT_MIN_PX);
+  });
+});
+
+describe("scaledFit", () => {
+  it("makes a box-limited line smaller when the learner asks for smaller", () => {
+    expect(scaledFit(48, 0.75)).toBe(36);
+  });
+  it("never goes under the smallest size, and leaves larger scales to the cap", () => {
+    expect(scaledFit(16, 0.75)).toBe(FIT_MIN_PX);
+    expect(scaledFit(60, 1.5)).toBe(60);
   });
 });

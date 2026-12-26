@@ -1,5 +1,6 @@
 import { formatClock } from "@lumiglot/core";
 import type { Translate } from "../i18n/i18n";
+import type { ListenPhase } from "../mic/mic-session";
 
 export type SyncState = "idle" | "paused" | "running" | "listening";
 
@@ -8,11 +9,14 @@ export function PlayerHead({
   title,
   timeMs,
   state,
+  listenPhase,
   t,
 }: {
   title: string;
   timeMs: number;
   state: SyncState;
+  /** While the phone listens, say what it is doing: «Sync» may already be folded away. */
+  listenPhase: ListenPhase;
   t: Translate;
 }) {
   const seconds = Math.floor(timeMs / 1000);
@@ -23,12 +27,12 @@ export function PlayerHead({
         <span className="visually-hidden">{t("player.time")}: </span>
         <time dateTime={`PT${seconds}S`}>{formatClock(timeMs)}</time>
       </p>
-      <p className="player-state">
+      <p className="player-state" aria-live="polite">
         <span
           className={state === "listening" || state === "running" ? "state-dot on" : "state-dot"}
           aria-hidden="true"
         />
-        {t(`player.state.${state}`)}
+        {listenPhase !== "idle" ? t(`listen.phase.${listenPhase}`) : t(`player.state.${state}`)}
       </p>
     </header>
   );

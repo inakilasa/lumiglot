@@ -11,6 +11,7 @@ import { BatterySaver } from "./BatterySaver";
 import { CrashNote, crashedModels } from "./CrashNote";
 import { DiagnosticsPanel } from "./DiagnosticsPanel";
 import { ListenControls } from "./ListenControls";
+import type { ListenPhase } from "./mic-session";
 import { loadMicPrefs, type MicPrefs, saveMicPrefs } from "./prefs";
 import { useListening } from "./useListening";
 
@@ -33,7 +34,7 @@ interface Props {
   /** Blind listening: the search view shows no subtitle text. */
   textless?: boolean;
   /** The listening phase, for the player's status line (the panel itself may be folded away). */
-  onPhase?: (phase: string) => void;
+  onPhase?: (phase: ListenPhase) => void;
   /** Something here needs to be seen now (a crash note, a microphone or model error). */
   onAttention?: (attention: boolean) => void;
   t: Translate;

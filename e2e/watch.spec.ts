@@ -1,6 +1,6 @@
 import { expect, test } from "./fixtures";
 import { mockApis, saveKey } from "./helpers";
-import { openSheet, toFilm, toWords } from "./nav";
+import { closeSheet, openSheet, toFilm, toWords } from "./nav";
 
 test("search → film → best subtitle track is saved", async ({ page }) => {
   await mockApis(page);
@@ -140,7 +140,11 @@ test("player: sync to a line, follow time, nudge and pause", async ({ page }) =>
   await toFilm(page);
   await expect(clock).not.toHaveText("0:00");
 
-  // Previous line is shown dimmed; tapping a word freezes the lines while time runs on.
+  // Previous line (an advanced option, off for newcomers) is shown dimmed once switched on;
+  // tapping a word freezes the lines while time runs on.
+  await openSheet(page, "More");
+  await page.getByRole("checkbox", { name: "Show the previous line" }).check();
+  await closeSheet(page);
   // Timeline: synced at 60.0 s → 63.5 s (line 2 on, 63–65 s) → frozen → 66.5 s (silence).
   await page.clock.runFor(3500);
   await expect(line).toHaveText("Follow the white rabbit.");
@@ -186,14 +190,16 @@ test("player: sync to a line, follow time, nudge and pause", async ({ page }) =>
   // Display preferences apply at once (stored in the profile like the level, see profile.test.ts).
   await toFilm(page);
   await expect(page.locator(".previous-line")).toBeVisible();
-  await page.locator(".display-prefs summary").click();
   await openSheet(page, "More");
   await page.getByLabel("Show the previous line").uncheck();
   await expect(page.locator(".previous-line")).toHaveCount(0);
   await openSheet(page, "More");
+  // The level still matters while hard words are glossed (the newcomer's mode): go back to the original only.
+  await page.getByRole("radio", { name: /^Original/ }).check();
   await page.getByLabel("Highlight words above my level").uncheck();
   await expect(page.getByLabel("Your level")).toHaveCount(0);
+  await openSheet(page, "Text size");
   await page.getByLabel("Subtitle size").fill("1.5");
   await expect(page.locator(".subtitles")).toHaveAttribute("style", /--subtitle-scale: 1.5/);
-  await expect(page.locator(".display-prefs output")).toHaveText("150%");
+  await expect(page.locator("#sheet-size output")).toHaveText("150%");
 });
