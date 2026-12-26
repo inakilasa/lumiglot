@@ -1,0 +1,233 @@
+/* Listening, speech models, diagnostics, TV file, blind listening, black view. */
+.listen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+}
+
+.listening-indicator {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  font-weight: 700;
+}
+
+.listening-dot {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--c-rec);
+  flex: none;
+  animation: listening-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes listening-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .listening-dot {
+    animation: none;
+  }
+}
+
+.listen-notice {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border: 1px solid var(--c-edge);
+  border-radius: var(--radius);
+}
+
+.listen-notice legend {
+  float: left;
+  width: 100%;
+  margin-bottom: var(--s-2);
+}
+
+.listen-note {
+  margin: 0;
+}
+
+.listen-note[role="alert"] {
+  color: var(--c-error);
+}
+
+.listen-saver {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--target);
+}
+
+.sync-diagnostics,
+.asr-manual,
+.tv-export,
+.import-words,
+.link-facts {
+  display: grid;
+  gap: var(--s-2);
+  border-top: 1px solid var(--c-rule);
+}
+
+.diag-findings {
+  margin: 0;
+  padding-inline-start: 1.2rem;
+}
+
+.diag-values {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-1) var(--s-3);
+  margin: 0;
+}
+
+.diag-values dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.diag-snippet {
+  font-style: italic;
+}
+
+.diag-report {
+  width: 100%;
+  min-height: 12rem;
+  font: 0.8rem / 1.3 var(--font-time);
+}
+
+.asr-model,
+.asr-none,
+.asr-manual-item {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.asr-model h4,
+.asr-model p,
+.asr-offer p,
+.asr-none p {
+  margin: 0;
+}
+
+.asr-model progress {
+  width: 100%;
+  accent-color: var(--c-ink);
+}
+
+.tv-export-body {
+  display: grid;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.tv-export input[type="number"] {
+  max-width: 8rem;
+}
+
+.tv-export fieldset {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.tv-export fieldset label {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-3);
+  min-height: var(--target);
+}
+
+.tv-preview ol {
+  display: grid;
+  margin: var(--s-2) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tv-preview li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s-3);
+  padding: var(--s-2) 0;
+  border-bottom: 1px solid var(--c-rule);
+}
+
+.tv-cue-text {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* Blind listening (M9-T2): a quiet placeholder with the line's size, so nothing moves. */
+.blind-placeholder {
+  display: block;
+  width: 100%;
+  border: 1px dashed var(--c-edge);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--c-ink-dim);
+  letter-spacing: 0.4em;
+  text-align: center;
+}
+
+.blind-hide {
+  justify-self: start;
+  border-color: transparent;
+  background: transparent;
+  color: var(--c-ink-dim);
+  text-decoration: underline;
+}
+
+.blind-switch {
+  display: grid;
+  gap: var(--s-2);
+}
+
+/* The black view (M7b): pure black, only the subtitles until a tap. */
+.player.focus {
+  min-height: calc(100dvh - 2rem);
+  align-content: center;
+}
+
+.player.focus .current-line {
+  background: transparent;
+}
+
+.player.focus .stage {
+  min-height: 60dvh;
+}
+
+.controls-hidden,
+:root[data-focus] .app-title,
+:root[data-focus] .film-bar,
+:root[data-focus="hidden"] .tabbar:not(:focus-within) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The black view stays black: the placeholder is barely there (documented exception). */
+.player.focus .blind-placeholder {
+  border-color: transparent;
+  color: rgb(255 255 255 / 0.14);
+}
+
+html[data-focus="hidden"] .blind-hide:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.player.focus .blind-placeholder:focus-visible {
+  outline: var(--focus);
+  outline-offset: 2px;
+}

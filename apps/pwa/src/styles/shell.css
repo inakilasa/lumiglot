@@ -1,0 +1,244 @@
+/* App shell: header, the three destinations at the thumb, the bar of the open film, sheets. */
+.shell {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: max(var(--s-4), env(safe-area-inset-top)) var(--s-4)
+    calc(var(--tabbar-h) + var(--s-6) + env(safe-area-inset-bottom));
+}
+
+.shell.has-film-bar {
+  padding-bottom: calc(
+    var(--tabbar-h) +
+    var(--filmbar-h) +
+    var(--s-6) +
+    env(safe-area-inset-bottom)
+  );
+}
+
+/* The name is the page's h1, set small: the subtitle and the screen title lead. */
+.app-title {
+  margin: 0 0 var(--s-5);
+  font-size: var(--t-label);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-ink-dim);
+}
+
+.screen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+}
+
+.screen > h2 {
+  margin-bottom: var(--s-2);
+}
+
+/* Sections inside a screen: separated by a rule and space, never boxed. */
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+  padding-top: var(--s-5);
+  border-top: 1px solid var(--c-rule);
+}
+
+.section > h3 {
+  margin-bottom: var(--s-1);
+}
+
+/* The three destinations: always at the bottom, where the thumb is. */
+.tabbar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--c-rule);
+  background: var(--c-ground);
+}
+
+.tabbar button {
+  flex: 1 1 0;
+  max-width: 10rem;
+  min-height: var(--tabbar-h);
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: var(--s-2) var(--s-1);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--c-ink-dim);
+  font-size: var(--t-label);
+  font-weight: 400;
+}
+
+.tabbar button[aria-current="page"] {
+  color: var(--c-ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+}
+
+/* The open film, one tap away from every screen. */
+.film-bar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  z-index: 20;
+  display: flex;
+  justify-content: center;
+  padding: var(--s-2) var(--s-3);
+  border-top: 1px solid var(--c-rule);
+  background: var(--c-raised);
+}
+
+.film-bar button {
+  width: 100%;
+  max-width: calc(var(--measure) - 2rem);
+  justify-content: flex-start;
+  border: 0;
+  background: transparent;
+  padding: 0 var(--s-2);
+  font-weight: 400;
+}
+
+.film-bar .film-bar-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 700;
+  text-align: start;
+}
+
+.film-bar time {
+  color: var(--c-ink-dim);
+}
+
+/* Sheets: one panel at a time over the bottom of the player. Kept mounted (hidden) so listening never stops. */
+.sheet {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+  margin-top: var(--s-3);
+  padding: var(--s-4);
+  border: 1px solid var(--c-rule);
+  border-radius: var(--radius-sheet);
+  background: var(--c-raised);
+}
+
+.sheet[hidden] {
+  display: none;
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.sheet-head h3 {
+  font-size: var(--t-section);
+}
+
+/* A row list: hairlines between rows, no cards. */
+.rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows > li {
+  min-width: 0;
+  padding: var(--s-3) 0;
+  border-bottom: 1px solid var(--c-rule);
+}
+
+.rows > li:first-child {
+  border-top: 1px solid var(--c-rule);
+}
+
+/* A notice that matters once (mode notice, update): a ruled band, not a toast. */
+.notice {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border: 1px solid var(--c-edge);
+  border-radius: var(--radius);
+}
+
+.notice p {
+  margin: 0;
+}
+
+.language-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.language-switcher legend {
+  margin-bottom: var(--s-2);
+}
+
+.language-switcher button[aria-pressed="true"] {
+  border: 2px solid var(--c-ink);
+  background: var(--c-raised-2);
+}
+
+/* Screen-wide states: loading, empty, error, offline. */
+.state {
+  display: grid;
+  gap: var(--s-3);
+  justify-items: start;
+  padding: var(--s-5) 0;
+  color: var(--c-ink-dim);
+}
+
+.state strong {
+  color: var(--c-ink);
+  font-size: var(--t-section);
+}
+
+.offline-line {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0 0 var(--s-4);
+  color: var(--c-ink-dim);
+  font-size: var(--t-small);
+}
+
+/* The linked-screen mode takes the whole screen (M7c). */
+.shell.screen-first {
+  max-width: none;
+  padding-bottom: var(--s-4);
+}
+
+@media (min-width: 64rem) {
+  .shell {
+    max-width: 46rem;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 32rem) {
+  :root {
+    --tabbar-h: 3.25rem;
+  }
+
+  .tabbar button {
+    flex-direction: row;
+  }
+}

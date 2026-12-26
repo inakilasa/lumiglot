@@ -1,0 +1,90 @@
+/*
+ * Lumiglot design tokens ("Emisión": the broadcast subtitle). See apps/pwa/DESIGN.md.
+ * Dark because of the scene (a phone on the sofa in the dark), not by category.
+ * contrast.test.ts reads every --c-* colour here and checks it.
+ */
+@font-face {
+  font-family: "Lumiglot Text";
+  src: url("./fonts/lumiglot-text-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lumiglot Text";
+  src: url("./fonts/lumiglot-text-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lumiglot Time";
+  src: url("./fonts/lumiglot-time-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+
+  /* Ground and raised surfaces: near-black, a hair warmer than the black view. */
+  --c-ground: #0b0b0c;
+  /* Pure black: the black view, the linked subtitle screen and the subtitle box. */
+  --c-black: #000;
+  --c-raised: #16161a;
+  --c-raised-2: #1f1f24;
+  --c-rule: #2c2c32;
+  /* Outlines of controls and inputs: non-text, at least 3:1 on every surface. */
+  --c-edge: #74747d;
+
+  /* Ink. */
+  --c-ink: #f2f2ef;
+  --c-ink-dim: #a6a6ae;
+
+  /* The broadcast subtitle code: white = the film's line, cyan = my language, yellow = a hard word. */
+  --c-cyan: #79e2e8;
+  --c-yellow: #ffd60a;
+
+  /* States. */
+  --c-ok: #7fdc8f;
+  --c-error: #ff9089;
+  --c-rec: #ff5c55;
+
+  /* Focus ring: the yellow, 2 px, never removed. */
+  --focus: 2px solid var(--c-yellow);
+
+  /* Type. Subtitle size follows the learner's scale (--subtitle-scale). */
+  --font-text: "Lumiglot Text", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-time: "Lumiglot Time", ui-monospace, "SF Mono", Menlo, monospace;
+  --t-caption: clamp(1.625rem, 7.2vw, 2.25rem);
+  --t-native: 1.1875rem;
+  --t-title: 1.5rem;
+  --t-section: 1.0625rem;
+  --t-body: 1rem;
+  --t-small: 0.875rem;
+  --t-label: 0.8125rem;
+
+  /* Space (4-based) and shape. */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --radius: 10px;
+  --radius-sheet: 16px;
+  --target: 44px;
+  --tabbar-h: 4rem;
+  --filmbar-h: 3.5rem;
+  --measure: 40rem;
+
+  font-family: var(--font-text);
+  background: var(--c-ground);
+  color: var(--c-ink);
+}
+
+/* The black view (M7b): pure black for OLED, only the subtitles. */
+:root[data-focus] {
+  --c-ground: #000;
+}

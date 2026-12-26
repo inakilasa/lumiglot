@@ -1,0 +1,250 @@
+/* The player: the subtitle first, then one row of controls at the thumb. */
+.player {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+}
+
+.player-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-3);
+  padding-bottom: var(--s-3);
+  border-bottom: 1px solid var(--c-rule);
+}
+
+.player-head h2 {
+  font-size: var(--t-section);
+  overflow-wrap: anywhere;
+}
+
+.player-head .clock {
+  margin: 0;
+  font-family: var(--font-time);
+  font-size: var(--t-section);
+  font-variant-numeric: tabular-nums;
+  color: var(--c-ink);
+}
+
+/* Sync state, next to the title: a dot and a word, never colour alone. */
+.player-state {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0;
+  color: var(--c-ink-dim);
+  font-size: var(--t-small);
+}
+
+.state-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  border: 1px solid var(--c-ink-dim);
+  flex: none;
+}
+
+.state-dot.on {
+  border-color: var(--c-cyan);
+  background: var(--c-cyan);
+}
+
+.difficulty {
+  margin: 0;
+  font-size: var(--t-small);
+  color: var(--c-ink-dim);
+}
+
+/* Stage: room for two lines of subtitle before anything else. */
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+  min-height: 12rem;
+  align-content: end;
+  padding: var(--s-4) 0 var(--s-2);
+}
+
+.lines {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+  min-height: 9rem;
+  align-content: end;
+}
+
+.lines:focus {
+  outline: none;
+}
+
+.previous-line,
+.current-line {
+  margin: 0;
+  white-space: pre-line;
+}
+
+.previous-line {
+  color: var(--c-ink-dim);
+  font-size: calc(1.125rem * var(--subtitle-scale, 1));
+  line-height: 1.4;
+}
+
+/* The line itself: white bold text on the broadcast box. */
+.current-line {
+  width: fit-content;
+  max-width: 100%;
+  min-height: 1.45em;
+  padding: 0.1em 0.35em;
+  margin-inline-start: -0.35em;
+  background: var(--c-black);
+  font-size: calc(var(--t-caption) * var(--subtitle-scale, 1));
+  font-weight: 700;
+  line-height: 1.42;
+  letter-spacing: 0.005em;
+}
+
+.current-line:empty {
+  background: transparent;
+}
+
+.word {
+  min-height: 0;
+  min-width: 0;
+  padding: 0 0.04em;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  display: inline;
+}
+
+.hard {
+  color: var(--c-yellow);
+  text-decoration: underline 0.1em var(--c-yellow);
+  text-underline-offset: 0.18em;
+}
+
+.word:focus-visible {
+  outline: var(--focus);
+  outline-offset: 1px;
+}
+
+.word[aria-pressed="true"] {
+  background: var(--c-yellow);
+  color: var(--c-black);
+  text-decoration: none;
+}
+
+.subtitles.frozen .lines {
+  outline: 1px dashed var(--c-edge);
+  outline-offset: var(--s-2);
+}
+
+/* My language: the second colour of the broadcast code. */
+.native-line {
+  margin: 0;
+  color: var(--c-cyan);
+  font-size: calc(var(--t-native) * var(--subtitle-scale, 1));
+  line-height: 1.38;
+  white-space: pre-line;
+}
+
+.native-line .blurred {
+  filter: blur(0.35em);
+  user-select: none;
+}
+
+.native-line button {
+  min-height: var(--target);
+  margin-inline-start: var(--s-2);
+  font-size: var(--t-small);
+}
+
+/* Hard words of the line, translated: word in yellow, meaning in ink, one per row. */
+.glossary {
+  min-height: 3rem;
+  margin: 0;
+  padding-top: var(--s-2);
+  border-top: 1px solid var(--c-rule);
+}
+
+.glossary ul {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.glossary li {
+  padding: var(--s-1) 0;
+  overflow-wrap: anywhere;
+}
+
+.glossary .hard {
+  font-weight: 700;
+  text-decoration: none;
+  margin-inline-end: var(--s-2);
+}
+
+.glossary-empty {
+  margin: 0;
+  color: var(--c-ink-dim);
+  font-size: var(--t-small);
+}
+
+.glossary-covered {
+  border-top-color: transparent;
+}
+
+/* Word panel: what the tapped word means, and Save. */
+.word-panel {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: var(--s-4);
+  padding: var(--s-4);
+  border: 1px solid var(--c-edge);
+  border-radius: var(--radius-sheet);
+  background: var(--c-raised);
+}
+
+.word-title {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--c-yellow);
+}
+
+.dictionary {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.dictionary-entry h3 {
+  margin: 0;
+  font-size: var(--t-section);
+}
+
+.dictionary-entry ul {
+  margin: var(--s-1) 0 0;
+  padding-inline-start: 1.25rem;
+}
+
+.pos {
+  color: var(--c-ink-dim);
+  font-style: italic;
+}
+
+.subtitle-source {
+  overflow-wrap: anywhere;
+  color: var(--c-ink-dim);
+}
+
+.search-slot:empty {
+  display: none;
+}

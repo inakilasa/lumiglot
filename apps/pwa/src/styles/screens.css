@@ -1,0 +1,254 @@
+/* Ver, Mis palabras, Ajustes, first use and the lists they share. */
+.step {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* never wider than the screen (long release names) */
+  gap: var(--s-3);
+}
+
+.step > * {
+  max-width: 100%;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.choices button {
+  width: 100%;
+  justify-content: flex-start;
+  padding: var(--s-3) var(--s-4);
+  font-weight: 400;
+  font-size: var(--t-body);
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.choices button strong {
+  font-weight: 700;
+}
+
+.search {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.search .actions {
+  flex-wrap: nowrap;
+}
+
+.search input {
+  flex: 1;
+  min-width: 0; /* shrinks instead of pushing the page sideways at 200 % text */
+}
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+  font-weight: 700;
+}
+
+.upload {
+  color: var(--c-ink-dim);
+}
+
+.detail {
+  display: block;
+  color: var(--c-ink-dim);
+  font-size: var(--t-label);
+}
+
+.progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.progress p {
+  margin: 0;
+  min-height: 1.5em;
+  overflow-wrap: anywhere;
+}
+
+.chosen {
+  overflow-wrap: anywhere;
+}
+
+/* Ways to start a film: large rows with an icon, a name and what it needs. */
+.start-ways {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--c-rule);
+}
+
+.start-ways > li {
+  border-bottom: 1px solid var(--c-rule);
+}
+
+.start-way {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--s-1) var(--s-3);
+  width: 100%;
+  min-height: 4rem;
+  padding: var(--s-3) 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-weight: 400;
+  text-align: start;
+  justify-content: stretch;
+}
+
+.start-way .icon {
+  grid-row: span 2;
+  margin-top: 0.1rem;
+}
+
+.start-way strong {
+  font-size: var(--t-body);
+}
+
+.start-way span {
+  color: var(--c-ink-dim);
+  font-size: var(--t-small);
+}
+
+.file-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--target);
+  padding: 0 var(--s-4);
+  border: 1px solid var(--c-edge);
+  border-radius: var(--radius);
+  background: var(--c-raised);
+  font-weight: 700;
+  font-size: var(--t-small);
+  cursor: pointer;
+}
+
+/* Hidden but focusable and read out, so the keyboard and screen readers reach it. */
+.file-button input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.file-button:focus-within {
+  outline: var(--focus);
+  outline-offset: 2px;
+}
+
+/* Ajustes: sections as a list; keys and logins in a single column. */
+.settings-index {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--c-rule);
+}
+
+.settings-index li {
+  border-bottom: 1px solid var(--c-rule);
+}
+
+.settings-index button {
+  width: 100%;
+  min-height: 3.5rem;
+  justify-content: space-between;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: var(--t-body);
+}
+
+.settings-index button span {
+  color: var(--c-ink-dim);
+  font-weight: 400;
+  font-size: var(--t-small);
+  text-align: start;
+}
+
+.settings-index .row-text {
+  display: grid;
+  gap: 0.1rem;
+  justify-items: start;
+  padding: var(--s-2) 0;
+}
+
+.key-field,
+.login {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* the field never forces the page wider (200 % text) */
+  gap: var(--s-2);
+}
+
+.login label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-1);
+}
+
+.key-steps {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  display: grid;
+  gap: var(--s-1);
+}
+
+.attribution {
+  font-size: var(--t-small);
+}
+
+.mode-switch {
+  display: grid;
+  gap: var(--s-2);
+}
+
+/* First use: one question per step, big choices, a quiet way out. */
+.first-use {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+}
+
+.first-use .steps-count {
+  font-family: var(--font-time);
+  color: var(--c-ink-dim);
+  font-size: var(--t-small);
+}
+
+.first-use .choices button[aria-pressed="true"] {
+  border: 2px solid var(--c-ink);
+  background: var(--c-raised-2);
+}
+
+.choice-note {
+  display: block;
+  color: var(--c-ink-dim);
+  font-size: var(--t-small);
+}
+
+.first-use-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s-2);
+}

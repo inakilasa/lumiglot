@@ -1,0 +1,209 @@
+/* History, Mis palabras, level test and review. */
+/* History (M7d-T2): rows, time in its own column. */
+.history {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-2);
+}
+
+.history > h2,
+.history > h3 {
+  font-size: var(--t-section);
+}
+
+.history-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--c-rule);
+}
+
+.history-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-2);
+  min-width: 0;
+  padding: var(--s-2) 0;
+  border-bottom: 1px solid var(--c-rule);
+}
+
+.history-open {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: stretch;
+  gap: 0.125rem;
+  width: 100%;
+  padding: var(--s-2) 0;
+  border: 0;
+  background: transparent;
+  font-weight: 400;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.history-status {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--s-2);
+  margin: 0;
+}
+
+.history-title {
+  font-weight: 700;
+  font-size: var(--t-body);
+  overflow-wrap: anywhere;
+}
+
+.history-meta {
+  color: var(--c-ink-dim);
+  font-size: var(--t-small);
+  overflow-wrap: anywhere;
+}
+
+.history-choice,
+.history-actions,
+.history-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.history button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* Mis palabras: the three parts as tabs at the top of the screen. */
+.subtabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--c-rule);
+  overflow-x: auto;
+}
+
+.subtabs button {
+  flex: 1 0 auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--c-ink-dim);
+  font-weight: 400;
+}
+
+.subtabs button[aria-current="page"] {
+  color: var(--c-ink);
+  font-weight: 700;
+  box-shadow: inset 0 -3px 0 var(--c-ink);
+}
+
+.saved-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--c-rule);
+}
+
+.saved-list li {
+  display: grid;
+  gap: var(--s-1);
+  padding: var(--s-3) 0;
+  border-bottom: 1px solid var(--c-rule);
+}
+
+.saved-list p {
+  margin: 0;
+}
+
+.saved-text {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--c-yellow);
+}
+
+.import-summary ul {
+  padding-inline-start: 1.25rem;
+}
+
+.import-summary .row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.placement-word {
+  margin: var(--s-5) 0;
+  font-size: 2rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.placement-answers,
+.review-answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+}
+
+.placement-answers button,
+.review-answers button {
+  flex: 1 1 8rem;
+}
+
+/* Progress (M9-T3). Tables and lists shrink and wrap at 320 px. */
+.progress-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+}
+
+.progress-streak {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.progress-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-table th,
+.progress-table td {
+  padding: var(--s-2) var(--s-1);
+  border-bottom: 1px solid var(--c-rule);
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.progress-table th[scope="row"] {
+  text-align: start;
+  font-weight: 400;
+}
+
+.progress-chart {
+  margin: 0;
+  color: var(--c-ink);
+}
+
+.progress-chart figcaption {
+  margin-bottom: var(--s-2);
+  color: var(--c-ink-dim);
+}
+
+.progress-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 6rem;
+}
+
+.progress-days {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}

@@ -3,59 +3,70 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { contrast, over, parseHex, rootTokens } from "./contrast";
 
-const css = readFileSync(join(import.meta.dirname, "..", "styles.css"), "utf8");
-const link = readFileSync(join(import.meta.dirname, "..", "link", "link.css"), "utf8");
-const tokens = rootTokens(css);
+const read = (...path: string[]) => readFileSync(join(import.meta.dirname, "..", ...path), "utf8");
+const tokens = rootTokens(read("styles", "tokens.css"));
 const token = (name: string) => parseHex(tokens[name] ?? "");
 const BLACK = parseHex("#000");
 
-/** Every literal status colour in the stylesheets, checked as text (4.5:1) on both backgrounds. */
-const literal = (source: string, pattern: RegExp) => {
-  const found = source.match(pattern)?.[0];
-  if (!found) throw new Error(`colour not found: ${pattern}`);
-  return parseHex(found);
-};
+/** Text colours: at least 4.5:1 on every surface text sits on. */
+const TEXT = ["--c-ink", "--c-ink-dim", "--c-cyan", "--c-yellow", "--c-ok", "--c-error"];
+/** Surfaces: the app ground, raised panels, pressed controls, the black view, the subtitle box. */
+const SURFACES = ["--c-ground", "--c-raised", "--c-raised-2"];
 
 describe("colour tokens meet WCAG 2.2 AA", () => {
-  it("reads the tokens it checks", () => {
+  it("reads every token it checks", () => {
     expect(Object.keys(tokens)).toEqual(
-      expect.arrayContaining(["--bg", "--fg", "--muted", "--accent"]),
+      expect.arrayContaining([...TEXT, ...SURFACES, "--c-edge", "--c-rec", "--c-rule"]),
     );
   });
 
-  const backgrounds = { app: token("--bg"), "black view": BLACK };
+  const backgrounds = {
+    ...Object.fromEntries(SURFACES.map((s) => [s, token(s)])),
+    "black view and subtitle box": BLACK,
+  };
 
   for (const [name, bg] of Object.entries(backgrounds)) {
-    it.each(["--fg", "--muted", "--accent"])(`${name}: %s text is at least 4.5:1`, (t) => {
+    it.each(TEXT)(`${name}: %s text is at least 4.5:1`, (t) => {
       expect(contrast(token(t), bg)).toBeGreaterThanOrEqual(4.5);
     });
-    it(`${name}: status colours (ok, error, danger) are at least 4.5:1`, () => {
-      expect(contrast(literal(css, /#7bd88f/), bg)).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(literal(css, /#ff8a80/), bg)).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(literal(link, /#7bd88f/), bg)).toBeGreaterThanOrEqual(4.5);
+    it(`${name}: control edges and the focus ring (non-text) are at least 3:1`, () => {
+      expect(contrast(token("--c-edge"), bg)).toBeGreaterThanOrEqual(3);
+      expect(contrast(token("--c-yellow"), bg)).toBeGreaterThanOrEqual(3);
+      expect(contrast(token("--c-ink"), bg)).toBeGreaterThanOrEqual(3);
     });
   }
 
-  it("the yellow primary button reads: --bg on --accent is at least 4.5:1", () => {
-    expect(contrast(token("--bg"), token("--accent"))).toBeGreaterThanOrEqual(4.5);
+  it("the recording dot is at least 3:1 where it shows", () => {
+    for (const s of SURFACES)
+      expect(contrast(token("--c-rec"), token(s))).toBeGreaterThanOrEqual(3);
   });
 
-  it("controls and focus rings (non-text) are at least 3:1 on both backgrounds", () => {
-    for (const bg of Object.values(backgrounds)) {
-      expect(contrast(token("--muted"), bg)).toBeGreaterThanOrEqual(3);
-      expect(contrast(token("--accent"), bg)).toBeGreaterThanOrEqual(3);
+  it("text on a selected word (black on yellow) is at least 4.5:1", () => {
+    expect(contrast(BLACK, token("--c-yellow"))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("disabled controls (50 % opacity) stay readable: at least 3:1", () => {
+    for (const s of SURFACES) {
+      const dim = over(token("--c-ink"), token(s), 0.5);
+      expect(contrast(dim, token(s))).toBeGreaterThanOrEqual(3);
     }
   });
 
-  it("the recording dot (#e5484d) is at least 3:1 on the app background", () => {
-    expect(contrast(literal(css, /#e5484d/), token("--bg"))).toBeGreaterThanOrEqual(3);
-  });
-
-  it("dimmed text (0.85 and 0.6 opacity) stays at least 4.5:1", () => {
-    for (const a of [0.85, 0.6]) {
-      expect(contrast(over(token("--fg"), token("--bg"), a), token("--bg"))).toBeGreaterThanOrEqual(
-        4.5,
-      );
+  it("no hard-coded colour in the feature stylesheets outside the tokens", () => {
+    for (const path of [
+      ["link", "link.css"],
+      ["search", "search.css"],
+      ["shadow", "shadow.css"],
+      ["jellyfin", "jellyfin.css"],
+      ["styles", "base.css"],
+      ["styles", "player.css"],
+      ["styles", "panels.css"],
+      ["styles", "shell.css"],
+      ["styles", "controls.css"],
+      ["styles", "screens.css"],
+      ["styles", "lists.css"],
+    ]) {
+      expect(read(...path).match(/#[0-9a-f]{3,6}\b/gi) ?? [], path.join("/")).toEqual([]);
     }
   });
 

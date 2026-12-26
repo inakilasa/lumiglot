@@ -43,7 +43,7 @@ export default defineConfig({
       },
       workbox: {
         clientsClaim: true, // the first visit already works offline
-        globPatterns: ["**/*.{js,css,html,svg,png,webmanifest,json}"],
+        globPatterns: ["**/*.{js,css,html,svg,png,webmanifest,json,woff2}"],
         // The speech runtime is optional and big: never precached (ADR-0004). It is cached the
         // first time it is used, after the user downloaded the model, so offline listening works.
         globIgnores: [ASR_CODE_GLOB],

@@ -11,20 +11,20 @@
 
 .search-status {
   margin: 0;
-  color: var(--muted);
+  color: var(--c-ink-dim);
   font-size: 1rem;
 }
 
 .search-view[data-status="locked"] .search-status {
-  color: var(--accent);
+  color: var(--c-yellow);
   font-size: 1.25rem;
 }
 
 .search-note {
   margin: 0;
   padding: 0.5rem 0.75rem;
-  border-left: 3px solid var(--accent);
-  color: var(--fg);
+  border-left: 3px solid var(--c-yellow);
+  color: var(--c-ink);
 }
 
 .search-level {
@@ -37,7 +37,7 @@
 .search-level span {
   display: block;
   height: 100%;
-  background: var(--accent);
+  background: var(--c-yellow);
   transform-origin: left;
   transition: transform 0.4s linear;
 }
@@ -56,18 +56,18 @@
 }
 
 .search-word {
-  color: var(--muted);
+  color: var(--c-ink-dim);
   opacity: 0.5;
   animation: search-in 0.35s ease-out both;
 }
 
 .search-word.matched {
-  color: var(--fg);
+  color: var(--c-ink);
   opacity: 1;
 }
 
 .search-word[data-lead="true"] {
-  color: var(--accent);
+  color: var(--c-yellow);
 }
 
 .search-word sup {
@@ -80,7 +80,7 @@
   top: 0;
   left: 0;
   pointer-events: none;
-  color: var(--accent);
+  color: var(--c-yellow);
   font-weight: 600;
   will-change: transform, opacity;
 }
@@ -111,7 +111,7 @@
   width: 4px;
   height: 100%;
   border-radius: 2px 2px 0 0;
-  background: var(--fg);
+  background: var(--c-ink);
   transform-origin: bottom;
   transform: scaleY(calc(0.2 + 0.8 * var(--s, 0)));
   opacity: calc(0.35 + 0.65 * var(--s, 0));
@@ -122,7 +122,7 @@
 }
 
 .search-mark.leader .search-bar {
-  background: var(--accent);
+  background: var(--c-yellow);
   left: -3px;
   width: 6px;
 }
@@ -142,11 +142,11 @@
   transform: translateX(-50%);
   font-size: 0.75rem;
   white-space: nowrap;
-  color: var(--muted);
+  color: var(--c-ink-dim);
 }
 
 .search-mark.leader .search-tag {
-  color: var(--accent);
+  color: var(--c-yellow);
 }
 
 .search-tag[data-edge="start"] {
@@ -165,7 +165,7 @@
   display: flex;
   justify-content: space-between;
   margin-top: 0.25rem;
-  color: var(--muted);
+  color: var(--c-ink-dim);
   font-size: 0.75rem;
 }
 
@@ -182,12 +182,12 @@
   grid-template-columns: 5rem 1fr;
   gap: 0.5rem;
   align-items: baseline;
-  color: var(--muted);
+  color: var(--c-ink-dim);
   animation: search-in 0.4s ease-out both;
 }
 
 .search-line.leader {
-  color: var(--fg);
+  color: var(--c-ink);
 }
 
 .search-line-time {
@@ -199,7 +199,7 @@
 }
 
 .search-line .hit {
-  color: var(--accent);
+  color: var(--c-yellow);
   font-weight: 600;
 }
 

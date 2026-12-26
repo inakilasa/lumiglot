@@ -1,0 +1,253 @@
+/* Player controls and their sheets. */
+.player-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+}
+
+/* Subtitle mode as three segments; each carries the colour it adds (the broadcast code). */
+.mode-picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-2);
+  min-width: 0;
+}
+
+.mode-picker legend {
+  margin-bottom: var(--s-2);
+  font-size: var(--t-label);
+  color: var(--c-ink-dim);
+  font-weight: 400;
+}
+
+.segments {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+  border: 1px solid var(--c-edge);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.segments label {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.3rem;
+  min-height: 3.25rem;
+  padding: var(--s-2) var(--s-1);
+  color: var(--c-ink-dim);
+  font-size: var(--t-small);
+  text-align: center;
+  cursor: pointer;
+}
+
+.segments label + label {
+  border-inline-start: 1px solid var(--c-rule);
+}
+
+.segments input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segments label:has(input:checked) {
+  background: var(--c-raised-2);
+  color: var(--c-ink);
+  font-weight: 700;
+  box-shadow: inset 0 -3px 0 var(--c-ink);
+}
+
+.segments label:has(input:focus-visible) {
+  outline: var(--focus);
+  outline-offset: -3px;
+}
+
+.swatch {
+  display: flex;
+  gap: 3px;
+}
+
+.swatch i {
+  display: block;
+  width: 0.875rem;
+  height: 0.25rem;
+  background: var(--c-ink);
+}
+
+.swatch i.cyan {
+  background: var(--c-cyan);
+}
+
+.swatch i.yellow {
+  background: var(--c-yellow);
+}
+
+.mode-picker .mode-notice {
+  margin: 0;
+}
+
+/* The row of quick actions: icon over a word, equal widths, thumb height. */
+.quick-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(3.75rem, 1fr));
+  gap: var(--s-2);
+}
+
+.quick-row button {
+  flex-direction: column;
+  gap: 0.2rem;
+  min-height: 3.5rem;
+  padding: var(--s-1);
+  font-size: var(--t-label);
+}
+
+.quick-row button[aria-expanded="true"],
+.quick-row button[aria-pressed="true"] {
+  border: 2px solid var(--c-ink);
+  background: var(--c-raised-2);
+}
+
+.sync-button .listening-dot {
+  margin-inline-end: var(--s-1);
+}
+
+/* Advanced options switched on, shown in simple mode so they can be switched off. */
+.active-strip {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.active-strip li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2);
+  color: var(--c-ink-dim);
+  font-size: var(--t-small);
+}
+
+.size-steps {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.size-steps output {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-family: var(--font-time);
+}
+
+/* Manual sync: the line to tap and its neighbours. */
+.sync {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+}
+
+.sync-line {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--s-2);
+  align-items: center;
+}
+
+.sync-line blockquote {
+  margin: 0;
+  white-space: pre-line;
+  font-weight: 700;
+}
+
+.jump {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.jump legend {
+  margin-bottom: var(--s-2);
+}
+
+.time-part {
+  display: inline-flex;
+  gap: var(--s-1);
+  align-items: center;
+}
+
+.time-part input {
+  width: 4.25rem;
+  text-align: center;
+  font-family: var(--font-time);
+}
+
+.nudge-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-2);
+}
+
+/* Last lines, set like a programme: time code in its column, the line beside it. */
+.recent-lines {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.recent-toggle {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.recent-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recent-list > li {
+  border-bottom: 1px solid var(--c-rule);
+}
+
+.recent-line {
+  margin: 0;
+  padding: var(--s-2) 0;
+  color: var(--c-ink-dim);
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.recent-now {
+  color: var(--c-ink);
+}
+
+.level-picker {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.level-picker .hint {
+  margin: 0;
+}
+
+.display-prefs {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.display-prefs label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--target);
+}

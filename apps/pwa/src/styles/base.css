@@ -1,0 +1,274 @@
+/* Base: reset, text, controls. Every control is at least 44 px tall and shows the focus ring. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-size: var(--t-body);
+  line-height: 1.45;
+  overflow-wrap: break-word; /* large text: a long word breaks instead of widening the page */
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: var(--c-yellow);
+  color: var(--c-black);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: var(--t-title);
+}
+
+h3 {
+  font-size: var(--t-section);
+}
+
+h4 {
+  font-size: var(--t-body);
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--c-ink);
+  text-decoration-color: var(--c-ink-dim);
+  text-underline-offset: 0.2em;
+}
+
+time,
+.time {
+  font-family: var(--font-time);
+  font-variant-numeric: tabular-nums;
+}
+
+:where(button, input, select, textarea, summary, a[href], [tabindex]):focus-visible {
+  outline: var(--focus);
+  outline-offset: 2px;
+}
+
+/* Buttons: a quiet raised field with a visible edge; the label says exactly what happens. */
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: var(--target);
+  min-width: var(--target);
+  padding: 0 var(--s-4);
+  border: 1px solid var(--c-edge);
+  border-radius: var(--radius);
+  background: var(--c-raised);
+  color: var(--c-ink);
+  font: inherit;
+  font-weight: 700;
+  font-size: var(--t-small);
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:active:not(:disabled) {
+  background: var(--c-raised-2);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* The one main action of a screen: bigger, full width, ink edge. Never a bright block at night. */
+button.primary {
+  min-height: 3.25rem;
+  border: 2px solid var(--c-ink);
+  background: var(--c-raised-2);
+  font-size: var(--t-body);
+}
+
+/* A text-like action inside a sentence or a list row. */
+button.quiet {
+  min-width: 0;
+  padding: 0 var(--s-2);
+  border-color: transparent;
+  background: transparent;
+  color: var(--c-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--c-ink-dim);
+  text-underline-offset: 0.2em;
+}
+
+.danger,
+button.danger {
+  border-color: var(--c-error);
+  color: var(--c-error);
+}
+
+input,
+select,
+textarea {
+  max-width: 100%;
+  min-height: var(--target);
+  padding: 0 var(--s-3);
+  border: 1px solid var(--c-edge);
+  border-radius: var(--radius);
+  background: var(--c-ground);
+  color: var(--c-ink);
+  font: inherit;
+}
+
+textarea {
+  padding: var(--s-2) var(--s-3);
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  width: 1.375rem;
+  height: 1.375rem;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--c-yellow);
+  flex: none;
+}
+
+input[type="range"] {
+  min-height: var(--target);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: var(--c-yellow);
+}
+
+input[type="file"] {
+  padding: var(--s-2);
+  min-height: var(--target);
+}
+
+::placeholder {
+  color: var(--c-ink-dim);
+  opacity: 1;
+}
+
+label {
+  overflow-wrap: anywhere;
+}
+
+/* A checkbox or radio with its text: the whole row is the target. */
+label.check,
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--target);
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+  font-weight: 700;
+}
+
+details > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--target);
+  cursor: pointer;
+  font-weight: 700;
+  list-style: none;
+}
+
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Our own disclosure mark (a chevron drawn in CSS borders, turns when open). */
+details > summary::after {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-inline-start: auto;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translateY(-2px);
+  flex: none;
+}
+
+details[open] > summary::after {
+  transform: rotate(-135deg) translateY(-2px);
+}
+
+.hint,
+.key-status,
+.attribution {
+  margin: 0;
+  color: var(--c-ink-dim);
+  overflow-wrap: anywhere; /* a long address or code wraps instead of scrolling the page */
+}
+
+.feedback.ok {
+  color: var(--c-ok);
+}
+
+.feedback.error,
+[role="alert"].error {
+  color: var(--c-error);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  align-items: center;
+}
+
+.nobreak {
+  white-space: nowrap;
+}
+
+.icon {
+  width: 1.375rem;
+  height: 1.375rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

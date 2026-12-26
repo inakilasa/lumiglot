@@ -1,23 +1,6 @@
-/* Accessibility rules that cut across screens (M9-T4). Tokens stay in styles.css. */
+/* Accessibility rules that cut across screens (M9-T4, kept in the redesign). Tokens: styles/tokens.css. */
 
-/* Placeholders use the muted token (checked in contrast.test.ts) at full strength, never a browser grey. */
-::placeholder {
-  color: var(--muted);
-  opacity: 1;
-}
-
-/* The current page in the nav is not told by colour alone. */
-.top-nav button[aria-current="page"] {
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-}
-
-/* Keyboard focus is always visible, on any control that does not set its own ring. */
-:where(button, input, select, textarea, summary, a[href]):focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
+/* The current destination is not told by colour alone (bold + underline, see shell.css). */
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -31,18 +14,24 @@
 /* Forced colours (Windows high contrast): backgrounds are dropped, so on/off states need borders and system colours. */
 @media (forced-colors: active) {
   .language-switcher button[aria-pressed="true"],
-  .word[aria-pressed="true"] {
+  .word[aria-pressed="true"],
+  .quick-row button[aria-pressed="true"],
+  .quick-row button[aria-expanded="true"],
+  .first-use .choices button[aria-pressed="true"] {
     border: 3px solid Highlight;
     forced-color-adjust: none;
     background: Highlight;
     color: HighlightText;
   }
 
-  .top-nav button[aria-current="page"] {
+  .tabbar button[aria-current="page"],
+  .subtabs button[aria-current="page"],
+  .segments label:has(input:checked) {
     border: 3px solid Highlight;
   }
 
-  .listening-dot {
+  .listening-dot,
+  .state-dot.on {
     forced-color-adjust: none;
     background: CanvasText;
   }
@@ -51,26 +40,20 @@
     text-decoration-color: Highlight;
   }
 
+  .current-line {
+    background: Canvas;
+  }
+
+  .segments input {
+    opacity: 1;
+    position: static;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
   button:disabled {
     opacity: 1;
     color: GrayText;
     border-color: GrayText;
   }
-}
-
-/* Disclosure summaries are touch targets too (44 px; the marker stays). */
-.link-facts summary,
-.display-prefs summary {
-  padding-block: 0.75rem;
-  cursor: pointer;
-}
-
-/* The dots stay this dim on purpose (docs/ACCESSIBILITY.md); the keyboard ring and the control with the same action are not. */
-.player.focus .blind-placeholder:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.blind-toggle {
-  margin-top: 0.5rem;
 }

@@ -16,7 +16,7 @@
   display: grid;
   gap: 0.75rem;
   padding: 1rem;
-  border: 1px solid var(--muted);
+  border: 1px solid var(--c-ink-dim);
   border-radius: 12px;
   min-width: 0;
 }
@@ -39,7 +39,7 @@
   width: 100%;
   max-height: 60vh;
   border-radius: 8px;
-  background: #000;
+  background: var(--c-black);
   object-fit: cover;
 }
 
@@ -65,8 +65,8 @@
 
 .link-note {
   padding: 0.75rem;
-  border-left: 4px solid var(--accent);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-left: 4px solid var(--c-yellow);
+  background: color-mix(in srgb, var(--c-yellow) 12%, transparent);
   border-radius: 4px;
 }
 
@@ -82,7 +82,7 @@
 
 .link-status.ok,
 .link-on {
-  color: #7bd88f;
+  color: var(--c-ok);
 }
 
 .link-devices {
@@ -99,7 +99,7 @@
   justify-content: space-between;
   gap: 0.25rem 1rem;
   padding: 0.5rem 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--muted) 40%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--c-ink-dim) 40%, transparent);
 }
 
 .link-device-name {
@@ -195,7 +195,7 @@
 }
 
 .screen-mode .native-line {
-  color: var(--fg);
+  color: var(--c-ink);
   opacity: 0.85;
   font-size: calc(var(--fit) * 0.7);
   line-height: 1.25;
@@ -228,7 +228,7 @@
 }
 
 .screen-clock {
-  color: var(--accent);
+  color: var(--c-yellow);
   font-variant-numeric: tabular-nums;
 }
 
@@ -274,7 +274,7 @@
 
 .code-countdown {
   margin: 0;
-  color: var(--muted);
+  color: var(--c-ink-dim);
 }
 
 .code-countdown-time {
