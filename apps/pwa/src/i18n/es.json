@@ -679,5 +679,7 @@
   "progress.eraseAsk": "¿Borrar solo las estadísticas? Tus palabras, repasos, historial y subtítulos se quedan en este dispositivo.",
   "progress.eraseYes": "Sí, borrarlas",
   "progress.erased": "Estadísticas borradas.",
-  "progress.error": "No se han podido leer las estadísticas de este dispositivo."
+  "progress.error": "No se han podido leer las estadísticas de este dispositivo.",
+  "chunk.failed": "No se ha podido cargar esta parte de la aplicación. Puede que se haya publicado una versión nueva mientras tenías la página abierta. Tus datos guardados están a salvo.",
+  "chunk.reload": "Recargar la aplicación"
 }

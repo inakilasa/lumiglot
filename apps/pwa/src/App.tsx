@@ -1,5 +1,5 @@
 import type { HistoryEntry, StoredTrack } from "@lumiglot/core";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { lazy, useEffect, useRef, useState } from "react";
 import { useProfile } from "./data/profile";
 import { offeredPosition, selectionOf } from "./history/entry";
 import { HistoryList } from "./history/HistoryList";
@@ -9,21 +9,25 @@ import { useI18n } from "./i18n/useI18n";
 import { JellyfinWatchPanel } from "./jellyfin/JellyfinWatchPanel";
 import { useJellyfinWatch } from "./jellyfin/useJellyfinWatch";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import {
+  PlacementScreen,
+  PlayerScreen,
+  preloadWatchFlow,
+  ReviewScreen,
+  SavedScreen,
+  SettingsScreen,
+  WatchScreen,
+} from "./lazy/lazy-screens";
+import { ScreenBoundary } from "./lazy/ScreenBoundary";
 import { FilmBanner } from "./link/FilmBanner";
 import { hasPendingPairFragment, subscribePairFragment } from "./link/pair-fragment";
 import { useLinkService } from "./link/useLinkService";
 import { useLinkSource } from "./link/useLinkSource";
-import { PlacementScreen } from "./placement/PlacementScreen";
-import { PlayerScreen } from "./player/PlayerScreen";
 import { useClock } from "./player/useClock";
-import { ReviewScreen } from "./review/ReviewScreen";
-import { SavedScreen } from "./saved/SavedScreen";
-import { SettingsScreen } from "./settings/SettingsScreen";
 import { ProgressSection } from "./stats/ProgressSection";
 import { useWatchStats } from "./stats/useWatchStats";
 import type { Selection } from "./watch/flow";
 import type { WatchContext } from "./watch/useSubtitleSearch";
-import { WatchScreen } from "./watch/WatchScreen";
 
 type Screen =
   | "home"
@@ -65,6 +69,10 @@ export function App() {
   // The subtitles are held while the phone looks for the film again; linked screens hold too.
   const [held, setHeld] = useState(false);
   const linkService = useLinkService();
+  // Choosing subtitles leads to the player: fetch both while the person is still choosing.
+  useEffect(() => {
+    if (screen === "watch") preloadWatchFlow();
+  }, [screen]);
   useEffect(() => subscribePairFragment(() => setScreen("devices")), []);
   const { profile, update } = useProfile(locale);
   // A title the catalog could not match for sure (Jellyfin, ADR-0017): typed in the search box.
@@ -179,72 +187,70 @@ export function App() {
       {screen !== "screen" && screen !== "devices" && (
         <FilmBanner t={t} onOpen={() => setScreen("screen")} />
       )}
-      {screen === "home" ? (
-        <>
-          <p className="tagline">{t("app.tagline")}</p>
-          <p className="status">{t("app.status")}</p>
-          {history(3, false, () => setScreen("watch"))}
-          <ProgressSection t={t} locale={locale} lang={profile.targetLang} />
-        </>
-      ) : screen === "watch" ? (
-        <WatchScreen
-          key={changing ? "change" : `new-${start?.key ?? 0}-${prefill?.key ?? 0}`}
-          historyList={history(5, true)}
-          sourcePanel={<JellyfinWatchPanel t={t} onPick={jellyfin.pick} />}
-          {...(prefill ? { query: prefill.text } : {})}
-          {...(start && !changing ? { start } : {})}
-          locale={locale}
-          profile={profile}
-          t={t}
-          onOpenPlayer={openPlayer}
-          onTrackUpdate={updateTrack}
-          {...(changing && context && track ? { resume: { context, track } } : {})}
-          onBackToPlayer={() => {
-            setChanging(false);
-            setScreen("player");
-          }}
-        />
-      ) : screen === "player" && track ? (
-        <PlayerScreen
-          track={track}
-          clock={jellyfin.playerClock}
-          sourceLine={jellyfin.line}
-          profile={profile}
-          onProfile={update}
-          onHold={setHeld}
-          held={held}
-          cuesRefused={cuesRefused}
-          subtitleName={context?.candidate?.release || track.source.ref}
-          onChangeSubtitles={context ? changeSubtitles : undefined}
-          t={t}
-        />
-      ) : screen === "saved" ? (
-        <SavedScreen t={t} />
-      ) : screen === "review" ? (
-        <ReviewScreen t={t} />
-      ) : screen === "placement" ? (
-        <PlacementScreen profile={profile} onProfile={update} t={t} />
-      ) : screen === "devices" ? (
-        <Suspense fallback={<p role="status">{t("link.loading")}</p>}>
+      <ScreenBoundary key={screen} t={t}>
+        {screen === "home" ? (
+          <>
+            <p className="tagline">{t("app.tagline")}</p>
+            <p className="status">{t("app.status")}</p>
+            {history(3, false, () => setScreen("watch"))}
+            <ProgressSection t={t} locale={locale} lang={profile.targetLang} />
+          </>
+        ) : screen === "watch" ? (
+          <WatchScreen
+            key={changing ? "change" : `new-${start?.key ?? 0}-${prefill?.key ?? 0}`}
+            historyList={history(5, true)}
+            sourcePanel={<JellyfinWatchPanel t={t} onPick={jellyfin.pick} />}
+            {...(prefill ? { query: prefill.text } : {})}
+            {...(start && !changing ? { start } : {})}
+            locale={locale}
+            profile={profile}
+            t={t}
+            onOpenPlayer={openPlayer}
+            onTrackUpdate={updateTrack}
+            {...(changing && context && track ? { resume: { context, track } } : {})}
+            onBackToPlayer={() => {
+              setChanging(false);
+              setScreen("player");
+            }}
+          />
+        ) : screen === "player" && track ? (
+          <PlayerScreen
+            track={track}
+            clock={jellyfin.playerClock}
+            sourceLine={jellyfin.line}
+            profile={profile}
+            onProfile={update}
+            onHold={setHeld}
+            held={held}
+            cuesRefused={cuesRefused}
+            subtitleName={context?.candidate?.release || track.source.ref}
+            onChangeSubtitles={context ? changeSubtitles : undefined}
+            t={t}
+          />
+        ) : screen === "saved" ? (
+          <SavedScreen t={t} />
+        ) : screen === "review" ? (
+          <ReviewScreen t={t} />
+        ) : screen === "placement" ? (
+          <PlacementScreen profile={profile} onProfile={update} t={t} />
+        ) : screen === "devices" ? (
           <LinkedDevicesScreen
             locale={locale}
             t={t}
             onBack={() => setScreen("settings")}
             onOpenScreen={() => setScreen("screen")}
           />
-        </Suspense>
-      ) : screen === "screen" ? (
-        <Suspense fallback={<p role="status">{t("link.loading")}</p>}>
+        ) : screen === "screen" ? (
           <ScreenModeScreen
             profile={profile}
             onProfile={update}
             t={t}
             onLeave={() => setScreen("devices")}
           />
-        </Suspense>
-      ) : (
-        <SettingsScreen t={t} onOpenDevices={() => setScreen("devices")} />
-      )}
+        ) : (
+          <SettingsScreen t={t} onOpenDevices={() => setScreen("devices")} />
+        )}
+      </ScreenBoundary>
       <LanguageSwitcher locale={locale} onChange={setLocale} t={t} />
     </main>
   );

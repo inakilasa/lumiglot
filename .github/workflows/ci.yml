@@ -20,6 +20,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify
       - run: pnpm build
+      # The first-visit JavaScript stays under its gzip budget (docs/ARCHITECTURE.md); a second or so.
+      - run: pnpm --filter @lumiglot/pwa budget
   e2e-pwa:
     needs: verify
     runs-on: ubuntu-latest

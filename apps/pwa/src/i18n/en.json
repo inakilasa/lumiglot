@@ -679,5 +679,7 @@
   "progress.eraseAsk": "Erase only the statistics? Your words, reviews, history and subtitles stay on this device.",
   "progress.eraseYes": "Yes, erase them",
   "progress.erased": "Statistics erased.",
-  "progress.error": "The statistics could not be read on this device."
+  "progress.error": "The statistics could not be read on this device.",
+  "chunk.failed": "This part of the app could not load. A new version may have been published while this page was open. Your saved data is safe.",
+  "chunk.reload": "Reload the app"
 }
