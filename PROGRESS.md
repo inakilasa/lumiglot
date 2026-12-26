@@ -3,8 +3,8 @@
 ## REDISEÑO DE LA INTERFAZ (rama `rediseno-interfaz`, encargo en ~/lumiglot-rediseno/ENCARGO.md)
 Vuelta atrás: etiqueta `antes-del-rediseno` (31b8e3c). Un solo PR al acabar. Checklist:
 - [x] Inventario de funciones (`docs/rediseno/inventario.md`) y capturas del antes (~/lumiglot-rediseno/antes)
-- [ ] Impeccable init (PRODUCT.md), document, critique, audit del estado actual
-- [ ] 3 direcciones exploradas y elegida (docs/rediseno/direcciones.md)
+- [x] Impeccable init (PRODUCT.md), document, critique, audit del estado actual
+- [x] 3 direcciones exploradas y elegida (docs/rediseno/direcciones.md)
 - [ ] Tokens + fuentes OFL + componentes base; styles.css dividido
 - [ ] Modos: `src/ui-mode/` (un archivo decide), perfil `ui` opcional + prueba contra esquema antiguo
 - [ ] Navegación 3 destinos + barra de película; primer uso; Ver (archivo sin clave, ejemplo)

@@ -4,7 +4,7 @@ Escena física que decide: el móvil en la mano o en el sofá, a oscuras, junto 
 
 Siete candidatas del mundo del subtitulado y la sala, por resonancia: (1) subtítulo de emisión de la tele (caja negra, código de colores blanco/amarillo/cian); (2) lista de pautado del subtitulador (eventos numerados con código de tiempo de entrada y salida); (3) programa de mano de filmoteca (rejilla de sesiones con horas en columna); (4) cartela de cine mudo; (5) la sala a oscuras (luces de pasillo, filas de butacas); (6) marquesina y tablero de letras de cine de barrio; (7) la entrada de taquilla. Tirada de Impeccable `concept-seed` (modo operate, sin red, sin rivales del catálogo: tirada degradada) — `seed:d2a1867c01e8d7b2`, asignó la n.º 6.
 
-Bocetos a 360 px del reproductor en modo sencillo, mismo contenido (texto propio): `docs/screenshots/rediseno/direccion-*.png`.
+Bocetos a 360 px del reproductor en modo sencillo, mismo contenido (texto propio): `docs/screenshots/rediseno/direccion-*.jpg`.
 
 | | A · Emisión (n.º 1) | B · Marquesina (n.º 6, asignada) | C · Programa de filmoteca (n.º 3) |
 |---|---|---|---|
