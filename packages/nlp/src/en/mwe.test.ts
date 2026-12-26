@@ -28,6 +28,13 @@ describe("English multi-word expressions", () => {
     expect(canonicals("Don't pull Anna's leg.")).toEqual(["pull someone's leg"]);
   });
 
+  it('does not read "let\'s" as the verb of a "let" expression', () => {
+    expect(canonicals("Let's go!")).toEqual([]);
+    expect(canonicals("Let’s go in.")).toEqual([]);
+    expect(canonicals("Let's get out of here.")).not.toContain("let out");
+    expect(canonicals("Let him go!")).toEqual(["let go"]);
+  });
+
   it("prefers the longest expression on overlap", () => {
     expect(canonicals("We ran out of time.")).toEqual(["run out of"]);
   });

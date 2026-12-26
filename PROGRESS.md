@@ -1,7 +1,7 @@
 # PROGRESS (agent handoff — keep under 40 lines, overwrite, don't append forever)
 
 ## Current
-- M10-T2 drafts done on branch `m10/t2-good-first-issues`, PR open: 32 drafts + INDEX in `~/lumiglot-issues/` (outside the repo), issue templates fixed, claim steps in CONTRIBUTING. Next: the orchestrator reviews the drafts and creates the issues, then M10-T3/T4.
+- M10-T2 done: issues #136 to #167 created. Next: M10-T4 (release-please), then M10-T3 preparation (publishing is HUMAN).
 - M10-T1 (contributor walkthroughs) done on branch `m10/t1-contributing`, PR open. Next: M10-T2 (issues, human-approved) or M9 leftovers T1b/T3b/T4b. M8b-T4 stays on hold.
 - M9-T5 (performance budget) done on branch `m9/t5-performance`, PR open. Next: M9-T1b/T3b/T4b leftovers or M10.
 - M9-T4 (accessibility pass) done on branch `m9/t4-accessibility`, PR open. Next: M9-T5 or M9-T4b (after the VoiceOver try). Device try: `docs/prueba-m9-t4-accesibilidad.md`.
