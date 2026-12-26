@@ -16,9 +16,9 @@ describe("i18n", () => {
 
   it.each([
     [["es-ES", "en"], "es"],
-    [["fr-FR", "es"], "es"],
+    [["ja-JP", "es"], "es"],
     [["EN-gb"], "en"],
-    [["de", "fr"], "en"],
+    [["ja", "ko"], "en"],
     [[], "en"],
   ] as const)("picks %j → %s", (preferred, expected) => {
     expect(pickLocale(preferred)).toBe(expected);

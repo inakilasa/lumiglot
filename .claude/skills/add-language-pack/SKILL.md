@@ -4,8 +4,8 @@ description: Adds support for a new target language (tokenizer config, frequency
 ---
 # Add a language pack
 
-1. Researcher subagent: find an openly licensed frequency list and MWE/phrasal list for the language. License must allow redistribution (CC-BY, CC-BY-SA with attribution file, MIT, public domain). No Oxford/Cambridge lists.
-2. Create `packages/nlp/languages/<iso>/` with `pack.ts` implementing `LanguagePack` (tokenizer, lemmatizer adapter, level bands, priority categories).
-3. Put data in `data/<iso>/` (gzipped, with `SOURCE.md` containing license and URL). Never read the data files into context; use scripts to inspect them.
-4. Add at least 20 test sentences from public-domain text with expected tokens/lemmas/MWEs.
-5. Update the languages table in README.
+The steps live in one place: `docs/contributing/language-pack.md`. Follow it. Rules that get a PR refused: `docs/contributing/rules.md`.
+
+Agent notes only:
+- Use the researcher subagent to find an openly licensed list and read its licence; do not read data files into context (`head`, `wc -l`).
+- Interface translations are a different task: `docs/contributing/interface-language.md`.

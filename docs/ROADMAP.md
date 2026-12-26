@@ -244,6 +244,7 @@ One shared piece for every player: a room where one device is the source (it own
 - [ ] M8b-T5 · HUMAN · Try both on the maintainer's devices (Kodi: steps at the end of ADR-0018)
 
 ## M9 · Modes & polish
+Complete (T1–T5 done). Only the optional leftovers T1b, T3b and T4b remain.
 - [x] M9-T1 · Shadowing mode (record, compare, local only) · M · opus
   Done (PR open): ADR-0019. From saved words: line, optional local system voice (synthetic, labelled), record ≤ 15 s in memory, listen, "words understood" by the app's speech model (`compareSpokenLine` in `@lumiglot/nlp`). No model: record/listen only, download offered. Device try: `docs/prueba-m9-t1-repetir.md`.
 - [ ] M9-T1b · Shadowing from the player's recent lines + small extras · S · sonnet · T1
@@ -262,7 +263,12 @@ One shared piece for every player: a room where one device is the source (it own
   - Done: initial JS 279 → 181 KB gzip; all screens but Home lazy + precached; stale-chunk message with a manual reload; CI guard `pnpm --filter @lumiglot/pwa budget`; lab LCP 2088 → 1592 ms (method in ARCHITECTURE). Not tried on a real phone.
 
 ## M10 · Community & launch
-- [ ] M10-T1 · CONTRIBUTING walkthroughs: add provider, add language, add streaming adapter · S · sonnet
+- [x] M10-T1 · CONTRIBUTING walkthroughs: add provider, add language, add streaming adapter · S · sonnet
+  Done (PR open): `docs/contributing/` (index, rules, interface language, provider, language pack, extension site), linked from CONTRIBUTING and README; skills now only point to them. Each path walked on a throw-away branch. Old guides were wrong: `packages/nlp/languages/<iso>` does not exist (it is `packages/nlp/src/<iso>/`), data is plain `.txt` not gzipped, the app never reads the provider registry, and the i18n test broke when "fr" was added. Added guards: `tests/doc-links.test.ts` (relative Markdown links), `packages/providers/src/registry.test.ts`, `apps/extension/src/services/registry.test.ts` (no adapter claims a refused domain), `checkPack` (`packages/nlp/src/pack-contract.ts`). README features refreshed. Obstacles left (write as tasks when wanted):
+  - M10-T1b · Providers registry in the app: Watch/Settings call OpenSubtitles and TMDB directly (`apps/pwa/src/settings/access.ts`), so `subtitleProviders` and `catalogProviders` are unused; a provider list in Settings (key field from `secrets`, choose source) would let a new plugin show up without UI work. · M
+  - M10-T1c · Language registry: `englishPack` is hard-wired in `useHardWords.ts`, `useFrequencyList.ts`, `PlacementScreen.tsx` and `apps/extension/src/background/data.ts`; a `packFor(lang)` and a data loader by language would make a new pack selectable. Also the dictionary and ASR model choice are English-only. · M
+  - M10-T1d · Extension interface languages: `apps/extension/src/shared/i18n*.ts` are TypeScript objects with `pickLanguage(): "en" | "es"`; move to one JSON per language, with a "same keys" test like the PWA's. · S
+  - M10-T1e · `scripts/new-provider.mjs` that copies `_template` and renames it (today a search for `example` finds the 8 spots). · S
 - [ ] M10-T2 · Create 25+ `good first issue` items (languages, providers, UI strings, fixtures) · S · sonnet
 - [ ] M10-T3 · Publish `@lumiglot/subtitles` and `@lumiglot/sync` to npm with provenance · S · sonnet · HUMAN publish
 - [ ] M10-T4 · release-please automation · S · sonnet
