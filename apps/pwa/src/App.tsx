@@ -1,6 +1,7 @@
 import { lazy, useEffect, useState } from "react";
 import { FilmBar } from "./app/FilmBar";
 import { ModeNotice } from "./app/ModeNotice";
+import { OfflineLine } from "./app/OfflineLine";
 import { destinationOf, type Screen } from "./app/routes";
 import { TabBar } from "./app/TabBar";
 import { useFilm } from "./app/useFilm";
@@ -19,7 +20,6 @@ import { hasPendingPairFragment, subscribePairFragment } from "./link/pair-fragm
 import { useLinkService } from "./link/useLinkService";
 import { useLinkSource } from "./link/useLinkSource";
 import { useWatchStats } from "./stats/useWatchStats";
-import { Icon } from "./ui/Icon";
 import { UiModeProvider } from "./ui-mode/UiModeContext";
 import { useUiStart } from "./ui-mode/useUiStart";
 import { WordsScreen } from "./words/WordsScreen";
@@ -97,12 +97,7 @@ export function App() {
         <h1 className={screen === "player" ? "app-title visually-hidden" : "app-title"}>
           {t("app.title")}
         </h1>
-        {!online && screen !== "player" && screen !== "screen" && (
-          <p className="offline-line" role="status">
-            <Icon name="offline" />
-            {t("app.offline")}
-          </p>
-        )}
+        {!online && screen !== "player" && screen !== "screen" && <OfflineLine t={t} />}
         <ScreenBoundary key={firstUse ? "first-use" : screen} t={t}>
           {firstUse ? (
             <FirstUse

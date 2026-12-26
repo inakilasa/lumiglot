@@ -67,8 +67,6 @@
   padding: 0.75rem;
   border: 1px solid var(--c-edge);
   border-radius: var(--radius);
-  background: color-mix(in srgb, var(--c-yellow) 12%, transparent);
-  border-radius: 4px;
 }
 
 .link-note h3,

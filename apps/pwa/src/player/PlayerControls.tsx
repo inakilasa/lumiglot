@@ -11,11 +11,10 @@ import { ModePicker } from "./ModePicker";
 import { MoreContent } from "./MoreSheet";
 import type { PlayerProps } from "./PlayerScreen";
 import { QuickRow } from "./QuickRow";
+import { QuickSheets, SyncButton } from "./QuickSheets";
 import { RecentLines } from "./RecentLines";
 import { Sheet } from "./Sheet";
-import { SizeControls } from "./SizeControls";
 import { SyncSheet } from "./SyncSheet";
-import { TimingControls } from "./TimingSheet";
 import type { useBlind } from "./useBlind";
 import type { useFocusControls } from "./useFocusControls";
 import type { useHardWords } from "./useHardWords";
@@ -90,16 +89,12 @@ export function PlayerControls(p: Props) {
         onRetry={modeState.retry}
         t={t}
       />
-      <button
-        type="button"
-        className="primary sync-button"
-        aria-expanded={sheet === "sync"}
-        aria-controls="sheet-sync"
-        onClick={() => toggle("sync")}
-      >
-        {listening ? <span className="listening-dot" aria-hidden="true" /> : <Icon name="listen" />}
-        {t("player.sync")}
-      </button>
+      <SyncButton
+        open={sheet === "sync"}
+        listening={listening}
+        onToggle={() => toggle("sync")}
+        t={t}
+      />
       <QuickRow
         running={clock.running}
         onToggleClock={manual(clock.toggle)}
@@ -131,22 +126,14 @@ export function PlayerControls(p: Props) {
         onAttention={onAttention}
         t={t}
       />
-      <Sheet
-        name="timing"
-        open={sheet === "timing"}
-        title={t("player.timing")}
+      <QuickSheets
+        sheet={sheet}
         onClose={close}
+        onNudge={manual(clock.nudge)}
+        display={props.profile.display}
+        onDisplay={(changed) => onProfile({ display: changed })}
         t={t}
-      >
-        <TimingControls onNudge={manual(clock.nudge)} t={t} />
-      </Sheet>
-      <Sheet name="size" open={sheet === "size"} title={t("player.size")} onClose={close} t={t}>
-        <SizeControls
-          display={props.profile.display}
-          onChange={(changed) => onProfile({ display: changed })}
-          t={t}
-        />
-      </Sheet>
+      />
       <Sheet name="more" open={sheet === "more"} title={t("player.more")} onClose={close} t={t}>
         <MoreContent
           track={track}
