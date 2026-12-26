@@ -22,7 +22,7 @@ export function ProgressSection({
   const [erased, setErased] = useState(false);
   if (summary === null && !failed) return null;
   return (
-    <section className="progress" aria-labelledby="progress-title">
+    <section className="progress-section" aria-labelledby="progress-title">
       <h2 id="progress-title">{t("progress.title")}</h2>
       {failed && <p role="alert">{t("progress.error")}</p>}
       {summary && !summary.hasData && <p className="hint">{t("progress.empty")}</p>}
