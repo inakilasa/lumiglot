@@ -258,7 +258,8 @@ One shared piece for every player: a room where one device is the source (it own
   Done (PR open): audit + fixes for names, headings, targets, 200 % text/320 px reflow, contrast guard (`a11y/contrast.test.ts`), one e2e walker (`e2e/a11y.spec.ts`, `a11y-checks.ts`, no axe), forced colours, nav not by colour alone, blind-dots exception documented, extension popup/options `lang` + colours. See `docs/ACCESSIBILITY.md` (what was and was not checked); device try: `docs/prueba-m9-t4-accesibilidad.md`.
 - [ ] M9-T4b · Accessibility: what T4 could not check · S · sonnet · T4
   Real-device findings from the VoiceOver guide; the extension's popup/options/side panel/overlay run through the same walker (needs an extension e2e fixture); real forced-colours check; speech features and Jellyfin with a real server.
-- [ ] M9-T5 · Performance budget (JS < 250 KB initial, LCP < 2.5 s on mid phone) · S · sonnet
+- [x] M9-T5 · Performance budget (JS < 250 KB initial, LCP < 2.5 s on mid phone) · S · sonnet
+  - Done: initial JS 279 → 181 KB gzip; all screens but Home lazy + precached; stale-chunk message with a manual reload; CI guard `pnpm --filter @lumiglot/pwa budget`; lab LCP 2088 → 1592 ms (method in ARCHITECTURE). Not tried on a real phone.
 
 ## M10 · Community & launch
 - [ ] M10-T1 · CONTRIBUTING walkthroughs: add provider, add language, add streaming adapter · S · sonnet
