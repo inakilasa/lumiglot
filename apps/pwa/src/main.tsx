@@ -1,9 +1,9 @@
-import { registerSW } from "virtual:pwa-register";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
 import { startLinkIfPaired } from "./link/link-runtime";
 import { watchPairFragments } from "./link/pair-fragment";
+import { startAppUpdates } from "./update/app-update";
 import "./styles.css";
 import "./a11y.css";
 
@@ -19,6 +19,6 @@ createRoot(root).render(
   </StrictMode>,
 );
 
-registerSW({ immediate: true });
+startAppUpdates();
 // Only a device that was paired before loads the link code and connects.
 void startLinkIfPaired(() => import("./link/link-boot")).catch(() => undefined);

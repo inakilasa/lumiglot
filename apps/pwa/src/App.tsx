@@ -26,6 +26,7 @@ import { useLinkSource } from "./link/useLinkSource";
 import { useClock } from "./player/useClock";
 import { ProgressSection } from "./stats/ProgressSection";
 import { useWatchStats } from "./stats/useWatchStats";
+import { UpdateNotice } from "./update/UpdateNotice";
 import type { Selection } from "./watch/flow";
 import type { WatchContext } from "./watch/useSubtitleSearch";
 
@@ -190,6 +191,7 @@ export function App() {
       <ScreenBoundary key={screen} t={t}>
         {screen === "home" ? (
           <>
+            <UpdateNotice t={t} />
             <p className="tagline">{t("app.tagline")}</p>
             <p className="status">{t("app.status")}</p>
             {history(3, false, () => setScreen("watch"))}

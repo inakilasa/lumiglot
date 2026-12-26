@@ -680,6 +680,9 @@
   "progress.eraseYes": "Yes, erase them",
   "progress.erased": "Statistics erased.",
   "progress.error": "The statistics could not be read on this device.",
+  "update.title": "New version",
+  "update.ready": "A new version of Lumiglot is ready. Updating reloads the app and closes the open film; it stays in your recent films.",
+  "update.apply": "Update now",
   "chunk.failed": "This part of the app could not load. A new version may have been published while this page was open. Your saved data is safe.",
   "chunk.reload": "Reload the app",
   "chunk.error": "Something went wrong on this screen. Reloading the app usually fixes it. Your saved data is safe."
