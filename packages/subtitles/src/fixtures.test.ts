@@ -93,4 +93,16 @@ describe("real-world malformed fixtures", () => {
       "Tom & Jerry",
     ]);
   });
+
+  it("11 VTT with UTF-8 BOM and CRLF line endings", () => {
+    const { format, cues } = parseFixture("11-vtt-bom-crlf.vtt");
+    expect(format).toBe("vtt");
+    expect(cues.map((c) => [c.startMs, c.endMs, c.text])).toEqual([
+      [1000, 2000, "Morning coffee tastes great."],
+      [3000, 4500, "Time to head outside."],
+    ]);
+    for (const cue of cues) {
+      expect(cue.text).not.toContain("\r");
+    }
+  });
 });
