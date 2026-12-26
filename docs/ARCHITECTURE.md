@@ -109,3 +109,15 @@ interface SyncEngine {
 
 ## Stack decisions
 See `docs/adr/0001-initial-stack.md`.
+
+## Performance budget (M9-T5)
+**Budget.** The gzip size of all JavaScript the entry page loads before it is usable stays **under 250 KB**: `index.html`'s script and module preloads, everything those import statically, and the chunks the entry fetches by itself at start-up (the service-worker registration helper). Screens, the speech runtime, jsQR, the dictionary and the frequency list are not counted: they load when used.
+- Guard: `pnpm --filter @lumiglot/pwa budget` (`apps/pwa/check-bundle-budget.ts`, logic and tests in `bundle-budget.ts`, no dependency) runs in the CI `verify` job right after `pnpm build` and prints every chunk.
+- Measured on 2026-12-26 (before → after M9-T5): initial JS **279 KB → 181 KB** gzip (871 KB → 592 KB raw). What weighs in the entry now (raw): react-dom 207 KB, dexie 98 KB, zod 95 KB, the rest is Home, history, the Jellyfin follow loop and the providers' search code. Find it again with `vite build --sourcemap` and sum the map's mappings per source file.
+- Loaded on demand (each its own chunk, **all in the service-worker precache**): Watch (with search and the Jellyfin panel), Player (word panel, TV export, diagnostics, Anki export), Saved (and practise aloud), Review, Placement, Settings, linked devices, screen mode. Only the speech runtime and models are left out of the precache on purpose (ADR-0004).
+- The watch flow preloads the Watch and Player chunks as soon as the Watch screen opens, so "Start watching" waits for no extra round trip. The loading line only shows after 250 ms (a quick load shows nothing), and focus is never moved by a load.
+
+**An old page and a new version.** The service worker uses `skipWaiting` + `clientsClaim` with `registerType: "autoUpdate"`: when a new version takes over, the page reloads itself once (the generated register code). Where no service worker is in control (first visit, Safari quirks) a page can be left on old files, and asking for a screen whose chunk no longer exists fails. `ScreenBoundary` catches that and shows a clear message with a "Reload the app" button; it never reloads by itself (a film may be open) and the other screens keep working. e2e: `e2e/lazy-screens.spec.ts`.
+
+**LCP (lab).** `scripts/measure-lcp.mjs <dist> [runs]` serves a build (gzipped, like a real host), opens it cold in Chromium with a Pixel-like viewport (412×823, 2.625×), CPU throttled 4× and Lighthouse's slow-4G profile (1.6 Mbit/s down, 150 ms RTT), 7 runs, median. It needs Playwright's Chromium, so run it in the project's Playwright Docker image. It is a lab number on a desktop CPU, **not a real phone**, and is deliberately not in CI (timing is noisy).
+- First visit, before → after: LCP **2088 ms → 1592 ms**, FCP 1980 → 1488 ms, transfer 277 → 186 KB.
