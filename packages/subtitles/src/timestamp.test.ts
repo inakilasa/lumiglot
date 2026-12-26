@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { formatTimestamp, parseTimestamp } from "./timestamp";
 
@@ -28,8 +28,8 @@ describe("timestamps", () => {
     expect(formatTimestamp(5, ".")).toBe("00:00:00.005");
   });
 
-  it("parse ∘ format is the identity", () => {
-    fc.assert(
+  it("parse ∘ format is the identity", async () => {
+    await fc.assert(
       fc.property(
         fc.integer({ min: 0, max: 999 * 3_600_000 }),
         fc.constantFrom(",", "."),

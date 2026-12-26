@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import type { SubtitleCandidate } from "./providers/types";
 import {
@@ -48,9 +48,9 @@ describe("track picker", () => {
     expect(ranked.map((r) => r.candidate.id)).toEqual(["a", "b", "c"]);
   });
 
-  it("always scores between 0 and 1, even with odd numbers", () => {
+  it("always scores between 0 and 1, even with odd numbers", async () => {
     const number = fc.oneof(fc.double(), fc.constant(undefined));
-    fc.assert(
+    await fc.assert(
       fc.property(
         number,
         number,

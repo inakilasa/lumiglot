@@ -1,5 +1,5 @@
 import type { Cue } from "@lumiglot/core";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   activeCueIndex,
@@ -67,8 +67,8 @@ describe("time maps", () => {
     expect(() => timeMapFromPoints(p, { sourceMs: 2000, targetMs: 500 })).toThrow(RangeError);
   });
 
-  it("offset then inverse offset is the identity (property)", () => {
-    fc.assert(
+  it("offset then inverse offset is the identity (property)", async () => {
+    await fc.assert(
       fc.property(sortedCues, fc.integer({ min: 0, max: 100_000 }), (cues, offset) => {
         const back = applyTimeMap(
           applyTimeMap(cues, offsetTimeMap(offset)),
@@ -79,8 +79,8 @@ describe("time maps", () => {
     );
   });
 
-  it("fps conversion round-trips within 1 ms and keeps order (property)", () => {
-    fc.assert(
+  it("fps conversion round-trips within 1 ms and keeps order (property)", async () => {
+    await fc.assert(
       fc.property(
         sortedCues,
         fc.constantFrom(23.976, 24, 25, 29.97, 30),
@@ -118,8 +118,8 @@ describe("cue lookup", () => {
     expect(activeCueIndex([], 5)).toBe(-1);
   });
 
-  it("matches a linear scan (property)", () => {
-    fc.assert(
+  it("matches a linear scan (property)", async () => {
+    await fc.assert(
       fc.property(sortedCues, fc.integer({ min: -10, max: 1_020_000 }), (list, t) => {
         expect(lastStartedCueIndex(list, t)).toBe(linearLastStarted(list, t));
       }),
