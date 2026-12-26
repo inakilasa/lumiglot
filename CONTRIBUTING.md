@@ -11,7 +11,7 @@ Thanks! This project is built to be easy to contribute to. If you have never see
 | Add a site to the browser extension | [docs/contributing/extension-site.md](docs/contributing/extension-site.md) |
 | Something else (bug, test, docs) | the set-up below, then open an issue first |
 
-Read [the rules that get a PR refused](docs/contributing/rules.md) (licences, refused services, no DRM, permissions, secrets) before you write code. The index of all guides is [docs/contributing/](docs/contributing/README.md).
+Read [the rules that get a PR refused](docs/contributing/rules.md) (licences, refused services, no DRM, permissions, secrets) before you write code. New to the project words? See the [glossary](docs/GLOSSARY.md). The index of all guides is [docs/contributing/](docs/contributing/README.md).
 
 ## Setup
 ```bash
