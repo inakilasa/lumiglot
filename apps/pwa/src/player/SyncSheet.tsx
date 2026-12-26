@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { Translate } from "../i18n/i18n";
 import { ListenPanel } from "../mic/ListenPanel";
 import type { ListenPhase } from "../mic/mic-session";
-import type { PlayerProps } from "./PlayerScreen";
+import type { PlayerProps } from "./player-props";
 import { opener, Sheet } from "./Sheet";
 import { SyncControls } from "./SyncControls";
 

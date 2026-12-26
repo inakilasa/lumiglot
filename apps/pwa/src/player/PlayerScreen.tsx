@@ -1,9 +1,7 @@
-import type { Cue, Profile, StoredTrack } from "@lumiglot/core";
+import type { Cue } from "@lumiglot/core";
 import { type Selection, trackDifficulty } from "@lumiglot/nlp";
-import { type ReactNode, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { studyDb } from "../data/db";
-import type { ProfilePatch } from "../data/profile";
-import type { Translate } from "../i18n/i18n";
 import { LinkStatusLine } from "../link/LinkStatusLine";
 import { useLinkService, useLinkSnapshot } from "../link/useLinkService";
 import type { ListenPhase } from "../mic/mic-session";
@@ -16,31 +14,14 @@ import { nativeByCue } from "./nativeLines";
 import { PlayerControls } from "./PlayerControls";
 import { PlayerHead, type SyncState } from "./PlayerHead";
 import { PlayerStage } from "./PlayerStage";
+import type { PlayerProps } from "./player-props";
 import { useBlind } from "./useBlind";
-import type { PlayerClock } from "./useClock";
 import { useFocusControls } from "./useFocusControls";
 import { useHardWords } from "./useHardWords";
 import { useSubtitleMode } from "./useSubtitleMode";
 import { useWakeLock } from "./useWakeLock";
 
-export interface PlayerProps {
-  track: StoredTrack;
-  clock: PlayerClock;
-  profile: Profile;
-  onProfile: (patch: ProfilePatch) => void;
-  /** The subtitles are held while a new lock is searched (linked screens hold too). */
-  onHold?: (held: boolean) => void;
-  /** The subtitles are held now (a linked screen waits too). */
-  held?: boolean;
-  /** This film is too large to send to a linked screen. */
-  cuesRefused?: boolean;
-  /** Which subtitles are in use and a way to pick others (M7d-T1); the black view never shows it. */
-  subtitleName?: string;
-  onChangeSubtitles?: (() => void) | undefined;
-  /** Where the film time comes from when it is not this phone (a Jellyfin session, ADR-0017). */
-  sourceLine?: ReactNode;
-  t: Translate;
-}
+export type { PlayerProps } from "./player-props";
 
 /** The player: the subtitle first; under it the mode, Sync and one row of quick actions. */
 export function PlayerScreen(props: PlayerProps) {
