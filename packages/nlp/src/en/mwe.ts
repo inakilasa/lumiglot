@@ -39,6 +39,8 @@ const ARTICLES_AND_POSSESSIVES = new Set("a an the my your his her our their".sp
 const IS_CONTRACTIONS = new Set(
   "it's he's she's that's what's there's here's who's where's how's let's".split(" "),
 );
+/** "Let's go" is "let us", a suggestion: its lemma is "let", but it is no "let go" or "let out". */
+const LET_US = "let's";
 const SLOTS: ReadonlyMap<string, Element["kind"]> = new Map([
   ["one's", "possessive"],
   ["someone's", "possessive"],
@@ -157,6 +159,7 @@ function matchFrom(
 function candidates(index: MweIndex, line: Line): (Mwe & { weight: number })[] {
   const found: (Mwe & { weight: number })[] = [];
   line.tokens.forEach((token, start) => {
+    if (token.normal === LET_US) return;
     const keys = new Set([line.lemmas[start] ?? "", token.normal]);
     const patterns = new Set([...keys].flatMap((k) => index.get(k) ?? []));
     for (const p of patterns) {
