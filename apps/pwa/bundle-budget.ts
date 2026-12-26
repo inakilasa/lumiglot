@@ -19,10 +19,10 @@ const toPath = (specifier: string, from: string): string => {
 
 /** Scripts and module preloads the HTML names (paths relative to dist/). */
 export function htmlScripts(html: string, base = "/"): string[] {
-  const found = [...html.matchAll(/<(?:script|link)\b[^>]*>/g)]
+  const found = [...html.matchAll(/<(?:script|link)\b[^>]*>/gi)]
     .map((tag) => tag[0])
-    .filter((tag) => /<script\b[^>]*type="module"|rel="modulepreload"/.test(tag))
-    .map((tag) => /(?:src|href)="([^"]+)"/.exec(tag)?.[1])
+    .filter((tag) => /<script\b[^>]*type="module"|rel="modulepreload"/i.test(tag))
+    .map((tag) => /(?:src|href)="([^"]+)"/i.exec(tag)?.[1])
     .filter((url): url is string => url !== undefined);
   return found.map((url) => (url.startsWith(base) ? url.slice(base.length) : url));
 }
