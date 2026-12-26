@@ -1,6 +1,10 @@
 import type { CatalogItem, Profile, StoredTrack } from "@lumiglot/core";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { useOnline } from "../app/useOnline";
 import type { Translate } from "../i18n/i18n";
+import { KeySetup } from "../settings/KeySetup";
+import { useKeys } from "../settings/useKeys";
+import { Icon } from "../ui/Icon";
 import { EpisodePicker } from "./EpisodePicker";
 import { loadDetails, type Selection, selectionTitle } from "./flow";
 import { needsNativeTrack } from "./needs-native";
@@ -30,6 +34,8 @@ interface Props {
   /** Text for the title search, searched at once (a title Jellyfin named). */
   query?: string;
   onBackToPlayer?: () => void;
+  /** Back to the other ways of choosing a film. */
+  onBack?: () => void;
 }
 
 /** Search → title → (season/episode) → subtitles, found and chosen on their own when clearly good. */
@@ -45,7 +51,10 @@ export function WatchScreen({
   sourcePanel,
   query,
   onBackToPlayer,
+  onBack,
 }: Props) {
+  const keys = useKeys();
+  const online = useOnline();
   const [details, setDetails] = useState<Selection["details"] | null>(
     resume?.context.selection.details ?? start?.selection.details ?? null,
   );
@@ -93,7 +102,7 @@ export function WatchScreen({
   }, [track]);
 
   return (
-    <section className="watch" aria-labelledby="watch-title">
+    <section className="screen watch" aria-labelledby="watch-title">
       <h2 id="watch-title" ref={heading} tabIndex={-1}>
         {t("watch.title")}
       </h2>
@@ -109,7 +118,14 @@ export function WatchScreen({
       )}
       {step === "search" && sourcePanel}
       {step === "search" && historyList}
-      {!details && (
+      {!online && (
+        <p className="offline-line" role="status">
+          <Icon name="offline" />
+          {t("watch.offline")}
+        </p>
+      )}
+      {!details && keys.loaded && !keys.hasTmdb && <KeySetup which="tmdb" keys={keys} t={t} />}
+      {!details && (keys.hasTmdb || !keys.loaded) && (
         <TitleSearch
           t={t}
           disabled={busy}
@@ -131,6 +147,7 @@ export function WatchScreen({
           locale={locale}
           t={t}
           search={search}
+          keySetup={keys.hasOs ? null : <KeySetup which="os" keys={keys} t={t} />}
           {...(state.track
             ? {
                 onBack: {
@@ -152,6 +169,12 @@ export function WatchScreen({
           onOpen={() => open(track)}
           onTrack={onTrackUpdate}
         />
+      )}
+      {onBack && !resume && (
+        <button type="button" className="quiet" onClick={onBack}>
+          <Icon name="back" />
+          {t("file.back")}
+        </button>
       )}
     </section>
   );

@@ -42,7 +42,12 @@ export function useWatchHistory(clock: PlayerClock) {
   }, [savePositionNow]);
 
   /** The player is opening `track`: keep the old film's position, then note the new one. */
-  return (track: StoredTrack, context: WatchContext, positionMs?: number, keepPosition = false) => {
+  return (
+    track: StoredTrack,
+    context: WatchContext | null,
+    positionMs?: number,
+    keepPosition = false,
+  ) => {
     savePositionNow();
     const input = entryInput(track, context, positionMs);
     entryId.current = historyId(input);

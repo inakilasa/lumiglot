@@ -1,259 +1,185 @@
-import type { HistoryEntry, StoredTrack } from "@lumiglot/core";
-import { lazy, useEffect, useRef, useState } from "react";
+import { lazy, useEffect, useState } from "react";
+import { FilmBar } from "./app/FilmBar";
+import { ModeNotice } from "./app/ModeNotice";
+import { destinationOf, type Screen } from "./app/routes";
+import { TabBar } from "./app/TabBar";
+import { useFilm } from "./app/useFilm";
+import { useOnline } from "./app/useOnline";
+import { useWatchRoutes } from "./app/useWatchRoutes";
+import { WatchRoutes } from "./app/WatchRoutes";
 import { useProfile } from "./data/profile";
-import { offeredPosition, selectionOf } from "./history/entry";
 import { HistoryList } from "./history/HistoryList";
-import { loadResumable } from "./history/resume";
-import { useWatchHistory } from "./history/useWatchHistory";
 import { useI18n } from "./i18n/useI18n";
 import { JellyfinWatchPanel } from "./jellyfin/JellyfinWatchPanel";
 import { useJellyfinWatch } from "./jellyfin/useJellyfinWatch";
-import { LanguageSwitcher } from "./LanguageSwitcher";
-import {
-  PlacementScreen,
-  PlayerScreen,
-  preloadWatchFlow,
-  ReviewScreen,
-  SavedScreen,
-  SettingsScreen,
-  WatchScreen,
-} from "./lazy/lazy-screens";
+import { PlacementScreen, preloadWatchFlow, SettingsScreen } from "./lazy/lazy-screens";
 import { ScreenBoundary } from "./lazy/ScreenBoundary";
 import { FilmBanner } from "./link/FilmBanner";
 import { hasPendingPairFragment, subscribePairFragment } from "./link/pair-fragment";
 import { useLinkService } from "./link/useLinkService";
 import { useLinkSource } from "./link/useLinkSource";
-import { useClock } from "./player/useClock";
-import { ProgressSection } from "./stats/ProgressSection";
 import { useWatchStats } from "./stats/useWatchStats";
-import { UpdateNotice } from "./update/UpdateNotice";
-import type { Selection } from "./watch/flow";
-import type { WatchContext } from "./watch/useSubtitleSearch";
+import { Icon } from "./ui/Icon";
+import { UiModeProvider } from "./ui-mode/UiModeContext";
+import { useUiStart } from "./ui-mode/useUiStart";
+import { WordsScreen } from "./words/WordsScreen";
 
-type Screen =
-  | "home"
-  | "watch"
-  | "player"
-  | "saved"
-  | "review"
-  | "placement"
-  | "settings"
-  | "devices"
-  | "screen";
-
-// Linked devices (M7c-T4) are optional: their code loads only when the screen opens.
+// Linked devices (M7c-T4) and the first use are optional: their code loads only when shown.
 const LinkedDevicesScreen = lazy(() => import("./link/LinkedDevicesScreen"));
 const ScreenModeScreen = lazy(() => import("./link/ScreenModeScreen"));
-/** Opened with a pairing link: start on the linked-devices screen. */
-const firstScreen = (): Screen => (hasPendingPairFragment() ? "devices" : "home");
+const FirstUse = lazy(() => import("./first-use/FirstUse").then((m) => ({ default: m.FirstUse })));
+/** Opened with a pairing link: start on the linked-devices screen (works in both modes). */
+const firstScreen = (): Screen => (hasPendingPairFragment() ? "devices" : "watch");
 
 export function App() {
   const { locale, setLocale, t } = useI18n();
   const [screen, setScreen] = useState<Screen>(firstScreen);
-  const [track, setTrack] = useState<StoredTrack | null>(null);
-  // How the open film's subtitles were chosen, so the player can offer "change subtitles" (M7d-T1).
-  const [context, setContext] = useState<WatchContext | null>(null);
-  const [changing, setChanging] = useState(false);
-  const clock = useClock(track?.id ?? null);
-  const recordOpened = useWatchHistory(clock);
-  // A title from the history whose subtitles must be searched again, and where to start a resumed film.
-  const [start, setStart] = useState<{ selection: Selection; lang: string; key: number } | null>(
-    null,
-  );
-  const [startAt, setStartAt] = useState<{ trackId: string; ms: number } | null>(null);
-  useEffect(() => {
-    if (startAt && track?.id === startAt.trackId) {
-      clock.seek(startAt.ms);
-      setStartAt(null);
-    }
-  }, [startAt, track, clock.seek]);
-  // The subtitles are held while the phone looks for the film again; linked screens hold too.
-  const [held, setHeld] = useState(false);
+  const { profile, update, stored } = useProfile(locale);
+  const ui = useUiStart(profile, stored, update);
+  const film = useFilm();
+  const online = useOnline();
   const linkService = useLinkService();
+  useEffect(() => subscribePairFragment(() => setScreen("devices")), []);
   // Choosing subtitles leads to the player: fetch both while the person is still choosing.
   useEffect(() => {
-    if (screen === "watch") preloadWatchFlow();
+    if (screen === "find" || screen === "file") preloadWatchFlow();
   }, [screen]);
-  useEffect(() => subscribePairFragment(() => setScreen("devices")), []);
-  const { profile, update } = useProfile(locale);
-  // A title the catalog could not match for sure (Jellyfin, ADR-0017): typed in the search box.
-  const [prefill, setPrefill] = useState<{ text: string; key: number } | null>(null);
-  const screens: Exclude<Screen, "devices" | "screen">[] = track
-    ? ["home", "watch", "player", "saved", "review", "placement", "settings"]
-    : ["home", "watch", "saved", "review", "placement", "settings"];
-  // `positionMs` is a saved position being resumed; `seekTo` also covers "from the beginning" (0).
-  const openPlayer = (
-    chosen: StoredTrack,
-    how: WatchContext,
-    positionMs?: number,
-    seekTo = positionMs,
-  ) => {
-    // Other subtitles for the film being watched: where it was stays on record.
-    recordOpened(chosen, how, positionMs, changing);
-    setStartAt(seekTo === undefined ? null : { trackId: chosen.id, ms: seekTo });
-    setTrack(chosen);
-    setContext(how);
-    setChanging(false);
-    setScreen("player");
-  };
-  // A native line can land after the player opened; same film, same clock, richer track.
-  const updateTrack = (next: StoredTrack) =>
-    setTrack((current) => (current && current.id === next.id ? next : current));
-  const startSearch = (selection: Selection, lang: string) => {
-    setStart({ selection, lang, key: Date.now() });
-    setPrefill(null);
-    setChanging(false);
-    setScreen("watch");
-  };
+  const routes = useWatchRoutes(film, setScreen);
   const jellyfin = useJellyfinWatch({
-    clock,
-    track,
+    clock: film.clock,
+    track: film.track,
     targetLang: profile.targetLang,
     t,
-    onSearch: startSearch,
-    onPrefill: (text) => {
-      setStart(null);
-      setPrefill({ text, key: Date.now() });
-      setChanging(false);
-      setScreen("watch");
-    },
+    onSearch: routes.startSearch,
+    onPrefill: routes.prefillSearch,
   });
   // Real watch time: the clock runs, subtitles are open, not held; a linked screen never counts.
   useWatchStats(
-    jellyfin.playerClock.running && track !== null && !held && screen !== "screen",
-    track?.lang ?? null,
+    jellyfin.playerClock.running && film.track !== null && !film.held && screen !== "screen",
+    film.track?.lang ?? null,
   );
   // A subtitle screen never claims the film, even if a film was opened on it earlier.
   const { cuesRefused } = useLinkSource(
     linkService,
-    screen === "screen" ? null : track,
-    clock,
-    held,
+    screen === "screen" ? null : film.track,
+    film.clock,
+    film.held,
     jellyfin.control,
   );
-  // One tap on a remembered title: no network. If its track is gone, search again for the known title.
-  const opening = useRef(false);
-  const resumeEntry = async (entry: HistoryEntry, positionMs?: number) => {
-    if (opening.current) return; // a second tap while the first is still reading the track
-    opening.current = true;
-    try {
-      const found = await loadResumable(entry);
-      // "From the beginning" only means something when a position was on offer.
-      const seekTo = positionMs ?? (offeredPosition(entry) === undefined ? undefined : 0);
-      if (found) openPlayer(found.track, found.context, positionMs, seekTo);
-      else startSearch(selectionOf(entry), entry.lang);
-    } finally {
-      opening.current = false;
-    }
-  };
-  const history = (visible: number, full: boolean, onSeeAll?: () => void) => (
+  const history = (
     <HistoryList
       t={t}
       locale={locale}
-      visible={visible}
-      full={full}
-      onOpen={(entry, at) => void resumeEntry(entry, at)}
-      onNext={startSearch}
-      {...(onSeeAll ? { onSeeAll } : {})}
+      visible={5}
+      full
+      onOpen={(entry, at) => void routes.resume(entry, at)}
+      onNext={routes.startSearch}
     />
   );
-  const changeSubtitles = () => {
-    setChanging(true);
-    setScreen("watch");
-  };
-  return (
-    <main className={screen === "screen" ? "shell screen-first" : "shell"}>
-      <nav className="top-nav" aria-label={t("nav.label")}>
-        {screens.map((option) => (
-          <button
-            key={option}
-            type="button"
-            aria-current={
-              screen === option || (screen === "devices" && option === "settings")
-                ? "page"
-                : undefined
-            }
-            onClick={() => {
-              setChanging(false);
-              setStart(null);
-              setPrefill(null);
-              setScreen(option);
-            }}
-          >
-            {t(`nav.${option}`)}
-          </button>
-        ))}
-      </nav>
-      <h1 className="app-title">{t("app.title")}</h1>
-      {screen !== "screen" && screen !== "devices" && (
-        <FilmBanner t={t} onOpen={() => setScreen("screen")} />
+  const mode = ui.mode ?? "simple";
+  const firstUse = ui.firstUse && screen !== "devices" && screen !== "screen";
+  const showFilmBar =
+    film.track !== null && screen !== "player" && screen !== "screen" && !firstUse;
+  const shellClass =
+    screen === "screen" ? "shell screen-first" : showFilmBar ? "shell has-film-bar" : "shell";
+  const notices = (
+    <>
+      {ui.showNotice && (
+        <ModeNotice t={t} onKeep={ui.dismissNotice} onSimple={() => ui.setMode("simple")} />
       )}
-      <ScreenBoundary key={screen} t={t}>
-        {screen === "home" ? (
-          <>
-            <UpdateNotice t={t} />
-            <p className="tagline">{t("app.tagline")}</p>
-            <p className="status">{t("app.status")}</p>
-            {history(3, false, () => setScreen("watch"))}
-            <ProgressSection t={t} locale={locale} lang={profile.targetLang} />
-          </>
-        ) : screen === "watch" ? (
-          <WatchScreen
-            key={changing ? "change" : `new-${start?.key ?? 0}-${prefill?.key ?? 0}`}
-            historyList={history(5, true)}
-            sourcePanel={<JellyfinWatchPanel t={t} onPick={jellyfin.pick} />}
-            {...(prefill ? { query: prefill.text } : {})}
-            {...(start && !changing ? { start } : {})}
-            locale={locale}
-            profile={profile}
-            t={t}
-            onOpenPlayer={openPlayer}
-            onTrackUpdate={updateTrack}
-            {...(changing && context && track ? { resume: { context, track } } : {})}
-            onBackToPlayer={() => {
-              setChanging(false);
-              setScreen("player");
-            }}
-          />
-        ) : screen === "player" && track ? (
-          <PlayerScreen
-            track={track}
-            clock={jellyfin.playerClock}
-            sourceLine={jellyfin.line}
-            profile={profile}
-            onProfile={update}
-            onHold={setHeld}
-            held={held}
-            cuesRefused={cuesRefused}
-            subtitleName={context?.candidate?.release || track.source.ref}
-            onChangeSubtitles={context ? changeSubtitles : undefined}
-            t={t}
-          />
-        ) : screen === "saved" ? (
-          <SavedScreen t={t} />
-        ) : screen === "review" ? (
-          <ReviewScreen t={t} />
-        ) : screen === "placement" ? (
-          <PlacementScreen profile={profile} onProfile={update} t={t} />
-        ) : screen === "devices" ? (
-          <LinkedDevicesScreen
-            locale={locale}
-            t={t}
-            onBack={() => setScreen("settings")}
-            onOpenScreen={() => setScreen("screen")}
-          />
-        ) : screen === "screen" ? (
-          <ScreenModeScreen
-            profile={profile}
-            onProfile={update}
-            t={t}
-            onLeave={() => setScreen("devices")}
-          />
-        ) : (
-          <SettingsScreen t={t} onOpenDevices={() => setScreen("devices")} />
+      <FilmBanner t={t} onOpen={() => setScreen("screen")} />
+    </>
+  );
+  if (ui.mode === null && screen !== "devices") return <main className="shell" aria-busy="true" />;
+  return (
+    <UiModeProvider mode={mode}>
+      <main className={shellClass}>
+        <h1 className={screen === "player" ? "app-title visually-hidden" : "app-title"}>
+          {t("app.title")}
+        </h1>
+        {!online && screen !== "player" && screen !== "screen" && (
+          <p className="offline-line" role="status">
+            <Icon name="offline" />
+            {t("app.offline")}
+          </p>
         )}
-      </ScreenBoundary>
-      <LanguageSwitcher locale={locale} onChange={setLocale} t={t} />
-    </main>
+        <ScreenBoundary key={firstUse ? "first-use" : screen} t={t}>
+          {firstUse ? (
+            <FirstUse
+              profile={profile}
+              locale={locale}
+              onLocale={setLocale}
+              onProfile={update}
+              onFinish={(patch) => {
+                ui.finishFirstUse(patch);
+                setScreen("watch");
+              }}
+              t={t}
+            />
+          ) : screen === "words" ? (
+            <WordsScreen t={t} locale={locale} lang={profile.targetLang} />
+          ) : screen === "placement" ? (
+            <PlacementScreen
+              profile={profile}
+              onProfile={update}
+              t={t}
+              onDone={{ label: "placement.back", run: () => setScreen("settings") }}
+            />
+          ) : screen === "devices" ? (
+            <LinkedDevicesScreen
+              locale={locale}
+              t={t}
+              onBack={() => setScreen("settings")}
+              onOpenScreen={() => setScreen("screen")}
+            />
+          ) : screen === "screen" ? (
+            <ScreenModeScreen
+              profile={profile}
+              onProfile={update}
+              t={t}
+              onLeave={() => setScreen("devices")}
+            />
+          ) : screen === "settings" ? (
+            <SettingsScreen
+              t={t}
+              locale={locale}
+              onLocale={setLocale}
+              profile={profile}
+              onProfile={update}
+              onMode={ui.setMode}
+              onOpenDevices={() => setScreen("devices")}
+              onOpenTest={() => setScreen("placement")}
+            />
+          ) : (
+            <WatchRoutes
+              screen={screen}
+              routes={routes}
+              film={film}
+              profile={profile}
+              onProfile={update}
+              locale={locale}
+              t={t}
+              history={history}
+              notices={notices}
+              sourcePanel={<JellyfinWatchPanel t={t} onPick={jellyfin.pick} />}
+              playerClock={jellyfin.playerClock}
+              sourceLine={jellyfin.line}
+              cuesRefused={cuesRefused}
+            />
+          )}
+        </ScreenBoundary>
+      </main>
+      {showFilmBar && film.track && (
+        <FilmBar
+          track={film.track}
+          timeMs={film.clock.timeMs}
+          onOpen={() => setScreen("player")}
+          t={t}
+        />
+      )}
+      {!firstUse && screen !== "screen" && (
+        <TabBar current={destinationOf(screen)} onGo={routes.go} t={t} />
+      )}
+    </UiModeProvider>
   );
 }

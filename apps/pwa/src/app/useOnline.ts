@@ -1,0 +1,15 @@
+import { useSyncExternalStore } from "react";
+
+const subscribe = (notify: () => void) => {
+  window.addEventListener("online", notify);
+  window.addEventListener("offline", notify);
+  return () => {
+    window.removeEventListener("online", notify);
+    window.removeEventListener("offline", notify);
+  };
+};
+
+/** Whether the browser says it is online (searching needs it; files, the example and the player do not). */
+export function useOnline(): boolean {
+  return useSyncExternalStore(subscribe, () => navigator.onLine);
+}

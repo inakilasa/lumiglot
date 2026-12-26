@@ -10,7 +10,7 @@ export function FilmBanner({ t, onOpen }: { t: Translate; onOpen: () => void }) 
   const film = snapshot?.film;
   if (!film || snapshot.phase !== "linked") return null;
   return (
-    <aside className="film-banner" aria-label={t("link.screen.title")}>
+    <aside className="notice film-banner" aria-label={t("link.screen.title")}>
       <p>
         <strong>{film.title || t("link.screen.title")}</strong> {t("link.screen.bannerOpen")}
       </p>

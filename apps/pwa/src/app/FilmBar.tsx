@@ -1,0 +1,31 @@
+import { formatClock, type StoredTrack } from "@lumiglot/core";
+import type { Translate } from "../i18n/i18n";
+import { Icon } from "../ui/Icon";
+
+/** The open film, fixed above the destinations: one tap goes back to it. */
+export function FilmBar({
+  track,
+  timeMs,
+  onOpen,
+  t,
+}: {
+  track: StoredTrack;
+  timeMs: number;
+  onOpen: () => void;
+  t: Translate;
+}) {
+  const title = track.title ?? t("player.title");
+  return (
+    <aside className="film-bar" aria-label={t("filmBar.label")}>
+      <button type="button" onClick={onOpen}>
+        <Icon name="watch" />
+        <span className="film-bar-title">
+          <span className="visually-hidden">{t("filmBar.back")}: </span>
+          {title}
+        </span>
+        <time dateTime={`PT${Math.floor(timeMs / 1000)}S`}>{formatClock(timeMs)}</time>
+        <Icon name="chevron" />
+      </button>
+    </aside>
+  );
+}
