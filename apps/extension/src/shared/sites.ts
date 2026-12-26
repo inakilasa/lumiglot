@@ -5,7 +5,7 @@
  * (docs/adr/0012 Netflix; docs/adr/0015 the others). One list, one code path: the maintainer can
  * take a service off it only with a new ADR.
  */
-const REFUSED_DOMAINS = [
+export const REFUSED_DOMAINS = [
   "netflix.com",
   "primevideo.com",
   "disneyplus.com",

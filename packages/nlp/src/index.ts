@@ -62,6 +62,7 @@ export {
   type PrioritySpan,
   togglePriority,
 } from "./pack";
+export { checkPack } from "./pack-contract";
 export {
   buildPlacementItems,
   PLACEMENT_PSEUDO_WORDS,
