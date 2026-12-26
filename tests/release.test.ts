@@ -33,7 +33,7 @@ describe("release-please setup (M10-T4)", () => {
     expect(read("apps/extension/wxt.config.ts")).not.toMatch(/^\s*version:/m);
   });
 
-  it("leaves library packages alone until M10-T3", () => {
+  it("leaves library packages out of release-please (they are versioned by hand, docs/publicar-npm.md)", () => {
     expect(Object.keys(manifest)).toEqual(["."]);
   });
 

@@ -397,17 +397,16 @@ importers:
         version: 6.0.1
 
   packages/subtitles:
-    dependencies:
+    devDependencies:
       '@lumiglot/core':
         specifier: workspace:*
         version: link:../core
 
   packages/sync:
-    dependencies:
+    devDependencies:
       '@lumiglot/core':
         specifier: workspace:*
         version: link:../core
-    devDependencies:
       '@lumiglot/subtitles':
         specifier: workspace:*
         version: link:../subtitles
