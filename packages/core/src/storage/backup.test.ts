@@ -1,6 +1,6 @@
 import Dexie from "dexie";
 import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { afterEach, describe, expect, it } from "vitest";
 import { type Backup, BackupError, exportBackup, importBackup, parseBackup, wipe } from "./backup";
 import { type LumiglotDb, openDb, SCHEMA_VERSIONS } from "./db";
@@ -121,7 +121,7 @@ describe("storage backup", () => {
     const db = open();
     opened.push(db);
     await fc.assert(
-      fc.asyncProperty(fc.jsonValue(), async (value) => {
+      fc.property(fc.jsonValue(), async (value) => {
         await expect(importBackup(db, value)).rejects.toThrow();
       }),
       { numRuns: 50 },

@@ -33,6 +33,7 @@ don't do|doesn't do|didn't do|isn't be|wasn't be|aren't be|haven't have|can't ca
 won't will|couldn't could|I'm i|you're you|he's he|she'll she|we've we|they'd they
 let's let|rabbit's rabbit|James's james|children's child|boss's boss
 lower lower|jeans jeans|pants pants|glasses glasses|gonna gonna|wanna wanna|dogs' dog|Don’t do|it’s it|Running run|MICE mouse
+shown show|risen rise|sprang spring|sprung spring|clung cling|flung fling|sewn sew|sown sow|mown mow|swollen swell|sped speed
 `
   .trim()
   .split(/\||\n/)

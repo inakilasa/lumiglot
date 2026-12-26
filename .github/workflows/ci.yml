@@ -19,6 +19,8 @@ jobs:
         with: { node-version-file: .nvmrc, cache: pnpm }
       - run: pnpm install --frozen-lockfile
       - run: pnpm verify
+      # The npm packages pack, install and run for a stranger (about 5 s). Never publishes.
+      - run: pnpm check:packages
       - run: pnpm build
       # The first-visit JavaScript stays under its gzip budget (docs/ARCHITECTURE.md); a second or so.
       - run: pnpm --filter @lumiglot/pwa budget

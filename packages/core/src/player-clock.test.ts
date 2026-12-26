@@ -1,4 +1,4 @@
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
   formatClock,
@@ -40,8 +40,8 @@ describe("player clock", () => {
     expect(mediaTime(clock, 1_002_000)).toBe(51_174);
   });
 
-  it("stays within 0..MAX for any input, never NaN", () => {
-    fc.assert(
+  it("stays within 0..MAX for any input, never NaN", async () => {
+    await fc.assert(
       fc.property(fc.double(), fc.double(), fc.double(), (a, b, c) => {
         const t = mediaTime(nudgeClock(seekClock(startClock(STOPPED_CLOCK, a), b, a), c, a), a);
         return t >= 0 && t <= MAX_MEDIA_MS && !Number.isNaN(t);

@@ -1,16 +1,59 @@
 {
   "name": "@lumiglot/sync",
-  "version": "0.0.0",
+  "version": "0.1.0",
+  "description": "Find where a recording sits in a subtitle track by comparing who speaks when (speech activity vs cue timing). Pure TypeScript, no dependencies.",
   "private": true,
   "type": "module",
+  "license": "MIT",
+  "author": "Iñaki Lasa San Martín",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/inakilasa/lumiglot.git",
+    "directory": "packages/sync"
+  },
+  "homepage": "https://github.com/inakilasa/lumiglot/tree/main/packages/sync#readme",
+  "bugs": {
+    "url": "https://github.com/inakilasa/lumiglot/issues"
+  },
+  "keywords": [
+    "subtitles",
+    "synchronization",
+    "voice-activity-detection",
+    "alignment",
+    "language-learning"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "exports": {
     ".": "./src/index.ts",
     "./testing": "./src/testing/index.ts"
   },
-  "dependencies": {
-    "@lumiglot/core": "workspace:*"
+  "publishConfig": {
+    "access": "public",
+    "provenance": true,
+    "main": "./dist/public.js",
+    "types": "./dist/public.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/public.d.ts",
+        "import": "./dist/public.js",
+        "default": "./dist/public.js"
+      },
+      "./package.json": "./package.json"
+    }
+  },
+  "scripts": {
+    "prepack": "node ../../scripts/build-package.mjs packages/sync"
   },
   "devDependencies": {
+    "@lumiglot/core": "workspace:*",
     "@lumiglot/subtitles": "workspace:*"
   }
 }
