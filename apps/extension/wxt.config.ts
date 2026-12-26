@@ -22,6 +22,8 @@ const ICONS = {
 
 export default defineConfig({
   srcDir: "src",
+  // The files attached to a GitHub release: lumiglot-extension-0.1.0-chrome.zip (docs/publicar-version.md).
+  zip: { name: "lumiglot-extension" },
   outDir: closedRoot
     ? ".output-e2e-closed"
     : e2e
@@ -65,7 +67,7 @@ export default defineConfig({
     name: "Lumiglot",
     description:
       "Learn languages with films: subtitles you can move, word lookup and your own level.",
-    version: "0.1.0",
+    // No `version` here: WXT takes it from package.json, which release-please bumps (docs/publicar-version.md).
     // activeTab: the popup reads the address of the tab you click it on. storage: your settings.
     // scripting: turn the box on for one site after you allow it. Nothing else is requested at install.
     permissions: [
