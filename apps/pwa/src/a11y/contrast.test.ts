@@ -60,7 +60,7 @@ describe("colour tokens meet WCAG 2.2 AA", () => {
   });
 
   it("documented exception: the blind-listening placeholder in the black view is deliberately dim", () => {
-    // Agreed with the maintainer (docs/ACCESSIBILITY.md). Pinned so a change is a conscious one.
+    // A design exception (docs/ACCESSIBILITY.md). Pinned so a change is a conscious one.
     const dim = over(parseHex("#fff"), BLACK, 0.14);
     expect(contrast(dim, BLACK)).toBeLessThan(3);
   });

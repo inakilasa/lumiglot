@@ -8,7 +8,7 @@ Goal: someone using a screen reader, only a keyboard, large text or low vision c
 - No axe-core (MPL-2.0 is outside the allowed licences).
 
 ## Decisions
-- **Black (focus) view stays pure black with only subtitles.** Its blind-listening dots (`.player.focus .blind-placeholder`, white at 14 % alpha) are **deliberately below 3:1**: an exception agreed with the maintainer so the screen does not glow in a dark room. Kept dim; instead the button has a name ("Show the line"), a visible keyboard ring (accent, 2 px) and a twin in the controls ("Show the line now (same as the dots)"). `contrast.test.ts` pins the exception.
+- **Black (focus) view stays pure black with only subtitles.** Its blind-listening dots (`.player.focus .blind-placeholder`, white at 14 % alpha) are **deliberately below 3:1**: a design exception that follows the maintainer's rule for this view (pure black, only subtitles). Kept dim; instead the button has a name ("Show the line"), a visible keyboard ring (accent, 2 px) and a twin in the controls ("Show the line now (same as the dots)"). `contrast.test.ts` pins the exception.
 - The current page in the nav is bold + underlined, not only coloured. Disabled controls keep 50 % opacity (WCAG exempts inactive controls); in forced colours they use `GrayText`.
 - The clock and each subtitle line are not live regions (`aria-live="off"`); status and errors use `role="status"/"alert"` once.
 
