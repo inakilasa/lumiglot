@@ -272,6 +272,7 @@ Complete (T1–T5 done). Only the optional leftovers T1b, T3b and T4b remain.
 - [x] M10-T2 · Create 25+ `good first issue` items (languages, providers, UI strings, fixtures) · S · sonnet
   Done 2026-12-26: 32 issues created (#136 to #167; 25 `good first issue`, 7 `help wanted`), issue templates, and "How to claim an issue" in `CONTRIBUTING.md`.
 - [ ] M10-T3 · Publish `@lumiglot/subtitles` and `@lumiglot/sync` to npm with provenance · S · sonnet · HUMAN publish
+  - Prepared, publishing is HUMAN (PR m10/t3-npm-prep): `dist` build (`scripts/build-package.mjs`), `pnpm check:packages`, manual `publish-npm.yml` (off, dry run by default, trusted publishing), guide `docs/publicar-npm.md`. Packages stay `private: true` until the maintainer flips them.
 - [x] M10-T4 · release-please automation · S · sonnet
   `release.yml` (off unless variable `RELEASE_PLEASE_ENABLED` is `true`), one root version, extension version from `apps/extension/package.json`, zips + SHA256SUMS attached to the release. Guide: `docs/publicar-version.md`. Release PR checks: maintainer closes and reopens it.
 - [ ] M10-T5 · HUMAN · Launch: Show HN, r/languagelearning, r/Anki, r/selfhosted, Product Hunt
