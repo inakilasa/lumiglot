@@ -681,5 +681,6 @@
   "progress.erased": "Estadísticas borradas.",
   "progress.error": "No se han podido leer las estadísticas de este dispositivo.",
   "chunk.failed": "No se ha podido cargar esta parte de la aplicación. Puede que se haya publicado una versión nueva mientras tenías la página abierta. Tus datos guardados están a salvo.",
-  "chunk.reload": "Recargar la aplicación"
+  "chunk.reload": "Recargar la aplicación",
+  "chunk.error": "Algo ha fallado en esta pantalla. Recargar la aplicación suele arreglarlo. Tus datos guardados están a salvo."
 }

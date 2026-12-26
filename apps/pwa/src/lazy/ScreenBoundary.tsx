@@ -13,10 +13,18 @@ function LoadingLine({ t }: { t: Translate }) {
   return shown ? <p role="status">{t("link.loading")}</p> : null;
 }
 
-export function ChunkFailed({ t }: { t: Translate }) {
+/** A file that could not be fetched (gone after an update, or no network) — not a bug in a screen. */
+export const isChunkLoadError = (error: unknown): boolean =>
+  error instanceof Error &&
+  (error.name === "ChunkLoadError" ||
+    /dynamically imported module|importing a module script failed|error loading dynamically/i.test(
+      error.message,
+    ));
+
+export function ChunkFailed({ t, chunk = true }: { t: Translate; chunk?: boolean }) {
   return (
     <section className="chunk-failed" role="alert">
-      <p>{t("chunk.failed")}</p>
+      <p>{t(chunk ? "chunk.failed" : "chunk.error")}</p>
       {/* Only the person decides to reload: a film may be open, nothing reloads by itself. */}
       <button type="button" onClick={() => window.location.reload()}>
         {t("chunk.reload")}
@@ -25,13 +33,24 @@ export function ChunkFailed({ t }: { t: Translate }) {
   );
 }
 
-class Catcher extends Component<{ t: Translate; children: ReactNode }, { failed: boolean }> {
-  override state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
+class Catcher extends Component<
+  { t: Translate; children: ReactNode },
+  { failed: "chunk" | "other" | null }
+> {
+  override state: { failed: "chunk" | "other" | null } = { failed: null };
+  static getDerivedStateFromError(error: unknown) {
+    return { failed: isChunkLoadError(error) ? "chunk" : "other" };
+  }
+  override componentDidCatch(error: unknown) {
+    console.error("Screen failed to render", error); // a real bug must not pass as a deploy problem
   }
   override render() {
-    return this.state.failed ? <ChunkFailed t={this.props.t} /> : this.props.children;
+    const { failed } = this.state;
+    return failed ? (
+      <ChunkFailed t={this.props.t} chunk={failed === "chunk"} />
+    ) : (
+      this.props.children
+    );
   }
 }
 

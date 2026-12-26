@@ -1,6 +1,8 @@
+// Needs Node >= 22.18 (runs the TypeScript directly; the repo pins 26 in .nvmrc).
 // Fails when the JavaScript the entry page loads is over budget. Usage: node check-bundle-budget.ts [dist]
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { resolveBase } from "./base.ts";
 import { INITIAL_JS_BUDGET_BYTES, measure } from "./bundle-budget.ts";
 
 const dist = process.argv[2] ?? join(import.meta.dirname, "dist");
@@ -14,7 +16,7 @@ const read = (path: string) => {
     return undefined;
   }
 };
-const base = process.env.PWA_BASE || "/";
+const base = resolveBase(process.env.PWA_BASE);
 const html = readFileSync(join(dist, "index.html"), "utf8");
 const report = measure(html, read, files, { base });
 for (const chunk of report.chunks) console.log(`${String(chunk.gzip).padStart(8)}  ${chunk.path}`);
