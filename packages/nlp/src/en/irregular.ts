@@ -124,6 +124,16 @@ strive strove striven
 undo undid undone
 die dying died dies
 tie tying tied ties
+show shown
+rise risen
+spring sprang sprung
+cling clung
+fling flung
+sew sewn
+sow sown
+mow mown
+swell swollen
+speed sped
 `;
 
 const OTHERS = `

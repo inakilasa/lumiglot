@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import fc from "fast-check";
+import * as fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { parseFrequencyList } from "../frequency";
 import { lemmatizeEn } from "./lemma";
@@ -64,8 +64,8 @@ describe("lemmatizeEn rules", () => {
     expect(lemmatizeEn(crafted, isKnown)).toBe(crafted.replaceAll("’", "'"));
   });
 
-  it("never throws and returns a non-empty lowercase string for any word", () => {
-    fc.assert(
+  it("never throws and returns a non-empty lowercase string for any word", async () => {
+    await fc.assert(
       fc.property(fc.string({ minLength: 1 }), (word) => {
         const lemma = lemmatizeEn(word, isKnown);
         return lemma.length > 0 && lemma === lemma.toLowerCase();

@@ -34,6 +34,7 @@ won't will|couldn't could|I'm i|you're you|he's he|she'll she|we've we|they'd th
 let's let|rabbit's rabbit|James's james|children's child|boss's boss
 lower lower|jeans jeans|pants pants|glasses glasses|gonna gonna|wanna wanna|dogs' dog|Don’t do|it’s it|Running run|MICE mouse
 spoken speak|chosen choose|frozen freeze|stolen steal|woken wake|hidden hide|bitten bite|forgotten forget|written write|beaten beat|eaten eat|shaken shake|taken take|given give|driven drive|ridden ride|fallen fall|known know|grown grow|blown blow|thrown throw|drawn draw|flown fly|torn tear|worn wear|sworn swear|sung sing|swum swim|begun begin|struck strike
+shown show|risen rise|sprang spring|sprung spring|clung cling|flung fling|sewn sew|sown sow|mown mow|swollen swell|sped speed
 `
   .trim()
   .split(/\||\n/)
