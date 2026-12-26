@@ -60,6 +60,6 @@ Subir los zips a Chrome Web Store o AMO sigue siendo manual y tuyo (M8-T7).
 ## Para el equipo
 
 - Acción fijada por SHA (googleapis/release-please-action v5.0.4, Apache-2.0).
-- Las bibliotecas (`@lumiglot/*`) siguen en `0.0.0` y privadas hasta M10-T3.
+- Las bibliotecas (`@lumiglot/*`) van aparte y a mano, siguen privadas hasta que las publiques (`docs/publicar-npm.md`).
 - Sin secretos: solo `GITHUB_TOKEN`. El nombre de la etiqueta se pasa por variable de
   entorno, nunca dentro de un `run:`.

@@ -19,7 +19,8 @@
     "e2e": "playwright test",
     "verify": "pnpm typecheck && pnpm lint && pnpm test && pnpm deps",
     "verify:fast": "pnpm typecheck && pnpm lint && vitest run --changed main && pnpm deps",
-    "deps": "depcruise --config .dependency-cruiser.cjs --output-type err packages apps"
+    "deps": "depcruise --config .dependency-cruiser.cjs --output-type err packages apps",
+    "check:packages": "node scripts/check-packages.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
