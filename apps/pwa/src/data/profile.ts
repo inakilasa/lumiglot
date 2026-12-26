@@ -20,8 +20,17 @@ export function defaultProfile(nativeLang: string): Profile {
 
 /** Stored profile, or the defaults when none is stored or it fails validation. */
 export async function loadProfile(db: LumiglotDb, nativeLang: string): Promise<Profile> {
-  const parsed = profileSchema.safeParse(await db.profiles.get(PROFILE_ID));
-  return parsed.success ? parsed.data : defaultProfile(nativeLang);
+  return (await loadStoredProfile(db, nativeLang)).profile;
+}
+
+/** Same, and whether a record was there at all (people with data start in advanced mode). */
+export async function loadStoredProfile(db: LumiglotDb, nativeLang: string) {
+  const row = await db.profiles.get(PROFILE_ID);
+  const parsed = profileSchema.safeParse(row);
+  return {
+    profile: parsed.success ? parsed.data : defaultProfile(nativeLang),
+    stored: row !== undefined,
+  };
 }
 
 /** Validates and stores the patched profile; returns it. */
@@ -40,16 +49,20 @@ export function useProfile(nativeLang: string) {
   const [profile, setProfile] = useState<Profile>(() => defaultProfile(nativeLang));
   const latest = useRef(profile);
   const changed = useRef(false);
+  // null until the stored profile was read: whether one was stored at all.
+  const [stored, setStored] = useState<boolean | null>(null);
 
   useEffect(() => {
     let live = true;
-    loadProfile(studyDb(), nativeLang)
+    loadStoredProfile(studyDb(), nativeLang)
       .then((loaded) => {
-        if (!live || changed.current) return;
-        latest.current = loaded;
-        setProfile(loaded);
+        if (!live) return;
+        setStored(loaded.stored);
+        if (changed.current) return;
+        latest.current = loaded.profile;
+        setProfile(loaded.profile);
       })
-      .catch(() => undefined);
+      .catch(() => live && setStored(false));
     return () => {
       live = false;
     };
@@ -64,5 +77,5 @@ export function useProfile(nativeLang: string) {
     saveProfile(studyDb(), next, {}).catch(() => undefined);
   }, []);
 
-  return { profile, update };
+  return { profile, update, stored };
 }
