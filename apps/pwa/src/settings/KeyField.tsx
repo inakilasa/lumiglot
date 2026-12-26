@@ -57,7 +57,8 @@ export function KeyField(props: Props) {
         id={id}
         type="password"
         autoComplete="new-password"
-        aria-describedby={`${id}-help ${id}-status`}
+        aria-invalid={feedback?.kind === "error" ? true : undefined}
+        aria-describedby={`${id}-help ${id}-status ${id}-feedback`}
         spellCheck={false}
         value={value}
         onChange={(event) => setValue(event.target.value)}
@@ -80,6 +81,7 @@ export function KeyField(props: Props) {
         </button>
       </div>
       <p
+        id={`${id}-feedback`}
         role={feedback?.kind === "error" ? "alert" : "status"}
         aria-live="polite"
         className={`feedback ${feedback?.kind ?? ""}`}

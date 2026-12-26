@@ -205,6 +205,7 @@ export function PlayerScreen({
           onChange={(blindOn) => onProfile({ display: { ...display, blind: blindOn } })}
           counts={blind.counts}
           linked={linked}
+          view={blind.view}
           t={t}
         />
         {frequency && (display.highlight || layers.wordGlosses) && (

@@ -649,6 +649,8 @@
   "blind.hint": "Las líneas quedan ocultas. Toca los puntos para ver la que acabas de oír.",
   "blind.show": "Mostrar la línea",
   "blind.hide": "Ocultar la línea",
+  "blind.controlShow": "Mostrar la línea ahora (igual que los puntos)",
+  "blind.controlHide": "Volver a tapar la línea",
   "blind.linked": "Una pantalla vinculada sigue mostrando los subtítulos.",
   "blind.count": "Has pedido ver {asked} de {passed} líneas",
   "blind.recentHidden": "Las líneas que no has pedido siguen ocultas aquí.",

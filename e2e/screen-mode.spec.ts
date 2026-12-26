@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { auditScreen } from "./a11y-checks";
 import { becomeScreen, expectNoOverlap, expectReadable, phoneAndScreen } from "./link-helpers";
 
 const PHONE = { width: 390, height: 844 };
@@ -109,6 +110,8 @@ test("black view stays manual and shows only subtitles", async ({ browser }) => 
   const { tablet } = await phoneAndScreen(browser, { phone: PHONE, tablet: IPAD });
   await becomeScreen(tablet);
   await expect(line(tablet)).toContainText("Il faut se réveiller", { timeout: 20_000 });
+  await auditScreen(tablet, "screen mode"); // M9-T4
+  await tablet.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await expect(tablet.locator("html")).not.toHaveAttribute("data-focus", /.*/);
   await tablet.waitForTimeout(3_000);
   await expect(tablet.locator("html")).not.toHaveAttribute("data-focus", /.*/);

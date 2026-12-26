@@ -2,11 +2,13 @@
 import { CEFR_LEVELS, parseBackup } from "@lumiglot/core";
 import { SUBTITLE_MODES } from "@lumiglot/nlp";
 import { browser } from "wxt/browser";
-import { translator } from "../../shared/i18n";
+import { pickLanguage, translator } from "../../shared/i18n";
 import { buildBackup, clearSaved, readSaved, SAVED_KEY } from "../../shared/saved";
 import { patchSettings, readSettings, settingsSchema } from "../../shared/settings";
 
 const t = translator();
+// The page language follows the interface language (screen readers pick the voice from it).
+document.documentElement.lang = pickLanguage(browser.i18n.getUILanguage());
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const NATIVE_LANGS: ReadonlyArray<[string, string]> = [
   ["es", "Español"],
