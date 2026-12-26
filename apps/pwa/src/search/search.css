@@ -23,7 +23,8 @@
 .search-note {
   margin: 0;
   padding: 0.5rem 0.75rem;
-  border-left: 3px solid var(--c-yellow);
+  border: 1px solid var(--c-edge);
+  border-radius: var(--radius);
   color: var(--c-ink);
 }
 
@@ -57,13 +58,12 @@
 
 .search-word {
   color: var(--c-ink-dim);
-  opacity: 0.5;
   animation: search-in 0.35s ease-out both;
 }
 
 .search-word.matched {
   color: var(--c-ink);
-  opacity: 1;
+  font-weight: 700;
 }
 
 .search-word[data-lead="true"] {

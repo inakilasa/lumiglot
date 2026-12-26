@@ -37,7 +37,5 @@
 }
 
 .jellyfin-line {
-  border-inline-start: 3px solid currentColor;
-  padding-inline-start: 0.5rem;
   overflow-wrap: anywhere;
 }
