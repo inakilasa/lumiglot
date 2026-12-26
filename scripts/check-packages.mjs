@@ -25,7 +25,7 @@ const run = (cmd, args, cwd, quiet = false) =>
   execFileSync(cmd, args, {
     cwd,
     encoding: "utf8",
-    stdio: ["ignore", "pipe", quiet ? "ignore" : "inherit"],
+    stdio: ["ignore", "pipe", quiet ? "pipe" : "inherit"],
   });
 const fail = (message) => {
   throw new Error(`check-packages: ${message}`);
@@ -52,6 +52,12 @@ function inspectTarball(tarball) {
     const text = run("tar", ["-xzOf", tarball, file]);
     const hit = FORBIDDEN_TEXT.find((re) => re.test(text));
     if (hit) fail(`${file} matches ${hit}`);
+    if (
+      file.startsWith("package/dist/") &&
+      /(from|import)\s*\(?\s*["'`]@lumiglot\/|workspace:/.test(text)
+    ) {
+      fail(`${file} still points at another workspace package`); // an import the build did not rewrite
+    }
   }
   const manifest = JSON.parse(run("tar", ["-xzOf", tarball, "package/package.json"]));
   if (JSON.stringify(manifest).includes("workspace:"))
@@ -63,7 +69,7 @@ function inspectTarball(tarball) {
 
 function readmeExample(name) {
   const readme = readFileSync(join(root, "packages", name, "README.md"), "utf8");
-  const match = /```ts\n([\s\S]*?)```/.exec(readme);
+  const match = /\n## Example\n[\s\S]*?```ts\n([\s\S]*?)```/.exec(readme);
   if (!match) fail(`${name}/README.md has no \`\`\`ts example`);
   return match[1];
 }
@@ -112,8 +118,9 @@ function installAndRun(tarballs, project) {
   writeFileSync(join(project, "hidden.mjs"), hidden);
   try {
     run("node", ["hidden.mjs"], project, true);
-  } catch {
-    return; // good: ./testing is not exported
+  } catch (error) {
+    if (String(error.stderr ?? error.message).includes("ERR_PACKAGE_PATH_NOT_EXPORTED")) return;
+    fail(`importing @lumiglot/sync/testing failed for another reason: ${error.message}`);
   }
   fail("@lumiglot/sync/testing must not be importable from the package");
 }

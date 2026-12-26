@@ -3,11 +3,13 @@
 // The apps keep using the TypeScript source; dist is only for npm and is git-ignored.
 // How: stage the files reachable from src/public.ts in a temp folder, point the type-only
 // "@lumiglot/core" import at a copy of its tiny Cue type, add ".js" to relative imports
-// (Node ESM needs it), then compile with the repo's TypeScript. No bundler, no new dependency.
+// (Node ESM needs it; the sources must use double quotes and no ".js" or index imports,
+// which biome and the tsconfig already enforce), then compile with the repo's TypeScript. No bundler, no new dependency.
 import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const root = resolve(import.meta.dirname, "..");
 const IMPORT_RE = /(\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)"([^"]+)"/g;
@@ -15,6 +17,7 @@ const IMPORT_RE = /(\bfrom\s+|\bimport\s*\(\s*|\bimport\s+)"([^"]+)"/g;
 /** Rewrites one source file's imports. Returns the new text and the relative files it needs. */
 export function rewriteImports(text, fileRel) {
   const needs = [];
+  if (/\b(from|import)\s*\(?\s*'/.test(text)) throw new Error(`${fileRel}: use double quotes`);
   const out = text.replace(IMPORT_RE, (whole, lead, spec) => {
     if (spec === "@lumiglot/core") {
       const rel = relative(dirname(fileRel), "cue");
@@ -23,6 +26,7 @@ export function rewriteImports(text, fileRel) {
     if (spec.startsWith("@lumiglot/")) throw new Error(`${fileRel} imports ${spec}: not bundled`);
     if (!spec.startsWith(".")) return whole; // a real dependency: stays as is
     if (spec.endsWith(".json")) throw new Error(`${fileRel} imports JSON ${spec}`);
+    if (spec.endsWith(".js")) throw new Error(`${fileRel}: import ${spec} without the extension`);
     needs.push(join(dirname(fileRel), spec));
     return `${lead}"${spec}.js"`;
   });
@@ -78,4 +82,4 @@ export function build(pkgDirRel) {
   }
 }
 
-if (import.meta.main) build(process.argv[2] ?? "");
+if (process.argv[1] === fileURLToPath(import.meta.url)) build(process.argv[2] ?? "");

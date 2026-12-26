@@ -9,6 +9,9 @@ personas usen `@lumiglot/subtitles` (leer/escribir SRT y WebVTT, alinear pistas)
 > siempre. Solo se puede borrar una versión en las primeras 72 horas y si nadie depende de
 > ella; después solo se puede *deprecar* (ver «Deshacerlo»). Si dudas, no lo hagas.
 
+> Hoy los paquetes están con `"private": true`: `npm install @lumiglot/...` **no funciona** hasta que sigas
+> los pasos de abajo.
+
 ## Qué se publica (y qué no)
 
 - `@lumiglot/subtitles`: todo menos `pairNativeTrack` (devuelve la forma de guardado de la
@@ -51,7 +54,9 @@ y lo comprueba con TypeScript estricto. No toca la red ni npm.
    sitio, marca **«Require two-factor authentication and disallow tokens»**. Pasados 2 días
    sin una publicación válida, npm caduca esa configuración.
 5. En GitHub: *Settings* → *Environments* → *New environment* `npm-publish` y añade a ti como
-   **Required reviewer** (así cada publicación te pide un «Approve»). Después *Settings* →
+   **Required reviewer** (así cada publicación te pide un «Approve») y en *Deployment branches*
+   deja solo `main`. **Hazlo antes** de poner `"private": false` o la variable: si el entorno no
+   existe, GitHub lo crea sin revisores. Después *Settings* →
    *Secrets and variables* → *Actions* → *Variables*: `NPM_PUBLISH_ENABLED` = `true`.
 
 ## Las siguientes versiones (unos clics)
@@ -102,4 +107,7 @@ Cambiar `public.ts` de forma incompatible = subir versión.
   npm no permita configurar la publicación de confianza antes de que exista el paquete; las
   guías de la comunidad y la propia documentación (se configura desde la página del paquete)
   indican que no, por eso la primera vez es manual.
+- La publicación con *provenance* por OIDC necesita npm ≥ 11.5.1; pnpm 12 lo hace él mismo, pero la
+  primera ejecución real del flujo hay que mirarla (si falla, mira el log y la configuración del
+  *trusted publisher*: nombre exacto del archivo y del entorno).
 - Nada de esto se ha ejecutado contra npm: ni login, ni nombres reservados, ni publicación.
