@@ -1,6 +1,7 @@
 import { mkdirSync } from "node:fs";
-import { type Browser, test } from "@playwright/test";
+import type { Browser } from "@playwright/test";
 import { newSteer, pickMatrix, srt, toWatch } from "./auto-subtitles";
+import { test } from "./fixtures";
 
 // Screenshots for a human look, in Spanish (M7d-T1). Only when SHOTS_DIR is set.
 const dir = process.env.SHOTS_DIR;

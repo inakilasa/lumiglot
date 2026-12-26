@@ -4,19 +4,25 @@ export type UiStart = "advanced" | "simple" | "new";
 
 /**
  * Gets a fresh browser past the first use, in the given interface mode, through the real UI:
- * skip the three questions, then (advanced) switch the mode on in Settings. The profile stays in
+ * skip the three questions, then (advanced) switch the mode on in Settings. Safe to repeat
+ * on a page already past them; works in English and Spanish. The profile stays in
  * IndexedDB, so the test's own navigation starts from there. "new": leave the first use alone.
  */
 export async function prepare(page: Page, start: UiStart = "advanced") {
   if (start === "new") return;
   await page.goto("/");
-  await page.getByRole("button", { name: "Skip and choose a film" }).click();
-  await expect(page.getByRole("navigation", { name: "Main" })).toBeVisible();
+  const skip = page.getByRole("button", {
+    name: /^(Skip and choose a film|Saltar y elegir película)$/,
+  });
+  const nav = page.getByRole("navigation", { name: /^(Main|Principal)$/ });
+  await expect(skip.or(nav)).toBeVisible();
+  if (await skip.isVisible()) await skip.click();
+  await expect(nav).toBeVisible();
   if (start === "advanced") {
-    await page.getByRole("button", { name: "Settings" }).click();
-    await page.getByRole("checkbox", { name: "Advanced mode" }).check();
-    await expect(page.getByText(/^Advanced mode is on/)).toBeVisible();
-    await page.getByRole("button", { name: "Watch" }).click();
+    await nav.getByRole("button", { name: /^(Settings|Ajustes)$/ }).click();
+    await page.getByRole("checkbox", { name: /^(Advanced mode|Modo avanzado)$/ }).check();
+    await expect(page.getByText(/^(Everything is shown:|Se ve todo:)/)).toBeVisible();
+    await nav.getByRole("button", { name: /^(Watch|Ver)$/ }).click();
   }
 }
 

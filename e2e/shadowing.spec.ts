@@ -1,5 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { mockApis } from "./helpers";
+import { openSheet, toWords } from "./nav";
 import { FAKE_MIC, liveTracks, prepare, recordFor, seedSavedLines } from "./shadow-helpers";
 
 // M9-T1: repeat a saved line aloud, compare the words the (fake) speech model understood.
@@ -8,7 +9,7 @@ test.use({ ...FAKE_MIC, viewport: { width: 320, height: 640 } });
 async function openPractice(page: import("@playwright/test").Page) {
   await mockApis(page);
   await page.goto("/");
-  await page.getByRole("button", { name: "Saved", exact: true }).click();
+  await toWords(page, "Saved");
   await seedSavedLines(page, "Add words from a file", "Choose a words file");
   await page.getByRole("button", { name: "Add these words" }).click();
   await page.getByRole("button", { name: "Practise aloud: harbour" }).click();
@@ -43,6 +44,7 @@ test("record, compare the words understood, listen, next line; mic released", as
   await expect(page.getByText("not a pronunciation score", { exact: false })).toBeVisible();
   await expect(page.getByRole("button", { name: "Listen to yourself" })).toBeVisible();
 
+  await openSheet(page, "Sync");
   await page.getByRole("button", { name: "Next line" }).click();
   await expect(page.getByText("Wait for the storm.")).toBeVisible();
   await expect(page.getByText("Words understood", { exact: false })).toHaveCount(0);
@@ -64,6 +66,7 @@ test("no model and only an online voice: no comparison, no download by itself", 
   await expect(page.getByText("only has an online voice", { exact: false })).toBeVisible();
   await expect(page.getByRole("button", { name: "Listen to a synthetic voice" })).toHaveCount(0);
   await page.getByText("To compare what you said, download the speech model.").click();
+  await openSheet(page, "Sync");
   await expect(page.getByRole("button", { name: "Download speech model" })).toBeVisible();
 
   await page.getByRole("button", { name: "Record (up to 15 s)" }).click();

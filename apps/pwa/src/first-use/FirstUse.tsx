@@ -42,10 +42,12 @@ export function FirstUse({ profile, locale, onLocale, onProfile, onFinish, t }: 
   const heading = useRef<HTMLHeadingElement>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: each new step moves focus to its question
   useEffect(() => heading.current?.focus(), [step]);
-  const finish = (cefr = profile.cefr) =>
+  // Skipping before picking a language keeps the defaults (they follow the interface language).
+  const [picked, setPicked] = useState(false);
+  const languages = { targetLang: target, nativeLang: nativeOk };
+  const finish = (cefr = profile.cefr, skipped = false) =>
     onFinish({
-      targetLang: target,
-      nativeLang: nativeOk,
+      ...(skipped && !picked ? {} : languages),
       cefr,
       display: { ...profile.display, ...NEWCOMER_DISPLAY },
     });
@@ -74,7 +76,10 @@ export function FirstUse({ profile, locale, onLocale, onProfile, onFinish, t }: 
             offers={TARGET_OFFERS}
             value={target}
             locale={locale}
-            onPick={setTarget}
+            onPick={(code) => {
+              setPicked(true);
+              setTarget(code);
+            }}
             fullNote="firstUse.target.full"
             t={t}
           />
@@ -86,7 +91,10 @@ export function FirstUse({ profile, locale, onLocale, onProfile, onFinish, t }: 
           offers={natives}
           value={nativeOk}
           locale={locale}
-          onPick={setNative}
+          onPick={(code) => {
+            setPicked(true);
+            setNative(code);
+          }}
           fullNote="firstUse.native.full"
           t={t}
         />
@@ -132,7 +140,7 @@ export function FirstUse({ profile, locale, onLocale, onProfile, onFinish, t }: 
             {t("firstUse.back")}
           </button>
         )}
-        <button type="button" className="quiet" onClick={() => finish()}>
+        <button type="button" className="quiet" onClick={() => finish(undefined, true)}>
           {t("firstUse.skip")}
         </button>
       </div>

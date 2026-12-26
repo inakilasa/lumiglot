@@ -1,10 +1,12 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { CLIP_RATE, CLIPS, renderClip, syntheticFilm } from "../packages/sync/src/testing/clips";
 import { encodeWav } from "../packages/sync/src/testing/wav";
+import { expect, test } from "./fixtures";
 import { openPlayer } from "./helpers";
+import { openSheet } from "./nav";
 
 // M7b-T5: "Identify again". The fake microphone plays our own synthetic film (no third-party
 // audio) whose subtitles are uploaded, so listening really locks before the button is used.
@@ -55,6 +57,7 @@ test("identify again: subtitles hold at once, a manual sync wins, the report kee
   );
   await openPlayer(page, { srt });
   await expect(page.getByRole("button", { name: "Identify again" })).toBeHidden();
+  await openSheet(page, "Sync");
   await page.getByRole("button", { name: "Let the phone listen" }).click();
   // The button only appears once listening follows the film.
   await expect(page.getByRole("button", { name: "Identify again" })).toBeHidden();
@@ -63,8 +66,9 @@ test("identify again: subtitles hold at once, a manual sync wins, the report kee
   expect(Math.abs((await clockMs(page)) - START_MS)).toBeLessThan(90_000);
 
   // From the black view's controls.
-  await page.getByRole("button", { name: "Black view (hide the controls)" }).click();
+  await page.getByRole("button", { name: "Black view" }).click();
   await page.locator(".player").click({ position: { x: 2, y: 2 } });
+  await openSheet(page, "Sync");
   await page.getByRole("button", { name: "Identify again" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Identifying again" })).toBeVisible();
   const held = await clockMs(page);
@@ -74,22 +78,27 @@ test("identify again: subtitles hold at once, a manual sync wins, the report kee
 
   // Stopping the search keeps the hold and offers a retry (no second rejection is recorded).
   await page.locator(".player").click({ position: { x: 2, y: 2 } });
+  await openSheet(page, "Sync");
   await page.getByRole("button", { name: "Stop listening" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "Search stopped" })).toBeVisible();
   expect(await clockMs(page)).toBe(held);
+  await openSheet(page, "Sync");
   await page.getByRole("button", { name: "Identify again" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Identifying again" })).toBeVisible();
   expect(await clockMs(page)).toBe(held);
 
   // A manual sync during the search wins: the search stops, the clock is the learner's.
   await page.locator(".player").click({ position: { x: 2, y: 2 } });
+  await openSheet(page, "Sync");
   await page.getByRole("button", { name: "I hear this line now" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "You synced by hand" })).toBeVisible();
+  await openSheet(page, "Sync");
   await expect(page.getByRole("button", { name: "Let the phone listen" })).toBeVisible();
   const manual = await clockMs(page);
   await page.waitForTimeout(2_500);
   expect(await clockMs(page)).toBeGreaterThan(manual); // the clock runs from the manual sync
 
+  await openSheet(page, "Sync");
   await page.getByText("Sync diagnostics").click();
   await page.getByRole("button", { name: "Copy report" }).click();
   const report = await page.evaluate(() => navigator.clipboard.readText());

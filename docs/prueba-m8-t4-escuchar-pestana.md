@@ -1,5 +1,7 @@
 # Prueba M8-T4: tu propio archivo de subtítulos y «Encontrar el desfase escuchando» (Chrome)
 
+> Desde el rediseño (rama `rediseno-interfaz`): esta prueba usa funciones del **modo avanzado**. Actívalo antes en **Ajustes › Interfaz › Modo avanzado**.
+
 Qué probamos: en una página con un vídeo normal sin subtítulos cargas tu propio `.srt` o `.vtt`, el cuadro lo enseña al ritmo del vídeo, lo ajustas a mano y, en Chrome, Lumiglot escucha la pestaña para encontrar el desfase solo. Nadie lo ha probado aún con la captura de pestaña de verdad: los tests usan un micrófono falso.
 
 Necesitas: Chrome 116 o más nuevo, un vídeo tuyo en una web corriente (por ejemplo tu Jellyfin, `http://192.168.x.y:8096`) y un archivo de subtítulos de esa película. Nada de Netflix ni de vídeos protegidos.

@@ -78,15 +78,17 @@
 }
 
 /* Mis palabras: the three parts as tabs at the top of the screen. */
+/* Three parts side by side; with large text they wrap rather than scroll sideways. */
 .subtabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 0;
   border-bottom: 1px solid var(--c-rule);
-  overflow-x: auto;
 }
 
 .subtabs button {
-  flex: 1 0 auto;
+  flex: 1 1 auto;
+  min-width: 0;
   border: 0;
   border-radius: 0;
   background: transparent;

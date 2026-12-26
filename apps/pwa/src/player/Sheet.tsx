@@ -5,7 +5,7 @@ import { Icon } from "../ui/Icon";
 export type SheetName = "sync" | "timing" | "size" | "more";
 
 /** The button that opens a sheet, to give the focus back when it closes. */
-function opener(name: SheetName): HTMLElement | null {
+export function opener(name: SheetName): HTMLElement | null {
   return document.querySelector<HTMLElement>(`[aria-controls="sheet-${name}"]`);
 }
 

@@ -1,5 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { openPlayer } from "./helpers";
+import { openSheet } from "./nav";
 
 // M7b-T3: auto-sync diagnostics, reached from the focus view's controls. Chromium's fake
 // device (a beep, never real audio) stands in for the microphone.
@@ -21,8 +22,10 @@ test("diagnostics: live mic level from the focus view, controls stay, report cop
   await expect(hidden).toHaveCount(2);
 
   await page.locator(".player").click({ position: { x: 2, y: 2 } });
+  await openSheet(page, "Sync");
   await page.getByText("Sync diagnostics").click();
   await expect(page.getByText("Let the phone listen to see what the phone hears.")).toBeVisible();
+  await openSheet(page, "Sync");
   await page.getByRole("button", { name: "Let the phone listen" }).click();
 
   const panel = page.locator(".sync-diagnostics");
@@ -43,7 +46,9 @@ test("diagnostics: live mic level from the focus view, controls stay, report cop
   expect(report).toContain("mic.echoCancellation: false");
   expect(report).toMatch(/level: mean -?\d+\.\d dBFS/);
 
+  await openSheet(page, "Sync");
   await page.getByRole("button", { name: "Stop listening" }).click();
+  await openSheet(page, "Sync");
   await expect(page.getByRole("button", { name: "Let the phone listen" })).toBeVisible();
   // The last session's numbers stay readable after stopping.
   await expect(panel.getByText(/-?\d+ dBFS/)).toBeVisible();

@@ -1,5 +1,7 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { openPlayer } from "./helpers";
+import { toLevelTest, toWords } from "./nav";
 
 const nav = (page: Page, name: string) =>
   page.getByRole("navigation").getByRole("button", { name, exact: true });
@@ -24,14 +26,26 @@ test("every screen that loads on demand opens offline after the first visit", as
   await context.setOffline(true);
   await page.reload();
   const alerts = page.getByRole("alert").filter({ hasText: /could not load/ });
-  for (const [name, mark] of [
-    ["Watch", page.getByLabel("Film or series title")],
-    ["Saved", page.getByRole("heading", { name: "Saved words" })],
-    ["Review", page.getByRole("heading", { name: "Review" })],
-    ["Level test", page.getByRole("button", { name: "Start" })],
-    ["Settings", page.getByLabel("TMDB API read access token")],
-  ] as const) {
-    await nav(page, name).click();
+  const steps: [string, () => Promise<unknown>, import("@playwright/test").Locator][] = [
+    [
+      "Watch → Search by title",
+      async () => {
+        await nav(page, "Watch").click();
+        await page.getByRole("button", { name: /^Search by title/ }).click();
+      },
+      page.getByLabel("Film or series title"),
+    ],
+    ["Saved", () => toWords(page, "Saved"), page.getByRole("heading", { name: "Saved words" })],
+    ["Review", () => toWords(page, "Review"), page.getByRole("heading", { name: "Review" })],
+    ["Level test", () => toLevelTest(page), page.getByRole("button", { name: "Start" })],
+    [
+      "Settings",
+      () => nav(page, "Settings").click(),
+      page.getByLabel("TMDB API read access token"),
+    ],
+  ];
+  for (const [name, open, mark] of steps) {
+    await open();
     await expect(mark, name).toBeVisible();
     await expect(alerts).toHaveCount(0);
   }
@@ -41,7 +55,7 @@ test("every screen that loads on demand opens offline after the first visit", as
     .click();
   await expect(page.getByRole("heading", { name: "Linked devices" })).toBeVisible();
 
-  await nav(page, "Home").click();
+  await nav(page, "Watch").click();
   await page.getByRole("button", { name: /^The Matrix/ }).click();
   await expect(page.getByRole("heading", { name: /^The Matrix/ })).toBeVisible(); // the player
   await expect(alerts).toHaveCount(0);
@@ -63,25 +77,25 @@ test.describe("a page left open on an older version", () => {
       gone ? route.fulfill({ status: 404, body: "gone" }) : route.continue(),
     );
 
-    await nav(page, "Saved").click();
+    await nav(page, "My words").click();
     const alert = page
       .getByRole("alert")
       .filter({ hasText: /new version may have been published/ });
     await expect(alert).toBeVisible();
     // Focus stays where the person was; nothing was reloaded behind their back.
-    await expect(nav(page, "Saved")).toBeFocused();
+    await expect(nav(page, "My words")).toBeFocused();
     expect(await page.evaluate(() => "openedAt" in window)).toBe(true);
 
     await nav(page, "Settings").click(); // another screen still opens
     await expect(page.getByLabel("TMDB API read access token")).toBeVisible();
     await expect(alert).toHaveCount(0);
 
-    await nav(page, "Saved").click();
+    await nav(page, "My words").click();
     await expect(alert).toBeVisible();
     gone = false; // the new version is in place
     await page.getByRole("button", { name: "Reload the app" }).click();
     await expect.poll(() => page.evaluate(() => "openedAt" in window)).toBe(false);
-    await nav(page, "Saved").click();
+    await nav(page, "My words").click();
     await expect(page.getByRole("heading", { name: "Saved words" })).toBeVisible();
   });
 });

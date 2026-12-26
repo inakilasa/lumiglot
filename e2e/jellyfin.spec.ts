@@ -1,5 +1,6 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { expectFits, newSteer, toWatch } from "./auto-subtitles";
+import { expect, test } from "./fixtures";
 import { type MockJellyfin, startMockJellyfin } from "./jellyfin-mock";
 
 // M8b-T2 (ADR-0017): connect with Quick Connect through the sandboxed bridge, follow a session's

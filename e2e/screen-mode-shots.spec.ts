@@ -1,10 +1,11 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { expect, test } from "@playwright/test";
 import { CLIP_RATE, CLIPS, renderClip, syntheticFilm } from "../packages/sync/src/testing/clips";
 import { encodeWav } from "../packages/sync/src/testing/wav";
+import { expect, test } from "./fixtures";
 import { becomeScreen, phoneAndScreen, sideBySide } from "./link-helpers";
+import { openSheet } from "./nav";
 
 // M7b-T5: "Identify again". The fake microphone plays our own synthetic film (no third-party
 // audio) whose subtitles are uploaded, so listening really locks before the button is used.
@@ -81,10 +82,10 @@ for (const layout of LAYOUTS) {
 
     await phone.getByRole("button", { name: /Oigo esta frase ahora/ }).click();
     await expect(tablet.locator(".current-line")).toContainText("Il faut", { timeout: 20_000 });
-    await tablet.getByRole("radio", { name: /^Solo el original/ }).click();
+    await tablet.getByRole("radio", { name: /^Original/ }).click();
     await sideBySide(browser, dir, phone, tablet, `${layout.name}-2-solo-original`);
 
-    await tablet.getByRole("radio", { name: /^Original \+ mi idioma/ }).click();
+    await tablet.getByRole("radio", { name: /^\+ Mi idioma/ }).click();
     await expect(tablet.locator(".native-line")).toContainText("You must wake up");
     await sideBySide(browser, dir, phone, tablet, `${layout.name}-3-dos-idiomas`);
 
@@ -124,7 +125,7 @@ test("hard words on the screen (English film)", async ({ browser }) => {
     },
   );
   await becomeScreen(tablet, false);
-  await tablet.getByRole("radio", { name: /^Original \+ palabras difíciles/ }).click();
+  await tablet.getByRole("radio", { name: /^\+ Palabras difíciles/ }).click();
   await expect(tablet.locator(".current-line")).toContainText("meticulous", { timeout: 20_000 });
   await tablet.waitForTimeout(2_000);
   await phone.getByRole("button", { name: "Español" }).click();
@@ -142,7 +143,9 @@ test("held while the phone identifies again", async ({ browser }) => {
     microphone: true,
   });
   await becomeScreen(tablet, false);
+  await openSheet(phone, "Sync");
   await phone.getByRole("button", { name: "Let the phone listen" }).click();
+  await openSheet(phone, "Sync");
   await phone.getByRole("button", { name: "Understood, start" }).click();
   await expect(
     phone.getByRole("status").filter({ hasText: "subtitles follow the film" }),
@@ -150,6 +153,7 @@ test("held while the phone identifies again", async ({ browser }) => {
     timeout: 75_000,
   });
   await expect(tablet.locator(".current-line")).not.toBeEmpty({ timeout: 20_000 });
+  await openSheet(phone, "Sync");
   await phone.getByRole("button", { name: "Identify again" }).click();
   await expect(tablet.getByRole("status").filter({ hasText: "buscando otra vez" })).toBeVisible({
     timeout: 15_000,

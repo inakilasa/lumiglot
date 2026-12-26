@@ -1,5 +1,7 @@
 # Prueba M9-T1 · Repetir frases en voz alta (iPhone 13)
 
+> Desde el rediseño (rama `rediseno-interfaz`): esta prueba usa funciones del **modo avanzado**. Actívalo antes en **Ajustes › Interfaz › Modo avanzado**.
+
 Objetivo: comprobar en el iPhone de verdad que grabar, escucharte y comparar funciona y que el móvil no se cuelga.
 
 ## Antes
@@ -7,7 +9,7 @@ Objetivo: comprobar en el iPhone de verdad que grabar, escucharte y comparar fun
 - Ten al menos dos palabras guardadas de una película en inglés (en el reproductor, toca una palabra → «Guardar palabra»).
 
 ## Pasos
-1. **Guardadas** → en una palabra, pulsa **Practicar en voz alta**. Debe verse la frase, la película y el minuto.
+1. **Mis palabras › Guardadas** → en una palabra, pulsa **Practicar en voz alta**. Debe verse la frase, la película y el minuto.
 2. Si aparece **Escuchar una voz sintética**, púlsalo: debe leer la frase con la voz del iPhone. Si dice que solo hay voz en línea o que no hay voz, apúntalo.
 3. Sin el modelo de voz descargado: debe salir «Para comparar lo que dices, descarga el modelo de voz…». No se descarga nada solo. Graba igualmente (paso 5) y comprueba que puedes escucharte.
 4. Abre ese aviso y descarga el modelo (con wifi). Debe ser Moonshine tiny para inglés.

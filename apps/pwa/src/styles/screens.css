@@ -34,6 +34,7 @@
 
 .search {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-2);
 }
 
@@ -43,6 +44,7 @@
 
 .search input {
   flex: 1;
+  width: 100%;
   min-width: 0; /* shrinks instead of pushing the page sideways at 200 % text */
 }
 

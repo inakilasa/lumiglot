@@ -1,6 +1,8 @@
 import { mkdirSync } from "node:fs";
 import { type Browser, expect, type Page } from "@playwright/test";
+import { prepare } from "./fixtures";
 import { openPlayer } from "./helpers";
+import { openSheet, toFilm } from "./nav";
 
 // Two browser contexts through the relay Worker on local workerd (playwright.config.ts): the
 // phone has a film open and the tablet becomes its subtitle screen. Never the production relay.
@@ -52,6 +54,8 @@ export async function phoneAndScreen(
   const phone = await make(sizes.phone);
   const tablet = await make(sizes.tablet, options.tabletLocale);
   await options.prepareTablet?.(tablet);
+  await prepare(phone);
+  await prepare(tablet);
   const en = options.tabletLocale === undefined;
   await openPlayer(phone, {
     lang: options.lang ?? "fr",
@@ -59,6 +63,7 @@ export async function phoneAndScreen(
     nativeSrt: options.nativeSrt ?? (options.srt ? "" : FR_NATIVE),
   });
   if (options.sync !== false) {
+    await openSheet(phone, "Sync");
     await phone.getByRole("button", { name: "I hear this line now" }).click();
   }
   await phone.getByRole("button", { name: "Settings" }).click();
@@ -75,7 +80,7 @@ export async function phoneAndScreen(
     timeout: 20_000,
   });
   await linked(phone);
-  await phone.getByRole("button", { name: "Player" }).click();
+  await toFilm(phone);
   return { phone, tablet };
 }
 

@@ -1,5 +1,7 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { openPlayer } from "./helpers";
+import { openSheet } from "./nav";
 
 // M7b-T10: the app estimates what fits and picks the speech model (fake model, real chooser,
 // real device history and crash guard).
@@ -38,10 +40,12 @@ test("Moonshine killed the page: the installed Whisper is used instead, and says
   const note = page.getByRole("alert").filter({ hasText: "no longer picks it by itself" });
   await expect(note).toContainText("Moonshine tiny");
   await expect(page.locator(".asr-model")).toContainText("In use: Whisper tiny");
+  await openSheet(page, "Sync");
   await page.getByRole("button", { name: "Let the phone listen" }).click();
   await expect
     .poll(() => page.evaluate(() => sessionStorage.getItem("fake-asr-model")))
     .toBe("whisper-tiny-fp32enc-q8dec");
+  await openSheet(page, "Sync");
   await page.getByRole("button", { name: "Stop listening" }).click();
 
   // Choosing the crashed model by hand warns first, then it is "try again" (its crash forgotten).
@@ -131,6 +135,7 @@ test.describe("on an iPhone", () => {
     await openPlayer(page);
     await expect(page.getByRole("alert").filter({ hasText: "no longer picks it" })).toBeVisible();
     await expect(page.locator(".asr-model")).toContainText("No speech model for now.");
+    await openSheet(page, "Sync");
     await page.getByRole("button", { name: "Let the phone listen" }).click();
     await expect(page.getByRole("status").filter({ hasText: "Listening" })).toBeVisible();
     expect(await page.evaluate(() => sessionStorage.getItem("fake-asr-created"))).toBeNull();

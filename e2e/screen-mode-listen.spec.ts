@@ -1,10 +1,11 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { expect, test } from "@playwright/test";
 import { CLIP_RATE, CLIPS, renderClip, syntheticFilm } from "../packages/sync/src/testing/clips";
 import { encodeWav } from "../packages/sync/src/testing/wav";
+import { expect, test } from "./fixtures";
 import { becomeScreen, phoneAndScreen } from "./link-helpers";
+import { openSheet } from "./nav";
 
 // M7b-T5: "Identify again". The fake microphone plays our own synthetic film (no third-party
 // audio) whose subtitles are uploaded, so listening really locks before the button is used.
@@ -56,7 +57,9 @@ test("identify again holds the screen's subtitles until the phone knows the time
   await expect(
     tablet.getByRole("status").filter({ hasText: "Waiting for a linked device" }),
   ).toBeVisible();
+  await openSheet(phone, "Sync");
   await phone.getByRole("button", { name: "Let the phone listen" }).click();
+  await openSheet(phone, "Sync");
   await phone.getByRole("button", { name: "Understood, start" }).click();
   await expect(
     phone.getByRole("status").filter({ hasText: "subtitles follow the film" }),
@@ -66,6 +69,7 @@ test("identify again holds the screen's subtitles until the phone knows the time
   await expect(tablet.locator(".current-line")).not.toBeEmpty({ timeout: 20_000 });
   await expect(tablet.locator(".screen-clock time")).toBeVisible();
 
+  await openSheet(phone, "Sync");
   await phone.getByRole("button", { name: "Identify again" }).click();
   await expect(
     tablet.getByRole("status").filter({ hasText: "looking for the film again" }),
@@ -80,6 +84,7 @@ test("identify again holds the screen's subtitles until the phone knows the time
   await expect(tablet.locator(".screen-clock time")).toHaveText(held ?? "");
 
   // A manual sync on the phone ends the search: the screen shows lines again.
+  await openSheet(phone, "Sync");
   await phone.getByRole("button", { name: "I hear this line now" }).click();
   await expect(tablet.locator(".subtitles")).toBeVisible({ timeout: 15_000 });
   await expect(
@@ -87,6 +92,7 @@ test("identify again holds the screen's subtitles until the phone knows the time
   ).toBeHidden();
 
   // The diagnostics report carries the link's state, never the key, the room or the subtitle text.
+  await openSheet(phone, "Sync");
   await phone.getByText("Sync diagnostics").click();
   await phone.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await phone.getByRole("button", { name: "Copy report" }).click();

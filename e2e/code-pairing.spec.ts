@@ -1,6 +1,8 @@
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
+import { expect, prepare, test } from "./fixtures";
 import { openPlayer } from "./helpers";
 import { becomeScreen, expectReadable, FR, FR_NATIVE } from "./link-helpers";
+import { openSheet, toFilm } from "./nav";
 
 // M7c-T4b: linking with a short code, two browser contexts through the relay Worker on local
 // workerd (playwright.config.ts), never the production relay.
@@ -14,7 +16,7 @@ async function device(browser: Browser, viewport: { width: number; height: numbe
 }
 
 async function openLinkedDevices(page: Page, fromHome = true) {
-  if (fromHome) await page.goto("/");
+  if (fromHome) await prepare(page);
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("button", { name: /^Linked devices/ }).click();
 }
@@ -61,6 +63,7 @@ test("pair by code: same six digits on both, Enter is not yes, subtitles reach t
   const phone = await device(browser, PHONE);
   const tablet = await device(browser, IPAD);
   await openPlayer(phone, { lang: "fr", srt: FR, nativeSrt: FR_NATIVE });
+  await openSheet(phone, "Sync");
   await phone.getByRole("button", { name: "I hear this line now" }).click();
   await openLinkedDevices(phone, false);
   await openLinkedDevices(tablet);
@@ -99,7 +102,7 @@ test("pair by code: same six digits on both, Enter is not yes, subtitles reach t
   // The secret never shows up in the address bar.
   expect(tablet.url()).not.toContain("#");
 
-  await phone.getByRole("button", { name: "Player" }).click();
+  await toFilm(phone);
   await becomeScreen(tablet);
   await expect(tablet.locator(".current-line")).toContainText("Il faut se réveiller", {
     timeout: 20_000,

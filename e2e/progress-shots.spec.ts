@@ -1,6 +1,6 @@
 import { mkdirSync } from "node:fs";
-import { expect, test } from "@playwright/test";
 import es from "../apps/pwa/src/i18n/es.json" with { type: "json" };
+import { expect, test } from "./fixtures";
 import { seedStats } from "./progress";
 
 // Spanish screenshots for a human look (M9-T3). Only when SHOTS_DIR is set.

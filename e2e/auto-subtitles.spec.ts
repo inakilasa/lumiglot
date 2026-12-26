@@ -1,5 +1,6 @@
-import { expect, test } from "@playwright/test";
 import { expectFits, newSteer, pickMatrix, srt, toWatch } from "./auto-subtitles";
+import { expect, test } from "./fixtures";
+import { openSheet } from "./nav";
 
 test.use({ viewport: { width: 390, height: 844 } });
 
@@ -23,10 +24,12 @@ test("a clearly good track is picked and the film opens, with one search and one
 
   await page.getByRole("button", { name: "Start watching" }).click();
   await expect(page.getByRole("heading", { name: /The Matrix/ })).toBeVisible();
+  await openSheet(page, "More");
   await expect(page.getByRole("button", { name: "Change subtitles" })).toBeVisible();
   await expectFits(page, ["Change subtitles"]);
   // Back and forth does not repeat any request: the saved choice answers.
   await page.getByRole("button", { name: "Watch", exact: true }).click();
+  await page.getByRole("button", { name: /^Search by title/ }).click();
   await pickMatrix(page);
   await expect(ready(page)).toBeVisible();
   expect(steer.counts.search).toEqual(["en"]);
@@ -60,6 +63,7 @@ test("the change option lists the current one marked and replaces the track, fro
 
   // From the player: the list opens with the new current one marked, and picking returns to the film.
   await page.getByRole("button", { name: "Start watching" }).click();
+  await openSheet(page, "More");
   await page.getByRole("button", { name: "Change subtitles" }).click();
   await expect(page.getByRole("button", { name: /In use: .*WEB-DL/ })).toBeVisible();
   await page.getByRole("button", { name: /BluRay/ }).click();

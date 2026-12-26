@@ -1,7 +1,8 @@
 import { mkdirSync } from "node:fs";
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import es from "../apps/pwa/src/i18n/es.json" with { type: "json" };
 import { newSteer, toWatch } from "./auto-subtitles";
+import { expect, test } from "./fixtures";
 import { type MockJellyfin, startMockJellyfin } from "./jellyfin-mock";
 
 // Spanish screenshots of the Jellyfin screens (M8b-T2), only when SHOTS_DIR is set.

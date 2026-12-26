@@ -1,6 +1,6 @@
 import { mkdirSync } from "node:fs";
-import { expect, test } from "@playwright/test";
 import es from "../apps/pwa/src/i18n/es.json" with { type: "json" };
+import { expect, test } from "./fixtures";
 
 // Spanish screenshots for a human look (M9-T5): a screen still loading, and its file gone. Only when SHOTS_DIR is set.
 const dir = process.env.SHOTS_DIR;

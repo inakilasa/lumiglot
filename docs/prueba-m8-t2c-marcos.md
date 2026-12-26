@@ -1,5 +1,7 @@
 # Prueba M8-T2c: vídeos dentro del marco de otra web
 
+> Desde el rediseño (rama `rediseno-interfaz`): esta prueba usa funciones del **modo avanzado**. Actívalo antes en **Ajustes › Interfaz › Modo avanzado**.
+
 Qué probamos: una página cuyo vídeo lo pone otra web dentro de un marco (`<iframe>`). Activas la página, Lumiglot te dice qué otra web pone el vídeo y, si pulsas, pide permiso SOLO para esa web y SOLO la usa dentro de esta página. Los tests lo hacen con páginas nuestras en `127.0.0.1` y `localhost`; el aviso real de permiso del navegador no lo ha visto ningún test.
 
 Necesitas: Chrome 116+ (y, si quieres, Firefox 140+), y una página con un vídeo normal (sin DRM) puesto en un marco de otra web. Si no tienes una a mano, usa nuestras páginas de prueba (paso 0). Nada de Netflix ni de plataformas con vídeo protegido.

@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
-import { expect, test } from "@playwright/test";
 import es from "../apps/pwa/src/i18n/es.json" with { type: "json" };
+import { expect, test } from "./fixtures";
 import { mockApis } from "./helpers";
 
 // Spanish screenshots and one example file of each kind, only when SHOTS_DIR is set (M8b-T1).

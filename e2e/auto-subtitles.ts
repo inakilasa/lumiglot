@@ -96,7 +96,7 @@ export const newSteer = (partial: Partial<Steer> = {}): Steer => ({
   ...partial,
 });
 
-/** Keys saved, on the Watch tab, ready to search. `es` switches the interface (and so the learner's native language) to Spanish. */
+/** Keys saved, on Watch → Search by title, ready to search. `es` switches the interface and the learner's own language to Spanish. */
 export async function toWatch(page: Page, steer: Steer, { es = false } = {}) {
   await mockApis(page);
   await steerOpenSubtitles(page, steer);
@@ -104,8 +104,14 @@ export async function toWatch(page: Page, steer: Steer, { es = false } = {}) {
   await page.getByRole("button", { name: "Settings" }).click();
   await saveKey(page, "TMDB API read access token", "tmdb-e2e", 0);
   await saveKey(page, "OpenSubtitles API key", "os-e2e", 1);
-  if (es) await page.getByRole("button", { name: "Español" }).click();
+  if (es) {
+    // Redesign: the native language is chosen in the first use or in Settings, not taken from
+    // the interface language once the profile is stored.
+    await page.getByRole("button", { name: "Español" }).click();
+    await page.getByLabel("Mi idioma", { exact: true }).selectOption("es");
+  }
   await page.getByRole("button", { name: es ? "Ver" : "Watch", exact: true }).click();
+  await page.getByRole("button", { name: es ? /^Buscar por título/ : /^Search by title/ }).click();
 }
 
 export async function pickMatrix(page: Page, es = false) {

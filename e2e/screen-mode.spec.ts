@@ -1,6 +1,7 @@
-import { expect, test } from "@playwright/test";
 import { auditScreen } from "./a11y-checks";
+import { expect, test } from "./fixtures";
 import { becomeScreen, expectNoOverlap, expectReadable, phoneAndScreen } from "./link-helpers";
+import { openSheet, toWords } from "./nav";
 
 const PHONE = { width: 390, height: 844 };
 const IPAD = { width: 820, height: 1180 };
@@ -10,7 +11,7 @@ test("the tablet shows the phone's line in both languages, follows pause and jum
   browser,
 }) => {
   const { phone, tablet } = await phoneAndScreen(browser, { phone: PHONE, tablet: IPAD });
-  await tablet.getByRole("button", { name: "Home" }).click();
+  await tablet.getByRole("button", { name: "Watch", exact: true }).click();
   // Offered while a linked device shows a film; no need to dig in Settings.
   await expect(tablet.locator(".film-banner")).toContainText("is open on another of your devices");
   await tablet.locator(".film-banner").getByRole("button").click();
@@ -21,13 +22,15 @@ test("the tablet shows the phone's line in both languages, follows pause and jum
   await expectReadable(tablet, ".current-line");
 
   // Second language on the screen, chosen on the screen (its own dictionary and level live there).
-  await tablet.getByRole("radio", { name: /^Original \+ my language/ }).click();
+  await tablet.getByRole("radio", { name: /^\+ My language/ }).click();
   await expect(tablet.locator(".native-line")).toContainText("You must wake up, Neo.");
   await expectReadable(tablet, ".native-line");
   await expectNoOverlap(tablet, ".current-line", ".native-line");
 
   // The phone jumps: the screen follows without a back-and-forth.
+  await openSheet(phone, "Sync");
   await phone.getByLabel("min", { exact: true }).fill("15");
+  await openSheet(phone, "Sync");
   await phone.getByRole("button", { name: "Go" }).click();
   await expect(line(phone)).toContainText("Suivez le lapin blanc");
   await expect(line(tablet)).toContainText("Suivez le lapin blanc", { timeout: 10_000 });
@@ -54,7 +57,7 @@ test("a tap on a word saves it on the phone and does not move the screen", async
   // The phone's lines are frozen for the lookup, the screen is not touched.
   await expect(tablet.locator(".subtitles")).not.toHaveClass(/frozen/);
   await expect(tablet.getByRole("region", { name: "Selected word" })).toHaveCount(0);
-  await phone.getByRole("button", { name: "Saved", exact: true }).click();
+  await toWords(phone, "Saved");
   await expect(phone.getByRole("listitem")).toContainText("Neo");
   // The screen never saves: look-up only, and nothing of the film in its storage.
   await tablet.getByRole("button", { name: "Neo", exact: true }).click();

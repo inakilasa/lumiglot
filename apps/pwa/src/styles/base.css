@@ -15,7 +15,9 @@ body {
   min-height: 100dvh;
   font-size: var(--t-body);
   line-height: 1.45;
-  overflow-wrap: break-word; /* large text: a long word breaks instead of widening the page */
+  /* Large text, long addresses: a long word breaks (and never widens a grid track) instead of
+     widening the page. */
+  overflow-wrap: anywhere;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -132,6 +134,7 @@ button.danger {
 input,
 select,
 textarea {
+  min-width: 0;
   max-width: 100%;
   min-height: var(--target);
   padding: 0 var(--s-3);

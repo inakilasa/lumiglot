@@ -1,5 +1,7 @@
 # Prueba M8b-T2 · Jellyfin como fuente (para el mantenedor)
 
+> Desde el rediseño (rama `rediseno-interfaz`): esta prueba usa funciones del **modo avanzado**. Actívalo antes en **Ajustes › Interfaz › Modo avanzado**.
+
 Qué se prueba: el móvil sigue la hora de lo que se reproduce en tu Jellyfin, sin micrófono, y lo pausa o mueve (ADR-0017).
 
 ## Antes

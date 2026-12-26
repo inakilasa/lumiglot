@@ -1,5 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { mockApis, saveKey } from "./helpers";
+import { openSheet, toWords } from "./nav";
 
 // The v0.1 promise in one go: find a film, get its subtitles, sync with the TV, keep a word.
 // Providers are mocked (e2e/helpers.ts); the clock is faked so line timing is deterministic.
@@ -13,6 +14,8 @@ test("happy path: film → subtitles → sync → save a word → review it", as
   await saveKey(page, "OpenSubtitles API key", "os-e2e", 1);
 
   await page.getByRole("button", { name: "Watch" }).click();
+
+  await page.getByRole("button", { name: /^Search by title/ }).click();
   await page.getByLabel("Film or series title").fill("matrix");
   await page.getByRole("button", { name: "Search" }).click();
   await page.getByRole("button", { name: /The Matrix \(1999\)/ }).click();
@@ -21,7 +24,9 @@ test("happy path: film → subtitles → sync → save a word → review it", as
   await expect(page.locator("html[data-focus]")).toHaveCount(0); // opens in the normal view
 
   // Sync: the learner taps when the first line is heard on the TV.
+  await openSheet(page, "Sync");
   await expect(page.locator(".sync blockquote")).toHaveText("Wake up, Neo...");
+  await openSheet(page, "Sync");
   await page.getByRole("button", { name: "I hear this line now" }).click();
   await expect(page.locator(".current-line")).toHaveText("Wake up, Neo...");
 
@@ -51,7 +56,7 @@ test("happy path: film → subtitles → sync → save a word → review it", as
   // The fixture's only line (1–3 s) has ended during the 5 s freeze.
   await expect(page.locator(".current-line")).toBeEmpty();
 
-  await page.getByRole("button", { name: "Saved", exact: true }).click();
+  await toWords(page, "Saved");
   const saved = page.getByRole("listitem");
   await expect(saved).toHaveCount(1);
   await expect(saved).toContainText("Wake");
@@ -59,7 +64,7 @@ test("happy path: film → subtitles → sync → save a word → review it", as
   await expect(saved).toContainText("The Matrix (1999) · 0:01");
 
   // Review: the word is hidden in its line until revealed, then graded.
-  await page.getByRole("button", { name: "Review", exact: true }).click();
+  await toWords(page, "Review");
   await expect(page.getByText("_____ up, Neo...")).toBeVisible();
   await page.getByRole("button", { name: "Show answer" }).click();
   await expect(page.getByText("Wake", { exact: true })).toBeVisible();

@@ -1,5 +1,7 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { expectFits, newSteer, pickMatrix, srt, toWatch } from "./auto-subtitles";
+import { expect, test } from "./fixtures";
+import { openSheet, toFilm } from "./nav";
 
 test.use({ viewport: { width: 390, height: 844 } });
 
@@ -52,9 +54,9 @@ test("a title opened once is listed first, and one tap resumes it with no reques
   await toWatchScreen(page);
   const list = page.getByRole("list", { name: "Recently watched titles" });
   await expect(list.getByRole("button", { name: /^The Matrix.*1999/ })).toBeVisible();
-  // The history comes before the search box.
+  // The history comes before the ways to choose a film (redesign: the search is one of them).
   const historyBox = await page.getByRole("heading", { name: "Recently watched" }).boundingBox();
-  const searchBox = await page.getByLabel("Film or series title").boundingBox();
+  const searchBox = await page.getByRole("button", { name: /^Search by title/ }).boundingBox();
   expect((historyBox?.y ?? 1) < (searchBox?.y ?? 0)).toBe(true);
   await expectFits(page, [/The Matrix/, "Clear the list"]);
 
@@ -67,6 +69,7 @@ test("a title opened once is listed first, and one tap resumes it with no reques
   });
   await list.getByRole("button", { name: /^The Matrix/ }).click();
   await expect(page.getByRole("heading", { name: /^The Matrix/ })).toBeVisible();
+  await openSheet(page, "More");
   await expect(page.getByRole("button", { name: "Change subtitles" })).toBeVisible();
   expect(requests).toEqual([]);
   await page.context().setOffline(false);
@@ -87,6 +90,7 @@ test("Change subtitles still works for a film opened from the history, after a r
   await page.reload();
   await toWatchScreen(page);
   await page.getByRole("button", { name: /^The Matrix/ }).click();
+  await openSheet(page, "More");
   await page.getByRole("button", { name: "Change subtitles" }).click();
   await expect(page.getByRole("button", { name: /In use: .*BluRay/ })).toBeVisible();
   await page.getByRole("button", { name: /WEB-DL/ }).click();
@@ -99,9 +103,11 @@ test("a saved position can be continued or started from the beginning; 'Continue
   await openMatrix(page);
   await page.getByRole("button", { name: "Watch", exact: true }).click();
   await expect(page.getByText(/Continue/)).toHaveCount(0);
-  await page.getByRole("button", { name: "Player" }).click();
+  await toFilm(page);
+  await openSheet(page, "Sync");
   const jump = page.getByRole("group", { name: "Jump to time" });
   await jump.getByLabel("min").fill("30");
+  await openSheet(page, "Sync");
   await page.getByRole("button", { name: "Go" }).click();
   await expect(page.locator(".clock time")).toHaveText("30:00");
   await expect

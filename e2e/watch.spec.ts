@@ -1,5 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { mockApis, saveKey } from "./helpers";
+import { openSheet, toFilm, toWords } from "./nav";
 
 test("search → film → best subtitle track is saved", async ({ page }) => {
   await mockApis(page);
@@ -9,6 +10,8 @@ test("search → film → best subtitle track is saved", async ({ page }) => {
   await saveKey(page, "OpenSubtitles API key", "os-e2e", 1);
 
   await page.getByRole("button", { name: "Watch" }).click();
+
+  await page.getByRole("button", { name: /^Search by title/ }).click();
   await page.getByLabel("Film or series title").fill("matrix");
   await page.getByRole("button", { name: "Search" }).click();
   await page.getByRole("button", { name: /The Matrix \(1999\)/ }).click();
@@ -17,13 +20,20 @@ test("search → film → best subtitle track is saved", async ({ page }) => {
 });
 
 test("asks for keys before searching", async ({ page }) => {
+  // Redesign: without a TMDB key, "Search by title" explains the key step by step instead of
+  // failing after a search; the own file and the example never ask for one.
   await page.goto("/");
   await page.getByRole("button", { name: "Watch" }).click();
-  await page.getByLabel("Film or series title").fill("matrix");
-  await page.getByRole("button", { name: "Search" }).click();
-  const alert = page.getByRole("alert");
-  await expect(alert).toContainText("Add your TMDB and OpenSubtitles keys in Settings first.");
-  await expect(alert).toContainText('Missing user key "readAccessToken"');
+  await expect(page.getByRole("button", { name: /^I have a subtitle file/ })).toBeVisible();
+  await page.getByRole("button", { name: /^Search by title/ }).click();
+  await expect(page.getByLabel("Film or series title")).toHaveCount(0);
+  await expect(page.getByText("Open themoviedb.org and create a free account.")).toBeVisible();
+  await expect(page.getByLabel("TMDB API read access token")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Test", exact: true })).toBeVisible();
+  await page.getByLabel("TMDB API read access token").fill("tmdb-e2e");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  // Saved: the steps give way to the search itself.
+  await expect(page.getByLabel("Film or series title")).toBeVisible();
 });
 
 test("series → season → episode → own uploaded file", async ({ page }) => {
@@ -33,6 +43,8 @@ test("series → season → episode → own uploaded file", async ({ page }) => 
   await saveKey(page, "TMDB API read access token", "tmdb-e2e", 0);
 
   await page.getByRole("button", { name: "Watch" }).click();
+
+  await page.getByRole("button", { name: /^Search by title/ }).click();
   await page.getByLabel("Film or series title").fill("breaking bad");
   await page.getByRole("button", { name: "Search" }).click();
   await page.getByRole("button", { name: /Breaking Bad \(2008\)/ }).click();
@@ -56,6 +68,7 @@ test("player: sync to a line, follow time, nudge and pause", async ({ page }) =>
   await page.getByRole("button", { name: "Settings" }).click();
   await saveKey(page, "TMDB API read access token", "tmdb-e2e", 0);
   await page.getByRole("button", { name: "Watch" }).click();
+  await page.getByRole("button", { name: /^Search by title/ }).click();
   await page.getByLabel("Film or series title").fill("matrix");
   await page.getByRole("button", { name: "Search" }).click();
   await page.getByRole("button", { name: /The Matrix \(1999\)/ }).click();
@@ -71,7 +84,9 @@ test("player: sync to a line, follow time, nudge and pause", async ({ page }) =>
   const clock = page.locator(".clock time");
   const line = page.locator(".current-line");
   await expect(clock).toHaveText("0:00");
+  await openSheet(page, "Sync");
   await expect(page.locator(".sync blockquote")).toHaveText("Wake up, Neo.");
+  await openSheet(page, "Sync");
   await page.getByRole("button", { name: "I hear this line now" }).click();
   await expect(line).toHaveText("Wake up, Neo.");
   await expect(clock).toHaveText("1:00");
@@ -79,33 +94,40 @@ test("player: sync to a line, follow time, nudge and pause", async ({ page }) =>
   await page.clock.runFor(3200);
   await expect(line).toHaveText("Follow the white rabbit.");
   await page.getByRole("button", { name: "Pause" }).click();
+  await openSheet(page, "Timing");
   await page.getByRole("button", { name: "Subtitles 0.5 s later" }).click();
   await page.clock.runFor(10_000);
   await expect(clock).toHaveText("1:02");
   // 62.7 s: between the two lines (the first ends at 62.0 s), so nothing is on screen.
   await expect(line).toBeEmpty();
 
+  await openSheet(page, "Sync");
   const jump = page.getByRole("group", { name: "Jump to time" });
   await jump.getByLabel("min").fill("1");
   await jump.getByLabel("s", { exact: true }).fill("3");
+  await openSheet(page, "Sync");
   await page.getByRole("button", { name: "Go" }).click();
   await expect(clock).toHaveText("1:03");
   await expect(line).toHaveText("Follow the white rabbit.");
   await jump.getByLabel("s", { exact: true }).fill("75");
+  await openSheet(page, "Sync");
   await page.getByRole("button", { name: "Go" }).click();
   await expect(page.getByRole("alert")).toContainText("up to 59");
 
   // A line picked with ‹ stays picked while the clock runs; tapping syncs to it.
   await page.getByRole("button", { name: "Start", exact: true }).click();
+  await openSheet(page, "Sync");
   await page.getByRole("button", { name: "Previous line" }).click();
   await page.clock.runFor(5000);
+  await openSheet(page, "Sync");
   await expect(page.locator(".sync blockquote")).toHaveText("Wake up, Neo.");
+  await openSheet(page, "Sync");
   await page.getByRole("button", { name: "I hear this line now" }).click();
   await expect(clock).toHaveText("1:00");
 
   // Switching tabs keeps the sync.
   await page.getByRole("button", { name: "Settings" }).click();
-  await page.getByRole("button", { name: "Player" }).click();
+  await toFilm(page);
   await expect(clock).not.toHaveText("0:00");
 
   // Previous line is shown dimmed; tapping a word freezes the lines while time runs on.
@@ -130,16 +152,19 @@ test("player: sync to a line, follow time, nudge and pause", async ({ page }) =>
 
   // Highlighting: "rabbit" (rank ~3k) is above A2 but not B1 (default); the level is remembered.
   const hard = page.locator(".previous-line .hard");
+  await openSheet(page, "More");
   await expect(page.getByLabel("Your level")).toHaveValue("B1");
   await expect(hard).toHaveCount(0);
+  await openSheet(page, "More");
   await page.getByLabel("Your level").selectOption("A2");
   await expect(hard).toHaveText(["rabbit"]);
   await page.getByRole("button", { name: "Settings" }).click();
   await expect(page.getByText("English word frequencies, adapted from")).toBeVisible();
-  await page.getByRole("button", { name: "Player" }).click();
+  await toFilm(page);
+  await openSheet(page, "More");
   await expect(page.getByLabel("Your level")).toHaveValue("A2");
 
-  await page.getByRole("button", { name: "Saved", exact: true }).click();
+  await toWords(page, "Saved");
   const saved = page.getByRole("listitem");
   await expect(saved).toHaveCount(1);
   await expect(saved).toContainText("white rabbit");
@@ -149,11 +174,13 @@ test("player: sync to a line, follow time, nudge and pause", async ({ page }) =>
   await expect(page.getByText("Nothing saved yet.", { exact: false })).toBeVisible();
 
   // Display preferences apply at once (stored in the profile like the level, see profile.test.ts).
-  await page.getByRole("button", { name: "Player" }).click();
+  await toFilm(page);
   await expect(page.locator(".previous-line")).toBeVisible();
   await page.locator(".display-prefs summary").click();
+  await openSheet(page, "More");
   await page.getByLabel("Show the previous line").uncheck();
   await expect(page.locator(".previous-line")).toHaveCount(0);
+  await openSheet(page, "More");
   await page.getByLabel("Highlight words above my level").uncheck();
   await expect(page.getByLabel("Your level")).toHaveCount(0);
   await page.getByLabel("Subtitle size").fill("1.5");

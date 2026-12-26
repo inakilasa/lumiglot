@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test.describe("PWA shell", () => {
   test("is installable (Chrome installability check, same source as Lighthouse)", async ({
@@ -36,6 +36,7 @@ test.describe("PWA shell", () => {
 
   test("switches the interface language", async ({ page }) => {
     await page.goto("/");
+    await page.getByRole("button", { name: "Settings" }).click();
     await page.getByRole("button", { name: "Español" }).click();
     await expect(page.getByText("Idioma de la interfaz")).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("lang", "es");

@@ -1,13 +1,14 @@
 import { writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { type Browser, chromium, expect, type Page, test } from "@playwright/test";
+import { type Browser, chromium, type Page } from "@playwright/test";
+import { expect, prepare, test } from "./fixtures";
 
 // Two (or three) browser contexts pair through a real room: the relay Worker runs on local
 // workerd (see playwright.config.ts), never the production relay.
 
 async function openLinkedDevices(page: Page) {
-  await page.goto("/");
+  await prepare(page);
   await page.getByRole("button", { name: "Settings" }).click();
   await page.getByRole("button", { name: /^Linked devices/ }).click();
   await expect(page.getByRole("heading", { name: "Linked devices", level: 2 })).toBeFocused();

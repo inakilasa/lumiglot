@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { openPlayer } from "./helpers";
 
 const FR = "1\n00:00:01,000 --> 00:00:04,000\nIl faut se réveiller, Neo.\n";

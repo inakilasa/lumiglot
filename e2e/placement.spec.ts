@@ -1,8 +1,9 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import { toLevelTest } from "./nav";
 
 test("level test: answer every word, get a level, apply it", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Level test" }).click();
+  await toLevelTest(page);
   await page.getByRole("button", { name: "Start" }).click();
   const know = page.getByRole("button", { name: "I know it" });
   await expect(know).toBeVisible();
