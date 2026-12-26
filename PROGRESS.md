@@ -5,15 +5,14 @@ Vuelta atrás: etiqueta `antes-del-rediseno` (31b8e3c). Un solo PR al acabar. Ch
 - [x] Inventario de funciones (`docs/rediseno/inventario.md`) y capturas del antes (~/lumiglot-rediseno/antes)
 - [x] Impeccable init (PRODUCT.md), document, critique, audit del estado actual
 - [x] 3 direcciones exploradas y elegida (docs/rediseno/direcciones.md)
-- [ ] Tokens + fuentes OFL + componentes base; styles.css dividido
-- [ ] Modos: `src/ui-mode/` (un archivo decide), perfil `ui` opcional + prueba contra esquema antiguo
-- [ ] Navegación 3 destinos + barra de película; primer uso; Ver (archivo sin clave, ejemplo)
-- [ ] Reproductor sencillo/avanzado + panel «Más»; vista negra intacta
-- [ ] Mis palabras (guardadas/repaso/progreso); Ajustes por secciones; dispositivos
-- [ ] Estados vacío/cargando/error/sin conexión
-- [ ] e2e adaptados; adapt/harden/polish; critique+audit de nuevo
+- [x] Tokens + fuentes OFL + componentes base; styles.css dividido (`src/styles/`, `apps/pwa/DESIGN.md`)
+- [x] Modos: `src/ui-mode/features.ts` decide, perfil `ui` opcional + prueba contra esquema antiguo
+- [x] Navegación 3 destinos + barra de película; primer uso; Ver (archivo sin clave, ejemplo)
+- [x] Reproductor: Sincronizar (automático / a mano), fila rápida, paneles; vista negra intacta
+- [x] Mis palabras (guardadas/repaso/progreso); Ajustes por secciones; dispositivos
+- [x] e2e adaptadas (fixture `e2e/fixtures.ts`, ayudas `e2e/nav.ts`): suite completa verde salvo un objetivo de 23 px ya corregido (a11y.spec verde)
+- [ ] Estados vacío/cargando/error/sin conexión; adapt/harden/polish; critique+audit de nuevo
 - [ ] Recorrido 320/360/1024/horizontal/200 %/es-en; verify, e2e, build, budget; PR
-
 
 ## Current
 - M10-T3 PREPARED (branch `m10/t3-npm-prep`, PR open; publishing is HUMAN, task left unticked): `@lumiglot/subtitles` + `@lumiglot/sync` build to `dist` (ESM + .d.ts, no new dependency), public subset in `src/public.ts`, `pnpm check:packages` in CI, `publish-npm.yml` (manual, off, dry run default, OIDC), guide `docs/publicar-npm.md`. Maintainer steps there. Old package READMEs are now `NOTES.md`.
