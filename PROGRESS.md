@@ -1,5 +1,20 @@
 # PROGRESS (agent handoff — keep under 40 lines, overwrite, don't append forever)
 
+## REDISEÑO DE LA INTERFAZ (rama `rediseno-interfaz`, encargo en ~/lumiglot-rediseno/ENCARGO.md)
+Vuelta atrás: etiqueta `antes-del-rediseno` (31b8e3c). Un solo PR al acabar. Checklist:
+- [x] Inventario de funciones (`docs/rediseno/inventario.md`) y capturas del antes (~/lumiglot-rediseno/antes)
+- [ ] Impeccable init (PRODUCT.md), document, critique, audit del estado actual
+- [ ] 3 direcciones exploradas y elegida (docs/rediseno/direcciones.md)
+- [ ] Tokens + fuentes OFL + componentes base; styles.css dividido
+- [ ] Modos: `src/ui-mode/` (un archivo decide), perfil `ui` opcional + prueba contra esquema antiguo
+- [ ] Navegación 3 destinos + barra de película; primer uso; Ver (archivo sin clave, ejemplo)
+- [ ] Reproductor sencillo/avanzado + panel «Más»; vista negra intacta
+- [ ] Mis palabras (guardadas/repaso/progreso); Ajustes por secciones; dispositivos
+- [ ] Estados vacío/cargando/error/sin conexión
+- [ ] e2e adaptados; adapt/harden/polish; critique+audit de nuevo
+- [ ] Recorrido 320/360/1024/horizontal/200 %/es-en; verify, e2e, build, budget; PR
+
+
 ## Current
 - M10-T3 PREPARED (branch `m10/t3-npm-prep`, PR open; publishing is HUMAN, task left unticked): `@lumiglot/subtitles` + `@lumiglot/sync` build to `dist` (ESM + .d.ts, no new dependency), public subset in `src/public.ts`, `pnpm check:packages` in CI, `publish-npm.yml` (manual, off, dry run default, OIDC), guide `docs/publicar-npm.md`. Maintainer steps there. Old package READMEs are now `NOTES.md`.
 - M10-T4 done (branch `m10/t4-release-please`, PR open): release-please, off by default. Next: M10-T3 preparation (publish is HUMAN), or M9 leftovers. Maintainer steps in `docs/publicar-version.md`; v0.1 waits for M3-T8/M5-T7.
