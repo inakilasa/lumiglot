@@ -11,7 +11,7 @@ A provider is a small plugin that searches (and downloads) subtitles, or looks u
 
 ## Steps
 1. **Copy the template.** `cp -r packages/providers/src/_template packages/providers/src/<name>` (lower-case, no spaces). Plugin folders may not import each other (`pnpm deps` fails if they do); share code through `@lumiglot/core`.
-2. **Rename.** In the new folder's `index.ts` and `index.test.ts` change: the export `exampleProvider`, `PROVIDER_ID`, `HOST`, `displayName`, `termsUrl`, and the string `"example"` and `api.example.org` in the test and in `__fixtures__/`. A search for `example` shows every spot.
+2. **Rename.** Change, in `index.ts`: `exampleProvider` (also in `index.test.ts`), `PROVIDER_ID`, `HOST` (`api.example.org`, also in the test URLs), `displayName: "Example (template)"` and `termsUrl: "https://example.org/terms"`; in `index.test.ts` also the `"example"` provider id. The fixtures hold no names to change.
 3. **Describe the answer with zod.** Only the fields you use, with limits (`.max(...)`). Anything else the service sends is ignored. Put big schemas in `schema.ts` like the other plugins.
 4. **Map to Lumiglot's types.** `SubtitleCandidate` (`providerId`, `id`, `lang`, `release`, `format: "srt" | "vtt"`, …) for subtitles; `CatalogItem` for catalogs. Types are in `packages/core/src/providers/types.ts`; do not change core.
 5. **Talk to the network only through `ctx`:** `ctx.requestJson(request, schema)` and `ctx.requestText(request)`. The context enforces HTTPS, the exact `hosts` you declare, no redirects, a timeout and a size cap. Put the key in a header, never in the URL.
@@ -25,7 +25,9 @@ A provider is a small plugin that searches (and downloads) subtitles, or looks u
 pnpm vitest run packages/providers          # your tests + the registry checks
 pnpm verify
 ```
-`registry.test.ts` fails if your id is not unique, a host is not a bare host name, `termsUrl` is not https, or `docs/PROVIDERS.md` has no row with your `displayName`.
+If lint fails (import order, line width), run `pnpm format` and verify again.
+
+`registry.test.ts` fails if your id is not unique, a host is not a bare host name, `termsUrl` is not https, or `docs/PROVIDERS.md` does not contain your `displayName` (use the full, distinctive name in the row).
 
 ## Check it by hand (optional)
 There is no UI for it yet. Write a throw-away script or test that builds a context with `createProviderContext` (see `index.test.ts`) and passes a real `fetch`, then search for a film you know. Do not commit it, and never commit your key.

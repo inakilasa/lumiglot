@@ -16,7 +16,7 @@ describe("registered providers", () => {
     "%s declares bare hosts and an https terms link",
     (_id, p) => {
       expect(p.hosts.length).toBeGreaterThan(0);
-      for (const host of p.hosts) expect(host).toMatch(/^[a-z0-9.-]+$/);
+      for (const host of p.hosts) expect(host).toMatch(/^[a-z0-9][a-z0-9.-]*\.[a-z]{2,}$/);
       expect(p.termsUrl.startsWith("https://")).toBe(true);
     },
   );

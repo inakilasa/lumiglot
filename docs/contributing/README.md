@@ -17,6 +17,7 @@ You need Node 22 or newer and pnpm (the version in `package.json`, `packageManag
 git clone https://github.com/inakilasa/lumiglot && cd lumiglot
 pnpm install
 pnpm verify        # typecheck + lint + tests + dependency rules; about a minute
+pnpm format        # fixes import order and line width if lint fails
 ```
 Work on a branch: `git switch -c feat/my-change`. One PR = one thing. Commit messages: `feat:`, `fix:`, `docs:`, `test:`.
 
