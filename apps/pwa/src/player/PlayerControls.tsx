@@ -61,7 +61,9 @@ export function PlayerControls(p: Props) {
     onProfile({ display: { ...display, ...patch } });
   const source = props.onChangeSubtitles && (
     <p className="subtitle-source">
-      {t("watch.auto.chosen")} <strong>{props.subtitleName}</strong>{" "}
+      <span>
+        {t("watch.auto.chosen")} <strong>{props.subtitleName}</strong>
+      </span>
       <button type="button" className="quiet" onClick={props.onChangeSubtitles}>
         {t("watch.auto.change")}
       </button>

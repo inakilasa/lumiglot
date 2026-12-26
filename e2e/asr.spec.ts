@@ -59,7 +59,7 @@ test("listening uses the model when present and frees it on stop", async ({ page
     localStorage.setItem("lumiglot.fake-asr", "1");
   }, prefs);
   await openPlayer(page);
-  await page.getByRole("button", { name: "Start listening" }).click();
+  await page.getByRole("button", { name: "Let the phone listen" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Listening" })).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.getItem("fake-asr-created"))).toBe("1");
   await page.getByRole("button", { name: "Stop listening" }).click();
@@ -73,7 +73,7 @@ test("without the model, or when it cannot start, listening still works (envelop
 }) => {
   await page.addInitScript((value) => localStorage.setItem("lumiglot.mic", value), prefs);
   await openPlayer(page);
-  await page.getByRole("button", { name: "Start listening" }).click();
+  await page.getByRole("button", { name: "Let the phone listen" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Listening" })).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.getItem("fake-asr-created"))).toBeNull();
   await page.getByRole("button", { name: "Stop listening" }).click();
@@ -84,7 +84,7 @@ test("without the model, or when it cannot start, listening still works (envelop
   });
   await page.reload();
   await openPlayer(page);
-  await page.getByRole("button", { name: "Start listening" }).click();
+  await page.getByRole("button", { name: "Let the phone listen" }).click();
   await expect(
     page.getByRole("alert").filter({ hasText: "speech model could not start" }),
   ).toBeVisible();
@@ -116,7 +116,7 @@ test("opening the player with a downloaded model loads nothing until Start", asy
     mark: localStorage.getItem("lumiglot.asr-active"),
   }));
   expect(loaded).toEqual({ warmed: null, created: null, workers: 0, mark: null });
-  await page.getByRole("button", { name: "Start listening" }).click();
+  await page.getByRole("button", { name: "Let the phone listen" }).click();
   await expect
     .poll(() => page.evaluate(() => sessionStorage.getItem("fake-asr-created")))
     .toBe("1");
@@ -145,7 +145,7 @@ test("after a page died with Whisper in memory (old mark): not picked by itself,
   const note = page.getByRole("alert").filter({ hasText: "no longer picks it by itself" });
   await expect(note).toContainText("Whisper tiny");
   await expect(page.locator(".asr-offer")).toContainText("Moonshine tiny"); // the other one fits
-  await page.getByRole("button", { name: "Start listening" }).click();
+  await page.getByRole("button", { name: "Let the phone listen" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Listening" })).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.getItem("fake-asr-created"))).toBeNull();
   // The report says where the previous page stopped (stage and model, nothing personal).
@@ -163,7 +163,7 @@ test("after a page died with Whisper in memory (old mark): not picked by itself,
   await page.getByRole("button", { name: "Try the speech model again" }).click();
   await expect(note).toHaveCount(0);
   await expect(page.locator(".asr-model")).toContainText("In use: Whisper tiny");
-  await page.getByRole("button", { name: "Start listening" }).click();
+  await page.getByRole("button", { name: "Let the phone listen" }).click();
   await expect
     .poll(() => page.evaluate(() => sessionStorage.getItem("fake-asr-created")))
     .toBe("1");

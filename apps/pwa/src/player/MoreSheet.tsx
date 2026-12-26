@@ -52,16 +52,18 @@ export function MoreContent(props: Props) {
           t={t}
         />
       )}
-      <h4>{t("display.title")}</h4>
-      <DisplayPrefs
-        display={props.profile.display}
-        canHighlight={props.canHighlight}
-        hasNative={props.hasNative}
-        showPreviousLine={show("previousLine", display.previousLine)}
-        showNativeOptions={show("nativeLineOptions", nativeActive)}
-        onChange={(changed) => props.onProfile({ display: changed })}
-        t={t}
-      />
+      <section className="more-display" aria-labelledby="more-display-title">
+        <h4 id="more-display-title">{t("display.title")}</h4>
+        <DisplayPrefs
+          display={props.profile.display}
+          canHighlight={props.canHighlight}
+          hasNative={props.hasNative}
+          showPreviousLine={show("previousLine", display.previousLine)}
+          showNativeOptions={show("nativeLineOptions", nativeActive)}
+          onChange={(changed) => props.onProfile({ display: changed })}
+          t={t}
+        />
+      </section>
       {props.sourceLine}
       <LinkStatusLine t={t} held={props.held} cuesRefused={props.cuesRefused} />
       {mode === "simple" && display.blind && <h4>{t("player.moreActive")}</h4>}

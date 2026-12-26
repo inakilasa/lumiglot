@@ -35,7 +35,7 @@ test("privacy notice first, then a visible indicator; stop releases the micropho
     };
   });
   await openPlayer(page);
-  await page.getByRole("button", { name: "Start listening" }).click();
+  await page.getByRole("button", { name: "Let the phone listen" }).click();
   // Nothing listens before the notice is accepted.
   await expect(page.getByText("never sent anywhere", { exact: false }).first()).toBeVisible();
   expect(await page.evaluate(() => window.__streams.length)).toBe(0);
@@ -50,10 +50,10 @@ test("privacy notice first, then a visible indicator; stop releases the micropho
   await page.getByRole("button", { name: "Stop listening" }).click();
   await expect(indicator).toBeHidden();
   await expect.poll(() => liveTracks(page)).toBe(0);
-  await expect(page.getByRole("button", { name: "Start listening" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Let the phone listen" })).toBeVisible();
 
   // The notice is remembered: the second start goes straight to listening.
-  await page.getByRole("button", { name: "Start listening" }).click();
+  await page.getByRole("button", { name: "Let the phone listen" }).click();
   await expect(indicator).toBeVisible();
   await page.getByRole("button", { name: "Stop listening" }).click();
 });
@@ -65,11 +65,11 @@ test("permission denied is explained and manual sync still works", async ({ page
     localStorage.setItem("lumiglot.mic", '{"noticeAccepted":true,"batterySaver":false}');
   });
   await openPlayer(page);
-  await page.getByRole("button", { name: "Start listening" }).click();
+  await page.getByRole("button", { name: "Let the phone listen" }).click();
   await expect(
     page.getByRole("alert").filter({ hasText: "Microphone access was denied" }),
   ).toBeVisible();
-  await expect(page.getByRole("button", { name: "Start listening" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Let the phone listen" })).toBeVisible();
   await page.getByRole("button", { name: "I hear this line now" }).click();
   await expect(page.locator(".clock time")).not.toHaveText("0:00");
 });

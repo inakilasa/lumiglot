@@ -142,7 +142,7 @@ test("held while the phone identifies again", async ({ browser }) => {
     microphone: true,
   });
   await becomeScreen(tablet, false);
-  await phone.getByRole("button", { name: "Start listening" }).click();
+  await phone.getByRole("button", { name: "Let the phone listen" }).click();
   await phone.getByRole("button", { name: "Understood, start" }).click();
   await expect(
     phone.getByRole("status").filter({ hasText: "subtitles follow the film" }),

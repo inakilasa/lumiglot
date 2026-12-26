@@ -2,7 +2,7 @@ import type { Cue } from "@lumiglot/core";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useAsrModel } from "../asr/useAsrModel";
-import type { Translate } from "../i18n/i18n";
+import type { MessageKey, Translate } from "../i18n/i18n";
 import { currentLinkService } from "../link/link-runtime";
 import { SearchView } from "../search/SearchView";
 import { useUiMode } from "../ui-mode/UiModeContext";
@@ -24,6 +24,8 @@ interface Props {
   manualSyncs: number;
   /** The diagnostics view opened/closed (focus view keeps the controls shown meanwhile). */
   onDiagnosticsOpen?: (open: boolean) => void;
+  /** The heading, when the panel is one of several ways (the player's «Sync»). */
+  title?: MessageKey;
   /** The subtitles are held (searching or waiting for a new lock): linked screens hold too. */
   onHold?: (held: boolean) => void;
   /** Where the search view takes the subtitles' place (the player's stage). */
@@ -87,7 +89,7 @@ export function ListenPanel(props: Props) {
 
   return (
     <section className="listen" aria-labelledby="listen-title">
-      <h4 id="listen-title">{t("listen.title")}</h4>
+      <h4 id="listen-title">{t(props.title ?? "listen.title")}</h4>
       <CrashNote model={asr} busy={phase !== "idle"} t={t} />
       {phase !== "idle" ? (
         <>

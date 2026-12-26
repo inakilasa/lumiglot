@@ -17,6 +17,17 @@ interface Props {
   t: Translate;
 }
 
+/**
+ * What a newcomer starts with (redesign brief, simple mode): the line in big type with the hard
+ * words translated, no previous line, and their own language shown without a tap when they pick
+ * "+ My language". Only set at the end of the first use: nobody who already uses the app passes it.
+ */
+export const NEWCOMER_DISPLAY = {
+  subtitleMode: "hardWords",
+  nativeMode: "always",
+  previousLine: false,
+} as const;
+
 type Step = "target" | "native" | "level" | "test";
 
 /** First use: the language I learn, my language, my level; then choosing a film (Ver). */
@@ -31,13 +42,12 @@ export function FirstUse({ profile, locale, onLocale, onProfile, onFinish, t }: 
   const heading = useRef<HTMLHeadingElement>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: each new step moves focus to its question
   useEffect(() => heading.current?.focus(), [step]);
-  // A newcomer sees only the line itself: the previous line is an advanced option (off).
   const finish = (cefr = profile.cefr) =>
     onFinish({
       targetLang: target,
       nativeLang: nativeOk,
       cefr,
-      display: { ...profile.display, previousLine: false },
+      display: { ...profile.display, ...NEWCOMER_DISPLAY },
     });
 
   if (step === "test")
@@ -65,6 +75,7 @@ export function FirstUse({ profile, locale, onLocale, onProfile, onFinish, t }: 
             value={target}
             locale={locale}
             onPick={setTarget}
+            fullNote="firstUse.target.full"
             t={t}
           />
           <LanguageSwitcher locale={locale} onChange={onLocale} t={t} />
@@ -76,6 +87,7 @@ export function FirstUse({ profile, locale, onLocale, onProfile, onFinish, t }: 
           value={nativeOk}
           locale={locale}
           onPick={setNative}
+          fullNote="firstUse.native.full"
           t={t}
         />
       )}

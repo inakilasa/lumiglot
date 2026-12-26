@@ -274,8 +274,14 @@
   gap: var(--s-2);
 }
 
+/* The note over each group of rows reads as its heading: what those languages get. */
 .choice-groups .choice-note {
-  margin-top: var(--s-3);
+  margin: var(--s-3) 0 0;
+  color: var(--c-ink-dim);
+}
+
+.choice-groups .choice-note:first-child {
+  margin-top: 0;
 }
 
 .choice-note {

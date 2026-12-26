@@ -55,7 +55,7 @@ test("identify again: subtitles hold at once, a manual sync wins, the report kee
   );
   await openPlayer(page, { srt });
   await expect(page.getByRole("button", { name: "Identify again" })).toBeHidden();
-  await page.getByRole("button", { name: "Start listening" }).click();
+  await page.getByRole("button", { name: "Let the phone listen" }).click();
   // The button only appears once listening follows the film.
   await expect(page.getByRole("button", { name: "Identify again" })).toBeHidden();
   const following = page.getByRole("status").filter({ hasText: "subtitles follow the film" });
@@ -85,7 +85,7 @@ test("identify again: subtitles hold at once, a manual sync wins, the report kee
   await page.locator(".player").click({ position: { x: 2, y: 2 } });
   await page.getByRole("button", { name: "I hear this line now" }).click();
   await expect(page.getByRole("alert").filter({ hasText: "You synced by hand" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Start listening" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Let the phone listen" })).toBeVisible();
   const manual = await clockMs(page);
   await page.waitForTimeout(2_500);
   expect(await clockMs(page)).toBeGreaterThan(manual); // the clock runs from the manual sync

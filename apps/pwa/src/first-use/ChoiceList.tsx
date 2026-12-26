@@ -1,4 +1,4 @@
-import type { Translate } from "../i18n/i18n";
+import type { MessageKey, Translate } from "../i18n/i18n";
 import { Icon } from "../ui/Icon";
 import { languageLabel } from "../watch/language-name";
 import type { LanguageOffer } from "./languages";
@@ -30,19 +30,22 @@ function ChoiceRows({
 
 /**
  * One question, big rows; the chosen row is pressed and ticked. The languages that work fully
- * come first; the limited ones follow under one line that says their limit.
+ * come first under what they get; the limited ones follow under one line that says their limit.
  */
 export function LanguageChoices({
   offers,
   value,
   locale,
   onPick,
+  fullNote,
   t,
 }: {
   offers: readonly LanguageOffer[];
   value: string;
   locale: string;
   onPick: (code: string) => void;
+  /** What the languages without a limit get (the heading of the first group). */
+  fullNote: MessageKey;
   t: Translate;
 }) {
   const full = offers.filter((offer) => offer.limit === null);
@@ -50,6 +53,7 @@ export function LanguageChoices({
   const limit = limited[0]?.limit;
   return (
     <div className="choice-groups">
+      {limit && <p className="choice-note">{t(fullNote)}</p>}
       <ChoiceRows offers={full} value={value} locale={locale} onPick={onPick} />
       {limit && (
         <>

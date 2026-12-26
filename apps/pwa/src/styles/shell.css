@@ -146,7 +146,7 @@
     bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
     z-index: 30;
     width: min(100%, var(--measure));
-    max-height: min(62dvh, calc(100dvh - var(--tabbar-h) - 13rem));
+    max-height: min(60dvh, calc(100dvh - var(--tabbar-h) - 16rem));
     margin: 0 auto;
     overflow-y: auto;
     overscroll-behavior: contain;

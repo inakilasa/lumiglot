@@ -6,12 +6,12 @@ import { uploadNativeTrack } from "./native";
 
 const LINES: readonly (readonly [string, string])[] = [
   [
-    "Hurry up, the last train leaves in five minutes.",
+    "Hurry up, the last train departs in five minutes.",
     "Date prisa, el último tren sale en cinco minutos.",
   ],
   [
-    "I can't find my ticket. I'm sure I put it in my coat.",
-    "No encuentro mi billete. Estoy seguro de que lo puse en el abrigo.",
+    "I can't find my ticket. I'm sure I tucked it in my coat.",
+    "No encuentro mi billete. Estoy seguro de que lo metí en el abrigo.",
   ],
   [
     "Check your pockets again. Don't give up so easily.",

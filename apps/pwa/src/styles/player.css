@@ -106,6 +106,8 @@
   font-weight: 700;
   line-height: 1.42;
   letter-spacing: 0.005em;
+  /* Atkinson's space is wide for a bold caption: closer words read as one line. */
+  word-spacing: -0.06em;
 }
 
 .current-line:empty {
@@ -115,7 +117,7 @@
 .word {
   min-height: 0;
   min-width: 0;
-  padding: 0 0.04em;
+  padding: 0;
   border: 0;
   border-radius: 3px;
   background: transparent;

@@ -38,7 +38,7 @@ test("Moonshine killed the page: the installed Whisper is used instead, and says
   const note = page.getByRole("alert").filter({ hasText: "no longer picks it by itself" });
   await expect(note).toContainText("Moonshine tiny");
   await expect(page.locator(".asr-model")).toContainText("In use: Whisper tiny");
-  await page.getByRole("button", { name: "Start listening" }).click();
+  await page.getByRole("button", { name: "Let the phone listen" }).click();
   await expect
     .poll(() => page.evaluate(() => sessionStorage.getItem("fake-asr-model")))
     .toBe("whisper-tiny-fp32enc-q8dec");
@@ -131,7 +131,7 @@ test.describe("on an iPhone", () => {
     await openPlayer(page);
     await expect(page.getByRole("alert").filter({ hasText: "no longer picks it" })).toBeVisible();
     await expect(page.locator(".asr-model")).toContainText("No speech model for now.");
-    await page.getByRole("button", { name: "Start listening" }).click();
+    await page.getByRole("button", { name: "Let the phone listen" }).click();
     await expect(page.getByRole("status").filter({ hasText: "Listening" })).toBeVisible();
     expect(await page.evaluate(() => sessionStorage.getItem("fake-asr-created"))).toBeNull();
   });

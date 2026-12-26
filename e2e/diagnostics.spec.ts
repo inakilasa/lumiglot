@@ -22,8 +22,8 @@ test("diagnostics: live mic level from the focus view, controls stay, report cop
 
   await page.locator(".player").click({ position: { x: 2, y: 2 } });
   await page.getByText("Sync diagnostics").click();
-  await expect(page.getByText("Start listening to see what the phone hears.")).toBeVisible();
-  await page.getByRole("button", { name: "Start listening" }).click();
+  await expect(page.getByText("Let the phone listen to see what the phone hears.")).toBeVisible();
+  await page.getByRole("button", { name: "Let the phone listen" }).click();
 
   const panel = page.locator(".sync-diagnostics");
   await expect(panel.getByText(/-?\d+ dBFS/)).toBeVisible({ timeout: 10_000 });
@@ -44,7 +44,7 @@ test("diagnostics: live mic level from the focus view, controls stay, report cop
   expect(report).toMatch(/level: mean -?\d+\.\d dBFS/);
 
   await page.getByRole("button", { name: "Stop listening" }).click();
-  await expect(page.getByRole("button", { name: "Start listening" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Let the phone listen" })).toBeVisible();
   // The last session's numbers stay readable after stopping.
   await expect(panel.getByText(/-?\d+ dBFS/)).toBeVisible();
 });

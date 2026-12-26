@@ -40,18 +40,21 @@ export function SyncSheet(p: Props): ReactNode {
           searchSlot={p.slot}
           textless={p.textless}
           onPhase={p.onPhase}
+          title="player.autoTitle"
           t={t}
         />
       )}
-      <h4>{t("player.hearTitle")}</h4>
-      <SyncControls
-        cues={p.cues}
-        timeMs={clock.timeMs}
-        t={t}
-        onSync={p.manual(clock.syncTo)}
-        onSeek={p.manual(clock.seek)}
-        blind={p.textless}
-      />
+      <section className="by-hand" aria-labelledby="by-hand-title">
+        <h4 id="by-hand-title">{t("player.hearTitle")}</h4>
+        <SyncControls
+          cues={p.cues}
+          timeMs={clock.timeMs}
+          t={t}
+          onSync={p.manual(clock.syncTo)}
+          onSeek={p.manual(clock.seek)}
+          blind={p.textless}
+        />
+      </section>
     </Sheet>
   );
 }

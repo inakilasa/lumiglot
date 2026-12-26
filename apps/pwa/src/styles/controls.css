@@ -103,9 +103,10 @@
 
 .quick-row button {
   flex-direction: column;
+  justify-content: flex-start;
   gap: 0.25rem;
   min-height: 3.5rem;
-  padding: var(--s-1) 2px;
+  padding: var(--s-2) 2px var(--s-1);
   border-color: transparent;
   background: transparent;
   font-size: var(--t-label);
@@ -268,4 +269,67 @@
   align-items: center;
   gap: var(--s-3);
   min-height: var(--target);
+}
+
+/* «More»: one row per thing, hairlines between them, a label on the left and its control on
+   the right, like the rows of «Watch». */
+#sheet-more .sheet-body {
+  gap: 0;
+}
+
+#sheet-more .sheet-body > * {
+  margin: 0;
+  padding-block: var(--s-3);
+}
+
+#sheet-more .sheet-body > * + * {
+  border-top: 1px solid var(--c-rule);
+}
+
+#sheet-more .subtitle-source,
+#sheet-more .level-picker label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-3);
+}
+
+#sheet-more .level-picker {
+  display: grid;
+  gap: var(--s-2);
+}
+
+#sheet-more .level-picker .hint {
+  margin: 0;
+}
+
+.more-display {
+  display: grid;
+  gap: var(--s-2);
+}
+
+/* «Sync»: two ways, told apart at a glance — a numbered label over each, a rule between. */
+#sheet-sync .sheet-body {
+  counter-reset: sync-way;
+  gap: var(--s-4);
+}
+
+#sheet-sync .listen,
+#sheet-sync .by-hand {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+}
+
+#sheet-sync .by-hand {
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--c-edge);
+}
+
+#sheet-sync :is(#listen-title, #by-hand-title)::before {
+  counter-increment: sync-way;
+  content: counter(sync-way, decimal-leading-zero) "  ";
+  font-family: var(--font-time);
+  color: var(--c-ink-dim);
 }

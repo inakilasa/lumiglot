@@ -56,7 +56,7 @@ test("identify again holds the screen's subtitles until the phone knows the time
   await expect(
     tablet.getByRole("status").filter({ hasText: "Waiting for a linked device" }),
   ).toBeVisible();
-  await phone.getByRole("button", { name: "Start listening" }).click();
+  await phone.getByRole("button", { name: "Let the phone listen" }).click();
   await phone.getByRole("button", { name: "Understood, start" }).click();
   await expect(
     phone.getByRole("status").filter({ hasText: "subtitles follow the film" }),
