@@ -4,10 +4,8 @@ description: Adds a new subtitle or catalog provider as a plugin under packages/
 ---
 # Add a provider
 
-1. Researcher subagent: confirm the provider has a public API, its terms allow client use, rate limits, auth, CORS. If terms forbid it → stop, write blocker.
-2. Copy `packages/providers/src/_template` to `packages/providers/src/<name>` (plugin folders may not import each other).
-3. Implement the `SubtitleProvider` / `CatalogProvider` interface from `packages/core/src/providers/types.ts` only. No changes to core unless the ROADMAP task says so.
-4. zod-validate every response. Map errors to `ProviderError` codes. Respect rate limits (built-in limiter).
-5. API key (if any) comes from `ctx.getSecret("<name>")`, never from env or code. Network only via `ctx.requestJson`/`ctx.requestText` (HTTPS to the provider's declared `hosts`).
-6. Tests with recorded fixtures in `__fixtures__` (small, anonymised) served by `fakeFetch` from `@lumiglot/core/testing`. No live network in unit tests.
-7. Register in `packages/providers/src/index.ts`, add a row to `docs/PROVIDERS.md` (name, auth, limits, terms URL).
+The steps live in one place: `docs/contributing/subtitle-provider.md`. Follow it. Rules that get a PR refused: `docs/contributing/rules.md`.
+
+Agent notes only:
+- Use the researcher subagent to read the provider's terms, rate limits, auth and CORS first. If the terms forbid client use or cannot be read: stop and write it in PROGRESS.md "Blockers".
+- A new site for the extension is a different task: `docs/contributing/extension-site.md`.
