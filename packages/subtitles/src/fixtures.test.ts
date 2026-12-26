@@ -94,3 +94,14 @@ describe("real-world malformed fixtures", () => {
     ]);
   });
 });
+
+describe('overlapping cues', () => {
+  it('11 overlapping cues are kept in start order with their own timings', () => {
+    const { cues } = parseFixture('11-overlapping-cues.srt');
+    expect(cues.map((c) => [c.startMs, c.endMs, c.text])).toEqual([
+      [1000, 4000, 'First cue'],
+      [2500, 5000, 'Second cue overlaps the first'],
+      [6000, 7000, 'Third cue'],
+    ]);
+  });
+});
