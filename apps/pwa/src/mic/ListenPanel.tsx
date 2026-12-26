@@ -5,9 +5,12 @@ import { useAsrModel } from "../asr/useAsrModel";
 import type { Translate } from "../i18n/i18n";
 import { currentLinkService } from "../link/link-runtime";
 import { SearchView } from "../search/SearchView";
+import { useUiMode } from "../ui-mode/UiModeContext";
 import { AsrModelPanel } from "./AsrModelPanel";
+import { BatterySaver } from "./BatterySaver";
 import { CrashNote } from "./CrashNote";
 import { DiagnosticsPanel } from "./DiagnosticsPanel";
+import { ListenNotice } from "./ListenNotice";
 import { loadMicPrefs, type MicPrefs, saveMicPrefs } from "./prefs";
 import { useListening } from "./useListening";
 
@@ -27,6 +30,8 @@ interface Props {
   searchSlot?: HTMLElement | null;
   /** Blind listening: the search view shows no subtitle text. */
   textless?: boolean;
+  /** The listening phase, for the player's status line (the panel itself may be folded away). */
+  onPhase?: (phase: string) => void;
   t: Translate;
 }
 
@@ -49,7 +54,10 @@ export function ListenPanel(props: Props) {
     hasModel: asr.state.phase === "ready",
   });
   const { phase, note, asrFailed, diagnostics, start, stop, canIdentify } = listening;
+  const { show } = useUiMode();
   useManualSyncs(props.manualSyncs, listening.manualSync);
+  const { onPhase } = props;
+  useEffect(() => onPhase?.(phase), [phase, onPhase]);
   const { onHold } = props;
   const holding = listening.searchVisible;
   useEffect(() => {
@@ -72,12 +80,14 @@ export function ListenPanel(props: Props) {
   };
   const begin = () => (prefs.noticeAccepted ? start() : setReading(true));
   // Before the first search the picked model is offered above Start (never automatic).
-  const offer = phase === "idle" && !reading && asr.state.phase === "absent" && !!asr.offer;
-  const modelPanel = <AsrModelPanel model={asr} busy={phase !== "idle"} t={t} />;
+  const models = show("speechModels", asr.state.phase !== "absent");
+  const offer =
+    models && phase === "idle" && !reading && asr.state.phase === "absent" && !!asr.offer;
+  const modelPanel = models && <AsrModelPanel model={asr} busy={phase !== "idle"} t={t} />;
 
   return (
     <section className="listen" aria-labelledby="listen-title">
-      <h3 id="listen-title">{t("listen.title")}</h3>
+      <h4 id="listen-title">{t("listen.title")}</h4>
       <CrashNote model={asr} busy={phase !== "idle"} t={t} />
       {phase !== "idle" ? (
         <>
@@ -92,18 +102,7 @@ export function ListenPanel(props: Props) {
           </button>
         </>
       ) : reading ? (
-        <fieldset className="listen-notice">
-          <legend>{t("listen.notice.title")}</legend>
-          <p>{t("listen.notice.body")}</p>
-          <div className="actions">
-            <button type="button" onClick={() => setReading(false)}>
-              {t("listen.notice.cancel")}
-            </button>
-            <button type="button" className="primary" onClick={accept}>
-              {t("listen.notice.accept")}
-            </button>
-          </div>
-        </fieldset>
+        <ListenNotice onCancel={() => setReading(false)} onAccept={accept} t={t} />
       ) : (
         <>
           <p className="hint">{t("listen.help")}</p>
@@ -129,16 +128,14 @@ export function ListenPanel(props: Props) {
           {t(`listen.note.${note}`)}
         </p>
       )}
-      <label className="listen-saver">
-        <input
-          type="checkbox"
-          checked={prefs.batterySaver}
+      {show("batterySaver", prefs.batterySaver) && (
+        <BatterySaver
+          on={prefs.batterySaver}
           disabled={phase !== "idle"}
-          onChange={(e) => change({ ...prefs, batterySaver: e.target.checked })}
+          onChange={(on) => change({ ...prefs, batterySaver: on })}
+          t={t}
         />
-        {t("listen.saver")}
-      </label>
-      <p className="hint">{t("listen.saverHint")}</p>
+      )}
       {!offer && modelPanel}
       {props.searchSlot &&
         listening.searchVisible &&
@@ -153,12 +150,14 @@ export function ListenPanel(props: Props) {
           />,
           props.searchSlot,
         )}
-      <DiagnosticsPanel
-        diagnostics={diagnostics}
-        t={t}
-        extraLines={linkLines}
-        {...(onDiagnosticsOpen ? { onOpenChange: onDiagnosticsOpen } : {})}
-      />
+      {show("syncDiagnostics") && (
+        <DiagnosticsPanel
+          diagnostics={diagnostics}
+          t={t}
+          extraLines={linkLines}
+          {...(onDiagnosticsOpen ? { onOpenChange: onDiagnosticsOpen } : {})}
+        />
+      )}
     </section>
   );
 }

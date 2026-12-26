@@ -31,6 +31,9 @@ export function displayWithDefaults(display: Display): DisplaySettings {
 
 interface Props {
   display: Display;
+  /** Which fine options to show (the mode decides; an option switched on always shows). */
+  showPreviousLine: boolean;
+  showNativeOptions: boolean;
   /** Whether word highlighting is available for this track's language. */
   canHighlight: boolean;
   /** Whether this track has a native-language line to show. */
@@ -39,27 +42,13 @@ interface Props {
   t: Translate;
 }
 
-/** Subtitle size, highlighting and previous line; saved in the learner profile. */
-export function DisplayPrefs({ display, canHighlight, hasNative = false, onChange, t }: Props) {
+/** Highlighting, previous line and the native line's options; saved in the learner profile. */
+export function DisplayPrefs(props: Props) {
+  const { display, canHighlight, hasNative = false, onChange, t } = props;
   const prefs = displayWithDefaults(display);
   const set = (patch: Partial<Display>) => onChange({ ...prefs, ...patch });
-  const percent = `${Math.round(prefs.fontScale * 100)}%`;
   return (
-    <details className="display-prefs">
-      <summary>{t("display.title")}</summary>
-      <label>
-        {t("display.size")}{" "}
-        <input
-          type="range"
-          min={FONT_SCALE.min}
-          max={FONT_SCALE.max}
-          step={FONT_SCALE.step}
-          value={prefs.fontScale}
-          aria-valuetext={percent}
-          onChange={(event) => set({ fontScale: Number(event.target.value) })}
-        />
-      </label>{" "}
-      <output aria-hidden="true">{percent}</output>
+    <div className="display-prefs">
       {canHighlight && (
         <label className="check">
           <input
@@ -70,15 +59,17 @@ export function DisplayPrefs({ display, canHighlight, hasNative = false, onChang
           {t("display.highlight")}
         </label>
       )}
-      <label className="check">
-        <input
-          type="checkbox"
-          checked={prefs.previousLine}
-          onChange={(event) => set({ previousLine: event.target.checked })}
-        />{" "}
-        {t("display.previousLine")}
-      </label>
-      {hasNative && (
+      {props.showPreviousLine && (
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={prefs.previousLine}
+            onChange={(event) => set({ previousLine: event.target.checked })}
+          />{" "}
+          {t("display.previousLine")}
+        </label>
+      )}
+      {hasNative && props.showNativeOptions && (
         <label>
           {t("display.nativeMode")}{" "}
           <select
@@ -94,11 +85,11 @@ export function DisplayPrefs({ display, canHighlight, hasNative = false, onChang
           </select>
         </label>
       )}
-      {hasNative && prefs.nativeMode === "auto" && (
+      {hasNative && props.showNativeOptions && prefs.nativeMode === "auto" && (
         <p className="hint" id="native-auto-why">
           {t("display.native.autoWhy")}
         </p>
       )}
-    </details>
+    </div>
   );
 }
