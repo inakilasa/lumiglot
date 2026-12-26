@@ -1,0 +1,59 @@
+# Publishes @lumiglot/subtitles and @lumiglot/sync to npm (docs/publicar-npm.md). OPTIONAL and
+# OFF: it does nothing until the repository VARIABLE NPM_PUBLISH_ENABLED is "true", and only a
+# person can start it (workflow_dispatch), from main. Dry run is the default.
+# No npm token anywhere: npm "trusted publishing" (OIDC) lets this workflow publish with a
+# short-lived credential, and the packages carry provenance. the OIDC permission exists only
+# in the publish job, which only runs for a real publish and waits for the GitHub environment.
+name: Publish to npm
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run: go through everything but publish nothing"
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: publish-npm
+  cancel-in-progress: false
+jobs:
+  check:
+    if: vars.NPM_PUBLISH_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Build, pack, install in an empty project, run the README examples
+        run: node scripts/check-packages.mjs --publishable
+      - name: Dry run
+        run: >-
+          pnpm --recursive --filter "@lumiglot/subtitles" --filter "@lumiglot/sync"
+          publish --dry-run --access public --no-git-checks
+  publish:
+    needs: check
+    if: inputs.dry_run == false
+    runs-on: ubuntu-latest # trusted publishing and provenance need a GitHub-hosted runner
+    timeout-minutes: 10
+    environment: npm-publish # set required reviewers here: a person clicks "approve" first
+    permissions:
+      contents: read
+      id-token: write # the OIDC token npm trusts; only this job has it
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - name: Publish with provenance
+        run: >-
+          pnpm --recursive --filter "@lumiglot/subtitles" --filter "@lumiglot/sync"
+          publish --access public --provenance --no-git-checks
