@@ -270,6 +270,7 @@ Complete (T1–T5 done). Only the optional leftovers T1b, T3b and T4b remain.
   - M10-T1d · Extension interface languages: `apps/extension/src/shared/i18n*.ts` are TypeScript objects with `pickLanguage(): "en" | "es"`; move to one JSON per language, with a "same keys" test like the PWA's. · S
   - M10-T1e · `scripts/new-provider.mjs` that copies `_template` and renames it (today a search for `example` finds the 8 spots). · S
 - [ ] M10-T2 · Create 25+ `good first issue` items (languages, providers, UI strings, fixtures) · S · sonnet
+  - Drafts ready (M10-T2, 2026-12-26): 32 issue drafts (25 `good first issue`, 7 `help wanted`; 5 are translations) plus one bug report, written outside the repo for review. The issues themselves are created by the maintainer's session after it reviews the drafts; nothing was created on GitHub by this task. Issue templates (bug, idea, language, provider, site) and "How to claim an issue" in `CONTRIBUTING.md` are in this PR. Leftover: create the issues, then tick this task.
 - [ ] M10-T3 · Publish `@lumiglot/subtitles` and `@lumiglot/sync` to npm with provenance · S · sonnet · HUMAN publish
 - [ ] M10-T4 · release-please automation · S · sonnet
 - [ ] M10-T5 · HUMAN · Launch: Show HN, r/languagelearning, r/Anki, r/selfhosted, Product Hunt
