@@ -1,5 +1,7 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { becomeScreen, phoneAndScreen } from "./link-helpers";
+import { enterBlack, go, openSheet, toWords } from "./nav";
 
 // M7c-T5b: the phone as a remote (last lines), a big subtitle screen, no false alarms, two tabs.
 // Two browser contexts through the relay Worker on local workerd; never the production relay.
@@ -16,8 +18,11 @@ const SRT = WORDS.concat(["juliet", "kilo", "lima"])
 const line = (page: Page) => page.locator(".current-line");
 
 async function jumpTo(phone: Page, seconds: number) {
+  await openSheet(phone, "Sync");
   await phone.getByLabel("min", { exact: true }).fill(String(Math.floor(seconds / 60)));
+  await openSheet(phone, "Sync");
   await phone.getByLabel("s", { exact: true }).fill(String(seconds % 60));
+  await openSheet(phone, "Sync");
   await phone.getByRole("button", { name: "Go" }).click();
 }
 
@@ -45,7 +50,7 @@ test("a word from an older line is saved with its own line while the screen goes
   // The screen is not touched and goes on with the film.
   await expect(tablet.getByRole("region", { name: "Selected word" })).toHaveCount(0);
   await expect(line(tablet)).toContainText(/kilo|lima/, { timeout: 15_000 });
-  await phone.getByRole("button", { name: "Saved", exact: true }).click();
+  await toWords(phone, "Saved");
   const item = phone.getByRole("listitem").filter({ hasText: "foxtrot" });
   await expect(item).toContainText("Le foxtrot dort ici.");
   await expect(item).not.toContainText("juliet");
@@ -63,7 +68,7 @@ test("the list holds still while a finger is on it, and is not in the black view
   await phone.waitForTimeout(4_500); // a new line starts meanwhile (kilo at 0:40)
   expect(await recent.locator("li").allTextContents()).toEqual(before);
   await recent.getByRole("button", { name: "Back to live" }).click();
-  await phone.getByRole("button", { name: /^Black view/ }).click();
+  await enterBlack(phone);
   await expect(phone.locator(".recent-lines")).toHaveCount(0);
 });
 
@@ -127,7 +132,7 @@ test("the big text fits any window, with long lines in both languages", async ({
     { srt: cue(LONG), nativeSrt: cue(LONG_NATIVE) },
   );
   await becomeScreen(tablet);
-  await tablet.getByRole("radio", { name: /^Original \+ my language/ }).click();
+  await tablet.getByRole("radio", { name: /^\+ My language/ }).click();
   await expect(tablet.locator(".native-line")).toContainText("long dark corridor", {
     timeout: 20_000,
   });
@@ -153,7 +158,6 @@ test("the big text fits any window, with long lines in both languages", async ({
   );
   expect(size).toBeGreaterThan(36);
   // The learner's size is the screen's own: the phone's player does not change.
-  await tablet.getByText("Display").first().click();
   await tablet.getByLabel("Subtitle size").fill("0.75");
   await tablet.waitForTimeout(300);
   expect(
@@ -191,7 +195,7 @@ test("two tabs of one device: use it here, and nothing ping-pongs", async ({ bro
   const first = tablet;
   const second = await tablet.context().newPage();
   await second.goto("/");
-  await second.getByRole("button", { name: "Settings" }).click();
+  await go(second, "Settings");
   await second.getByRole("button", { name: /^Linked devices/ }).click();
   await expect(second.getByText(/Another tab of Lumiglot/)).toBeVisible({ timeout: 15_000 });
   await second.getByRole("button", { name: "Use it here" }).click();

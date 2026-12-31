@@ -1,5 +1,6 @@
 import { mkdirSync } from "node:fs";
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 // Screenshots for a human look, in Spanish (M7c-T4b). Only when SHOTS_DIR is set.
 const dir = process.env.SHOTS_DIR;

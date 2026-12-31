@@ -14,8 +14,12 @@ interface Props {
  * the app no longer picks it by itself (ADR-0008) and uses another model that fits, or the sound
  * pattern only. The user may try it again (then it is their choice) or delete it.
  */
+/** The installed speech models that took the page down last time (not picked by themselves). */
+export const crashedModels = (model: Props["model"]) =>
+  model.choice?.candidates.filter((c) => c.skip === "crashed" && c.installed) ?? [];
+
 export function CrashNote({ model, busy, t }: Props) {
-  const crashed = model.choice?.candidates.filter((c) => c.skip === "crashed" && c.installed) ?? [];
+  const crashed = crashedModels(model);
   return (
     <>
       {crashed.map((c) => (

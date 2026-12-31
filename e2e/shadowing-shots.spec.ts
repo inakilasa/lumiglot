@@ -1,6 +1,7 @@
 import { mkdirSync } from "node:fs";
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import es from "../apps/pwa/src/i18n/es.json" with { type: "json" };
+import { expect, test } from "./fixtures";
 import { mockApis } from "./helpers";
 import { FAKE_MIC, prepare, seedSavedLines } from "./shadow-helpers";
 

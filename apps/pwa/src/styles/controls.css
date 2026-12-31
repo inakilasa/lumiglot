@@ -1,0 +1,191 @@
+/* What the panels of the player hold: mode, size, sync, timing, last lines. */
+
+/* Three choices in one track; the chosen one is light. */
+.segments {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(4.75rem, 1fr));
+  gap: 0.25rem;
+  padding: 0.375rem;
+  border-radius: 1.75rem;
+  background: var(--c-ground);
+}
+
+.segments label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 3.5rem;
+  padding: var(--s-2) var(--s-1);
+  border-radius: 1.375rem;
+  font-size: var(--t-small);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  cursor: pointer;
+}
+
+.segments input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segments label:has(input:checked) {
+  background: var(--c-accent);
+  color: var(--c-ground);
+}
+
+.segments label:has(input:focus-visible) {
+  outline: var(--focus);
+  outline-offset: 2px;
+}
+
+.mode-notice {
+  margin-top: var(--s-2);
+}
+
+/* Text size: smaller, the slider, bigger, on one row; they wrap with large text. */
+.size-steps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.size-steps output {
+  grid-area: 1 / 2;
+  justify-self: end;
+  font-weight: 600;
+}
+
+.size-steps label {
+  grid-area: 1 / 1 / auto / -1;
+  padding-inline-end: 4rem;
+}
+
+.size-steps input {
+  width: 100%;
+}
+
+.black-view,
+.level-picker,
+.display-prefs {
+  display: grid;
+  gap: var(--s-2);
+}
+
+.level-picker label,
+.display-prefs label:not(.check) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-4);
+}
+
+.subtitle-source {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-2);
+}
+
+/* Manual sync: the line to tap and its neighbours. */
+.sync,
+.by-hand,
+.listen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+}
+
+.by-hand {
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--c-rule);
+}
+
+.sync-line {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--s-3);
+  align-items: center;
+}
+
+.sync-line button {
+  width: 3.25rem;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.5rem;
+}
+
+.sync-line blockquote {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: pre-line;
+}
+
+.jump legend {
+  margin-bottom: var(--s-2);
+}
+
+.time-part {
+  display: inline-flex;
+  gap: var(--s-1);
+  align-items: center;
+}
+
+.time-part input {
+  width: 4.25rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.nudge-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-2);
+}
+
+.nudge-row button {
+  flex-direction: column;
+  gap: 0;
+}
+
+/* Last lines: one per row, easy to tap. */
+.recent-lines h3 {
+  font-size: inherit;
+}
+
+.recent-toggle {
+  width: 100%;
+}
+
+.sheet .recent-toggle {
+  justify-content: flex-start;
+  padding: 0;
+  background: transparent;
+}
+
+.recent-list {
+  display: grid;
+  gap: var(--s-3);
+  margin: var(--s-3) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recent-line {
+  margin: 0;
+  color: var(--c-ink-dim);
+  font-size: 1.1875rem;
+  line-height: 1.4;
+}
+
+.recent-now {
+  color: var(--c-ink);
+  font-weight: 600;
+}

@@ -1,5 +1,7 @@
 # Prueba M8b-T1: archivo de subtítulos para la tele
 
+> Desde el rediseño (rama `rediseno-interfaz`): esta prueba usa funciones del **modo avanzado**. Actívalo antes en **Ajustes › Interfaz › Modo avanzado**.
+
 Qué se prueba: que la tele (o Jellyfin, Kodi, VLC) muestre un `.srt` hecho por Lumiglot, sin segunda pantalla.
 
 ## Antes

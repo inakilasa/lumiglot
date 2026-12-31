@@ -4,7 +4,18 @@ import { App } from "./App";
 import { startLinkIfPaired } from "./link/link-runtime";
 import { watchPairFragments } from "./link/pair-fragment";
 import { startAppUpdates } from "./update/app-update";
-import "./styles.css";
+import "./styles/tokens.css";
+import "./styles/film.css";
+import "./styles/base.css";
+import "./styles/text.css";
+import "./styles/shell.css";
+import "./styles/player.css";
+import "./styles/controls.css";
+import "./styles/sheets.css";
+import "./styles/panels.css";
+import "./styles/screens.css";
+import "./styles/lists.css";
+import "./styles/study.css";
 import "./a11y.css";
 
 // Before anything renders: a pairing secret in the address must leave the address bar at once.

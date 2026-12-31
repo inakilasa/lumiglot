@@ -1,11 +1,13 @@
 import type { HistoryEntry } from "@lumiglot/core";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { sameFilm } from "../app/film-colour";
 import type { Translate } from "../i18n/i18n";
 import type { Selection } from "../watch/flow";
 import { ClearConfirm } from "./ClearConfirm";
 import { HistoryFooter } from "./HistoryFooter";
 import { HistoryItem } from "./HistoryItem";
 import { HistoryStatus } from "./HistoryStatus";
+import type { OpenFilm } from "./open-film";
 import { useFocusAfterRemoval } from "./useFocusAfterRemoval";
 import { useHistory } from "./useHistory";
 
@@ -19,19 +21,45 @@ interface Props {
   onOpen: (entry: HistoryEntry, positionMs?: number) => void;
   onNext: (selection: Selection, lang: string) => void;
   onSeeAll?: () => void;
+  /** Tells whether there is nothing to continue (a newcomer). */
+  onEmpty?: (empty: boolean) => void;
+  /** The film open now: its cover shows where it is and goes back to it, without opening it again. */
+  openFilm?: OpenFilm | null;
 }
 
 /** "Recently watched": most recent first, a few visible, removable with undo, clearable with a confirmation. */
-export function HistoryList({ t, locale, visible, full, onOpen, onNext, onSeeAll }: Props) {
+export function HistoryList({
+  t,
+  locale,
+  visible,
+  full,
+  onOpen,
+  onNext,
+  onSeeAll,
+  onEmpty,
+  openFilm,
+}: Props) {
   const { entries, removed, remove, undo, clear } = useHistory();
   const [all, setAll] = useState(false);
   const [asking, setAsking] = useState(false);
+  // A newcomer sees no empty list at all; the empty text answers only "Clear the list".
+  const [cleared, setCleared] = useState(false);
   const root = useRef<HTMLElement>(null);
   const [now] = useState(() => Date.now());
 
+  const empty = entries?.length === 0 && !removed && !cleared;
+  useEffect(() => onEmpty?.(empty), [empty, onEmpty]);
+  const first = entries?.[0];
+  const open = openFilm && first && sameFilm(first.title, openFilm.title) ? openFilm : null;
+  const isOpen = open !== null;
+  const onCover = openFilm?.onCover;
+  useEffect(() => {
+    onCover?.(isOpen);
+    return () => onCover?.(false);
+  }, [isOpen, onCover]);
   const focusAt = useFocusAfterRemoval(root, entries);
   if (!entries) return null;
-  if (!full && entries.length === 0 && !removed) return null;
+  if (entries.length === 0 && !removed && !(full && cleared)) return null;
   const shown = all ? entries : entries.slice(0, visible);
   const removeAt = (entry: HistoryEntry) => {
     focusAt.current = entries.indexOf(entry);
@@ -48,10 +76,12 @@ export function HistoryList({ t, locale, visible, full, onOpen, onNext, onSeeAll
       {entries.length === 0 && <p className="hint">{t("history.empty")}</p>}
       {entries.length > 0 && (
         <ul className="history-list" aria-label={t("history.listLabel")}>
-          {shown.map((entry) => (
+          {shown.map((entry, index) => (
             <HistoryItem
               key={entry.id}
               entry={entry}
+              cover={index === 0}
+              openFilm={index === 0 ? open : null}
               t={t}
               locale={locale}
               now={now}
@@ -78,6 +108,7 @@ export function HistoryList({ t, locale, visible, full, onOpen, onNext, onSeeAll
           t={t}
           onYes={() => {
             setAsking(false);
+            setCleared(true);
             focusAt.current = 0;
             void clear();
           }}

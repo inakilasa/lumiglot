@@ -1,5 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { mockApis } from "./helpers";
+import { toWords } from "./nav";
 
 test.use({ viewport: { width: 320, height: 640 } });
 
@@ -29,7 +30,7 @@ test("add words from a file: summary, confirm, then the same file changes nothin
 }) => {
   await mockApis(page);
   await page.goto("/");
-  await page.getByRole("button", { name: "Saved", exact: true }).click();
+  await toWords(page, "Saved");
   const file = page.getByLabel("Choose a words file");
   // Collapsed at first, so the saved words come first on a phone; the browser's own control is not drawn.
   await expect(page.locator(".file-button")).toBeHidden();

@@ -1,5 +1,7 @@
 import { formatClock, type Profile } from "@lumiglot/core";
 import { useRef, useState } from "react";
+import { filmColour } from "../app/film-colour";
+import { useFilmColour } from "../app/useFilmColour";
 import type { ProfilePatch } from "../data/profile";
 import type { Translate } from "../i18n/i18n";
 import { DisplayPrefs, displayWithDefaults, FONT_SCALE } from "../player/DisplayPrefs";
@@ -7,6 +9,7 @@ import { FocusControls, isInteractive } from "../player/FocusControls";
 import { GlossaryStrip } from "../player/GlossaryStrip";
 import { LevelPicker } from "../player/LevelPicker";
 import { ModePicker } from "../player/ModePicker";
+import { SizeControls } from "../player/SizeControls";
 import { SubtitleView } from "../player/SubtitleView";
 import { useFocusControls } from "../player/useFocusControls";
 import { useHardWords } from "../player/useHardWords";
@@ -45,6 +48,8 @@ export default function ScreenModeScreen({ profile, onProfile, t, onLeave }: Pro
   const { layers, dictionary, notice } = modeState;
   const { frequency, pack, isHard, autoMode } = useHardWords(lang, profile.cefr);
   const save = useScreenSave(snapshot);
+  const title = snapshot?.film?.title;
+  useFilmColour(title ? filmColour(title) : null);
   useWakeLock(true);
   const [focus, setFocus] = useState(false);
   const { hidden, reveal, hide, pin } = useFocusControls(focus);
@@ -114,7 +119,7 @@ export default function ScreenModeScreen({ profile, onProfile, t, onLeave }: Pro
       </div>
       <FocusControls enabled={focus} hidden={hidden} reveal={reveal}>
         <div className="screen-meta">
-          <h2 id="screen-title">{snapshot?.film?.title || t("link.screen.title")}</h2>
+          <h2 id="screen-title">{title || t("link.screen.title")}</h2>
           {timeMs !== null && (
             <p className="screen-clock">
               <span className="visually-hidden">{t("player.time")}: </span>
@@ -138,8 +143,18 @@ export default function ScreenModeScreen({ profile, onProfile, t, onLeave }: Pro
         {frequency && (display.highlight || layers.wordGlosses) && (
           <LevelPicker level={profile.cefr} onChange={(cefr) => onProfile({ cefr })} t={t} />
         )}
+        <h3>{t("display.title")}</h3>
+        <SizeControls
+          display={{ ...profile.display, fontScale: screenScale }}
+          onChange={(changed) =>
+            onProfile({ display: { ...profile.display, screenFontScale: changed.fontScale } })
+          }
+          t={t}
+        />
         <DisplayPrefs
           display={{ ...profile.display, fontScale: screenScale }}
+          showPreviousLine
+          showNativeOptions
           canHighlight={frequency !== null}
           hasNative={native.size > 0 && (layers.nativeLine || display.subtitleMode === undefined)}
           onChange={(changed) =>

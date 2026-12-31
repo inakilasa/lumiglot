@@ -1,5 +1,11 @@
 # Lumiglot — Product
 
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
 ## Vision
 Learn a language with any film or series, on any screen. Your phone listens, syncs the subtitles by itself and teaches you only what *you* need to follow the story.
 
@@ -71,6 +77,27 @@ Plot/language stop markers are computed once per subtitle track by the LLM and c
 
 ### Later
 - Stats (minutes, words learned, estimated comprehension), streaks, "your next series" by level, accent notes, community word lists, kids mode.
+
+## Operating Context
+(From the maintainer's redesign brief, Dec 2026.) The phone is in the hand or on the sofa, in the dark, next to the TV. The person watches the film, not the app: one-second glances and a thumb tap. The subtitle is the protagonist. A newcomer must be following a film in under a minute; an expert keeps all the power (two interface modes: simple by default, advanced by a switch in Settings). Target device to respect: iPhone 13 with little memory (nothing heavy starts by itself).
+
+## Capabilities and Constraints
+- Only English has a full language pack (word frequency, hard words); the offline dictionary is English→Spanish. Other languages must be offered with their limits stated.
+- Local-first: no accounts, no telemetry, keys typed by the user and kept on the device. Works offline after the first load; initial JS ≤ 250 KB gzip; strict CSP.
+- The black view is pure #000 with subtitles only, opened by hand.
+
+## Brand Commitments
+- Name: Lumiglot. Voice: plain, exact, no marketing phrases, no celebrations; buttons say exactly what they do. Interface in English and Spanish (Spain, tú).
+- Not to imitate: Netflix or Language Reactor interfaces.
+
+## Product Principles
+1. The subtitle first: everything else waits behind it.
+2. Glanceable in the dark: legible in one second, reachable with a thumb.
+3. Simple by default, nothing removed: advanced power is one switch away.
+4. Honest: say what works, what does not yet, and what leaves the device.
+
+## Accessibility & Inclusion
+Contrast AA, keyboard, visible focus, 44 px touch targets, 200 % text without sideways scroll. See `docs/ACCESSIBILITY.md`.
 
 ## Non-goals
 - Hosting or streaming video. Bypassing DRM. Selling subtitles. User accounts in v1.

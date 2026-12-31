@@ -29,10 +29,15 @@ export function over(top: Rgb, bottom: Rgb, alpha: number): Rgb {
   ) as unknown as Rgb;
 }
 
-/** Custom properties declared in the first `:root { … }` block of a stylesheet. */
-export function rootTokens(css: string): Record<string, string> {
-  const block = /:root\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
+/** Custom properties declared in the first block with exactly this selector. */
+export function blockTokens(css: string, selector: string): Record<string, string> {
+  const start = `\n${css}`.indexOf(`\n${selector} {`);
+  if (start < 0) return {};
+  const block = css.slice(css.indexOf("{", start) + 1, css.indexOf("}", start));
   return Object.fromEntries(
     [...block.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map((m) => [m[1], (m[2] as string).trim()]),
   );
 }
+
+/** Custom properties declared in the first `:root { … }` block of a stylesheet. */
+export const rootTokens = (css: string): Record<string, string> => blockTokens(css, ":root");

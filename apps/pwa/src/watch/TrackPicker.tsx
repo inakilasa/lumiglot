@@ -1,7 +1,9 @@
 import type { RankedCandidate } from "@lumiglot/core";
-import { useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import type { MessageKey, Translate } from "../i18n/i18n";
+import { Icon } from "../ui/Icon";
 import type { Selection } from "./flow";
+import { languageLabel, languageName } from "./language-name";
 import { SUBTITLE_LANGS } from "./study-lang";
 import { TaskStatus } from "./TaskStatus";
 import type { useSubtitleSearch } from "./useSubtitleSearch";
@@ -15,6 +17,8 @@ interface Props {
   search: Search;
   /** The learner came from the player or from a chosen track and may go back to it. */
   onBack?: { label: MessageKey; run: () => void };
+  /** Shown when the subtitle search needs a key that is not on this device yet. */
+  keySetup?: ReactNode;
 }
 
 function describe(ranked: RankedCandidate, t: Translate): string {
@@ -36,15 +40,7 @@ const REASONS: Record<string, MessageKey> = {
   cancelled: "watch.auto.cancelled",
 };
 
-function languageName(locale: string, code: string): string {
-  try {
-    return new Intl.DisplayNames([locale], { type: "language" }).of(code) ?? code;
-  } catch {
-    return code;
-  }
-}
-
-export function TrackPicker({ selection, locale, t, search, onBack }: Props) {
+export function TrackPicker({ selection, locale, t, search, onBack, keySetup }: Props) {
   const { state, lang } = search;
   const busy = state.phase === "searching" || state.phase === "downloading";
   const listHeading = useRef<HTMLParagraphElement>(null);
@@ -70,7 +66,7 @@ export function TrackPicker({ selection, locale, t, search, onBack }: Props) {
       >
         {SUBTITLE_LANGS.map((code) => (
           <option key={code} value={code}>
-            {languageName(locale, code)}
+            {languageLabel(locale, code)}
           </option>
         ))}
       </select>
@@ -85,6 +81,7 @@ export function TrackPicker({ selection, locale, t, search, onBack }: Props) {
         )}
       </div>
       <TaskStatus busy={false} error={state.error} detail={state.detail} t={t} />
+      {state.error === "watch.error.needKeys" && keySetup}
       {state.phase === "list" && !(state.error && !state.ranked) && (
         <>
           <p ref={listHeading} tabIndex={-1} className="hint">
@@ -107,20 +104,20 @@ export function TrackPicker({ selection, locale, t, search, onBack }: Props) {
           </ol>
         </>
       )}
-      <label htmlFor="sub-file" className="upload">
+      <label className="file-button">
+        <Icon name="file" />
         {t("watch.track.upload")}
+        <input
+          type="file"
+          accept=".srt,.vtt"
+          disabled={state.phase === "downloading"}
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (file) search.upload(selection, file);
+          }}
+        />
       </label>
-      <input
-        id="sub-file"
-        type="file"
-        accept=".srt,.vtt"
-        disabled={state.phase === "downloading"}
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          e.target.value = "";
-          if (file) search.upload(selection, file);
-        }}
-      />
       {onBack && (
         <button type="button" onClick={onBack.run}>
           {t(onBack.label)}

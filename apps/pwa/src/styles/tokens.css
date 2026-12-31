@@ -1,0 +1,81 @@
+/*
+ * Lumiglot design tokens («Un color por película»). See apps/pwa/DESIGN.md.
+ * The app's own ground is a quiet dark; each film brings its colour (film.css).
+ * contrast.test.ts reads every --c-* colour here and checks it.
+ */
+@font-face {
+  font-family: "Lumiglot";
+  src: url("./fonts/lumiglot.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+
+  --c-ground: #0f1012;
+  /* Pure black: the black view and the linked subtitle screen. */
+  --c-black: #000;
+  --c-raised: #1b1d21;
+  --c-raised-2: #2a2d33;
+  --c-rule: #32353c;
+  /* Outlines of inputs and switches: non-text, at least 3:1 on every surface. */
+  --c-edge: #80858f;
+
+  /* Ink. */
+  --c-ink: #ffffff;
+  --c-ink-dim: #b2b7c1;
+
+  /* A bright surface before any film gives its own colour (film.css). */
+  --c-field: #2a2d33;
+  --c-field-2: #3a3e46;
+  --c-on: #ffffff;
+
+  /* The film's light colour: the line in my language, the main action. */
+  --c-tint: #ffffff;
+  /* A hard word, on every film. */
+  --c-yellow: #ffd35c;
+
+  /* States. */
+  --c-ok: #8fe0a6;
+  --c-error: #ffa69c;
+  --c-rec: #ff6b62;
+
+  /* The main action: light, with the ground's colour as its text. */
+  --c-accent: var(--c-tint);
+  --focus: 3px solid var(--c-yellow);
+
+  /* Type: one family, big jumps in size. Subtitles follow the learner's scale (--subtitle-scale). */
+  --font-text: "Lumiglot", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-code: ui-monospace, "SF Mono", Menlo, monospace;
+  --t-caption: clamp(1.75rem, min(10.5vw, 11vh), 4rem);
+  --t-native: 1.375rem;
+  --t-huge: min(13vw, 4.25rem);
+  --t-title: min(10vw, 2.75rem);
+  --t-section: 1.375rem;
+  --t-body: 1.0625rem;
+  --t-small: 0.9375rem;
+
+  /* Space (4-based) and shape. */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1.25rem;
+  --s-5: 1.75rem;
+  --s-6: 2.5rem;
+  --s-7: 4rem;
+  --radius: 1rem;
+  --radius-big: 2rem;
+  --control: 3.25rem;
+  --target: 44px;
+  --tabbar-h: 4rem;
+  --filmbar-h: 4rem;
+  --measure: 34rem;
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  font-family: var(--font-text);
+  background: var(--c-ground);
+  color: var(--c-ink);
+  /* The page turns to the film's colour, like a room when the film starts. */
+  transition: background-color 0.5s var(--out);
+}

@@ -1,7 +1,8 @@
 import { mkdirSync } from "node:fs";
-import { expect, test } from "@playwright/test";
 import es from "../apps/pwa/src/i18n/es.json" with { type: "json" };
+import { expect, test } from "./fixtures";
 import { openPlayer } from "./helpers";
+import { openSheet } from "./nav";
 
 // Spanish screenshots for a human look (M9-T2). Only when SHOTS_DIR is set.
 const dir = process.env.SHOTS_DIR;
@@ -21,7 +22,9 @@ for (const size of [
       page.screenshot({ path: `${dir}/m9-t2-${size.name}-${name}.png`, fullPage: true });
     await openPlayer(page, { lang: "fr", srt: SRT });
     await page.getByRole("button", { name: "Español" }).click();
+    await openSheet(page, "Sync");
     await page.getByRole("button", { name: es["player.hearNow"] }).click();
+    await openSheet(page, "More");
     await page.getByRole("checkbox", { name: es["blind.switch"] }).check();
     await shot("1-oculta");
     await page.getByRole("button", { name: es["blind.show"], exact: true }).click();

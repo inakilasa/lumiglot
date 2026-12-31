@@ -1,5 +1,7 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { expectFits, newSteer, pickMatrix, srt, toWatch } from "./auto-subtitles";
+import { expect, test } from "./fixtures";
+import { go, openSheet, toFilm } from "./nav";
 
 test.use({ viewport: { width: 390, height: 844 } });
 
@@ -41,8 +43,11 @@ const historySaved = (page: Page) =>
     )
     .toBeGreaterThan(0);
 
-const toWatchScreen = (page: Page) =>
-  page.getByRole("button", { name: "Watch", exact: true }).click();
+/** What is rarely needed on a title (from the beginning, remove) waits behind its dots. */
+const options = (page: Page) =>
+  page.getByRole("button", { name: /^Options for The Matrix/ }).click();
+
+const toWatchScreen = (page: Page) => go(page, "Watch");
 
 test("a title opened once is listed first, and one tap resumes it with no request at all", async ({
   page,
@@ -52,11 +57,11 @@ test("a title opened once is listed first, and one tap resumes it with no reques
   await toWatchScreen(page);
   const list = page.getByRole("list", { name: "Recently watched titles" });
   await expect(list.getByRole("button", { name: /^The Matrix.*1999/ })).toBeVisible();
-  // The history comes before the search box.
+  // The history comes before the ways to choose a film (redesign: the search is one of them).
   const historyBox = await page.getByRole("heading", { name: "Recently watched" }).boundingBox();
-  const searchBox = await page.getByLabel("Film or series title").boundingBox();
+  const searchBox = await page.getByRole("button", { name: /^Search by title/ }).boundingBox();
   expect((historyBox?.y ?? 1) < (searchBox?.y ?? 0)).toBe(true);
-  await expectFits(page, [/The Matrix/, "Clear the list"]);
+  await expectFits(page, [/^The Matrix/, /^Options for The Matrix/, "Clear the list"]);
 
   await page.context().setOffline(true);
   const requests: string[] = [];
@@ -67,6 +72,7 @@ test("a title opened once is listed first, and one tap resumes it with no reques
   });
   await list.getByRole("button", { name: /^The Matrix/ }).click();
   await expect(page.getByRole("heading", { name: /^The Matrix/ })).toBeVisible();
+  await openSheet(page, "More");
   await expect(page.getByRole("button", { name: "Change subtitles" })).toBeVisible();
   expect(requests).toEqual([]);
   await page.context().setOffline(false);
@@ -87,6 +93,7 @@ test("Change subtitles still works for a film opened from the history, after a r
   await page.reload();
   await toWatchScreen(page);
   await page.getByRole("button", { name: /^The Matrix/ }).click();
+  await openSheet(page, "More");
   await page.getByRole("button", { name: "Change subtitles" }).click();
   await expect(page.getByRole("button", { name: /In use: .*BluRay/ })).toBeVisible();
   await page.getByRole("button", { name: /WEB-DL/ }).click();
@@ -97,11 +104,13 @@ test("a saved position can be continued or started from the beginning; 'Continue
   page,
 }) => {
   await openMatrix(page);
-  await page.getByRole("button", { name: "Watch", exact: true }).click();
+  await go(page, "Watch");
   await expect(page.getByText(/Continue/)).toHaveCount(0);
-  await page.getByRole("button", { name: "Player" }).click();
+  await toFilm(page);
+  await openSheet(page, "Sync");
   const jump = page.getByRole("group", { name: "Jump to time" });
   await jump.getByLabel("min").fill("30");
+  await openSheet(page, "Sync");
   await page.getByRole("button", { name: "Go" }).click();
   await expect(page.locator(".clock time")).toHaveText("30:00");
   await expect
@@ -122,13 +131,12 @@ test("a saved position can be continued or started from the beginning; 'Continue
   await toWatchScreen(page);
   const item = page.getByRole("button", { name: /^The Matrix.*Continue/ });
   await expect(item).toBeVisible();
+  await expect(item).toContainText("Continue from 30:00");
   await item.click();
-  await expect(page.getByRole("button", { name: "From the beginning" })).toBeVisible();
-  await page.getByRole("button", { name: "Continue from 30:00" }).click();
   await expect(page.locator(".clock time")).toHaveText("30:00");
 
   await toWatchScreen(page);
-  await page.getByRole("button", { name: /^The Matrix/ }).click();
+  await options(page);
   await page.getByRole("button", { name: "From the beginning" }).click();
   await expect(page.locator(".clock time")).toHaveText("0:00");
   await toWatchScreen(page);
@@ -142,11 +150,16 @@ test("a series offers the next episode through the automatic pick; a missing one
   await toWatch(page, steer);
   await page.getByLabel("Film or series title").fill("breaking bad");
   await page.getByRole("button", { name: "Search", exact: true }).click();
-  await page.getByRole("button", { name: /Breaking Bad \(2008\)/ }).click();
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: /Breaking Bad \(2008\)/ })
+    .click();
   await page.getByRole("button", { name: "1. Pilot" }).click();
   await page.getByRole("button", { name: "Start watching" }).click();
   await toWatchScreen(page);
-  await expect(page.getByRole("button", { name: /^Breaking Bad.*S01E01/ })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /^(Back to the film: )?Breaking Bad.*S01E01/ }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Next: S01E02" }).click();
   await expect(page.getByText(/Breaking Bad · S01E02/)).toBeVisible();
   await expect(page.getByText(/Subtitles ready/)).toBeVisible();
@@ -155,8 +168,11 @@ test("a series offers the next episode through the automatic pick; a missing one
   // The season list says S01E03 exists but the mocked season has two episodes: a clear message, nothing breaks.
   await page.getByRole("button", { name: "Next: S01E03" }).click();
   await expect(page.getByText("That episode was not found.")).toBeVisible();
-  await expect(page.getByRole("button", { name: /^Breaking Bad.*S01E02/ })).toBeVisible();
-  await expect(page.getByLabel("Film or series title")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /^(Back to the film: )?Breaking Bad.*S01E02/ }),
+  ).toBeVisible();
+  // Nothing breaks: the other ways to choose a film are still there (the search among them).
+  await expect(page.getByRole("button", { name: /^Search by title/ })).toBeVisible();
 });
 
 test("remove with undo, then clear everything after a confirmation; saved subtitles stay", async ({
@@ -164,15 +180,20 @@ test("remove with undo, then clear everything after a confirmation; saved subtit
 }) => {
   await openMatrix(page);
   await toWatchScreen(page);
+  await options(page);
   await page.getByRole("button", { name: "Remove The Matrix from the list" }).click();
   await expect(page.getByText(/saved subtitles stay on this device/)).toBeVisible();
   await expect(page.getByRole("heading", { name: "Recently watched" })).toBeFocused();
   await page.getByRole("button", { name: "Undo" }).click();
-  await expect(page.getByRole("button", { name: /^The Matrix/ })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /^(Back to the film: )?The Matrix/ }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Clear the list" }).click();
   await expect(page.getByText(/saved subtitles, words and cards stay/)).toBeVisible();
   await page.getByRole("button", { name: "Cancel" }).click();
-  await expect(page.getByRole("button", { name: /^The Matrix/ })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /^(Back to the film: )?The Matrix/ }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Clear the list" }).click();
   await page.getByRole("button", { name: "Yes, clear it" }).click();
   await expect(page.getByText(/Nothing here yet/)).toBeVisible();
@@ -222,14 +243,19 @@ test("the home screen shows a short list", async ({ page }) => {
   await openMatrix(page);
   await page.reload();
   await expect(page.getByRole("heading", { name: "Recently watched" })).toBeVisible();
-  await expect(page.getByRole("button", { name: /^The Matrix/ })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /^(Back to the film: )?The Matrix/ }),
+  ).toBeVisible();
 });
 
 test("removing the only entry on the home screen keeps the undo", async ({ page }) => {
   await openMatrix(page);
   await page.reload();
+  await options(page);
   await page.getByRole("button", { name: "Remove The Matrix from the list" }).click();
   await expect(page.getByText(/saved subtitles stay on this device/)).toBeVisible();
   await page.getByRole("button", { name: "Undo" }).click();
-  await expect(page.getByRole("button", { name: /^The Matrix/ })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /^(Back to the film: )?The Matrix/ }),
+  ).toBeVisible();
 });

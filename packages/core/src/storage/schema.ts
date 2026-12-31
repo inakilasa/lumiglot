@@ -33,6 +33,20 @@ export const profileSchema = z.object({
     /** Blind listening (M9-T2): the phone hides the lines until asked; absent = off. */
     blind: z.boolean().optional(),
   }),
+  /**
+   * Interface preferences (redesign, Dec 2026). Optional, and only inside this one key, so the
+   * version before the redesign still opens the record: its schema drops unknown keys.
+   */
+  ui: z
+    .object({
+      /** Simple (default for new people) or advanced (everything shown). */
+      mode: z.enum(["simple", "advanced"]).optional(),
+      /** The one-time note "you start in advanced because you already had data" was seen. */
+      modeNoticeSeen: z.boolean().optional(),
+      /** First use (languages, level) finished or skipped. */
+      onboarded: z.boolean().optional(),
+    })
+    .optional(),
 });
 
 export const lexemeSchema = z.object({

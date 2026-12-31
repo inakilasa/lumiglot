@@ -9,7 +9,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 import { studyDb } from "../data/db";
 import type { ProfilePatch } from "../data/profile";
-import type { Translate } from "../i18n/i18n";
+import type { MessageKey, Translate } from "../i18n/i18n";
 import { useFrequencyList } from "../player/useFrequencyList";
 import { savePlacementEvidence } from "./store";
 
@@ -17,12 +17,14 @@ interface Props {
   profile: Profile;
   onProfile: (patch: ProfilePatch) => void;
   t: Translate;
+  /** Where to go after the test (first use: on to choosing a film; Settings: back). */
+  onDone?: { label: MessageKey; run: () => void };
 }
 
 type Phase = "intro" | "asking" | "done";
 
 /** ~3 minute yes/no vocabulary test; the result sets the CEFR level and seeds the known-word model. */
-export function PlacementScreen({ profile, onProfile, t }: Props) {
+export function PlacementScreen({ profile, onProfile, t, onDone }: Props) {
   const list = useFrequencyList("en");
   const pack = useMemo(() => (list === null ? null : englishPack(list)), [list]);
   const [phase, setPhase] = useState<Phase>("intro");
@@ -54,20 +56,20 @@ export function PlacementScreen({ profile, onProfile, t }: Props) {
 
   const current = items[answers.length];
   return (
-    <section className="placement" aria-labelledby="placement-title">
+    <section className="screen placement" aria-labelledby="placement-title">
       <h2 id="placement-title" ref={headingRef} tabIndex={-1}>
         {t("placement.title")}
       </h2>
       {phase === "intro" && (
         <>
           <p>{t("placement.intro")}</p>
-          <button type="button" disabled={pack === null} onClick={start}>
+          <button type="button" className="primary" disabled={pack === null} onClick={start}>
             {t("placement.start")}
           </button>
         </>
       )}
       {phase === "asking" && current !== undefined && (
-        <>
+        <div className="flash on-field" data-film="teal">
           <p className="status" aria-live="polite">
             {answers.length + 1} / {items.length}
           </p>
@@ -82,7 +84,7 @@ export function PlacementScreen({ profile, onProfile, t }: Props) {
               {t("placement.dontKnow")}
             </button>
           </div>
-        </>
+        </div>
       )}
       {phase === "done" && result !== null && (
         <>
@@ -105,6 +107,15 @@ export function PlacementScreen({ profile, onProfile, t }: Props) {
             </button>
           </div>
         </>
+      )}
+      {onDone && (
+        <button
+          type="button"
+          className={phase === "done" ? "primary" : "quiet"}
+          onClick={onDone.run}
+        >
+          {t(onDone.label)}
+        </button>
       )}
       <p className="hint">{t("placement.privacy")}</p>
     </section>

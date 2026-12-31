@@ -1,5 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { openPlayer } from "./helpers";
+import { openSheet } from "./nav";
 
 // M5-T6b: optional speech model. The e2e build uses a fake model (VITE_FAKE_ASR): the real
 // download, hashing and runtime are covered by unit tests and a manual run under the real CSP.
@@ -17,6 +18,7 @@ test("shows the pick with its reason before any download, one tap, progress, reu
 }) => {
   await page.addInitScript((value) => localStorage.setItem("lumiglot.mic", value), prefs);
   await openPlayer(page);
+  await openSheet(page, "Sync"); // the listening tools live in «Sync»
 
   const offer = page.locator(".asr-offer");
   await expect(offer).toContainText("Recommended for this film on this device:");
@@ -31,6 +33,7 @@ test("shows the pick with its reason before any download, one tap, progress, reu
   await page.waitForTimeout(500);
   expect(await page.evaluate(() => localStorage.getItem("lumiglot.fake-asr-moonshine"))).toBeNull();
 
+  await openSheet(page, "Sync");
   const download = page.getByRole("button", { name: /Download speech model/ });
   await expect(download).toContainText("69 MB");
   await download.click();
@@ -41,15 +44,18 @@ test("shows the pick with its reason before any download, one tap, progress, reu
   await expect(download).toBeVisible();
 
   await download.click();
+  await openSheet(page, "Sync");
   await expect(page.getByText("Speech model ready on this device")).toBeVisible();
   await expect(page.getByText("In use: Moonshine tiny.")).toBeVisible();
 
   // Reuse after a reload: nothing is downloaded again (the fake model lives on this device).
   await page.reload();
   await openPlayer(page);
+  await openSheet(page, "Sync");
   await expect(page.getByText("Speech model ready on this device")).toBeVisible();
 
   await page.getByRole("button", { name: "Delete speech model" }).click();
+  await openSheet(page, "Sync");
   await expect(page.getByRole("button", { name: /Download speech model/ })).toBeVisible();
 });
 
@@ -59,9 +65,11 @@ test("listening uses the model when present and frees it on stop", async ({ page
     localStorage.setItem("lumiglot.fake-asr", "1");
   }, prefs);
   await openPlayer(page);
-  await page.getByRole("button", { name: "Start listening" }).click();
+  await openSheet(page, "Sync");
+  await page.getByRole("button", { name: "Let the phone listen" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Listening" })).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.getItem("fake-asr-created"))).toBe("1");
+  await openSheet(page, "Sync");
   await page.getByRole("button", { name: "Stop listening" }).click();
   await expect
     .poll(() => page.evaluate(() => sessionStorage.getItem("fake-asr-disposed")))
@@ -73,9 +81,11 @@ test("without the model, or when it cannot start, listening still works (envelop
 }) => {
   await page.addInitScript((value) => localStorage.setItem("lumiglot.mic", value), prefs);
   await openPlayer(page);
-  await page.getByRole("button", { name: "Start listening" }).click();
+  await openSheet(page, "Sync");
+  await page.getByRole("button", { name: "Let the phone listen" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Listening" })).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.getItem("fake-asr-created"))).toBeNull();
+  await openSheet(page, "Sync");
   await page.getByRole("button", { name: "Stop listening" }).click();
 
   await page.evaluate(() => {
@@ -84,7 +94,8 @@ test("without the model, or when it cannot start, listening still works (envelop
   });
   await page.reload();
   await openPlayer(page);
-  await page.getByRole("button", { name: "Start listening" }).click();
+  await openSheet(page, "Sync");
+  await page.getByRole("button", { name: "Let the phone listen" }).click();
   await expect(
     page.getByRole("alert").filter({ hasText: "speech model could not start" }),
   ).toBeVisible();
@@ -107,6 +118,7 @@ test("opening the player with a downloaded model loads nothing until Start", asy
     };
   }, prefs);
   await openPlayer(page);
+  await openSheet(page, "Sync");
   await expect(page.getByText("Speech model ready on this device")).toBeVisible();
   await page.waitForTimeout(1_500);
   const loaded = await page.evaluate(() => ({
@@ -116,7 +128,8 @@ test("opening the player with a downloaded model loads nothing until Start", asy
     mark: localStorage.getItem("lumiglot.asr-active"),
   }));
   expect(loaded).toEqual({ warmed: null, created: null, workers: 0, mark: null });
-  await page.getByRole("button", { name: "Start listening" }).click();
+  await openSheet(page, "Sync");
+  await page.getByRole("button", { name: "Let the phone listen" }).click();
   await expect
     .poll(() => page.evaluate(() => sessionStorage.getItem("fake-asr-created")))
     .toBe("1");
@@ -126,6 +139,7 @@ test("opening the player with a downloaded model loads nothing until Start", asy
   // A normal reload while listening is a clean end: no crash note afterwards.
   await page.reload();
   await openPlayer(page);
+  await openSheet(page, "Sync");
   await expect(page.getByText("Speech model ready on this device")).toBeVisible();
   await expect(page.getByText(/no longer picks it/)).toHaveCount(0);
 });
@@ -142,39 +156,48 @@ test("after a page died with Whisper in memory (old mark): not picked by itself,
     }
   }, prefs);
   await openPlayer(page);
+  await openSheet(page, "Sync"); // the listening tools live in «Sync»
   const note = page.getByRole("alert").filter({ hasText: "no longer picks it by itself" });
   await expect(note).toContainText("Whisper tiny");
   await expect(page.locator(".asr-offer")).toContainText("Moonshine tiny"); // the other one fits
-  await page.getByRole("button", { name: "Start listening" }).click();
+  await openSheet(page, "Sync");
+  await page.getByRole("button", { name: "Let the phone listen" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Listening" })).toBeVisible();
   expect(await page.evaluate(() => sessionStorage.getItem("fake-asr-created"))).toBeNull();
   // The report says where the previous page stopped (stage and model, nothing personal).
+  await openSheet(page, "Sync");
   await page.getByText("Sync diagnostics").click();
   await page.locator(".sync-diagnostics").getByRole("button", { name: "Copy report" }).click();
   const report = await page.evaluate(() => navigator.clipboard.readText());
   expect(report).toContain("asr.previousCrash: session (whisper-tiny");
   expect(report).toContain("asr.fit.choice: moonshine-tiny");
+  await openSheet(page, "Sync");
   await page.getByRole("button", { name: "Stop listening" }).click();
 
   // Still there on the next visit: one crash must not become a crash on every other visit.
   await page.reload();
   await openPlayer(page);
+  await openSheet(page, "Sync"); // the listening tools live in «Sync»
   await expect(note).toBeVisible();
   await page.getByRole("button", { name: "Try the speech model again" }).click();
   await expect(note).toHaveCount(0);
   await expect(page.locator(".asr-model")).toContainText("In use: Whisper tiny");
-  await page.getByRole("button", { name: "Start listening" }).click();
+  await openSheet(page, "Sync");
+  await page.getByRole("button", { name: "Let the phone listen" }).click();
   await expect
     .poll(() => page.evaluate(() => sessionStorage.getItem("fake-asr-created")))
     .toBe("1");
+  await openSheet(page, "Sync");
   await page.getByRole("button", { name: "Stop listening" }).click();
 
   await page.evaluate(() => localStorage.setItem("lumiglot.asr-active", "load"));
   await page.reload();
   await openPlayer(page);
+  await openSheet(page, "Sync"); // the listening tools live in «Sync»
   await expect(note).toBeVisible(); // a crash after "try again" wins over the user's choice
   await note.getByRole("button", { name: "Delete speech model" }).click();
   await expect(note).toHaveCount(0);
+  await openSheet(page, "Sync");
   await expect(page.getByRole("button", { name: /Download speech model/ })).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("lumiglot.asr-active"))).toBeNull();
 });
@@ -192,12 +215,14 @@ test("WebGPU runtime: offered on a device with the CPU-only one, never automatic
     }
   }, prefs);
   await openPlayer(page);
+  await openSheet(page, "Sync");
   const offer = page.getByRole("button", { name: "Try graphics acceleration (27 MB)" });
   await expect(offer).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem("lumiglot.fake-asr-gpu"))).toBe("offer");
 
   await offer.click(); // the download fails: nothing changes, the model keeps working
   await expect(page.getByRole("alert").filter({ hasText: "The download failed" })).toBeVisible();
+  await openSheet(page, "Sync");
   await expect(page.getByText("Speech model ready on this device")).toBeVisible();
 
   await page.evaluate(() => localStorage.removeItem("lumiglot.fake-asr-gpu-broken"));
@@ -205,6 +230,7 @@ test("WebGPU runtime: offered on a device with the CPU-only one, never automatic
   await expect(page.getByText("Graphics acceleration installed")).toBeVisible();
   await page.reload();
   await openPlayer(page);
+  await openSheet(page, "Sync");
   await expect(page.getByText("Speech model ready on this device")).toBeVisible();
   await expect(offer).toHaveCount(0);
 });

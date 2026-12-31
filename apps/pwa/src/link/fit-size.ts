@@ -23,3 +23,11 @@ export function largestFitting(cap: number, fits: (size: number) => boolean): nu
   }
   return Math.floor(low * 2) / 2;
 }
+
+/**
+ * A scale under 1 always makes the text smaller, even when the box (not the cap) limits it: the
+ * fit is found at full size, then scaled. A scale over 1 only raises the cap (never overflows).
+ */
+export function scaledFit(fittedAtFullCap: number, scale: number): number {
+  return scale < 1 ? Math.max(FIT_MIN_PX, fittedAtFullCap * scale) : fittedAtFullCap;
+}

@@ -1,5 +1,7 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { openPlayer } from "./helpers";
+import { openSheet } from "./nav";
 
 // M7b-T10: the app estimates what fits and picks the speech model (fake model, real chooser,
 // real device history and crash guard).
@@ -35,13 +37,16 @@ test("Moonshine killed the page: the installed Whisper is used instead, and says
     "lumiglot.asr-active": crashMark(MOONSHINE, "first-window"),
   });
   await openPlayer(page);
+  await openSheet(page, "Sync"); // the listening tools live in «Sync»
   const note = page.getByRole("alert").filter({ hasText: "no longer picks it by itself" });
   await expect(note).toContainText("Moonshine tiny");
   await expect(page.locator(".asr-model")).toContainText("In use: Whisper tiny");
-  await page.getByRole("button", { name: "Start listening" }).click();
+  await openSheet(page, "Sync");
+  await page.getByRole("button", { name: "Let the phone listen" }).click();
   await expect
     .poll(() => page.evaluate(() => sessionStorage.getItem("fake-asr-model")))
     .toBe("whisper-tiny-fp32enc-q8dec");
+  await openSheet(page, "Sync");
   await page.getByRole("button", { name: "Stop listening" }).click();
 
   // Choosing the crashed model by hand warns first, then it is "try again" (its crash forgotten).
@@ -59,6 +64,7 @@ test("desktop: choose another model by hand, or none, then let the app choose ag
 }) => {
   await seed(page, {});
   await openPlayer(page);
+  await openSheet(page, "Sync"); // the listening tools live in «Sync»
   const panel = page.locator(".asr-model");
   await panel.getByText("Choose another model").click();
   await panel.getByRole("button", { name: /Use Whisper tiny \(80 MB\)/ }).click();
@@ -85,6 +91,7 @@ test.describe("on an iPhone", () => {
   }) => {
     await seed(page, {});
     await openPlayer(page);
+    await openSheet(page, "Sync"); // the listening tools live in «Sync»
     const offer = page.locator(".asr-offer");
     await expect(offer).toContainText("Moonshine tiny");
     await expect(offer).toContainText("Memory: may be tight.");
@@ -101,6 +108,7 @@ test.describe("on an iPhone", () => {
   }) => {
     await seed(page, {});
     await openPlayer(page, { lang: "es" });
+    await openSheet(page, "Sync"); // the listening tools live in «Sync»
     const panel = page.locator(".asr-model");
     await expect(panel).toContainText(
       "None of the models for this language runs safely on this device yet.",
@@ -129,9 +137,11 @@ test.describe("on an iPhone", () => {
       "lumiglot.asr-active": crashMark(MOONSHINE, "session"),
     });
     await openPlayer(page);
+    await openSheet(page, "Sync"); // the listening tools live in «Sync»
     await expect(page.getByRole("alert").filter({ hasText: "no longer picks it" })).toBeVisible();
     await expect(page.locator(".asr-model")).toContainText("No speech model for now.");
-    await page.getByRole("button", { name: "Start listening" }).click();
+    await openSheet(page, "Sync");
+    await page.getByRole("button", { name: "Let the phone listen" }).click();
     await expect(page.getByRole("status").filter({ hasText: "Listening" })).toBeVisible();
     expect(await page.evaluate(() => sessionStorage.getItem("fake-asr-created"))).toBeNull();
   });

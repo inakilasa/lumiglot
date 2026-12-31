@@ -1,9 +1,11 @@
 import { formatClock, type SavedItem } from "@lumiglot/core";
 import { savedItemsToAnkiCsv, savedItemsToApkg } from "@lumiglot/srs";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { filmColour } from "../app/film-colour";
 import { studyDb } from "../data/db";
 import type { Translate } from "../i18n/i18n";
 import { ShadowPractice } from "../shadow/ShadowPractice";
+import { useUiMode } from "../ui-mode/UiModeContext";
 import { ImportWords } from "./ImportWords";
 import { listSaved, removeSaved } from "./store";
 
@@ -14,6 +16,7 @@ export function SavedScreen({ t }: { t: Translate }) {
   /** The saved line being practised aloud (M9-T1), by id (a reload cannot swap the line). */
   const [practising, setPractising] = useState<string | null>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
+  const { show } = useUiMode();
 
   const refresh = useCallback(async () => {
     try {
@@ -79,27 +82,15 @@ export function SavedScreen({ t }: { t: Translate }) {
   }
 
   return (
-    <section className="saved" aria-labelledby="saved-title">
+    <section className="screen saved" aria-labelledby="saved-title">
       <h2 id="saved-title" ref={titleRef} tabIndex={-1}>
         {t("saved.title")}
       </h2>
-      <ImportWords t={t} onDone={() => void refresh()} />
       {failed && <p role="alert">{t("saved.storageError")}</p>}
       {items?.length === 0 && <p className="hint">{t("saved.empty")}</p>}
-      {items !== null && items.length > 0 && (
-        <>
-          <button type="button" onClick={exportApkg}>
-            {t("saved.exportApkg")}
-          </button>{" "}
-          <button type="button" onClick={exportAnki}>
-            {t("saved.exportAnki")}
-          </button>
-          <p className="hint">{t("saved.exportAnkiHelp")}</p>
-        </>
-      )}
       <ul className="saved-list">
         {items?.map((item) => (
-          <li key={item.id}>
+          <li key={item.id} data-film={filmColour(item.titleRef?.title)}>
             <p className="saved-text" lang={item.lang}>
               {item.text}
             </p>
@@ -114,23 +105,41 @@ export function SavedScreen({ t }: { t: Translate }) {
                 .filter(Boolean)
                 .join(" · ")}
             </p>
-            <button
-              type="button"
-              aria-label={`${t("shadow.open")}: ${item.text}`}
-              onClick={() => setPractising(item.id)}
-            >
-              {t("shadow.open")}
-            </button>{" "}
-            <button
-              type="button"
-              aria-label={`${t("saved.removeShort")}: ${item.text}`}
-              onClick={() => void remove(item.id)}
-            >
-              {t("saved.removeShort")}
-            </button>
+            <div className="actions">
+              {show("shadowing") && (
+                <button
+                  type="button"
+                  className="quiet"
+                  aria-label={`${t("shadow.open")}: ${item.text}`}
+                  onClick={() => setPractising(item.id)}
+                >
+                  {t("shadow.open")}
+                </button>
+              )}
+              <button
+                type="button"
+                className="quiet"
+                aria-label={`${t("saved.removeShort")}: ${item.text}`}
+                onClick={() => void remove(item.id)}
+              >
+                {t("saved.removeShort")}
+              </button>
+            </div>
           </li>
         ))}
       </ul>
+      <ImportWords t={t} onDone={() => void refresh()} />
+      {items !== null && items.length > 0 && show("ankiExport") && (
+        <>
+          <button type="button" onClick={exportApkg}>
+            {t("saved.exportApkg")}
+          </button>
+          <button type="button" onClick={exportAnki}>
+            {t("saved.exportAnki")}
+          </button>
+          <p className="hint">{t("saved.exportAnkiHelp")}</p>
+        </>
+      )}
     </section>
   );
 }

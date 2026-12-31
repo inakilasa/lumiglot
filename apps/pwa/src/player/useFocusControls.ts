@@ -41,6 +41,10 @@ export function useFocusControls(focus: boolean) {
     };
   }, [focus, hidden]);
   useEffect(() => () => clearTimeout(timer.current), []);
+  // The controls were further down the page: the black view starts at its own top.
+  useEffect(() => {
+    if (focus) window.scrollTo(0, 0);
+  }, [focus]);
 
   return { hidden, reveal, hide, pin };
 }

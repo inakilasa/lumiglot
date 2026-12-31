@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
-import { expect, test } from "@playwright/test";
 import es from "../apps/pwa/src/i18n/es.json" with { type: "json" };
+import { expect, test } from "./fixtures";
 import { mockApis } from "./helpers";
 
 // Spanish screenshots and one example file of each kind, only when SHOTS_DIR is set (M8b-T1).
@@ -38,7 +38,10 @@ for (const size of [
     await page.getByRole("button", { name: es["nav.watch"], exact: true }).click();
     await page.getByLabel(es["watch.search.label"]).fill("matrix");
     await page.getByRole("button", { name: es["watch.search.submit"] }).click();
-    await page.getByRole("button", { name: /The Matrix \(1999\)/ }).click();
+    await page
+      .getByRole("main")
+      .getByRole("button", { name: /The Matrix \(1999\)/ })
+      .click();
     await page.getByLabel(es["watch.track.upload"]).setInputFiles({
       name: "faro.en.srt",
       mimeType: "text/plain",

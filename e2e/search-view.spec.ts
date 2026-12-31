@@ -1,10 +1,12 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { CLIP_RATE, CLIPS, renderClip, wordyFilm } from "../packages/sync/src/testing/clips";
 import { encodeWav } from "../packages/sync/src/testing/wav";
+import { expect, test } from "./fixtures";
 import { openPlayer } from "./helpers";
+import { enterBlack, openSheet } from "./nav";
 
 // M7b-T8: the search view. The fake microphone plays our own synthetic film (made-up words) and
 // the fake speech model "hears" the lines of that stretch, so real engine events drive the view.
@@ -57,6 +59,7 @@ async function setup(page: Page, model: boolean) {
     [model, JSON.stringify(script)] as const,
   );
   await openPlayer(page, { srt });
+  await openSheet(page, "Sync"); // the listening tools live in «Sync»
 }
 
 /** Visible text outside the search view and the subtitle stage (must be none in the black view). */
@@ -91,7 +94,8 @@ test("search: words and places appear, it locks, subtitles follow; identify agai
   test.setTimeout(180_000);
   await page.setViewportSize({ width: 360, height: 780 });
   await setup(page, true);
-  await page.getByRole("button", { name: "Start listening" }).click();
+  await openSheet(page, "Sync");
+  await page.getByRole("button", { name: "Let the phone listen" }).click();
   const view = page.locator(".search-view");
   await expect(view).toBeVisible();
   await expect(page.locator(".search-word").first()).toBeVisible({ timeout: 60_000 });
@@ -109,11 +113,12 @@ test("search: words and places appear, it locks, subtitles follow; identify agai
   expect(await noSideScroll(page)).toBe(true); // 360 px: the top nav wraps, the page does not scroll sideways
 
   // Black view while following: only subtitles + glossary are rendered.
-  await page.getByRole("button", { name: "Black view (hide the controls)" }).click();
+  await enterBlack(page);
   await expect(page.locator("html[data-focus=hidden]")).toBeAttached({ timeout: 12_000 });
   expect(await strayText(page)).toEqual([]);
   await page.locator(".player").click({ position: { x: 2, y: 2 } });
 
+  await openSheet(page, "Sync");
   await page.getByRole("button", { name: "Identify again" }).click();
   await expect(view).toBeVisible();
   await expect(page.locator(".stage")).toBeHidden();
@@ -130,7 +135,8 @@ test("reduced motion: same information, nothing flies", async ({ page }) => {
   test.setTimeout(120_000);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await setup(page, true);
-  await page.getByRole("button", { name: "Start listening" }).click();
+  await openSheet(page, "Sync");
+  await page.getByRole("button", { name: "Let the phone listen" }).click();
   await expect(page.locator(".search-word.matched").first()).toBeVisible({ timeout: 60_000 });
   await expect(page.locator(".search-bar").first()).toBeVisible();
   expect(await page.locator(".search-flyer").count()).toBe(0);
@@ -140,9 +146,12 @@ test("without the speech model: says so, offers the download before the first se
   page,
 }) => {
   await setup(page, false);
+  await openSheet(page, "Sync");
   await expect(page.getByText("You can download it before the first search")).toBeVisible();
+  await openSheet(page, "Sync");
   await expect(page.getByRole("button", { name: /Download speech model/ })).toContainText("69 MB");
-  await page.getByRole("button", { name: "Start listening" }).click();
+  await openSheet(page, "Sync");
+  await page.getByRole("button", { name: "Let the phone listen" }).click();
   await expect(page.locator(".search-note")).toContainText("slower and less reliable");
   await expect(page.locator(".search-word")).toHaveCount(0);
   await shot(page, "1024-nomodel");

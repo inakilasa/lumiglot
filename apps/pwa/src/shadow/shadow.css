@@ -6,14 +6,17 @@
 
 .shadow-target {
   margin: 0;
-  padding: 0.75rem 1rem;
-  border-left: 4px solid var(--accent);
-  border-radius: 0.25rem;
+  padding: var(--s-4);
+  background: var(--c-raised);
+  border-radius: var(--radius);
 }
 
 .shadow-target p {
   margin: 0 0 0.35rem;
-  font-size: 1.3rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
   overflow-wrap: anywhere;
 }
 
@@ -34,8 +37,8 @@
   display: grid;
   gap: 0.5rem;
   padding: 0.75rem;
-  border: 1px solid var(--muted);
-  border-radius: 0.5rem;
+  border-radius: var(--radius);
+  background: var(--c-raised);
 }
 
 .shadow-count {
@@ -49,12 +52,12 @@
 }
 
 .shadow-word.heard {
-  color: var(--fg);
+  color: var(--c-ink);
 }
 
 /* Not by colour alone: missed words are struck through and dimmed, numbers dotted. */
 .shadow-word.missed {
-  color: var(--muted);
+  color: var(--c-ink-dim);
   text-decoration: line-through 2px;
 }
 
@@ -67,8 +70,5 @@
 }
 
 .shadow-model summary {
-  cursor: pointer;
-  color: var(--accent);
-  min-height: 44px;
   padding: 0.5rem 0;
 }

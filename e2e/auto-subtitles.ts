@@ -1,6 +1,7 @@
 // Shared bits for the automatic-subtitle e2e (M7d-T1): a mocked OpenSubtitles whose answers a test can steer.
 import { expect, type Page } from "@playwright/test";
 import { mockApis, saveKey } from "./helpers";
+import { go, openSheet, settled } from "./nav";
 
 const RELAY = "https://lumiglot-relay.porton-7k2q.workers.dev";
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*" };
@@ -96,16 +97,30 @@ export const newSteer = (partial: Partial<Steer> = {}): Steer => ({
   ...partial,
 });
 
-/** Keys saved, on the Watch tab, ready to search. `es` switches the interface (and so the learner's native language) to Spanish. */
+/** Keys saved, on Watch → Search by title, ready to search. `es` switches the interface and the learner's own language to Spanish. */
 export async function toWatch(page: Page, steer: Steer, { es = false } = {}) {
   await mockApis(page);
   await steerOpenSubtitles(page, steer);
   await page.goto("/");
-  await page.getByRole("button", { name: "Settings" }).click();
+  if (es) {
+    // A newcomer starts in "+ Hard words", which needs no track in their language: pick
+    // "+ My language" once (on the example), so the search looks for one too.
+    await page.getByRole("button", { name: /^Try an example/ }).click();
+    await openSheet(page, "Subtitles");
+    await page.getByRole("radio", { name: /^\+ My language/ }).click();
+    await go(page, "Watch");
+  }
+  await go(page, "Settings");
   await saveKey(page, "TMDB API read access token", "tmdb-e2e", 0);
   await saveKey(page, "OpenSubtitles API key", "os-e2e", 1);
-  if (es) await page.getByRole("button", { name: "Español" }).click();
+  if (es) {
+    // Redesign: the native language is chosen in the first use or in Settings, not taken from
+    // the interface language once the profile is stored.
+    await page.getByRole("button", { name: "Español" }).click();
+    await page.getByLabel("Mi idioma", { exact: true }).selectOption("es");
+  }
   await page.getByRole("button", { name: es ? "Ver" : "Watch", exact: true }).click();
+  await page.getByRole("button", { name: es ? /^Buscar por título/ : /^Search by title/ }).click();
 }
 
 export async function pickMatrix(page: Page, es = false) {
@@ -113,11 +128,15 @@ export async function pickMatrix(page: Page, es = false) {
     .getByLabel(es ? "Título de la película o serie" : "Film or series title")
     .fill("matrix");
   await page.getByRole("button", { name: es ? "Buscar" : "Search", exact: true }).click();
-  await page.getByRole("button", { name: /The Matrix \(1999\)/ }).click();
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: /The Matrix \(1999\)/ })
+    .click();
 }
 
 /** Nothing cut off or covered: no sideways scroll, and every named control sits inside the viewport. */
 export async function expectFits(page: Page, names: (string | RegExp)[]) {
+  await settled(page);
   const scroll = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
   );

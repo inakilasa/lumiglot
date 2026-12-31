@@ -78,6 +78,7 @@ export async function dropTokenIfExpired<T>(call: () => Promise<T>): Promise<T> 
 export function errorMessage(error: unknown): MessageKey {
   if (error instanceof KeyStoreError) return "settings.error.invalidKey";
   if (!(error instanceof ProviderError)) return "settings.error.generic";
+  if (error.status !== undefined && error.status >= 500) return "settings.error.service";
   switch (error.code) {
     case "missing-key":
       return "settings.error.missingKey";

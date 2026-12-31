@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, type Page } from "@playwright/test";
+import { enterBlack, go } from "./nav";
 
 // The whole flow runs against recorded-shape fixtures: no real TMDB/OpenSubtitles calls.
 const providers = join(import.meta.dirname, "..", "packages", "providers", "src");
@@ -53,12 +54,16 @@ export async function openPlayer(
 ) {
   await mockApis(page);
   await page.goto("/");
-  await page.getByRole("button", { name: "Settings" }).click();
+  await go(page, "Settings");
   await saveKey(page, "TMDB API read access token", "tmdb-e2e", 0);
-  await page.getByRole("button", { name: "Watch" }).click();
+  await go(page, "Watch");
+  await page.getByRole("button", { name: /^Search by title/ }).click();
   await page.getByLabel("Film or series title").fill("matrix");
   await page.getByRole("button", { name: "Search" }).click();
-  await page.getByRole("button", { name: /The Matrix \(1999\)/ }).click();
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: /The Matrix \(1999\)/ })
+    .click();
   if (lang !== "en") await page.getByLabel("Subtitle language").selectOption(lang);
   await page.getByLabel("Or upload a .srt / .vtt file from this device").setInputFiles({
     name: `matrix.${lang}.srt`,
@@ -74,5 +79,5 @@ export async function openPlayer(
     await expect(page.getByText("Native-language subtitles added:")).toBeVisible();
   }
   await page.getByRole("button", { name: "Start watching" }).click();
-  if (focus) await page.getByRole("button", { name: "Black view (hide the controls)" }).click();
+  if (focus) await enterBlack(page);
 }

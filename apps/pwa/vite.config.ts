@@ -33,8 +33,8 @@ export default defineConfig({
         description: "Learn a language with any film or series, on any screen.",
         lang: "en",
         display: "standalone",
-        theme_color: "#141826",
-        background_color: "#141826",
+        theme_color: "#0f1012",
+        background_color: "#0f1012",
         icons: [
           { src: "pwa-192x192.png", sizes: "192x192", type: "image/png" },
           { src: "pwa-512x512.png", sizes: "512x512", type: "image/png" },
@@ -43,7 +43,7 @@ export default defineConfig({
       },
       workbox: {
         clientsClaim: true, // the first visit already works offline
-        globPatterns: ["**/*.{js,css,html,svg,png,webmanifest,json}"],
+        globPatterns: ["**/*.{js,css,html,svg,png,webmanifest,json,woff2}"],
         // The speech runtime is optional and big: never precached (ADR-0004). It is cached the
         // first time it is used, after the user downloaded the model, so offline listening works.
         globIgnores: [ASR_CODE_GLOB],

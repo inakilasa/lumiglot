@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
+import { go } from "./nav";
 
 test.describe("PWA shell", () => {
   test("is installable (Chrome installability check, same source as Lighthouse)", async ({
@@ -36,6 +37,7 @@ test.describe("PWA shell", () => {
 
   test("switches the interface language", async ({ page }) => {
     await page.goto("/");
+    await go(page, "Settings");
     await page.getByRole("button", { name: "Español" }).click();
     await expect(page.getByText("Idioma de la interfaz")).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
@@ -43,7 +45,7 @@ test.describe("PWA shell", () => {
 
   test("stores a key locally and never shows it back", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Settings" }).click();
+    await go(page, "Settings");
     const field = page.getByLabel("TMDB API read access token");
     await field.fill("e2e-token-123");
     await page.getByRole("button", { name: "Save", exact: true }).first().click();
@@ -51,7 +53,7 @@ test.describe("PWA shell", () => {
     await expect(field).toHaveValue("");
 
     await page.reload();
-    await page.getByRole("button", { name: "Settings" }).click();
+    await go(page, "Settings");
     await expect(page.getByText("Saved on this device.").first()).toBeVisible();
     await expect(page.locator("body")).not.toContainText("e2e-token-123");
 

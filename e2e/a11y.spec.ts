@@ -1,32 +1,35 @@
-import { expect, test } from "@playwright/test";
 import { auditScreen, keyboardProblems, lowContrast, unnamedControls } from "./a11y-checks";
+import { expect, test } from "./fixtures";
 import { openPlayer } from "./helpers";
+import { closeSheet, enterBlack, go, openSheet, toLevelTest, toWords } from "./nav";
 import { seedSavedLines } from "./shadow-helpers";
 
 // M9-T4: one walk over the main screens at 320 px (the narrowest width WCAG 1.4.10 asks for).
 // No axe (MPL-2.0): names come from Playwright's ARIA snapshot, the rest from small DOM checks.
 test.use({ viewport: { width: 320, height: 700 } });
 
-const go = (page: import("@playwright/test").Page, name: string) =>
-  page.getByRole("button", { name, exact: true }).click();
-
 test("screens without a film: names, headings, contrast, targets, keyboard, reflow", async ({
   page,
 }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await auditScreen(page, "home");
-  await go(page, "Watch");
   await auditScreen(page, "watch");
-  await go(page, "Saved");
+  await page.getByRole("button", { name: /^I have a subtitle file/ }).click();
+  await auditScreen(page, "own subtitle file");
+  await page.getByRole("button", { name: "Other ways to choose a film" }).click();
+  await page.getByRole("button", { name: /^Search by title/ }).click();
+  await auditScreen(page, "search by title (key steps)");
+  await toWords(page, "Saved");
   await seedSavedLines(page, "Add words from a file", "Choose a words file");
   await page.getByRole("button", { name: "Add these words" }).click();
   await auditScreen(page, "saved");
   await page.getByRole("button", { name: "Practise aloud: harbour" }).click();
   await auditScreen(page, "practise aloud");
-  await go(page, "Review");
+  await toWords(page, "Review");
   await auditScreen(page, "review");
-  await go(page, "Level test");
+  await toWords(page, "Progress");
+  await auditScreen(page, "progress");
+  await toLevelTest(page);
   await auditScreen(page, "placement");
   await page.getByRole("button", { name: "Start" }).click();
   await auditScreen(page, "placement question");
@@ -39,13 +42,41 @@ test("screens without a film: names, headings, contrast, targets, keyboard, refl
   await auditScreen(page, "linked devices");
 });
 
+test.describe("a newcomer", () => {
+  test.use({ uiStart: "new" });
+
+  test("first use and the simple mode pass the same checks", async ({ page }) => {
+    await page.goto("/");
+    await expect(
+      page.getByRole("heading", { name: "Which language are you learning?" }),
+    ).toBeFocused();
+    await auditScreen(page, "first use: language");
+    await page.getByRole("button", { name: "Next" }).click();
+    await auditScreen(page, "first use: my language");
+    await page.getByRole("button", { name: "Next" }).click();
+    await auditScreen(page, "first use: level");
+    await page.getByRole("button", { name: /^B1/ }).click();
+    await auditScreen(page, "watch (simple)");
+    await page.getByRole("button", { name: /^Try an example/ }).click();
+    await auditScreen(page, "player (simple)");
+    for (const sheet of ["Sync", "Subtitles", "More"] as const) {
+      await openSheet(page, sheet);
+      await auditScreen(page, `player sheet: ${sheet}`);
+    }
+    await go(page, "Settings");
+    await auditScreen(page, "settings (simple)");
+  });
+});
+
 test("player: normal view, word panel and black view", async ({ page }) => {
   await openPlayer(page);
   await auditScreen(page, "player");
+  await openSheet(page, "Sync");
   await page.getByRole("button", { name: "I hear this line now" }).click();
   await page.getByRole("button", { name: "Neo", exact: true }).click();
   await auditScreen(page, "word panel");
-  await page.getByRole("button", { name: "Black view (hide the controls)" }).click();
+  await page.getByRole("button", { name: "Back to live subtitles" }).click();
+  await enterBlack(page);
   await page.locator(".player").click({ position: { x: 2, y: 2 } });
   await auditScreen(page, "black view (controls shown)");
 });
@@ -72,12 +103,15 @@ test("blind listening in the black view: the dots are named, ringed on focus and
   page,
 }) => {
   await openPlayer(page);
+  await openSheet(page, "Sync");
   await page.getByRole("button", { name: "I hear this line now" }).click();
+  await openSheet(page, "More");
   await page.getByRole("checkbox", { name: "Listen without subtitles" }).check();
   await expect(page.getByRole("button", { name: "Show the line", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: /^Show the line now/ })).toBeVisible();
   await auditScreen(page, "blind listening");
-  await page.getByRole("button", { name: "Black view (hide the controls)" }).click();
+  await closeSheet(page);
+  await enterBlack(page);
   const dots = page.getByRole("button", { name: "Show the line", exact: true });
   for (let i = 0; i < 40 && !(await dots.evaluate((el) => el === document.activeElement)); i++)
     await page.keyboard.press("Tab");
@@ -94,8 +128,26 @@ test("200% text and reduced motion: no sideways scroll", async ({ page }) => {
     // Very wide letters: a machine with a wider font must not overflow either.
     document.body.style.letterSpacing = "0.3em";
   });
-  for (const name of ["Home", "Watch", "Settings", "Saved", "Review"]) {
-    await go(page, name);
+  const screens: [string, () => Promise<void>][] = [
+    ["Watch", () => go(page, "Watch")],
+    ["Own file", () => page.getByRole("button", { name: /^I have a subtitle file/ }).click()],
+    ["Settings", () => go(page, "Settings")],
+    ["Saved", () => toWords(page, "Saved")],
+    ["Review", () => toWords(page, "Review")],
+    ["Progress", () => toWords(page, "Progress")],
+    [
+      "Player",
+      async () => {
+        await go(page, "Watch");
+        await page.getByRole("button", { name: /^Try an example/ }).click();
+      },
+    ],
+    ["Sync", () => openSheet(page, "Sync")],
+    ["Subtitles", () => openSheet(page, "Subtitles")],
+    ["More", () => openSheet(page, "More")],
+  ];
+  for (const [name, open] of screens) {
+    await open();
     const wide = await page.evaluate(() =>
       [...document.querySelectorAll("body *")]
         .filter((el) => el.getBoundingClientRect().right > innerWidth + 1)
@@ -110,8 +162,9 @@ test("200% text and reduced motion: no sideways scroll", async ({ page }) => {
 test("document language and title follow the interface language", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await go(page, "Settings");
   await page.getByRole("button", { name: "Español" }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
   await expect(page.getByRole("button", { name: "Español" })).toHaveAttribute("lang", "es");
-  await auditScreen(page, "home (Spanish)");
+  await auditScreen(page, "settings (Spanish)");
 });

@@ -1,5 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { mockApis } from "./helpers";
+import { toWords } from "./nav";
 import { FAKE_MIC, liveTracks, prepare, recordFor, seedSavedLines } from "./shadow-helpers";
 
 // M9-T1: repeat a saved line aloud, compare the words the (fake) speech model understood.
@@ -8,7 +9,7 @@ test.use({ ...FAKE_MIC, viewport: { width: 320, height: 640 } });
 async function openPractice(page: import("@playwright/test").Page) {
   await mockApis(page);
   await page.goto("/");
-  await page.getByRole("button", { name: "Saved", exact: true }).click();
+  await toWords(page, "Saved");
   await seedSavedLines(page, "Add words from a file", "Choose a words file");
   await page.getByRole("button", { name: "Add these words" }).click();
   await page.getByRole("button", { name: "Practise aloud: harbour" }).click();

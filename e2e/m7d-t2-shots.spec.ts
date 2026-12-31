@@ -1,6 +1,7 @@
 import { mkdirSync } from "node:fs";
-import { type Browser, test } from "@playwright/test";
+import type { Browser } from "@playwright/test";
 import { newSteer, pickMatrix, srt, toWatch } from "./auto-subtitles";
+import { test } from "./fixtures";
 
 // Screenshots for a human look, in Spanish (M7d-T2). Only when SHOTS_DIR is set.
 const dir = process.env.SHOTS_DIR;
@@ -26,7 +27,10 @@ for (const [name, size] of Object.entries(SIZES)) {
     await p.getByRole("button", { name: "Ver", exact: true }).click();
     await p.getByLabel("Título de la película o serie").fill("breaking bad");
     await p.getByRole("button", { name: "Buscar", exact: true }).click();
-    await p.getByRole("button", { name: /Breaking Bad \(2008\)/ }).click();
+    await p
+      .getByRole("main")
+      .getByRole("button", { name: /Breaking Bad \(2008\)/ })
+      .click();
     await p.getByRole("button", { name: "1. Pilot" }).click();
     await p.getByRole("button", { name: "Empezar a ver" }).click();
     // A film position, an old date and a very long title, written straight in the table for the picture.

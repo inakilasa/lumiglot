@@ -37,7 +37,7 @@ export function HistoryFooter({
         </button>
       )}
       {canClear && (
-        <button type="button" onClick={onClear}>
+        <button type="button" className="quiet" onClick={onClear}>
           {t("history.clear")}
         </button>
       )}

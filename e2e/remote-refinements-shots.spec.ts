@@ -1,5 +1,6 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { becomeScreen, phoneAndScreen, sideBySide } from "./link-helpers";
+import { openSheet } from "./nav";
 
 // Screenshots for a human look, in Spanish (M7c-T5b). Only when SHOTS_DIR is set.
 const dir = process.env.SHOTS_DIR;
@@ -39,10 +40,10 @@ for (const layout of LAYOUTS) {
     });
     await becomeScreen(tablet, false);
     await expect(tablet.locator(".current-line")).toContainText("Il faut", { timeout: 20_000 });
-    await tablet.getByRole("radio", { name: /^Solo el original/ }).click();
+    await tablet.getByRole("radio", { name: /^Original/ }).click();
     await phone.getByRole("button", { name: "Español" }).click();
     await sideBySide(browser, dir, phone, tablet, `${layout.name}-10-larga-solo-original`);
-    await tablet.getByRole("radio", { name: /^Original \+ mi idioma/ }).click();
+    await tablet.getByRole("radio", { name: /^\+ Mi idioma/ }).click();
     await expect(tablet.locator(".native-line")).toContainText("long dark corridor");
     await sideBySide(browser, dir, phone, tablet, `${layout.name}-11-larga-dos-idiomas`);
     await tablet.getByRole("button", { name: /^Vista negra/ }).click();
@@ -58,8 +59,11 @@ for (const layout of LAYOUTS) {
       srt: SHORT,
     });
     await becomeScreen(tablet, false);
+    await openSheet(phone, "Sync");
     await phone.getByLabel("min", { exact: true }).fill("0");
+    await openSheet(phone, "Sync");
     await phone.getByLabel("s", { exact: true }).fill("32");
+    await openSheet(phone, "Sync");
     await phone.getByRole("button", { name: "Go" }).click();
     await expect(phone.locator(".recent-lines li")).toHaveCount(5);
     await expect(tablet.locator(".current-line")).toContainText("hotel", { timeout: 25_000 });

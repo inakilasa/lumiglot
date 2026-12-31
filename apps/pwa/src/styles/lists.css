@@ -1,0 +1,245 @@
+/* Covers and rows of films, Mis palabras, review, level test and progress. */
+.cover {
+  position: relative;
+  display: grid;
+  align-content: space-between;
+  gap: var(--s-4);
+  width: 100%;
+  min-height: min(24rem, 56dvh);
+  padding: var(--s-4);
+  border-radius: var(--radius-big);
+  text-align: start;
+}
+
+button.cover {
+  background: var(--c-field);
+}
+
+.cover-title,
+.cover .history-title {
+  font-size: var(--t-huge);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+}
+
+.cover-foot {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--s-4);
+  font-weight: 500;
+}
+
+.cover-play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 4.25rem;
+  height: 4.25rem;
+  border-radius: 50%;
+  background: var(--c-on);
+  color: var(--c-field);
+}
+
+.cover-play .icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  fill: currentColor;
+}
+
+.history {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+}
+
+/* The cover says it by itself; the heading stays for screen readers. */
+.history > :is(h2, h3) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.history-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 var(--s-2);
+}
+
+.history-item > :not(.history-open, .history-more) {
+  grid-column: 1 / -1;
+}
+
+.history-open {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  justify-content: start;
+  gap: 0 0.875rem;
+  min-height: 4rem;
+  padding: 0;
+  border-radius: 1.25rem;
+  background: transparent;
+  text-align: start;
+}
+
+.film-tile {
+  grid-row: span 2;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 1.125rem;
+  background: var(--c-field);
+}
+
+.history-title {
+  align-self: end;
+  font-size: 1.125rem;
+}
+
+.history-meta {
+  align-self: start;
+  color: var(--c-ink-dim);
+  font-size: var(--t-small);
+  font-weight: 400;
+}
+
+.history-more {
+  width: 3rem;
+  min-height: 3rem;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.history-actions,
+.history-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  padding-top: var(--s-2);
+}
+
+.history-item.cover {
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 0;
+}
+
+/* The whole cover is the button; what is rarely needed sits in its corner. */
+.cover .history-open {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--s-4);
+}
+
+.cover .history-title {
+  grid-column: 1 / -1;
+  align-self: start;
+  padding-inline-end: min(2.5rem, 40px);
+}
+
+.cover .history-meta {
+  align-self: end;
+  font-size: var(--t-body);
+  font-weight: 500;
+}
+
+.cover .history-more {
+  position: absolute;
+  top: var(--s-2);
+  inset-inline-end: var(--s-2);
+}
+
+.history-status {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-2);
+}
+
+.history-status:empty {
+  display: none;
+}
+
+.history > button {
+  justify-self: start;
+}
+
+/* Mis palabras: three parts in one track, like the other choices. */
+.subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.subtabs button {
+  min-height: var(--target);
+  padding-inline: min(1.375rem, 4vw);
+  background: transparent;
+  color: var(--c-ink-dim);
+}
+
+.subtabs button[aria-current="page"] {
+  background: var(--c-raised-2);
+  color: var(--c-ink);
+}
+
+/* Each word big, in the light colour of the film it came from. */
+.saved-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.saved-list:empty {
+  display: none;
+}
+
+.saved-text {
+  color: var(--c-tint);
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.saved-list .saved-sentence {
+  margin-top: var(--s-1);
+}
+
+.saved-list .actions {
+  gap: var(--s-4);
+}
+
+/* Large text: one thing under the other, and the words keep the width. */
+@media (max-width: 16rem) {
+  .cover {
+    padding: var(--s-3);
+  }
+
+  .cover-foot {
+    flex-wrap: wrap;
+  }
+
+  .cover .history-open {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    justify-items: start;
+  }
+}

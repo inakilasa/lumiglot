@@ -2,12 +2,17 @@ import type { Cue } from "@lumiglot/core";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useAsrModel } from "../asr/useAsrModel";
-import type { Translate } from "../i18n/i18n";
+import type { MessageKey, Translate } from "../i18n/i18n";
 import { currentLinkService } from "../link/link-runtime";
 import { SearchView } from "../search/SearchView";
+import { useUiMode } from "../ui-mode/UiModeContext";
 import { AsrModelPanel } from "./AsrModelPanel";
-import { CrashNote } from "./CrashNote";
+import { BatterySaver } from "./BatterySaver";
+import { CrashNote, crashedModels } from "./CrashNote";
 import { DiagnosticsPanel } from "./DiagnosticsPanel";
+import { ListenControls } from "./ListenControls";
+import { ListenNote } from "./ListenNote";
+import type { ListenPhase } from "./mic-session";
 import { loadMicPrefs, type MicPrefs, saveMicPrefs } from "./prefs";
 import { useListening } from "./useListening";
 
@@ -21,12 +26,18 @@ interface Props {
   manualSyncs: number;
   /** The diagnostics view opened/closed (focus view keeps the controls shown meanwhile). */
   onDiagnosticsOpen?: (open: boolean) => void;
+  /** The heading, when the panel is one of several ways (the player's «Sync»). */
+  title?: MessageKey;
   /** The subtitles are held (searching or waiting for a new lock): linked screens hold too. */
   onHold?: (held: boolean) => void;
   /** Where the search view takes the subtitles' place (the player's stage). */
   searchSlot?: HTMLElement | null;
   /** Blind listening: the search view shows no subtitle text. */
   textless?: boolean;
+  /** The listening phase, for the player's status line (the panel itself may be folded away). */
+  onPhase?: (phase: ListenPhase) => void;
+  /** Something here needs to be seen now (a crash note, a microphone or model error). */
+  onAttention?: (attention: boolean) => void;
   t: Translate;
 }
 
@@ -49,7 +60,14 @@ export function ListenPanel(props: Props) {
     hasModel: asr.state.phase === "ready",
   });
   const { phase, note, asrFailed, diagnostics, start, stop, canIdentify } = listening;
+  const { show } = useUiMode();
   useManualSyncs(props.manualSyncs, listening.manualSync);
+  const { onPhase, onAttention } = props;
+  useEffect(() => onPhase?.(phase), [phase, onPhase]);
+  // Errors are never folded away: the player opens «Sync» when one appears here.
+  const attention =
+    crashedModels(asr).length > 0 || Boolean(note) || (asrFailed && phase !== "idle");
+  useEffect(() => onAttention?.(attention), [attention, onAttention]);
   const { onHold } = props;
   const holding = listening.searchVisible;
   useEffect(() => {
@@ -72,73 +90,37 @@ export function ListenPanel(props: Props) {
   };
   const begin = () => (prefs.noticeAccepted ? start() : setReading(true));
   // Before the first search the picked model is offered above Start (never automatic).
-  const offer = phase === "idle" && !reading && asr.state.phase === "absent" && !!asr.offer;
-  const modelPanel = <AsrModelPanel model={asr} busy={phase !== "idle"} t={t} />;
+  const models = show("speechModels", asr.state.phase !== "absent");
+  const offer =
+    models && phase === "idle" && !reading && asr.state.phase === "absent" && !!asr.offer;
+  const modelPanel = models && <AsrModelPanel model={asr} busy={phase !== "idle"} t={t} />;
 
   return (
     <section className="listen" aria-labelledby="listen-title">
-      <h3 id="listen-title">{t("listen.title")}</h3>
+      <h4 id="listen-title">{t(props.title ?? "listen.title")}</h4>
       <CrashNote model={asr} busy={phase !== "idle"} t={t} />
-      {phase !== "idle" ? (
-        <>
-          <p className="listening-indicator" role="status">
-            <span className="listening-dot" aria-hidden="true" />
-            {t(`listen.phase.${phase}`)}
-          </p>
-          <p className="hint">{t("listen.onDevice")}</p>
-          {identify}
-          <button type="button" className={canIdentify ? undefined : "primary"} onClick={stop}>
-            {t("listen.stop")}
-          </button>
-        </>
-      ) : reading ? (
-        <fieldset className="listen-notice">
-          <legend>{t("listen.notice.title")}</legend>
-          <p>{t("listen.notice.body")}</p>
-          <div className="actions">
-            <button type="button" onClick={() => setReading(false)}>
-              {t("listen.notice.cancel")}
-            </button>
-            <button type="button" className="primary" onClick={accept}>
-              {t("listen.notice.accept")}
-            </button>
-          </div>
-        </fieldset>
-      ) : (
-        <>
-          <p className="hint">{t("listen.help")}</p>
-          {offer && (
-            <>
-              <p className="listen-note">{t("listen.noModelOffer")}</p>
-              {modelPanel}
-            </>
-          )}
-          {identify}
-          <button type="button" className={canIdentify ? undefined : "primary"} onClick={begin}>
-            {t("listen.start")}
-          </button>
-        </>
-      )}
-      {asrFailed && phase !== "idle" && (
-        <p className="listen-note" role="alert">
-          {t("listen.note.asr-failed")}
-        </p>
-      )}
-      {note && (
-        <p className="listen-note" role="alert">
-          {t(`listen.note.${note}`)}
-        </p>
-      )}
-      <label className="listen-saver">
-        <input
-          type="checkbox"
-          checked={prefs.batterySaver}
+      {asrFailed && phase !== "idle" && <ListenNote text={t("listen.note.asr-failed")} />}
+      {note && <ListenNote text={t(`listen.note.${note}`)} />}
+      <ListenControls
+        phase={phase}
+        reading={reading}
+        identify={identify}
+        canIdentify={canIdentify}
+        offer={offer ? modelPanel : null}
+        onStop={stop}
+        onBegin={begin}
+        onCancelNotice={() => setReading(false)}
+        onAccept={accept}
+        t={t}
+      />
+      {show("batterySaver", prefs.batterySaver) && (
+        <BatterySaver
+          on={prefs.batterySaver}
           disabled={phase !== "idle"}
-          onChange={(e) => change({ ...prefs, batterySaver: e.target.checked })}
+          onChange={(on) => change({ ...prefs, batterySaver: on })}
+          t={t}
         />
-        {t("listen.saver")}
-      </label>
-      <p className="hint">{t("listen.saverHint")}</p>
+      )}
       {!offer && modelPanel}
       {props.searchSlot &&
         listening.searchVisible &&
@@ -153,12 +135,14 @@ export function ListenPanel(props: Props) {
           />,
           props.searchSlot,
         )}
-      <DiagnosticsPanel
-        diagnostics={diagnostics}
-        t={t}
-        extraLines={linkLines}
-        {...(onDiagnosticsOpen ? { onOpenChange: onDiagnosticsOpen } : {})}
-      />
+      {show("syncDiagnostics") && (
+        <DiagnosticsPanel
+          diagnostics={diagnostics}
+          t={t}
+          extraLines={linkLines}
+          {...(onDiagnosticsOpen ? { onOpenChange: onDiagnosticsOpen } : {})}
+        />
+      )}
     </section>
   );
 }

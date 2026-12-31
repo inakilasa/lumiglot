@@ -1,5 +1,7 @@
 # Prueba M8-T5a · La pestaña del navegador manda y el móvil la sigue
 
+> Desde el rediseño (rama `rediseno-interfaz`): esta prueba usa funciones del **modo avanzado**. Actívalo antes en **Ajustes › Interfaz › Modo avanzado**.
+
 Qué se prueba: ves la película en el PC con la extensión de Chrome; el móvil (la app Lumiglot)
 sigue el tiempo exacto, muestra los subtítulos, pausa, reanuda y salta, y guarda en el móvil las
 palabras que tocas. Sin vincular, el móvil sigue funcionando solo como siempre.
@@ -23,7 +25,7 @@ con el servidor de enlace… puede que el servidor aún no la admita».
 6. En el móvil, pulsa «Usar este dispositivo como pantalla de subtítulos».
    - Los subtítulos y el reloj siguen a la película (como mucho un segundo de diferencia a simple vista).
    - «Pausar», «Reproducir», «Atrás 10 s» y «Adelante 10 s» mueven el vídeo del PC.
-   - Toca una palabra y «Guardar palabra»: aparece luego en «Guardadas» del móvil.
+   - Toca una palabra y «Guardar palabra»: aparece luego en **Mis palabras › Guardadas** del móvil.
 7. En el PC, cambia el desfase de tu archivo de subtítulos (±0,5 s) o carga otro archivo: el móvil
    recibe los subtítulos nuevos en unos segundos.
 8. Cambia en esa pestaña a otra web: se deja de compartir (no se envía nada de la otra web).
