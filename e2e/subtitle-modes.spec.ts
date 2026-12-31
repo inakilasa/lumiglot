@@ -3,7 +3,7 @@ import { join } from "node:path";
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { openPlayer } from "./helpers";
-import { closeSheet, openSheet, toFilm } from "./nav";
+import { enterBlack, go, openSheet, toFilm } from "./nav";
 
 const FR = "1\n00:00:00,000 --> 00:10:00,000\nIl faut se réveiller, Neo.\n";
 const FR_NATIVE = "1\n00:00:00,000 --> 00:10:00,000\nYou must wake up, Neo.\n";
@@ -18,7 +18,7 @@ async function shot(page: Page, name: string) {
 }
 
 const pick = async (page: Page, name: RegExp | string) => {
-  await closeSheet(page); // an open panel covers the mode picker on a tall screen
+  await openSheet(page, "Subtitles");
   await page.getByRole("radio", { name }).click();
 };
 const original = (page: Page) => page.locator(".current-line");
@@ -54,7 +54,9 @@ for (const size of [
 
     // Mode 3 has no dictionary for French: it says so and still shows the original.
     await pick(page, /^\+ Hard words/);
-    await expect(page.getByRole("status")).toContainText("no offline dictionary");
+    await expect(
+      page.getByRole("status").filter({ hasText: "no offline dictionary" }),
+    ).toBeVisible();
     await expect(original(page)).toContainText("Il faut se réveiller");
     await expect(native).toHaveCount(0);
     // The same words sit where the words would be, so the black view is honest too.
@@ -62,8 +64,9 @@ for (const size of [
     await shot(page, `${size.name}-3-no-dictionary`);
 
     // The choice is kept when leaving and coming back to the player.
-    await page.getByRole("button", { name: "Watch", exact: true }).click();
+    await go(page, "Watch");
     await toFilm(page);
+    await openSheet(page, "Subtitles");
     await expect(page.getByRole("radio", { name: /^\+ Hard words/ })).toBeChecked();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       size.width,
@@ -75,7 +78,9 @@ test("mode 2 without a native track says so and keeps the original", async ({ pa
   await openPlayer(page, { lang: "fr", srt: FR });
   await startPlaying(page);
   await pick(page, /^\+ My language/);
-  await expect(page.getByRole("status")).toContainText("no subtitles in your language");
+  await expect(
+    page.getByRole("status").filter({ hasText: "no subtitles in your language" }),
+  ).toBeVisible();
   await expect(original(page)).toContainText("Il faut se réveiller");
   await expect(page.locator(".native-line")).toHaveCount(0);
   await shot(page, "no-native-track");
@@ -92,7 +97,9 @@ test("mode 3 translates only the words above the level", async ({ page }) => {
   await expect(strip).not.toContainText("Neo");
   await expect(original(page)).toContainText("The meticulous Neo will vanquish them.");
   // The English-speaking test browser has no Spanish glosses to match: it says so.
-  await expect(page.getByRole("status")).toContainText("only translates into Spanish");
+  await expect(
+    page.getByRole("status").filter({ hasText: "only translates into Spanish" }),
+  ).toBeVisible();
   await shot(page, "iphone13-3-hard-words");
 
   await pick(page, /^Original/);
@@ -106,7 +113,7 @@ test("black view follows the mode and stays manual", async ({ page }) => {
   await pick(page, /^\+ My language/);
   await expect(page.locator("html[data-focus]")).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Black view" }).click();
+  await enterBlack(page);
   await expect(page.locator("html[data-focus=hidden]")).toBeAttached();
   await expect(page.locator(".native-line")).toContainText("You must wake up");
   await expect(page.locator(".native-line .blurred")).toHaveCount(0);
@@ -116,7 +123,7 @@ test("black view follows the mode and stays manual", async ({ page }) => {
   await page.locator(".player").click({ position: { x: 2, y: 2 } });
   await page.getByRole("button", { name: "Leave black view" }).click();
   await pick(page, /^Original/);
-  await page.getByRole("button", { name: "Black view" }).click();
+  await enterBlack(page);
   await expect(page.locator(".native-line")).toHaveCount(0);
   await expect(original(page)).toContainText("Il faut se réveiller");
   await shot(page, "iphone13-black-original");
@@ -127,7 +134,7 @@ test("black view shows the translated hard words", async ({ page }) => {
   await openPlayer(page, { srt: EN_HARD });
   await startPlaying(page);
   await pick(page, /^\+ Hard words/);
-  await page.getByRole("button", { name: "Black view" }).click();
+  await enterBlack(page);
   await expect(page.locator(".glossary")).toContainText("meticuloso");
   await shot(page, "iphone13-black-hard-words");
 });
@@ -140,14 +147,14 @@ test("a later Display choice for the native line survives leaving and coming bac
   await pick(page, /^\+ My language/);
   await expect(page.locator(".native-line .blurred")).toHaveCount(0);
 
-  await openSheet(page, "More");
+  await openSheet(page, "Subtitles");
   await page.getByLabel("Native-language line").selectOption("blur");
   await expect(page.locator(".native-line .blurred")).toHaveCount(1);
 
   // Clicking the radio that is already selected must not overwrite it.
   await pick(page, /^\+ My language/);
   await expect(page.locator(".native-line .blurred")).toHaveCount(1);
-  await page.getByRole("button", { name: "Watch", exact: true }).click();
+  await go(page, "Watch");
   await toFilm(page);
   await expect(page.locator(".native-line .blurred")).toHaveCount(1);
 });

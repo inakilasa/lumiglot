@@ -11,8 +11,7 @@
   margin: 0.5rem 0;
 }
 .remote-controls button {
-  min-height: 44px;
-  min-width: 44px;
+  flex: 1 1 5rem;
 }
 .remote-controls .hint {
   flex-basis: 100%;

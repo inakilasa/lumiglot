@@ -1,15 +1,15 @@
 import { expect, test } from "./fixtures";
 import { mockApis, saveKey } from "./helpers";
-import { closeSheet, openSheet, toFilm, toWords } from "./nav";
+import { closeSheet, go, openSheet, toFilm, toWords } from "./nav";
 
 test("search → film → best subtitle track is saved", async ({ page }) => {
   await mockApis(page);
   await page.goto("/");
-  await page.getByRole("button", { name: "Settings" }).click();
+  await go(page, "Settings");
   await saveKey(page, "TMDB API read access token", "tmdb-e2e", 0);
   await saveKey(page, "OpenSubtitles API key", "os-e2e", 1);
 
-  await page.getByRole("button", { name: "Watch" }).click();
+  await go(page, "Watch");
 
   await page.getByRole("button", { name: /^Search by title/ }).click();
   await page.getByLabel("Film or series title").fill("matrix");
@@ -26,7 +26,7 @@ test("asks for keys before searching", async ({ page }) => {
   // Redesign: without a TMDB key, "Search by title" explains the key step by step instead of
   // failing after a search; the own file and the example never ask for one.
   await page.goto("/");
-  await page.getByRole("button", { name: "Watch" }).click();
+  await go(page, "Watch");
   await expect(page.getByRole("button", { name: /^I have a subtitle file/ })).toBeVisible();
   await page.getByRole("button", { name: /^Search by title/ }).click();
   await expect(page.getByLabel("Film or series title")).toHaveCount(0);
@@ -44,9 +44,9 @@ test("a missing OpenSubtitles key is explained where it is needed, with its deta
 }) => {
   await mockApis(page);
   await page.goto("/");
-  await page.getByRole("button", { name: "Settings" }).click();
+  await go(page, "Settings");
   await saveKey(page, "TMDB API read access token", "tmdb-e2e", 0);
-  await page.getByRole("button", { name: "Watch" }).click();
+  await go(page, "Watch");
   await page.getByRole("button", { name: /^Search by title/ }).click();
   await page.getByLabel("Film or series title").fill("matrix");
   await page.getByRole("button", { name: "Search" }).click();
@@ -61,7 +61,7 @@ test("a missing OpenSubtitles key is explained where it is needed, with its deta
 
 test("settings: learning my own language swaps the two", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Settings" }).click();
+  await go(page, "Settings");
   await page.getByLabel("My language", { exact: true }).selectOption("es");
   await page.getByLabel("Language I am learning").selectOption("es");
   await expect(page.getByLabel("My language", { exact: true })).toHaveValue("en");
@@ -99,10 +99,10 @@ test.describe("a newcomer", () => {
 test("series → season → episode → own uploaded file", async ({ page }) => {
   await mockApis(page);
   await page.goto("/");
-  await page.getByRole("button", { name: "Settings" }).click();
+  await go(page, "Settings");
   await saveKey(page, "TMDB API read access token", "tmdb-e2e", 0);
 
-  await page.getByRole("button", { name: "Watch" }).click();
+  await go(page, "Watch");
 
   await page.getByRole("button", { name: /^Search by title/ }).click();
   await page.getByLabel("Film or series title").fill("breaking bad");
@@ -128,9 +128,9 @@ test("player: sync to a line, follow time, nudge and pause", async ({ page }) =>
   await page.clock.install();
   await mockApis(page);
   await page.goto("/");
-  await page.getByRole("button", { name: "Settings" }).click();
+  await go(page, "Settings");
   await saveKey(page, "TMDB API read access token", "tmdb-e2e", 0);
-  await page.getByRole("button", { name: "Watch" }).click();
+  await go(page, "Watch");
   await page.getByRole("button", { name: /^Search by title/ }).click();
   await page.getByLabel("Film or series title").fill("matrix");
   await page.getByRole("button", { name: "Search" }).click();
@@ -160,7 +160,7 @@ test("player: sync to a line, follow time, nudge and pause", async ({ page }) =>
   await page.clock.runFor(3200);
   await expect(line).toHaveText("Follow the white rabbit.");
   await page.getByRole("button", { name: "Pause" }).click();
-  await openSheet(page, "Timing");
+  await openSheet(page, "Sync");
   await page.getByRole("button", { name: "Subtitles 0.5 s later" }).click();
   await page.clock.runFor(10_000);
   await expect(clock).toHaveText("1:02");
@@ -193,13 +193,13 @@ test("player: sync to a line, follow time, nudge and pause", async ({ page }) =>
   await expect(clock).toHaveText("1:00");
 
   // Switching tabs keeps the sync.
-  await page.getByRole("button", { name: "Settings" }).click();
+  await go(page, "Settings");
   await toFilm(page);
   await expect(clock).not.toHaveText("0:00");
 
   // Previous line (an advanced option, off for newcomers) is shown dimmed once switched on;
   // tapping a word freezes the lines while time runs on.
-  await openSheet(page, "More");
+  await openSheet(page, "Subtitles");
   await page.getByRole("checkbox", { name: "Show the previous line" }).check();
   await closeSheet(page);
   // Timeline: synced at 60.0 s → 63.5 s (line 2 on, 63–65 s) → frozen → 66.5 s (silence).
@@ -223,16 +223,16 @@ test("player: sync to a line, follow time, nudge and pause", async ({ page }) =>
 
   // Highlighting: "rabbit" (rank ~3k) is above A2 but not B1 (default); the level is remembered.
   const hard = page.locator(".previous-line .hard");
-  await openSheet(page, "More");
+  await openSheet(page, "Subtitles");
   await expect(page.getByLabel("Your level")).toHaveValue("B1");
   await expect(hard).toHaveCount(0);
-  await openSheet(page, "More");
+  await openSheet(page, "Subtitles");
   await page.getByLabel("Your level").selectOption("A2");
   await expect(hard).toHaveText(["rabbit"]);
-  await page.getByRole("button", { name: "Settings" }).click();
+  await go(page, "Settings");
   await expect(page.getByText("English word frequencies, adapted from")).toBeVisible();
   await toFilm(page);
-  await openSheet(page, "More");
+  await openSheet(page, "Subtitles");
   await expect(page.getByLabel("Your level")).toHaveValue("A2");
 
   await toWords(page, "Saved");
@@ -247,16 +247,16 @@ test("player: sync to a line, follow time, nudge and pause", async ({ page }) =>
   // Display preferences apply at once (stored in the profile like the level, see profile.test.ts).
   await toFilm(page);
   await expect(page.locator(".previous-line")).toBeVisible();
-  await openSheet(page, "More");
+  await openSheet(page, "Subtitles");
   await page.getByLabel("Show the previous line").uncheck();
   await expect(page.locator(".previous-line")).toHaveCount(0);
-  await openSheet(page, "More");
+  await openSheet(page, "Subtitles");
   // The level still matters while hard words are glossed (the newcomer's mode): go back to the original only.
   await page.getByRole("radio", { name: /^Original/ }).check();
   await page.getByLabel("Highlight words above my level").uncheck();
   await expect(page.getByLabel("Your level")).toHaveCount(0);
-  await openSheet(page, "Text size");
+  await openSheet(page, "Subtitles");
   await page.getByLabel("Subtitle size").fill("1.5");
   await expect(page.locator(".subtitles")).toHaveAttribute("style", /--subtitle-scale: 1.5/);
-  await expect(page.locator("#sheet-size output")).toHaveText("150%");
+  await expect(page.locator("#sheet-view output")).toHaveText("150%");
 });

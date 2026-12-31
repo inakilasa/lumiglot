@@ -506,7 +506,6 @@
   "history.more": "Show all ({n})",
   "history.less": "Show fewer",
   "history.seeAll": "See all",
-  "history.continue": "Continue",
   "history.resumeFrom": "Continue from {time}",
   "history.fromStart": "From the beginning",
   "history.next": "Next: {code}",
@@ -750,7 +749,7 @@
   "settings.searchHelp": "Only needed to search films by title. Your own subtitle files and the example work without keys.",
   "settings.data": "Data on this device",
   "settings.credits": "About Lumiglot",
-  "settings.fontAttribution": "Type: Atkinson Hyperlegible Next and Mono (Braille Institute of America), SIL Open Font License 1.1.",
+  "settings.fontAttribution": "Type: Figtree (The Figtree Project Authors), SIL Open Font License 1.1.",
   "words.parts": "My words",
   "words.saved": "Saved",
   "words.review": "Review",
@@ -762,7 +761,6 @@
   "player.timingHelp": "Subtitles too soon or too late? Move them half a second at a time.",
   "player.laterShort": "later",
   "player.earlierShort": "sooner",
-  "player.size": "Text size",
   "player.more": "More",
   "player.sync": "Sync",
   "player.syncTitle": "Sync with the film",
@@ -775,5 +773,9 @@
   "player.state.listening": "Listening to the film",
   "player.moreActive": "Switched on in the advanced mode",
   "display.smaller": "Smaller",
-  "display.bigger": "Bigger"
+  "display.bigger": "Bigger",
+  "player.view": "Subtitles",
+  "player.leave": "Back to Watch",
+  "player.focusHelp": "Only the subtitles, on a black screen. Tap it to bring the controls back.",
+  "history.options": "Options for {title}"
 }

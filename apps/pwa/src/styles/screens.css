@@ -1,12 +1,23 @@
-/* Ver, Mis palabras, Ajustes, first use and the lists they share. */
-.step {
+/* Ver, Ajustes, first use and the lists they share. */
+.step,
+.search,
+.key-field,
+.login,
+.login label,
+.mode-switch {
   display: grid;
   grid-template-columns: minmax(0, 1fr); /* never wider than the screen (long release names) */
   gap: var(--s-3);
 }
 
-.step > * {
+.step > *,
+.screen > * {
   max-width: 100%;
+}
+
+.screen > .file-button,
+.step > :is(.file-button, button:not(.primary)) {
+  justify-self: start;
 }
 
 .choices {
@@ -20,22 +31,20 @@
 
 .choices button {
   width: 100%;
+  min-height: 3.75rem;
   justify-content: flex-start;
   padding: var(--s-3) var(--s-4);
-  font-weight: 400;
-  font-size: var(--t-body);
+  font-weight: 500;
   text-align: start;
-  overflow-wrap: anywhere;
+}
+
+/* A search result reads as text: the title, then its details below. */
+.step .choices button {
+  display: block;
 }
 
 .choices button strong {
   font-weight: 700;
-}
-
-.search {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-2);
 }
 
 .search .actions {
@@ -52,14 +61,22 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--s-2);
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-4);
+  font-size: var(--t-section);
   font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.breadcrumb button {
+  font-size: var(--t-body);
+  letter-spacing: 0;
 }
 
 .detail {
   display: block;
   color: var(--c-ink-dim);
-  font-size: var(--t-label);
+  font-size: var(--t-small);
 }
 
 .progress {
@@ -69,186 +86,142 @@
   gap: var(--s-2);
 }
 
-.progress p {
-  margin: 0;
-  min-height: 1.5em;
-  overflow-wrap: anywhere;
+.progress:not(:has(button)) {
+  display: contents;
 }
 
-.chosen {
-  overflow-wrap: anywhere;
-}
-
-/* Ways to start a film: large rows with an icon, a name and what it needs. */
-.start-ways {
+/* Ways to start a film: one block, three rows. */
+.start {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--c-rule);
+  gap: var(--s-3);
+  margin-top: var(--s-4);
 }
 
-.start-ways > li {
-  border-bottom: 1px solid var(--c-rule);
+.start-ways {
+  margin: 0;
+  padding: var(--s-2) 0;
+  border-radius: var(--radius-big);
+  background: var(--c-raised);
+  list-style: none;
 }
 
 .start-way {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
-  gap: var(--s-1) var(--s-3);
-  width: 100%;
-  min-height: 4rem;
-  padding: var(--s-3) 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  font-weight: 400;
-  text-align: start;
+  gap: 0 var(--s-4);
   justify-content: stretch;
+  width: 100%;
+  min-height: 4.5rem;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--radius-big);
+  background: transparent;
+  text-align: start;
+}
+
+@media (max-width: 16rem) {
+  .start-way {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .start-way .icon {
+    display: none;
+  }
 }
 
 .start-way .icon {
   grid-row: span 2;
-  margin-top: 0.1rem;
-}
-
-.start-way strong {
-  font-size: var(--t-body);
 }
 
 .start-way span {
   color: var(--c-ink-dim);
   font-size: var(--t-small);
+  font-weight: 400;
 }
 
 /* The way back, under the content and in line with it. */
 .screen > button.quiet {
   justify-self: start;
-  padding-inline-start: 0;
 }
 
-.file-button {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s-2);
-  min-height: var(--target);
-  padding: var(--s-2) var(--s-4);
-  border: 1px solid var(--c-edge);
-  border-radius: var(--radius);
-  background: var(--c-raised);
-  font-weight: 700;
-  font-size: var(--t-small);
-  cursor: pointer;
-}
-
-/* Hidden but focusable and read out, so the keyboard and screen readers reach it. */
-.file-button input[type="file"] {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.file-button:focus-within {
-  outline: var(--focus);
-  outline-offset: 2px;
-}
-
-/* Ajustes: sections as a list; keys and logins in a single column. */
-.key-field,
-.login {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr); /* the field never forces the page wider (200 % text) */
-  gap: var(--s-2);
-}
-
-.login label {
+/* Ajustes: one block per subject. */
+.section {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-1);
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border-radius: var(--radius-big);
+  background: var(--c-raised);
+}
+
+.section button:not(.primary, .quiet, [aria-pressed="true"]) {
+  background: var(--c-raised-2);
+}
+
+.section .actions button {
+  padding-inline: 1.125rem;
+}
+
+.section > button {
+  justify-self: start;
+}
+
+.section h4 {
+  margin-top: var(--s-3);
+}
+
+.section select {
+  width: 100%;
 }
 
 .key-steps {
-  margin: 0;
-  padding-inline-start: 1.25rem;
   display: grid;
   gap: var(--s-1);
+  margin: 0;
+  padding-inline-start: 1.25rem;
 }
 
-.attribution {
-  font-size: var(--t-small);
+/* First use: one question fills the screen with its own colour. */
+.shell:has(.first-use) {
+  max-width: none;
+  padding: 0;
 }
 
-.mode-switch {
-  display: grid;
-  gap: var(--s-2);
-}
-
-/* First use: one question per step, big choices, a quiet way out. */
 .first-use {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-4);
+  align-content: start;
+  min-height: 100dvh;
+  padding: max(var(--s-5), env(safe-area-inset-top))
+    max(var(--s-4), calc((100vw - var(--measure)) / 2)) 0;
+  transition: background-color 0.5s var(--out);
 }
 
-.first-use .steps-count {
-  font-family: var(--font-time);
-  color: var(--c-ink-dim);
-  font-size: var(--t-small);
+.first-use h2 {
+  font-size: var(--t-huge);
+  letter-spacing: -0.045em;
 }
 
-/* Choices are rows of a list, not cards: hairlines between them, the chosen one ticked. */
-.first-use .choices {
-  gap: 0;
-  border-top: 1px solid var(--c-rule);
-}
-
-.first-use .choices li {
-  border-bottom: 1px solid var(--c-rule);
+.steps-count {
+  font-weight: 600;
 }
 
 .first-use .choices button {
   justify-content: space-between;
-  gap: var(--s-3);
-  min-height: 3.5rem;
-  padding: var(--s-2) var(--s-3);
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-
-.first-use .choices button:hover {
-  background: var(--c-raised);
+  border-radius: 1.875rem;
 }
 
 .first-use .choices button[aria-pressed="true"] {
-  background: var(--c-raised-2);
+  background: var(--c-on);
+  color: var(--c-field);
 }
 
-.first-use .choices button[aria-pressed="true"] strong {
-  text-decoration: underline 2px;
-  text-underline-offset: 0.25em;
+.first-use .choices button[aria-pressed="true"] .choice-note {
+  color: inherit;
 }
 
 .choice-groups {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-2);
-}
-
-/* The note over each group of rows reads as its heading: what those languages get. */
-.choice-groups .choice-note {
-  margin: var(--s-3) 0 0;
-  color: var(--c-ink-dim);
-}
-
-.choice-groups .choice-note:first-child {
-  margin-top: 0;
+  gap: var(--s-3);
 }
 
 .choice-note {
@@ -258,8 +231,25 @@
 }
 
 .first-use-nav {
+  position: sticky;
+  bottom: 0;
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--s-2);
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
+  padding-block: var(--s-3) max(var(--s-4), env(safe-area-inset-bottom));
+  background: var(--c-field);
+}
+
+.first-use-nav .primary {
+  flex: 1 1 100%;
+  min-height: 4rem;
+  border-radius: 2rem;
+}
+
+/* A short window or large text: the buttons follow the choices instead of covering them. */
+@media (max-height: 38rem) {
+  .first-use-nav {
+    position: static;
+  }
 }

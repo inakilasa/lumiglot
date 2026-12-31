@@ -2,7 +2,7 @@ import type { Browser, Page } from "@playwright/test";
 import { expect, prepare, test } from "./fixtures";
 import { openPlayer } from "./helpers";
 import { becomeScreen, expectReadable, FR, FR_NATIVE } from "./link-helpers";
-import { openSheet, toFilm } from "./nav";
+import { go, openSheet, toFilm } from "./nav";
 
 // M7c-T4b: linking with a short code, two browser contexts through the relay Worker on local
 // workerd (playwright.config.ts), never the production relay.
@@ -19,7 +19,7 @@ async function device(browser: Browser, viewport: { width: number; height: numbe
 
 async function openLinkedDevices(page: Page, fromHome = true) {
   if (fromHome) await page.goto("/");
-  await page.getByRole("button", { name: "Settings" }).click();
+  await go(page, "Settings");
   await page.getByRole("button", { name: /^Linked devices/ }).click();
 }
 

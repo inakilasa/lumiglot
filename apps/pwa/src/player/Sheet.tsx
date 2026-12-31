@@ -2,7 +2,7 @@ import { type KeyboardEvent, type ReactNode, useEffect, useRef } from "react";
 import type { Translate } from "../i18n/i18n";
 import { Icon } from "../ui/Icon";
 
-export type SheetName = "sync" | "timing" | "size" | "more";
+export type SheetName = "sync" | "view" | "more";
 
 /** The button that opens a sheet, to give the focus back when it closes. */
 export function opener(name: SheetName): HTMLElement | null {
@@ -10,7 +10,7 @@ export function opener(name: SheetName): HTMLElement | null {
 }
 
 /**
- * One panel of the player, at the thumb over the controls (under them when the screen is short).
+ * One panel of the player: it rises at the thumb, or opens at the side when the screen is wide.
  * Always mounted (only `hidden`), so what runs inside it, such as listening, never stops when it
  * is folded away. Opening it moves the focus to its title; Escape or Close gives it back.
  */
@@ -29,13 +29,10 @@ export function Sheet({
   children: ReactNode;
   t: Translate;
 }) {
-  const panel = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (!open) return;
     heading.current?.focus({ preventScroll: true });
-    // On a short or wide screen the panel follows the controls: bring it above the tab bar.
-    panel.current?.scrollIntoView({ block: "nearest" });
   }, [open]);
   const close = () => {
     onClose();
@@ -48,7 +45,6 @@ export function Sheet({
   };
   return (
     <section
-      ref={panel}
       className="sheet"
       id={`sheet-${name}`}
       hidden={!open}
@@ -61,7 +57,7 @@ export function Sheet({
         </h3>
         <button
           type="button"
-          className="quiet sheet-close"
+          className="round sheet-close"
           onClick={close}
           aria-label={`${t("player.closePanel")}: ${title}`}
         >

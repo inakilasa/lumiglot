@@ -6,6 +6,7 @@ import type { ListenPhase } from "../mic/mic-session";
 import type { PlayerProps } from "./player-props";
 import { opener, Sheet } from "./Sheet";
 import { SyncControls } from "./SyncControls";
+import { TimingControls } from "./TimingSheet";
 
 interface Props {
   props: PlayerProps;
@@ -23,7 +24,7 @@ interface Props {
   t: Translate;
 }
 
-/** «Sync»: let the phone listen, or say which line is on now (which folds the panel away). */
+/** «Sync»: let the phone listen, say which line is on now (which folds the panel away), or nudge. */
 export function SyncSheet(p: Props): ReactNode {
   const { props, t } = p;
   const { clock } = props;
@@ -65,6 +66,10 @@ export function SyncSheet(p: Props): ReactNode {
           onSeek={done(clock.seek)}
           blind={p.textless}
         />
+      </section>
+      <section className="by-hand" aria-labelledby="timing-title">
+        <h4 id="timing-title">{t("player.timing")}</h4>
+        <TimingControls onNudge={p.manual(clock.nudge)} t={t} />
       </section>
     </Sheet>
   );

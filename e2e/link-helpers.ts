@@ -2,7 +2,7 @@ import { mkdirSync } from "node:fs";
 import { type Browser, expect, type Page } from "@playwright/test";
 import { prepare } from "./fixtures";
 import { openPlayer } from "./helpers";
-import { openSheet, toFilm } from "./nav";
+import { go, openSheet, toFilm } from "./nav";
 
 // Two browser contexts through the relay Worker on local workerd (playwright.config.ts): the
 // phone has a film open and the tablet becomes its subtitle screen. Never the production relay.
@@ -66,7 +66,7 @@ export async function phoneAndScreen(
     await openSheet(phone, "Sync");
     await phone.getByRole("button", { name: "I hear this line now" }).click();
   }
-  await phone.getByRole("button", { name: "Settings" }).click();
+  await go(phone, "Settings");
   await phone.getByRole("button", { name: /^Linked devices/ }).click();
   await phone.getByRole("button", { name: "Show QR" }).click();
   await phone.getByText("Show the link as text").click();

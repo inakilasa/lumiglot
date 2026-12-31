@@ -6,7 +6,7 @@ import { CLIP_RATE, CLIPS, renderClip, wordyFilm } from "../packages/sync/src/te
 import { encodeWav } from "../packages/sync/src/testing/wav";
 import { expect, test } from "./fixtures";
 import { openPlayer } from "./helpers";
-import { openSheet } from "./nav";
+import { enterBlack, openSheet } from "./nav";
 
 // M7b-T8: the search view. The fake microphone plays our own synthetic film (made-up words) and
 // the fake speech model "hears" the lines of that stretch, so real engine events drive the view.
@@ -113,7 +113,7 @@ test("search: words and places appear, it locks, subtitles follow; identify agai
   expect(await noSideScroll(page)).toBe(true); // 360 px: the top nav wraps, the page does not scroll sideways
 
   // Black view while following: only subtitles + glossary are rendered.
-  await page.getByRole("button", { name: "Black view" }).click();
+  await enterBlack(page);
   await expect(page.locator("html[data-focus=hidden]")).toBeAttached({ timeout: 12_000 });
   expect(await strayText(page)).toEqual([]);
   await page.locator(".player").click({ position: { x: 2, y: 2 } });

@@ -1,6 +1,6 @@
 import { expect, test } from "./fixtures";
 import { mockApis } from "./helpers";
-import { openSheet, toWords } from "./nav";
+import { toWords } from "./nav";
 import { FAKE_MIC, liveTracks, prepare, recordFor, seedSavedLines } from "./shadow-helpers";
 
 // M9-T1: repeat a saved line aloud, compare the words the (fake) speech model understood.

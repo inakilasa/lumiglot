@@ -1,8 +1,8 @@
-/* App shell: header, the three destinations at the thumb, the bar of the open film, sheets. */
+/* App shell: the page, the three destinations at the thumb, the bar of the open film. */
 .shell {
   max-width: var(--measure);
   margin: 0 auto;
-  padding: max(var(--s-4), env(safe-area-inset-top)) var(--s-4)
+  padding: max(var(--s-5), env(safe-area-inset-top)) var(--s-4)
     calc(var(--tabbar-h) + var(--s-6) + env(safe-area-inset-bottom));
 }
 
@@ -15,14 +15,9 @@
   );
 }
 
-/* The name is the page's h1, set small: the subtitle and the screen title lead. */
-.app-title {
-  margin: 0 0 var(--s-5);
-  font-size: var(--t-label);
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--c-ink-dim);
+.shell:has(> .player:not(.screen-mode)) {
+  max-width: none;
+  padding: 0;
 }
 
 .screen {
@@ -31,213 +26,76 @@
   gap: var(--s-4);
 }
 
-.screen > h2 {
-  margin-bottom: var(--s-2);
-}
-
-/* Sections inside a screen: separated by a rule and space, never boxed. */
-.section {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-3);
-  padding-top: var(--s-5);
-  border-top: 1px solid var(--c-rule);
-}
-
-.section > h3 {
-  margin-bottom: var(--s-1);
-}
-
-/* The three destinations: always at the bottom, where the thumb is. */
+/* One floating bar, plain words, the current one filled. */
 .tabbar {
   position: fixed;
-  inset-inline: 0;
-  bottom: 0;
+  inset-inline: var(--s-4);
+  bottom: max(var(--s-3), env(safe-area-inset-bottom));
   z-index: 20;
   display: flex;
-  justify-content: center;
-  padding-bottom: env(safe-area-inset-bottom);
-  border-top: 1px solid var(--c-rule);
-  background: var(--c-ground);
+  max-width: calc(var(--measure) - 2 * var(--s-4));
+  margin-inline: auto;
+  padding: 0.375rem;
+  border-radius: 2rem;
+  background: var(--c-raised-2);
+  box-shadow: 0 0 0 0.375rem var(--c-ground);
 }
 
 .tabbar button {
-  flex: 1 1 0;
-  max-width: 10rem;
-  min-height: var(--tabbar-h);
-  flex-direction: column;
-  gap: 0.2rem;
-  padding: var(--s-2) var(--s-1);
-  border: 0;
-  border-radius: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: calc(var(--tabbar-h) - 0.75rem);
+  padding: var(--s-1) var(--s-2);
   background: transparent;
   color: var(--c-ink-dim);
   /* Three labels share the width: with large text they stop growing before a word breaks. */
-  font-size: min(var(--t-label), 6vw);
-  font-weight: 400;
+  font-size: min(1rem, 4.4vw);
 }
 
 .tabbar button[aria-current="page"] {
-  color: var(--c-ink);
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.3em;
+  background: var(--c-ink);
+  color: var(--c-ground);
 }
 
-/* The open film, one tap away from every screen. */
+/* The open film, in its colour, one tap away from every screen. */
 .film-bar {
+  --shell-ground: var(--c-ground);
+
   position: fixed;
-  inset-inline: 0;
-  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  inset-inline: var(--s-4);
+  bottom: calc(var(--tabbar-h) + max(var(--s-3), env(safe-area-inset-bottom)) + var(--s-2));
   z-index: 20;
-  display: flex;
-  justify-content: center;
-  padding: var(--s-2) var(--s-3);
-  border-top: 1px solid var(--c-rule);
-  background: var(--c-raised);
+  max-width: calc(var(--measure) - 2 * var(--s-4));
+  margin-inline: auto;
 }
 
 .film-bar button {
   width: 100%;
-  max-width: calc(var(--measure) - 2rem);
-  justify-content: flex-start;
-  border: 0;
-  background: transparent;
-  padding: 0 var(--s-2);
-  font-weight: 400;
+  min-height: 3.5rem;
+  justify-content: space-between;
+  gap: var(--s-4);
+  border-radius: 1.75rem;
+  background: var(--c-field);
+  box-shadow: 0 0 0 0.375rem var(--shell-ground);
 }
 
 .film-bar .film-bar-title {
-  flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-weight: 700;
-  text-align: start;
-}
-
-/* Large text on a narrow phone: the title needs the room more than the icon. */
-@media (max-width: 16rem) {
-  .film-bar .icon:first-child {
-    display: none;
-  }
 }
 
 .film-bar time {
-  color: var(--c-ink-dim);
+  white-space: nowrap;
+  font-weight: 500;
 }
 
-/* Sheets: one panel at a time over the bottom of the player. Kept mounted (hidden) so listening never stops. */
-.sheet {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-3);
-  margin-top: var(--s-3);
-  /* Opened in the flow, it stops clear of the tab bar. */
-  scroll-margin-block: var(--s-3) calc(var(--tabbar-h) + var(--s-3) + env(safe-area-inset-bottom));
-  padding: var(--s-4);
-  border: 1px solid var(--c-rule);
-  border-radius: var(--radius-sheet);
-  background: var(--c-raised);
-}
-
-.sheet[hidden] {
-  display: none;
-}
-
-/* On a phone held upright the sheet rises at the thumb over the controls, and the subtitle stays
-   in sight above it. On a short screen (a phone on its side) or a wide one (tablet, computer) it
-   simply follows the controls: there is room, and nothing gets covered. */
-@media (min-height: 560px) and (max-width: 47.99rem) {
-  .player .sheet {
-    position: fixed;
-    inset-inline: 0;
-    bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
-    z-index: 30;
-    width: min(100%, var(--measure));
-    /* Room for the subtitle above; never so short that the panel cannot be used (large text). */
-    max-height: max(50dvh, min(60dvh, calc(100dvh - var(--tabbar-h) - 16rem)));
-    margin: 0 auto;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    border-bottom: 0;
-    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
-  }
-
-  .player .sheet-head {
-    position: sticky;
-    top: calc(-1 * var(--s-4));
-    margin: calc(-1 * var(--s-4)) calc(-1 * var(--s-4)) 0;
-    padding: var(--s-3) var(--s-4);
-    background: var(--c-raised);
-    border-bottom: 1px solid var(--c-rule);
-  }
-}
-
-.sheet-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-3);
-}
-
-.sheet-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-3);
-}
-
-.sheet-head .sheet-close {
-  flex: none;
-  min-width: var(--target);
-}
-
-.sheet-head h3 {
-  min-width: 0;
-  font-size: min(var(--t-section), 7.5vw);
-}
-
-/* A row list: hairlines between rows, no cards. */
-.rows {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.rows > li {
-  min-width: 0;
-  padding: var(--s-3) 0;
-  border-bottom: 1px solid var(--c-rule);
-}
-
-.rows > li:first-child {
-  border-top: 1px solid var(--c-rule);
-}
-
-/* A notice that matters once (mode notice, update): a ruled band, not a toast. */
-.notice {
-  display: grid;
-  gap: var(--s-3);
-  padding: var(--s-4);
-  border: 1px solid var(--c-edge);
-  border-radius: var(--radius);
-}
-
-.notice p {
-  margin: 0;
-}
-
+/* Interface language: two filled buttons, the current one light. */
 .language-switcher {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-2);
-  margin: 0;
-  padding: 0;
-  border: 0;
 }
 
 .language-switcher legend {
@@ -245,18 +103,8 @@
 }
 
 .language-switcher button[aria-pressed="true"] {
-  border: 2px solid var(--c-ink);
-  background: var(--c-raised-2);
-}
-
-/* No network: one quiet line, with its icon. */
-.offline-line {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-  margin: 0 0 var(--s-4);
-  color: var(--c-ink-dim);
-  font-size: var(--t-small);
+  background: var(--c-ink);
+  color: var(--c-ground);
 }
 
 /* The linked-screen mode takes the whole screen (M7c). */
@@ -265,18 +113,54 @@
   padding-bottom: var(--s-4);
 }
 
+/* A tablet or a computer: the same column, a little wider, never stretched. */
 @media (min-width: 64rem) {
   .shell {
-    max-width: 46rem;
+    max-width: 42rem;
+    padding-top: var(--s-7);
+  }
+
+  .tabbar,
+  .film-bar {
+    max-width: calc(42rem - 2 * var(--s-4));
   }
 }
 
 @media (orientation: landscape) and (max-height: 32rem) {
   :root {
-    --tabbar-h: 3.25rem;
+    --tabbar-h: 3.5rem;
   }
 
-  .tabbar button {
-    flex-direction: row;
+  /* Little height: the open film and the destinations share one row. */
+  .film-bar {
+    inset-inline: var(--s-4) auto;
+    bottom: max(var(--s-3), env(safe-area-inset-bottom));
+    width: calc(40vw - 1.5 * var(--s-4));
+  }
+
+  .film-bar ~ .tabbar {
+    inset-inline: 40vw var(--s-4);
+    max-width: none;
+  }
+
+  .shell.has-film-bar {
+    padding-bottom: calc(var(--tabbar-h) + var(--s-6) + env(safe-area-inset-bottom));
+  }
+}
+
+/* Large text: the bars take less of the page, and labels more of their button. */
+@media (max-width: 16rem) {
+  :root {
+    --tabbar-h: 2.75rem;
+    --filmbar-h: 2.5rem;
+  }
+
+  .film-bar button {
+    min-height: 2.25rem;
+  }
+
+  button,
+  .file-button {
+    padding-inline: 0.75rem;
   }
 }

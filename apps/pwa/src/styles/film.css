@@ -1,0 +1,124 @@
+/*
+ * The colour of each film. An element with data-film knows its film's colours (--c-field and
+ * friends); on the page itself (the open film) the whole interface takes them.
+ * contrast.test.ts checks every palette.
+ */
+[data-film="red"] {
+  --c-field: #d33222;
+  --c-field-2: #ba0d01;
+  --c-on: #ffffff;
+  --c-tint: #febfb4;
+}
+
+:root[data-film="red"] {
+  --c-ground: #350502;
+  --c-raised: #54140d;
+  --c-raised-2: #702017;
+  --c-rule: #79362c;
+  --c-edge: #ca8377;
+  --c-ink-dim: #febfb4;
+}
+
+[data-film="amber"] {
+  --c-field: #f3ab05;
+  --c-field-2: #d39400;
+  --c-on: #261700;
+  --c-tint: #f6d59e;
+}
+
+:root[data-film="amber"] {
+  --c-ground: #3a2300;
+  --c-raised: #543505;
+  --c-raised-2: #694508;
+  --c-rule: #7d5613;
+  --c-edge: #cda766;
+  --c-ink-dim: #f6d59e;
+}
+
+[data-film="green"] {
+  --c-field: #037649;
+  --c-field-2: #01603a;
+  --c-on: #ffffff;
+  --c-tint: #a1e2bc;
+}
+
+:root[data-film="green"] {
+  --c-ground: #002010;
+  --c-raised: #003820;
+  --c-raised-2: #014d2e;
+  --c-rule: #055c38;
+  --c-edge: #66a983;
+  --c-ink-dim: #a1e2bc;
+}
+
+[data-film="teal"] {
+  --c-field: #097689;
+  --c-field-2: #056070;
+  --c-on: #ffffff;
+  --c-tint: #8de0f4;
+}
+
+:root[data-film="teal"] {
+  --c-ground: #001e24;
+  --c-raised: #02343e;
+  --c-raised-2: #024855;
+  --c-rule: #015766;
+  --c-edge: #4da6bb;
+  --c-ink-dim: #8de0f4;
+}
+
+[data-film="blue"] {
+  --c-field: #1354e6;
+  --c-field-2: #003dca;
+  --c-on: #ffffff;
+  --c-tint: #bad2fe;
+}
+
+:root[data-film="blue"] {
+  --c-ground: #05163d;
+  --c-raised: #122a5d;
+  --c-raised-2: #1e3c7b;
+  --c-rule: #304b81;
+  --c-edge: #7b98d0;
+  --c-ink-dim: #bad2fe;
+}
+
+[data-film="pink"] {
+  --c-field: #ce1f6b;
+  --c-field-2: #b00458;
+  --c-on: #ffffff;
+  --c-tint: #febccd;
+}
+
+:root[data-film="pink"] {
+  --c-ground: #340417;
+  --c-raised: #52122a;
+  --c-raised-2: #6d1e3b;
+  --c-rule: #763449;
+  --c-edge: #c78194;
+  --c-ink-dim: #febccd;
+}
+
+/* A surface painted with the film's colour: everything inside is drawn on it. */
+.on-field {
+  --c-ink: var(--c-on);
+  --c-ink-dim: var(--c-on);
+  --c-ground: var(--c-field);
+  --c-raised: var(--c-field-2);
+  --c-raised-2: var(--c-field-2);
+  --c-rule: color-mix(in srgb, var(--c-on) 30%, transparent);
+  --c-edge: var(--c-on);
+  --c-accent: var(--c-on);
+  --c-yellow: var(--c-on);
+  --c-ok: var(--c-on);
+  --c-error: var(--c-on);
+  --focus: 3px solid var(--c-on);
+
+  background: var(--c-field);
+  color: var(--c-on);
+}
+
+/* The black view: pure black, only the subtitles, whatever the film's colour. */
+:root[data-focus] {
+  --c-ground: #000;
+}

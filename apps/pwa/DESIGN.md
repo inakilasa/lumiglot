@@ -1,60 +1,76 @@
-# Lumiglot PWA · design system «Emisión»
+# Lumiglot PWA · design system «Un color por película»
 
 The interface is read on a phone in the hand, in a dark room, next to a TV, in one-second glances.
-The subtitle is the protagonist. Everything here serves that scene. Product context:
-[`docs/PRODUCT.md`](../../docs/PRODUCT.md); why this direction: [`docs/rediseno/direcciones.md`](../../docs/rediseno/direcciones.md).
+Product context: [`docs/PRODUCT.md`](../../docs/PRODUCT.md); why this direction and what it learned
+from recent award winners: [`docs/rediseno/direccion-color.md`](../../docs/rediseno/direccion-color.md).
 
 ## Idea
 
-A broadcast subtitle. White bold type on a black caption box, set low and centred, with the colour
-code that TV subtitling has used for decades: **white** is the film's line, **cyan** is my language,
-**yellow** is a hard word. Timecodes in a monospaced face. No film-strip, clapperboard or popcorn
-imagery; no gradients, glow, glass, emoji or celebrations.
+**Every film has its own colour, and one thing is on screen at a time.** A film's colour comes from
+its title, so it is always the same one. On Watch the last film is a big cover in that colour. When
+it opens, a deep version of the colour fills the whole screen and nothing is left but the line, very
+big, and three controls: Sync, pause, Subtitles. The rest of the app is a quiet dark that lets those
+colours speak. No artwork, gradients, glow, frosted glass, emoji or celebrations.
 
-## Tokens (`src/styles/tokens.css`, the only place with colour literals)
+## Tokens
+
+`src/styles/tokens.css` holds the app's own colours, type and space; `src/styles/film.css` holds the
+six film palettes. They are the only files with colour literals.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--c-ground` | `#0b0b0c` | Page ground (pure black in the black view) |
-| `--c-black` | `#000` | Black view, linked subtitle screen, the caption box |
-| `--c-raised` / `--c-raised-2` | `#16161a` / `#1f1f24` | Controls, sheets / pressed and chosen |
-| `--c-rule` | `#2c2c32` | Hairlines between rows |
-| `--c-edge` | `#74747d` | Outline of controls and inputs (≥ 3:1) |
-| `--c-ink` / `--c-ink-dim` | `#f2f2ef` / `#a6a6ae` | Text / secondary text (≥ 4.5:1 on every surface) |
-| `--c-cyan` | `#79e2e8` | My language |
-| `--c-yellow` | `#ffd60a` | Hard words; the focus ring |
-| `--c-ok` / `--c-error` / `--c-rec` | `#7fdc8f` / `#ff9089` / `#ff5c55` | States; the recording dot |
+| `--c-ground` / `--c-raised` / `--c-raised-2` | `#0f1012` / `#1b1d21` / `#2a2d33` | Page, blocks, controls on a block |
+| `--c-ink` / `--c-ink-dim` | `#ffffff` / `#b2b7c1` | Text / secondary text |
+| `--c-tint` | per film, white without one | My language; the main action |
+| `--c-yellow` | `#ffd35c` | Hard words; the focus ring |
+| `--c-edge` / `--c-rule` | `#80858f` / `#32353c` | Inputs and switches (≥ 3:1) / hairlines |
+| `--c-ok` / `--c-error` / `--c-rec` | `#8fe0a6` / `#ffa69c` / `#ff6b62` | States; the recording dot |
+| `--c-black` | `#000` | The black view |
 
-`src/a11y/contrast.test.ts` checks every text token against every surface (AA) and that no other
-CSS file carries a colour literal.
+Film palettes (`amber`, `blue`, `green`, `red`, `teal`, `pink`):
 
-Type: **Atkinson Hyperlegible Next** (Regular, Bold) for text and **Atkinson Hyperlegible Mono**
-(Medium) for timecodes, self-hosted, subset to Latin, OFL 1.1 (`src/styles/fonts/`, with
-`SOURCE.md`; licences in `public/licenses/`). Sizes: caption `clamp(1.625rem, 7.2vw, 2.25rem)` × the learner's
-scale; title 1.5rem; section 1.0625rem; body 1rem; small 0.875rem; label 0.8125rem. Space is
-4-based (`--s-1` … `--s-7`). Radius 10 px (controls) and 16 px (sheets). Touch targets ≥ 44 px.
+- `[data-film="…"]` gives an element the film's bright colour: `--c-field`, `--c-field-2`, `--c-on`
+  (text on it) and `--c-tint`.
+- `.on-field` paints a surface with it (cover, word card, review card, film bar, first use) and
+  redefines ink, edge and focus for everything inside.
+- `:root[data-film="…"]` (set by `app/useFilmColour.ts` while a film is on screen) gives the whole
+  page the deep version.
+
+`src/a11y/contrast.test.ts` checks the app and the six palettes (AA) and that no other CSS file has
+a colour literal.
+
+Type: **Figtree** (variable, 300–900), self-hosted, subset to Latin, OFL 1.1 (`src/styles/fonts/`,
+with `SOURCE.md`; licence in `public/licenses/`). One family, big jumps: line
+`clamp(1.75rem, min(10.5vw, 11vh), 4rem)` × the learner's scale, covers `min(13vw, 4.25rem)`, titles
+`min(10vw, 2.75rem)`, sections 1.375rem, body 1.0625rem, small 0.9375rem. Large sizes are bold and
+tight (−0.03 to −0.045em). Space is 4-based. Radius: 2rem for blocks, full for buttons. Touch
+targets ≥ 44 px, the main ones 52–84 px.
 
 ## Components
 
-- **Caption box** (`.current-line`): bold, centred, black box; words are inline buttons without
-  padding so the line reads as text; hard words yellow and underlined.
-- **Tab bar** (`TabBar`): three destinations at the thumb — Watch, My words, Settings — with own
-  SVG icons (`ui/Icon.tsx`, 24 px, 1.75 stroke, `currentColor`).
-- **Film bar** (`FilmBar`): the open film, above the tab bar, on every other screen.
-- **Rows** (`.rows`, `.start-ways`, `.choices` in first use): lists divided by hairlines, never
-  cards; the chosen row is filled `--c-raised-2`, underlined and ticked.
-- **Primary action** (`button.primary`): one per screen, dark field with a 2 px ink edge — never a
-  bright block at night.
-- **Segments** (`ModePicker`): Original / + My language / + Hard words, each with its colour swatch.
-- **Quick row**: a five-cell toolbar (Pause, Timing, Black view, Text size, More); icon over word.
-- **Sheet** (`player/Sheet.tsx`): rises at the thumb over the controls on tall screens and follows
-  them on short or wide ones, scrolled clear of the tab bar; title takes the focus, Escape and
-  Close give it back to the opener.
-- **Word panel** (`.word-panel`): the word, then Save and Back to live, then the meanings — the
-  two actions never move, however long the entry is.
+- **Cover** (`.cover`): a film in its colour, its title huge, one tap to go on. The first of the
+  history, and the example for a newcomer. Older films are rows with a tile (`.film-tile`).
+  «From the beginning» and «Remove» wait behind the dots.
+- **Dock** (`player/Dock.tsx`): Sync · pause · Subtitles, always at the thumb.
+- **Sheet** (`player/Sheet.tsx`): the three panels (Sync, Subtitles, More). Rises from the bottom, or
+  opens at the side on wide or low screens; the line stays in sight. Title takes the focus; Escape
+  and Close give it back.
+- **Word card** (`WordPanel`): the word huge on the film's colour, Save, then the meanings.
+- **Tab bar** (`TabBar`): three plain words; the current one is filled. It is not on the player: the
+  film has the screen, with its own way back at the top.
+- **Film bar** (`FilmBar`): the open film on the other screens. Not on Watch, where its cover is the
+  way back.
+- **Buttons**: filled shapes, no outlines. `primary` once per screen; `quiet` is text; `round` is an
+  icon with a name.
+- **Segments** and **switches**: a choice of three, and on/off; the state is told by place and fill.
+- **Section** (`.section`): one block per subject in Settings.
 - **Errors**: one plain sentence that says what to do next; the service and code behind it only in
   the advanced mode (`errorDetail`).
-- **Notice** (`.notice`): a ruled block for updates, warnings and the one-time mode notice.
+
+## Motion
+
+Two gestures: the page turns to the film's colour (0.5 s) and panels slide in (0.45 s, ease-out).
+Reduced motion turns both off.
 
 ## Modes
 
@@ -63,8 +79,9 @@ Something advanced that is switched on is shown in the simple mode too, so it ca
 
 ## Rules
 
-- The black view is `#000` with the subtitle only; nothing else until a tap.
-- Text sizes in `rem`, never `px`, so the system text size applies; nothing scrolls sideways at
+- The black view is `#000` with the subtitle only, whatever the film's colour; nothing else until a tap.
+- Text sizes in `rem`, capped by the screen only for display sizes; nothing scrolls sideways at
   200 % text.
+- Colour is never the only sign: hard words are underlined, the film's name is always written.
 - Every string through `t()`; subtitle text only as text nodes.
 - Reduced motion and forced colours are handled in `src/a11y.css`.

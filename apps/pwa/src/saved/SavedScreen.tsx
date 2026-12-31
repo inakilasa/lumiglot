@@ -1,6 +1,7 @@
 import { formatClock, type SavedItem } from "@lumiglot/core";
 import { savedItemsToAnkiCsv, savedItemsToApkg } from "@lumiglot/srs";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { filmColour } from "../app/film-colour";
 import { studyDb } from "../data/db";
 import type { Translate } from "../i18n/i18n";
 import { ShadowPractice } from "../shadow/ShadowPractice";
@@ -89,7 +90,7 @@ export function SavedScreen({ t }: { t: Translate }) {
       {items?.length === 0 && <p className="hint">{t("saved.empty")}</p>}
       <ul className="saved-list">
         {items?.map((item) => (
-          <li key={item.id}>
+          <li key={item.id} data-film={filmColour(item.titleRef?.title)}>
             <p className="saved-text" lang={item.lang}>
               {item.text}
             </p>
@@ -108,6 +109,7 @@ export function SavedScreen({ t }: { t: Translate }) {
               {show("shadowing") && (
                 <button
                   type="button"
+                  className="quiet"
                   aria-label={`${t("shadow.open")}: ${item.text}`}
                   onClick={() => setPractising(item.id)}
                 >
@@ -116,6 +118,7 @@ export function SavedScreen({ t }: { t: Translate }) {
               )}
               <button
                 type="button"
+                className="quiet"
                 aria-label={`${t("saved.removeShort")}: ${item.text}`}
                 onClick={() => void remove(item.id)}
               >

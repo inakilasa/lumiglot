@@ -1,16 +1,18 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { contrast, over, parseHex, rootTokens } from "./contrast";
+import { FILM_COLOURS } from "../app/film-colour";
+import { blockTokens, contrast, over, parseHex, rootTokens } from "./contrast";
 
 const read = (...path: string[]) => readFileSync(join(import.meta.dirname, "..", ...path), "utf8");
 const tokens = rootTokens(read("styles", "tokens.css"));
+const filmCss = read("styles", "film.css");
 const token = (name: string) => parseHex(tokens[name] ?? "");
 const BLACK = parseHex("#000");
 
 /** Text colours: at least 4.5:1 on every surface text sits on. */
-const TEXT = ["--c-ink", "--c-ink-dim", "--c-cyan", "--c-yellow", "--c-ok", "--c-error"];
-/** Surfaces: the app ground, raised panels, pressed controls, the black view, the subtitle box. */
+const TEXT = ["--c-ink", "--c-ink-dim", "--c-tint", "--c-yellow", "--c-ok", "--c-error"];
+/** Surfaces: the app ground, raised panels, pressed controls, the black view. */
 const SURFACES = ["--c-ground", "--c-raised", "--c-raised-2"];
 
 describe("colour tokens meet WCAG 2.2 AA", () => {
@@ -22,7 +24,7 @@ describe("colour tokens meet WCAG 2.2 AA", () => {
 
   const backgrounds = {
     ...Object.fromEntries(SURFACES.map((s) => [s, token(s)])),
-    "black view and subtitle box": BLACK,
+    "black view": BLACK,
   };
 
   for (const [name, bg] of Object.entries(backgrounds)) {
@@ -52,6 +54,48 @@ describe("colour tokens meet WCAG 2.2 AA", () => {
     }
   });
 
+  describe.each(FILM_COLOURS)("the %s film", (name) => {
+    const film = {
+      ...tokens,
+      ...blockTokens(filmCss, `[data-film="${name}"]`),
+      ...blockTokens(filmCss, `:root[data-film="${name}"]`),
+    };
+    const colour = (key: string) => parseHex(film[key] ?? "");
+
+    it("has its own surfaces, not the ones of the app", () => {
+      for (const s of SURFACES) expect(film[s]).not.toBe(tokens[s]);
+    });
+
+    it("text on its colour (covers, word card, film bar) is at least 4.5:1", () => {
+      for (const s of ["--c-field", "--c-field-2"])
+        expect(contrast(colour("--c-on"), colour(s))).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it("text, edges and the focus ring hold on its surfaces and on black", () => {
+      for (const bg of [...SURFACES.map(colour), BLACK]) {
+        for (const text of TEXT) expect(contrast(colour(text), bg)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(colour("--c-edge"), bg)).toBeGreaterThanOrEqual(3);
+      }
+    });
+
+    it("its light colour reads on the app's own ground (saved words)", () => {
+      for (const s of SURFACES)
+        expect(contrast(colour("--c-tint"), token(s))).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it("disabled controls and the recording dot are at least 3:1", () => {
+      for (const s of [...SURFACES, "--c-field"]) {
+        const ink = colour(s === "--c-field" ? "--c-on" : "--c-ink");
+        const dim = over(ink, colour(s), s === "--c-field" ? 0.75 : 0.5);
+        expect.soft(contrast(dim, colour(s)), `disabled on ${s}`).toBeGreaterThanOrEqual(3);
+      }
+      for (const s of SURFACES)
+        expect
+          .soft(contrast(colour("--c-rec"), colour(s)), `dot on ${s}`)
+          .toBeGreaterThanOrEqual(3);
+    });
+  });
+
   it("no hard-coded colour in the feature stylesheets outside the tokens", () => {
     for (const path of [
       ["link", "link.css"],
@@ -66,6 +110,8 @@ describe("colour tokens meet WCAG 2.2 AA", () => {
       ["styles", "sheets.css"],
       ["styles", "screens.css"],
       ["styles", "lists.css"],
+      ["styles", "study.css"],
+      ["styles", "text.css"],
     ]) {
       expect(read(...path).match(/#[0-9a-f]{3,6}\b/gi) ?? [], path.join("/")).toEqual([]);
     }

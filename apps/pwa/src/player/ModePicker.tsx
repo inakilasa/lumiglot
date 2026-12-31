@@ -11,18 +11,11 @@ interface Props {
   t: Translate;
 }
 
-/** The colours each mode adds, in the broadcast code: white original, cyan my language, yellow hard words. */
-const SWATCHES: Record<SubtitleMode, readonly ("ink" | "cyan" | "yellow")[]> = {
-  original: ["ink"],
-  native: ["ink", "cyan"],
-  hardWords: ["ink", "yellow"],
-};
-
 /** Original / + my language / + hard words: three segments, still radios for keyboard and screen readers. */
 export function ModePicker({ mode, onChange, notice, onRetry, t }: Props) {
   return (
     <fieldset className="mode-picker">
-      <legend>{t("mode.title")}</legend>
+      <legend className="visually-hidden">{t("mode.title")}</legend>
       <div className="segments">
         {SUBTITLE_MODES.map((option) => (
           <label key={option}>
@@ -36,11 +29,6 @@ export function ModePicker({ mode, onChange, notice, onRetry, t }: Props) {
               // Choosing the mode already shown (old settings) must still store it.
               onClick={() => onChange(option)}
             />
-            <span className="swatch" aria-hidden="true">
-              {SWATCHES[option].map((colour) => (
-                <i key={colour} className={colour} />
-              ))}
-            </span>
             <span>{t(`mode.${option}`)}</span>
             <span className="visually-hidden" id={`mode-${option}-hint`}>
               {t(`mode.${option}.hint`)}

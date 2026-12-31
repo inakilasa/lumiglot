@@ -1,15 +1,12 @@
 import { auditScreen, keyboardProblems, lowContrast, unnamedControls } from "./a11y-checks";
 import { expect, test } from "./fixtures";
 import { openPlayer } from "./helpers";
-import { closeSheet, openSheet, toLevelTest, toWords } from "./nav";
+import { closeSheet, enterBlack, go, openSheet, toLevelTest, toWords } from "./nav";
 import { seedSavedLines } from "./shadow-helpers";
 
 // M9-T4: one walk over the main screens at 320 px (the narrowest width WCAG 1.4.10 asks for).
 // No axe (MPL-2.0): names come from Playwright's ARIA snapshot, the rest from small DOM checks.
 test.use({ viewport: { width: 320, height: 700 } });
-
-const go = (page: import("@playwright/test").Page, name: string) =>
-  page.getByRole("button", { name, exact: true }).click();
 
 test("screens without a film: names, headings, contrast, targets, keyboard, reflow", async ({
   page,
@@ -62,7 +59,7 @@ test.describe("a newcomer", () => {
     await auditScreen(page, "watch (simple)");
     await page.getByRole("button", { name: /^Try an example/ }).click();
     await auditScreen(page, "player (simple)");
-    for (const sheet of ["Sync", "Timing", "Text size", "More"] as const) {
+    for (const sheet of ["Sync", "Subtitles", "More"] as const) {
       await openSheet(page, sheet);
       await auditScreen(page, `player sheet: ${sheet}`);
     }
@@ -78,7 +75,8 @@ test("player: normal view, word panel and black view", async ({ page }) => {
   await page.getByRole("button", { name: "I hear this line now" }).click();
   await page.getByRole("button", { name: "Neo", exact: true }).click();
   await auditScreen(page, "word panel");
-  await page.getByRole("button", { name: "Black view" }).click();
+  await page.getByRole("button", { name: "Back to live subtitles" }).click();
+  await enterBlack(page);
   await page.locator(".player").click({ position: { x: 2, y: 2 } });
   await auditScreen(page, "black view (controls shown)");
 });
@@ -113,7 +111,7 @@ test("blind listening in the black view: the dots are named, ringed on focus and
   await expect(page.getByRole("button", { name: /^Show the line now/ })).toBeVisible();
   await auditScreen(page, "blind listening");
   await closeSheet(page);
-  await page.getByRole("button", { name: "Black view" }).click();
+  await enterBlack(page);
   const dots = page.getByRole("button", { name: "Show the line", exact: true });
   for (let i = 0; i < 40 && !(await dots.evaluate((el) => el === document.activeElement)); i++)
     await page.keyboard.press("Tab");
@@ -145,8 +143,7 @@ test("200% text and reduced motion: no sideways scroll", async ({ page }) => {
       },
     ],
     ["Sync", () => openSheet(page, "Sync")],
-    ["Timing", () => openSheet(page, "Timing")],
-    ["Text size", () => openSheet(page, "Text size")],
+    ["Subtitles", () => openSheet(page, "Subtitles")],
     ["More", () => openSheet(page, "More")],
   ];
   for (const [name, open] of screens) {

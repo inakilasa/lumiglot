@@ -37,5 +37,9 @@
 }
 
 .jellyfin-line {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
   overflow-wrap: anywhere;
 }

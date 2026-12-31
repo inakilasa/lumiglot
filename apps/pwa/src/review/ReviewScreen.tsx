@@ -1,6 +1,7 @@
 import { formatClock } from "@lumiglot/core";
 import type { Grade } from "@lumiglot/srs";
 import { useEffect, useRef, useState } from "react";
+import { filmColour } from "../app/film-colour";
 import { studyDb } from "../data/db";
 import type { Translate } from "../i18n/i18n";
 import { recordStats } from "../stats/record";
@@ -55,7 +56,7 @@ export function ReviewScreen({ t }: { t: Translate }) {
         <p role="status">{t("review.done")}</p>
       )}
       {queue !== null && current !== undefined && (
-        <>
+        <div className="flash on-field" data-film={filmColour(current.item.titleRef?.title)}>
           <p className="status" aria-live="polite">
             {t("review.progress")} {position + 1} / {queue.length}
           </p>
@@ -86,11 +87,11 @@ export function ReviewScreen({ t }: { t: Translate }) {
               </div>
             </>
           ) : (
-            <button type="button" onClick={() => setRevealed(true)}>
+            <button type="button" className="primary" onClick={() => setRevealed(true)}>
               {t("review.show")}
             </button>
           )}
-        </>
+        </div>
       )}
     </section>
   );

@@ -1,10 +1,10 @@
 # PROGRESS (agent handoff — keep under 40 lines, overwrite, don't append forever)
 
-## REDISEÑO DE LA INTERFAZ (rama `rediseno-interfaz`, PR abierto, sin fusionar: lo decide el usuario)
-- Hecho: encargo completo (~/lumiglot-rediseno/ENCARGO.md). Crítica final 30/40: `docs/rediseno/critica-despues.md` (incluye lo que queda).
+## REDISEÑO «Un color por película» (rama `rediseno-nuevo`, PR abierto, sin fusionar: lo decide el usuario)
+- Sustituye a «Emisión» (PR #186, incluido en esta rama; si se fusiona este, #186 sobra). Por qué: `docs/rediseno/direccion-color.md`; sistema: `apps/pwa/DESIGN.md`.
 - Vuelta atrás: etiqueta `antes-del-rediseno` (31b8e3c). Mismo esquema de base de datos.
 - Pendiente HUMANO: `docs/prueba-rediseno.md` en el iPhone 13; después, fusionar.
-- Herramientas fuera del repo (~/lumiglot-rediseno): `e2e-iso.sh` (e2e en Docker sin ocupar los puertos del equipo), `tools/shot.sh recorrido.ts` (recorrido de capturas).
+- Herramientas fuera del repo (~/lumiglot-rediseno): `e2e-iso.sh` (e2e en Docker sin ocupar los puertos del equipo), `tools/shot.sh recorrido2.ts` y `lleno.ts` (recorrido de capturas).
 
 ## Current
 - M10-T3 PREPARED (branch `m10/t3-npm-prep`, PR open; publishing is HUMAN, task left unticked): `@lumiglot/subtitles` + `@lumiglot/sync` build to `dist` (ESM + .d.ts, no new dependency), public subset in `src/public.ts`, `pnpm check:packages` in CI, `publish-npm.yml` (manual, off, dry run default, OIDC), guide `docs/publicar-npm.md`. Maintainer steps there. Old package READMEs are now `NOTES.md`.

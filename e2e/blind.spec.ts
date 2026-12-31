@@ -1,6 +1,6 @@
 import { expect, test } from "./fixtures";
 import { openPlayer } from "./helpers";
-import { openSheet } from "./nav";
+import { enterBlack, openSheet } from "./nav";
 
 const SRT = [
   "1\n00:00:00,000 --> 00:00:04,000\nAlpha secret words.\n",
@@ -42,7 +42,7 @@ test("blind listening: text is not in the page until asked, then hides, count is
   await expect(page.getByText("You asked for 1 of 2 lines")).toBeVisible();
 
   // Black view: still black, a dim placeholder in the line's place, tapping it asks for the line.
-  await page.getByRole("button", { name: "Black view" }).click();
+  await enterBlack(page);
   await expect(page.locator("html[data-focus=hidden]")).toBeAttached();
   await page.getByRole("button", { name: "Show the line", exact: true }).click();
   await expect(page.locator(".current-line")).toContainText("Bravo hidden phrase.");

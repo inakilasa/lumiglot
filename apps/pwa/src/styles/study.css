@@ -1,0 +1,126 @@
+/* Review and level test: one card, one question. Progress: days first, numbers after. */
+.flash {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  min-height: min(30rem, 100dvh - 21rem);
+  padding: var(--s-4);
+  border-radius: var(--radius-big);
+}
+
+.flash .status {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.flash .saved-sentence {
+  margin-block: auto;
+  font-size: clamp(1.75rem, 8vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.placement-word {
+  margin-block: auto;
+  font-size: min(var(--t-huge), 12vw);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.saved-sentence + .placement-word {
+  margin-block: 0;
+}
+
+.placement-answers,
+.review-answers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: var(--s-2);
+}
+
+.flash > button,
+.flash :is(.placement-answers, .review-answers) button {
+  min-height: 4rem;
+  border-radius: 2rem;
+}
+
+/* Progress (M9-T3). Tables and lists shrink and wrap at 320 px. */
+.progress-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+}
+
+.progress-section > * {
+  min-width: 0;
+}
+
+.progress-chart {
+  order: -1;
+  margin: 0;
+  padding: var(--s-4);
+  border-radius: var(--radius-big);
+  background: var(--c-raised);
+}
+
+.progress-section > h2 {
+  order: -2;
+}
+
+.progress-chart figcaption {
+  margin-bottom: var(--s-4);
+}
+
+.progress-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 9rem;
+}
+
+.progress-days {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+
+.progress-streak {
+  font-size: var(--t-section);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.progress-streak .hint {
+  display: block;
+  margin-top: var(--s-1);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.progress-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-table th,
+.progress-table td {
+  padding: var(--s-3) 0 var(--s-3) var(--s-2);
+  border-bottom: 1px solid var(--c-rule);
+  font-weight: 600;
+  text-align: end;
+}
+
+.progress-table th {
+  color: var(--c-ink-dim);
+  font-size: var(--t-small);
+  font-weight: 400;
+}
+
+.progress-table th[scope="row"] {
+  padding-inline-start: 0;
+  color: var(--c-ink);
+  font-size: inherit;
+  text-align: start;
+}

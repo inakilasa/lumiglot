@@ -3,14 +3,11 @@ import type { Selection } from "@lumiglot/nlp";
 import type { ReactNode } from "react";
 import type { ProfilePatch } from "../data/profile";
 import type { Translate } from "../i18n/i18n";
-import type { ListenPhase } from "../mic/mic-session";
 import { BlindSwitch } from "./BlindControls";
 import type { DisplaySettings } from "./DisplayPrefs";
-import { ModePicker } from "./ModePicker";
+import { Dock } from "./Dock";
 import { MoreContent } from "./MoreSheet";
 import type { PlayerProps } from "./player-props";
-import { QuickRow } from "./QuickRow";
-import { QuickSheets, SyncButton } from "./QuickSheets";
 import { RecentLines } from "./RecentLines";
 import { Sheet } from "./Sheet";
 import { SyncSheet } from "./SyncSheet";
@@ -18,8 +15,9 @@ import type { useBlind } from "./useBlind";
 import type { useFocusControls } from "./useFocusControls";
 import type { useHardWords } from "./useHardWords";
 import { useManualSyncs } from "./useManualSyncs";
-import { usePlayerSheets } from "./usePlayerSheets";
+import type { usePlayerSheets } from "./usePlayerSheets";
 import type { useSubtitleMode } from "./useSubtitleMode";
+import { ViewContent } from "./ViewSheet";
 
 interface Props {
   props: PlayerProps;
@@ -36,20 +34,18 @@ interface Props {
   onToggleFocus: () => void;
   focusControls: ReturnType<typeof useFocusControls>;
   slot: HTMLElement | null;
-  onListenPhase: (phase: ListenPhase) => void;
+  sheets: ReturnType<typeof usePlayerSheets>;
   hasNative: boolean;
   /** How hard this film is for the level, shown in «More». */
   difficulty: ReactNode;
   t: Translate;
 }
 
-/** Mode, Sync, the quick row and their panels. In the black view they wait for a tap. */
+/** The dock and its panels. In the black view they wait for a tap. */
 export function PlayerControls(p: Props) {
   const { props, track, display, onProfile, modeState, blind, t } = p;
   const { clock } = props;
-  const { sheet, toggle, close, onAttention, listening, onPhase } = usePlayerSheets(
-    p.onListenPhase,
-  );
+  const { sheet, toggle, close, onAttention, listening, onPhase } = p.sheets;
   const { manualSyncs, manual } = useManualSyncs();
   const frequency = p.hard.frequency !== null;
   const setDisplay = (patch: Partial<DisplaySettings>) =>
@@ -81,34 +77,25 @@ export function PlayerControls(p: Props) {
   );
   return (
     <div className="player-bar">
-      <ModePicker
-        mode={modeState.mode}
-        onChange={modeState.pick}
-        notice={modeState.notice}
-        onRetry={modeState.retry}
-        t={t}
-      />
-      <SyncButton
-        open={sheet === "sync"}
-        listening={listening}
-        onToggle={() => toggle("sync")}
-        t={t}
-      />
-      <QuickRow
+      {/* A phone that drives a linked screen reads and saves from the last lines: kept in sight. */}
+      {p.linked && !p.focus && recent}
+      <Dock
         running={clock.running}
         onToggleClock={manual(clock.toggle)}
-        focus={p.focus}
-        onToggleFocus={p.onToggleFocus}
+        listening={listening}
         sheet={sheet}
         onSheet={toggle}
         t={t}
       />
-      {/* A phone that drives a linked screen reads and saves from the last lines: kept in sight. */}
-      {p.linked && !p.focus && recent}
       {p.focus && (
-        <button type="button" className="quiet" onClick={p.focusControls.hide}>
-          {t("player.hideControls")}
-        </button>
+        <div className="actions focus-actions">
+          <button type="button" className="quiet" onClick={p.onToggleFocus}>
+            {t("player.focusLeave")}
+          </button>
+          <button type="button" className="quiet" onClick={p.focusControls.hide}>
+            {t("player.hideControls")}
+          </button>
+        </div>
       )}
       <SyncSheet
         props={props}
@@ -125,26 +112,28 @@ export function PlayerControls(p: Props) {
         onAttention={onAttention}
         t={t}
       />
-      <QuickSheets
-        sheet={sheet}
-        onClose={close}
-        onNudge={manual(clock.nudge)}
-        display={props.profile.display}
-        onDisplay={(changed) => onProfile({ display: changed })}
-        t={t}
-      />
+      {/* On black the way out is already in sight: the panel does not repeat it. */}
+      <Sheet name="view" open={sheet === "view"} title={t("player.view")} onClose={close} t={t}>
+        <ViewContent
+          profile={props.profile}
+          display={display}
+          onProfile={onProfile}
+          modeState={modeState}
+          {...(p.focus ? {} : { onBlack: p.onToggleFocus })}
+          canHighlight={frequency}
+          showLevel={frequency && (display.highlight || modeState.layers.wordGlosses)}
+          hasNative={
+            p.hasNative && (modeState.layers.nativeLine || display.subtitleMode === undefined)
+          }
+          t={t}
+        />
+      </Sheet>
       <Sheet name="more" open={sheet === "more"} title={t("player.more")} onClose={close} t={t}>
         <MoreContent
           track={track}
           profile={props.profile}
-          display={display}
-          onProfile={onProfile}
-          canHighlight={frequency}
-          showLevel={frequency && (display.highlight || modeState.layers.wordGlosses)}
+          blindOn={display.blind}
           difficulty={p.difficulty}
-          hasNative={
-            p.hasNative && (modeState.layers.nativeLine || display.subtitleMode === undefined)
-          }
           source={source}
           recent={p.linked ? null : recent}
           blind={

@@ -3,13 +3,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type Browser, chromium, type Page } from "@playwright/test";
 import { expect, prepare, test } from "./fixtures";
+import { go } from "./nav";
 
 // Two (or three) browser contexts pair through a real room: the relay Worker runs on local
 // workerd (see playwright.config.ts), never the production relay.
 
 async function openLinkedDevices(page: Page) {
   await prepare(page);
-  await page.getByRole("button", { name: "Settings" }).click();
+  await go(page, "Settings");
   await page.getByRole("button", { name: /^Linked devices/ }).click();
   await expect(page.getByRole("heading", { name: "Linked devices", level: 2 })).toBeFocused();
 }
@@ -33,7 +34,7 @@ test("nothing connects and no link code loads for someone who never linked", asy
   page.on("websocket", (ws) => sockets.push(ws.url()));
   page.on("request", (r) => r.resourceType() === "script" && scripts.push(r.url()));
   await page.goto("/");
-  await page.getByRole("button", { name: "Settings" }).click();
+  await go(page, "Settings");
   await page.waitForTimeout(1_500);
   expect(scripts.some((url) => /link-boot|jsQR|LinkedDevices/.test(url))).toBe(false);
   await page.getByRole("button", { name: /^Linked devices/ }).click();
@@ -69,7 +70,7 @@ test("pairs with the QR's link, shows both devices, unlinks", async ({ browser }
   // After a reload the pairing is still there and reconnects by itself. The tablet only ever
   // opened the link: on reload it meets its first use, skipped here (simple mode).
   await prepare(tablet, "simple");
-  await tablet.getByRole("button", { name: "Settings" }).click();
+  await go(tablet, "Settings");
   await tablet.getByRole("button", { name: /^Linked devices/ }).click();
   await linked(tablet);
 

@@ -1,6 +1,7 @@
 // Shared bits for the automatic-subtitle e2e (M7d-T1): a mocked OpenSubtitles whose answers a test can steer.
 import { expect, type Page } from "@playwright/test";
 import { mockApis, saveKey } from "./helpers";
+import { go, openSheet, settled } from "./nav";
 
 const RELAY = "https://lumiglot-relay.porton-7k2q.workers.dev";
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*" };
@@ -105,10 +106,11 @@ export async function toWatch(page: Page, steer: Steer, { es = false } = {}) {
     // A newcomer starts in "+ Hard words", which needs no track in their language: pick
     // "+ My language" once (on the example), so the search looks for one too.
     await page.getByRole("button", { name: /^Try an example/ }).click();
+    await openSheet(page, "Subtitles");
     await page.getByRole("radio", { name: /^\+ My language/ }).click();
-    await page.getByRole("button", { name: "Watch", exact: true }).click();
+    await go(page, "Watch");
   }
-  await page.getByRole("button", { name: "Settings" }).click();
+  await go(page, "Settings");
   await saveKey(page, "TMDB API read access token", "tmdb-e2e", 0);
   await saveKey(page, "OpenSubtitles API key", "os-e2e", 1);
   if (es) {
@@ -134,6 +136,7 @@ export async function pickMatrix(page: Page, es = false) {
 
 /** Nothing cut off or covered: no sideways scroll, and every named control sits inside the viewport. */
 export async function expectFits(page: Page, names: (string | RegExp)[]) {
+  await settled(page);
   const scroll = await page.evaluate(
     () => document.documentElement.scrollWidth - window.innerWidth,
   );

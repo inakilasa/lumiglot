@@ -1,10 +1,12 @@
 import { lazy, useEffect, useState } from "react";
 import { FilmBar } from "./app/FilmBar";
+import { filmColour } from "./app/film-colour";
 import { ModeNotice } from "./app/ModeNotice";
 import { OfflineLine } from "./app/OfflineLine";
 import { destinationOf, type Screen } from "./app/routes";
 import { TabBar } from "./app/TabBar";
 import { useFilm } from "./app/useFilm";
+import { useFilmColour } from "./app/useFilmColour";
 import { useOnline } from "./app/useOnline";
 import { useWatchRoutes } from "./app/useWatchRoutes";
 import { WatchRoutes } from "./app/WatchRoutes";
@@ -38,6 +40,9 @@ export function App() {
   const ui = useUiStart(profile, stored, update);
   const film = useFilm();
   const online = useOnline();
+  const [newcomer, setNewcomer] = useState(false);
+  const [coverShown, setCoverShown] = useState(false);
+  useFilmColour(screen === "player" && film.track ? filmColour(film.track.title) : null);
   const linkService = useLinkService();
   useEffect(() => subscribePairFragment(() => setScreen("devices")), []);
   // Choosing subtitles leads to the player: fetch both while the person is still choosing.
@@ -72,6 +77,15 @@ export function App() {
       locale={locale}
       visible={5}
       full
+      onEmpty={setNewcomer}
+      openFilm={
+        film.track && {
+          title: film.track.title,
+          timeMs: film.clock.timeMs,
+          onBack: () => setScreen("player"),
+          onCover: setCoverShown,
+        }
+      }
       onOpen={(entry, at) => void routes.resume(entry, at)}
       onNext={routes.startSearch}
     />
@@ -79,7 +93,7 @@ export function App() {
   const mode = ui.mode ?? "simple";
   const firstUse = ui.firstUse && screen !== "devices" && screen !== "screen";
   const showFilmBar =
-    film.track !== null && screen !== "player" && screen !== "screen" && !firstUse;
+    film.track !== null && screen !== "player" && screen !== "screen" && !firstUse && !coverShown;
   const shellClass =
     screen === "screen" ? "shell screen-first" : showFilmBar ? "shell has-film-bar" : "shell";
   const notices = (
@@ -94,9 +108,7 @@ export function App() {
   return (
     <UiModeProvider mode={mode}>
       <main className={shellClass}>
-        <h1 className={screen === "player" ? "app-title visually-hidden" : "app-title"}>
-          {t("app.title")}
-        </h1>
+        <h1 className="visually-hidden">{t("app.title")}</h1>
         {/* «Search by title» says it with what to do instead. */}
         {!online && !["player", "screen", "find"].includes(screen) && <OfflineLine t={t} />}
         <ScreenBoundary key={firstUse ? "first-use" : screen} t={t}>
@@ -156,6 +168,7 @@ export function App() {
               locale={locale}
               t={t}
               history={history}
+              newcomer={newcomer}
               notices={notices}
               sourcePanel={<JellyfinWatchPanel t={t} onPick={jellyfin.pick} />}
               playerClock={jellyfin.playerClock}
@@ -173,7 +186,8 @@ export function App() {
           t={t}
         />
       )}
-      {!firstUse && screen !== "screen" && (
+      {/* The film has the whole screen: its own way back is at the top. */}
+      {!firstUse && screen !== "screen" && screen !== "player" && (
         <TabBar current={destinationOf(screen)} onGo={routes.go} t={t} />
       )}
     </UiModeProvider>

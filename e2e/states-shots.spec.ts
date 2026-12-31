@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 import { newSteer, pickMatrix, srt, toWatch } from "./auto-subtitles";
 import { expect, test } from "./fixtures";
 import { openPlayer } from "./helpers";
-import { openSheet, toWords } from "./nav";
+import { go, openSheet, toWords } from "./nav";
 import { seedSavedLines } from "./shadow-helpers";
 
 // Screenshots for a human look at the empty, loading, error and offline states of the redesign.
@@ -49,7 +49,7 @@ test("searching: loading, none, network error, bad key", async ({ page }) => {
   await shot(page, "11-subtitulos-buscando");
   await page.waitForTimeout(3000);
   await shot(page, "12-subtitulos-ninguno");
-  await page.getByRole("button", { name: "Watch", exact: true }).click();
+  await go(page, "Watch");
   await page.getByRole("button", { name: /^Search by title/ }).click();
   const url = "https://api.themoviedb.org/3/search/multi**";
   const search = page.getByRole("button", { name: "Search", exact: true });
@@ -108,15 +108,16 @@ test("player: word panel, no microphone, history", async ({ page }) => {
   await page.getByRole("button", { name: "I hear this line now" }).click();
   await page.getByRole("button", { name: "Neo", exact: true }).click();
   await shot(page, "32-palabra");
+  await page.getByRole("button", { name: "Back to live subtitles" }).click();
   await openSheet(page, "Sync");
   await page.getByRole("button", { name: /Let the phone listen/ }).click();
   await shot(page, "33-aviso-microfono");
   await page.getByRole("button", { name: "Understood, start" }).click();
   await page.waitForTimeout(800);
   await shot(page, "34-microfono-denegado");
-  await page.getByRole("button", { name: "Watch", exact: true }).click();
+  await go(page, "Watch");
   await shot(page, "35-ver-con-historial");
-  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await go(page, "Settings");
   await shot(page, "36-ajustes");
   await page
     .getByRole("button", { name: /Linked devices|Connect|Manage/ })

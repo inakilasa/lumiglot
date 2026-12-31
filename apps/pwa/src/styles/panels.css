@@ -28,18 +28,12 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .listening-dot {
-    animation: none;
-  }
-}
-
 .listen-notice {
   display: grid;
   gap: var(--s-3);
   padding: var(--s-4);
-  border: 1px solid var(--c-edge);
   border-radius: var(--radius);
+  background: var(--c-ground);
 }
 
 .listen-notice legend {
@@ -53,7 +47,7 @@
   position: sticky;
   bottom: calc(-1 * var(--s-4));
   padding-block: var(--s-3);
-  background: var(--c-raised);
+  background: var(--c-ground);
 }
 
 .listen-note {
@@ -66,21 +60,13 @@
   color: var(--c-error);
 }
 
-.listen-saver {
-  display: flex;
-  align-items: center;
-  gap: var(--s-3);
-  min-height: var(--target);
-}
-
 .sync-diagnostics,
 .asr-manual,
 .tv-export,
 .import-words,
 .link-facts {
   display: grid;
-  gap: var(--s-2);
-  border-top: 1px solid var(--c-rule);
+  gap: var(--s-3);
 }
 
 .diag-findings {
@@ -111,7 +97,8 @@
 .diag-report {
   width: 100%;
   min-height: 12rem;
-  font: 0.8rem / 1.3 var(--font-time);
+  padding: var(--s-3);
+  font: 0.8rem / 1.3 var(--font-code);
 }
 
 .asr-model,
@@ -179,20 +166,20 @@
 .blind-placeholder {
   display: block;
   width: 100%;
-  border: 1px dashed var(--c-edge);
+  border: 2px dashed var(--c-edge);
   border-radius: var(--radius);
   background: transparent;
   color: var(--c-ink-dim);
   letter-spacing: 0.4em;
-  text-align: center;
 }
 
 .blind-hide {
   justify-self: start;
-  border-color: transparent;
+  min-height: var(--target);
+  padding: 0;
   background: transparent;
   color: var(--c-ink-dim);
-  text-decoration: underline;
+  font-size: var(--t-small);
 }
 
 .blind-switch {
@@ -201,25 +188,10 @@
 }
 
 /* The black view (M7b): pure black, only the subtitles until a tap. */
-:root[data-focus] .shell {
-  max-width: none;
-  padding: 0;
-}
-
 /* It fills the screen, so a tap at the very edge also brings the controls. */
-.player.focus {
-  min-height: 100dvh;
-  align-content: center;
-  padding: max(var(--s-4), env(safe-area-inset-top))
-    max(var(--s-4), calc((100vw - var(--measure)) / 2)) max(var(--s-4), env(safe-area-inset-bottom));
-}
-
-:root[data-focus="open"] .player.focus {
-  padding-bottom: calc(var(--tabbar-h) + var(--s-6) + env(safe-area-inset-bottom));
-}
-
-.player.focus .current-line {
-  background: transparent;
+.player.focus:not(.screen-mode) {
+  max-width: none;
+  padding-inline: max(var(--s-4), calc((100vw - 60rem) / 2));
 }
 
 .player.focus .stage {
@@ -227,9 +199,6 @@
 }
 
 .controls-hidden,
-:root[data-focus] .app-title,
-:root[data-focus] .film-bar,
-:root[data-focus="hidden"] .tabbar:not(:focus-within),
 :root[data-focus="hidden"] .player.focus .glossary {
   position: absolute;
   width: 1px;

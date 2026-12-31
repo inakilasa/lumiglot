@@ -1,227 +1,245 @@
-/* History, Mis palabras, level test and review. */
-/* History (M7d-T2): rows, time in its own column. */
+/* Covers and rows of films, Mis palabras, review, level test and progress. */
+.cover {
+  position: relative;
+  display: grid;
+  align-content: space-between;
+  gap: var(--s-4);
+  width: 100%;
+  min-height: min(24rem, 56dvh);
+  padding: var(--s-4);
+  border-radius: var(--radius-big);
+  text-align: start;
+}
+
+button.cover {
+  background: var(--c-field);
+}
+
+.cover-title,
+.cover .history-title {
+  font-size: var(--t-huge);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+}
+
+.cover-foot {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--s-4);
+  font-weight: 500;
+}
+
+.cover-play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 4.25rem;
+  height: 4.25rem;
+  border-radius: 50%;
+  background: var(--c-on);
+  color: var(--c-field);
+}
+
+.cover-play .icon {
+  width: 1.75rem;
+  height: 1.75rem;
+  fill: currentColor;
+}
+
 .history {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-2);
+  gap: var(--s-3);
 }
 
-.history > h2,
-.history > h3 {
-  font-size: var(--t-section);
+/* The cover says it by itself; the heading stays for screen readers. */
+.history > :is(h2, h3) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .history-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--c-rule);
 }
 
 .history-item {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-2);
-  min-width: 0;
-  padding: var(--s-2) 0;
-  border-bottom: 1px solid var(--c-rule);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 var(--s-2);
+}
+
+.history-item > :not(.history-open, .history-more) {
+  grid-column: 1 / -1;
 }
 
 .history-open {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  justify-content: stretch;
-  gap: 0.125rem;
-  width: 100%;
-  padding: var(--s-2) 0;
-  border: 0;
+  grid-template-columns: auto minmax(0, 1fr);
+  justify-content: start;
+  gap: 0 0.875rem;
+  min-height: 4rem;
+  padding: 0;
+  border-radius: 1.25rem;
   background: transparent;
-  font-weight: 400;
   text-align: start;
-  overflow-wrap: anywhere;
 }
 
-.history-status {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: start;
-  gap: var(--s-2);
-  margin: 0;
+.film-tile {
+  grid-row: span 2;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 1.125rem;
+  background: var(--c-field);
 }
 
 .history-title {
-  font-weight: 700;
-  font-size: var(--t-body);
-  overflow-wrap: anywhere;
+  align-self: end;
+  font-size: 1.125rem;
 }
 
 .history-meta {
+  align-self: start;
   color: var(--c-ink-dim);
   font-size: var(--t-small);
-  overflow-wrap: anywhere;
+  font-weight: 400;
 }
 
-.history-choice,
+.history-more {
+  width: 3rem;
+  min-height: 3rem;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+
 .history-actions,
 .history-confirm {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-2);
-  min-width: 0;
+  padding-top: var(--s-2);
 }
 
-/* Opening the film is the row's job; removing it is a quiet aside. */
-.history button.quiet {
+.history-item.cover {
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 0;
+}
+
+/* The whole cover is the button; what is rarely needed sits in its corner. */
+.cover .history-open {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--s-4);
+}
+
+.cover .history-title {
+  grid-column: 1 / -1;
+  align-self: start;
+  padding-inline-end: min(2.5rem, 40px);
+}
+
+.cover .history-meta {
+  align-self: end;
+  font-size: var(--t-body);
+  font-weight: 500;
+}
+
+.cover .history-more {
+  position: absolute;
+  top: var(--s-2);
+  inset-inline-end: var(--s-2);
+}
+
+.history-status {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-2);
+}
+
+.history-status:empty {
+  display: none;
+}
+
+.history > button {
   justify-self: start;
-  min-width: var(--target);
-  padding-inline: 0;
-  color: var(--c-ink-dim);
 }
 
-.history button {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-
-/* Mis palabras: the three parts as tabs at the top of the screen. */
-/* Three parts side by side; with large text they wrap rather than scroll sideways. */
+/* Mis palabras: three parts in one track, like the other choices. */
 .subtabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 0;
-  border-bottom: 1px solid var(--c-rule);
+  gap: 0.25rem;
 }
 
 .subtabs button {
-  flex: 1 1 auto;
-  min-width: 0;
-  border: 0;
-  border-radius: 0;
+  min-height: var(--target);
+  padding-inline: min(1.375rem, 4vw);
   background: transparent;
   color: var(--c-ink-dim);
-  font-weight: 400;
 }
 
 .subtabs button[aria-current="page"] {
+  background: var(--c-raised-2);
   color: var(--c-ink);
-  font-weight: 700;
-  box-shadow: inset 0 -3px 0 var(--c-ink);
 }
 
+/* Each word big, in the light colour of the film it came from. */
 .saved-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-5);
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--c-rule);
 }
 
 .saved-list:empty {
   display: none;
 }
 
-.import-words > * + * {
-  margin-top: var(--s-2);
-}
-
-.saved-list li {
-  display: grid;
-  gap: var(--s-1);
-  padding: var(--s-3) 0;
-  border-bottom: 1px solid var(--c-rule);
-}
-
-.saved-list p {
-  margin: 0;
-}
-
 .saved-text {
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--c-yellow);
-}
-
-.import-summary ul {
-  padding-inline-start: 1.25rem;
-}
-
-.import-summary .row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2);
-}
-
-.placement-word {
-  margin: var(--s-5) 0;
+  color: var(--c-tint);
   font-size: 2rem;
   font-weight: 700;
-  text-align: center;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
 }
 
-.placement-answers,
-.review-answers {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-3);
+.saved-list .saved-sentence {
+  margin-top: var(--s-1);
 }
 
-.placement-answers button,
-.review-answers button {
-  flex: 1 1 8rem;
+.saved-list .actions {
+  gap: var(--s-4);
 }
 
-/* Progress (M9-T3). Tables and lists shrink and wrap at 320 px. */
-.progress-section {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-3);
-}
+/* Large text: one thing under the other, and the words keep the width. */
+@media (max-width: 16rem) {
+  .cover {
+    padding: var(--s-3);
+  }
 
-.progress-streak {
-  margin: 0;
-  overflow-wrap: anywhere;
-}
+  .cover-foot {
+    flex-wrap: wrap;
+  }
 
-.progress-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
-}
-
-.progress-table th,
-.progress-table td {
-  padding: var(--s-2) var(--s-1);
-  border-bottom: 1px solid var(--c-rule);
-  text-align: end;
-  overflow-wrap: anywhere;
-}
-
-.progress-table th[scope="row"] {
-  text-align: start;
-  font-weight: 400;
-}
-
-.progress-chart {
-  margin: 0;
-  color: var(--c-ink);
-}
-
-.progress-chart figcaption {
-  margin-bottom: var(--s-2);
-  color: var(--c-ink-dim);
-}
-
-.progress-chart svg {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: 6rem;
-}
-
-.progress-days {
-  margin: 0;
-  padding-inline-start: 1.25rem;
+  .cover .history-open {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    justify-items: start;
+  }
 }

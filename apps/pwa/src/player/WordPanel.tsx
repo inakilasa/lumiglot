@@ -1,6 +1,7 @@
 import { type LanguagePack, type Selection, selectionText } from "@lumiglot/nlp";
 import { useEffect, useRef, useState } from "react";
 import type { Translate } from "../i18n/i18n";
+import { Icon } from "../ui/Icon";
 import { DictionaryEntries } from "./DictionaryEntries";
 
 export interface FrozenSelection {
@@ -49,26 +50,33 @@ export function WordPanel({ line, lang, selection, pack, nativeLang, onSave, onR
   };
 
   return (
-    <section className="word-panel" aria-label={t("player.wordPanel")}>
-      <p className="word-title" lang={lang}>
-        {picked.text}
-      </p>
-      {/* Before the meanings: however many there are, Save and the way back stay in one place. */}
-      <div className="actions">
-        {onSave && (
-          <button
-            type="button"
-            ref={saveButton}
-            disabled={state === "saving" || state === "saved"}
-            onClick={() => void save()}
-          >
-            {state === "saved" ? t("player.saved") : t(`player.save.${picked.kind}`)}
-          </button>
-        )}
-        <button type="button" className="primary" ref={resumeButton} onClick={onResume}>
-          {t("player.backToLive")}
+    <section className="word-panel on-field" aria-label={t("player.wordPanel")}>
+      <div className="word-head">
+        <p className="word-title" lang={lang}>
+          {picked.text}
+        </p>
+        <button
+          type="button"
+          className="round"
+          ref={resumeButton}
+          onClick={onResume}
+          aria-label={t("player.backToLive")}
+        >
+          <Icon name="close" />
         </button>
       </div>
+      {/* Before the meanings: however many there are, Save stays in one place. */}
+      {onSave && (
+        <button
+          type="button"
+          className="primary"
+          ref={saveButton}
+          disabled={state === "saving" || state === "saved"}
+          onClick={() => void save()}
+        >
+          {state === "saved" ? t("player.saved") : t(`player.save.${picked.kind}`)}
+        </button>
+      )}
       <p role="status" className="visually-hidden">
         {state === "saved" ? t("player.saved") : ""}
       </p>

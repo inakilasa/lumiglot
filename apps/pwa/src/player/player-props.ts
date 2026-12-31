@@ -21,5 +21,7 @@ export interface PlayerProps {
   onChangeSubtitles?: (() => void) | undefined;
   /** Where the film time comes from when it is not this phone (a Jellyfin session, ADR-0017). */
   sourceLine?: ReactNode;
+  /** Out of the film, back to Watch (it stays open in the film bar). */
+  onBack?: (() => void) | undefined;
   t: Translate;
 }

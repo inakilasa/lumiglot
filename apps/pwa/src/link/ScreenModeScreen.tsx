@@ -1,5 +1,7 @@
 import { formatClock, type Profile } from "@lumiglot/core";
 import { useRef, useState } from "react";
+import { filmColour } from "../app/film-colour";
+import { useFilmColour } from "../app/useFilmColour";
 import type { ProfilePatch } from "../data/profile";
 import type { Translate } from "../i18n/i18n";
 import { DisplayPrefs, displayWithDefaults, FONT_SCALE } from "../player/DisplayPrefs";
@@ -46,6 +48,8 @@ export default function ScreenModeScreen({ profile, onProfile, t, onLeave }: Pro
   const { layers, dictionary, notice } = modeState;
   const { frequency, pack, isHard, autoMode } = useHardWords(lang, profile.cefr);
   const save = useScreenSave(snapshot);
+  const title = snapshot?.film?.title;
+  useFilmColour(title ? filmColour(title) : null);
   useWakeLock(true);
   const [focus, setFocus] = useState(false);
   const { hidden, reveal, hide, pin } = useFocusControls(focus);
@@ -115,7 +119,7 @@ export default function ScreenModeScreen({ profile, onProfile, t, onLeave }: Pro
       </div>
       <FocusControls enabled={focus} hidden={hidden} reveal={reveal}>
         <div className="screen-meta">
-          <h2 id="screen-title">{snapshot?.film?.title || t("link.screen.title")}</h2>
+          <h2 id="screen-title">{title || t("link.screen.title")}</h2>
           {timeMs !== null && (
             <p className="screen-clock">
               <span className="visually-hidden">{t("player.time")}: </span>

@@ -1,7 +1,7 @@
 import { auditScreen } from "./a11y-checks";
 import { expect, test } from "./fixtures";
 import { becomeScreen, expectNoOverlap, expectReadable, phoneAndScreen } from "./link-helpers";
-import { openSheet, toWords } from "./nav";
+import { go, openSheet, toWords } from "./nav";
 
 const PHONE = { width: 390, height: 844 };
 const IPAD = { width: 820, height: 1180 };
@@ -11,7 +11,7 @@ test("the tablet shows the phone's line in both languages, follows pause and jum
   browser,
 }) => {
   const { phone, tablet } = await phoneAndScreen(browser, { phone: PHONE, tablet: IPAD });
-  await tablet.getByRole("button", { name: "Watch", exact: true }).click();
+  await go(tablet, "Watch");
   // Offered while a linked device shows a film; no need to dig in Settings.
   await expect(tablet.locator(".film-banner")).toContainText("is open on another of your devices");
   await tablet.locator(".film-banner").getByRole("button").click();

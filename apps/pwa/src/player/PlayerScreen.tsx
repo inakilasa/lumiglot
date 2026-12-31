@@ -18,12 +18,13 @@ import type { PlayerProps } from "./player-props";
 import { useBlind } from "./useBlind";
 import { useFocusControls } from "./useFocusControls";
 import { useHardWords } from "./useHardWords";
+import { usePlayerSheets } from "./usePlayerSheets";
 import { useSubtitleMode } from "./useSubtitleMode";
 import { useWakeLock } from "./useWakeLock";
 
 export type { PlayerProps } from "./player-props";
 
-/** The player: the subtitle first; under it the mode, Sync and one row of quick actions. */
+/** The player: the subtitle on the colour of its film, and three controls under it. */
 export function PlayerScreen(props: PlayerProps) {
   const { track, clock, profile, onProfile, held = false, t } = props;
   useWakeLock(clock.running);
@@ -45,10 +46,13 @@ export function PlayerScreen(props: PlayerProps) {
       timestampMs: cue.startMs,
     });
   };
+  const [listenPhase, setListenPhase] = useState<ListenPhase>("idle");
+  const sheets = usePlayerSheets(setListenPhase);
   const [focus, setFocus] = useState(false);
   const focusControls = useFocusControls(focus);
   const { hidden, reveal, hide } = focusControls;
   const toggleFocus = () => {
+    sheets.close();
     hide();
     setFocus((on) => !on);
   };
@@ -56,7 +60,6 @@ export function PlayerScreen(props: PlayerProps) {
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const blind = useBlind(track.cues, clock.timeMs, held, display.blind);
   useBlindStats(blind.counts, track.lang);
-  const [listenPhase, setListenPhase] = useState<ListenPhase>("idle");
   const state: SyncState =
     listenPhase !== "idle"
       ? "listening"
@@ -85,6 +88,9 @@ export function PlayerScreen(props: PlayerProps) {
           timeMs={clock.timeMs}
           state={state}
           listenPhase={listenPhase}
+          onBack={props.onBack}
+          moreOpen={sheets.sheet === "more"}
+          onMore={() => sheets.toggle("more")}
           t={t}
         />
         {/* Where the time comes from and what a linked screen is doing: always in sight. */}
@@ -100,7 +106,7 @@ export function PlayerScreen(props: PlayerProps) {
           onToggleFocus={toggleFocus}
           focusControls={focusControls}
           slot={slot}
-          onListenPhase={setListenPhase}
+          sheets={sheets}
           hasNative={nativeLines.size > 0}
           difficulty={difficulty && <DifficultyBadge difficulty={difficulty} t={t} />}
         />

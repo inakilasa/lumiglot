@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { expectFits, newSteer, toWatch } from "./auto-subtitles";
 import { expect, test } from "./fixtures";
 import { type MockJellyfin, startMockJellyfin } from "./jellyfin-mock";
-import { closeSheet, openSheet } from "./nav";
+import { closeSheet, go, openSheet } from "./nav";
 
 // M8b-T2 (ADR-0017): connect with Quick Connect through the sandboxed bridge, follow a session's
 // time, pause it from the phone, disconnect. Against a mock server on this machine only.
@@ -17,7 +17,7 @@ test.afterEach(async () => {
 });
 
 async function connect(page: Page) {
-  await page.getByRole("button", { name: "Settings" }).click();
+  await go(page, "Settings");
   await expect(page.getByText(/only works with an https address/)).toBeVisible();
   await page.getByLabel("Your Jellyfin server address").fill("http://192.168.1.20:8096");
   await page.getByRole("button", { name: "Check", exact: true }).click();
@@ -41,7 +41,7 @@ test("connects with Quick Connect, follows the TV's time, pauses it and disconne
   const token = await page.evaluate(() => JSON.stringify(localStorage));
   expect(token).not.toContain("mocktoken");
 
-  await page.getByRole("button", { name: "Watch", exact: true }).click();
+  await go(page, "Watch");
   await page.getByRole("button", { name: "See what is playing" }).click();
   await page.getByRole("button", { name: /Follow: The Matrix \(1999\)/ }).click();
   // The title from Jellyfin (TMDB 603) starts the subtitle search by itself.
@@ -79,7 +79,7 @@ test("connects with Quick Connect, follows the TV's time, pauses it and disconne
     },
   );
 
-  await page.getByRole("button", { name: "Settings" }).click();
+  await go(page, "Settings");
   await page.getByRole("button", { name: "Disconnect" }).click();
   await expect(page.getByText(/The session was ended on your server/)).toBeVisible();
   expect(mock.calls).toContain("POST /Sessions/Logout");

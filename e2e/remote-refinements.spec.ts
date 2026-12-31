@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { becomeScreen, phoneAndScreen } from "./link-helpers";
-import { openSheet, toWords } from "./nav";
+import { enterBlack, go, openSheet, toWords } from "./nav";
 
 // M7c-T5b: the phone as a remote (last lines), a big subtitle screen, no false alarms, two tabs.
 // Two browser contexts through the relay Worker on local workerd; never the production relay.
@@ -68,7 +68,7 @@ test("the list holds still while a finger is on it, and is not in the black view
   await phone.waitForTimeout(4_500); // a new line starts meanwhile (kilo at 0:40)
   expect(await recent.locator("li").allTextContents()).toEqual(before);
   await recent.getByRole("button", { name: "Back to live" }).click();
-  await phone.getByRole("button", { name: /^Black view/ }).click();
+  await enterBlack(phone);
   await expect(phone.locator(".recent-lines")).toHaveCount(0);
 });
 
@@ -195,7 +195,7 @@ test("two tabs of one device: use it here, and nothing ping-pongs", async ({ bro
   const first = tablet;
   const second = await tablet.context().newPage();
   await second.goto("/");
-  await second.getByRole("button", { name: "Settings" }).click();
+  await go(second, "Settings");
   await second.getByRole("button", { name: /^Linked devices/ }).click();
   await expect(second.getByText(/Another tab of Lumiglot/)).toBeVisible({ timeout: 15_000 });
   await second.getByRole("button", { name: "Use it here" }).click();

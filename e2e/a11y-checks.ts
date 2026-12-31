@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import { settled } from "./nav";
 
 /** Roles that must always have an accessible name (read from Playwright's own ARIA snapshot). */
 const NAMED_ROLES =
@@ -183,6 +184,7 @@ export async function keyboardProblems(page: Page): Promise<string[]> {
 
 /** Everything one screen must pass; `width` 320 also checks reflow (no sideways scroll, 1.4.10). */
 export async function auditScreen(page: Page, name: string): Promise<void> {
+  await settled(page);
   expect.soft(await unnamedControls(page), `${name}: unnamed controls`).toEqual([]);
   expect.soft(await structureProblems(page), `${name}: structure`).toEqual([]);
   expect.soft(await smallTargets(page), `${name}: targets under 24px`).toEqual([]);

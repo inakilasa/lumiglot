@@ -22,6 +22,8 @@ interface Props {
   locale: string;
   t: Translate;
   history: ReactNode;
+  /** Nothing opened yet on this device: the example leads. */
+  newcomer: boolean;
   notices: ReactNode;
   sourcePanel: ReactNode;
   playerClock: PlayerClock;
@@ -54,6 +56,7 @@ export function WatchRoutes(props: Props) {
         cuesRefused={props.cuesRefused}
         subtitleName={film.context?.candidate?.release || film.track.source.ref}
         onChangeSubtitles={routes.changeSubtitles}
+        onBack={() => routes.go("watch")}
         t={t}
       />
     );
@@ -92,6 +95,7 @@ export function WatchRoutes(props: Props) {
       <WatchHome
         t={t}
         history={props.history}
+        newcomer={props.newcomer}
         sourcePanel={props.sourcePanel}
         notices={props.notices}
         busy={sample.busy}

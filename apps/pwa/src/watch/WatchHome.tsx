@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useState } from "react";
+import { filmColour } from "../app/film-colour";
 import type { Translate } from "../i18n/i18n";
 import { keyStore, tmdbProvider } from "../settings/access";
 import { Icon, type IconName } from "../ui/Icon";
@@ -8,6 +9,8 @@ interface Props {
   t: Translate;
   /** Remembered titles (continue watching). */
   history: ReactNode;
+  /** Nothing opened yet: the example is the cover of the screen. */
+  newcomer: boolean;
   /** What plays on Jellyfin, when connected. */
   sourcePanel: ReactNode;
   /** One-time notices (advanced mode because of old data, linked film). */
@@ -54,10 +57,32 @@ function Way({
   );
 }
 
-/** Ver: continue a film, or choose one in one of three ways. */
+/** For a newcomer the first film is one tap away: the example, as the cover of the screen. */
+function SampleCover({ t, busy, onSample }: Pick<Props, "t" | "busy" | "onSample">) {
+  return (
+    <button
+      type="button"
+      className="cover on-field"
+      data-film={filmColour(t("sample.title"))}
+      onClick={onSample}
+      disabled={busy}
+    >
+      <strong className="cover-title">{t("watchHome.sample")}</strong>
+      <span className="cover-foot">
+        <span>{t("watchHome.sampleHelp")}</span>
+        <span className="cover-play">
+          <Icon name="play" />
+        </span>
+      </span>
+    </button>
+  );
+}
+
+/** Ver: the last film as a cover, the ones before it, and three ways to choose another. */
 export function WatchHome({
   t,
   history,
+  newcomer,
   sourcePanel,
   notices,
   busy,
@@ -73,7 +98,8 @@ export function WatchHome({
       {notices}
       {sourcePanel}
       {history}
-      <section className="section" aria-labelledby="start-title">
+      {newcomer && <SampleCover t={t} busy={busy} onSample={onSample} />}
+      <section className="start" aria-labelledby="start-title">
         <h3 id="start-title">{t("watchHome.choose")}</h3>
         <ul className="start-ways">
           <Way
@@ -88,13 +114,15 @@ export function WatchHome({
             help={t(hasKey ? "watchHome.findReady" : "watchHome.findHelp")}
             onClick={onFind}
           />
-          <Way
-            icon="sample"
-            title={t("watchHome.sample")}
-            help={t("watchHome.sampleHelp")}
-            onClick={onSample}
-            disabled={busy}
-          />
+          {!newcomer && (
+            <Way
+              icon="sample"
+              title={t("watchHome.sample")}
+              help={t("watchHome.sampleHelp")}
+              onClick={onSample}
+              disabled={busy}
+            />
+          )}
         </ul>
       </section>
     </section>

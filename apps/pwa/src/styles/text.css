@@ -1,0 +1,148 @@
+/* Small pieces used on every screen: hints, messages, rows with a switch, disclosures. */
+
+/* A switch with its text: the words first, the switch at the end; the whole row is the target. */
+label.check,
+.check,
+.listen-saver {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  min-height: var(--control);
+  overflow-wrap: anywhere;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+details > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: var(--target);
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Our own disclosure mark (a chevron drawn in CSS borders, turns when open). */
+details > summary::after,
+.recent-toggle::after {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-inline: auto 0.25rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 0.3s var(--out);
+  flex: none;
+}
+
+details[open] > summary::after,
+.recent-toggle[aria-expanded="true"]::after {
+  transform: rotate(-135deg) translateY(-2px);
+}
+
+.hint,
+.key-status,
+.attribution {
+  margin: 0;
+  color: var(--c-ink-dim);
+  font-size: var(--t-small);
+  overflow-wrap: anywhere; /* a long address or code wraps instead of scrolling the page */
+}
+
+.feedback.ok {
+  color: var(--c-ok);
+}
+
+.feedback:empty {
+  display: none;
+}
+
+.feedback.error,
+[role="alert"].error {
+  color: var(--c-error);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  align-items: center;
+}
+
+.nobreak {
+  white-space: nowrap;
+}
+
+/* A file is chosen with a button like any other; its input lies over it, focusable and read out. */
+.file-button {
+  position: relative;
+  padding: var(--s-2) 1.375rem;
+}
+
+.file-button input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.file-button:focus-within {
+  outline: var(--focus);
+  outline-offset: 3px;
+}
+
+/* A notice that matters once (mode notice, update). */
+.notice {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border-radius: var(--radius-big);
+  background: var(--c-raised);
+}
+
+.notice button {
+  background: var(--c-raised-2);
+}
+
+.notice button.primary {
+  background: var(--c-accent);
+}
+
+/* No network: one quiet line, with its icon. */
+.offline-line {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin: 0 0 var(--s-4);
+  color: var(--c-ink-dim);
+  font-size: var(--t-small);
+}

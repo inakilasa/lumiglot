@@ -63,13 +63,13 @@ export function PlacementScreen({ profile, onProfile, t, onDone }: Props) {
       {phase === "intro" && (
         <>
           <p>{t("placement.intro")}</p>
-          <button type="button" disabled={pack === null} onClick={start}>
+          <button type="button" className="primary" disabled={pack === null} onClick={start}>
             {t("placement.start")}
           </button>
         </>
       )}
       {phase === "asking" && current !== undefined && (
-        <>
+        <div className="flash on-field" data-film="teal">
           <p className="status" aria-live="polite">
             {answers.length + 1} / {items.length}
           </p>
@@ -84,7 +84,7 @@ export function PlacementScreen({ profile, onProfile, t, onDone }: Props) {
               {t("placement.dontKnow")}
             </button>
           </div>
-        </>
+        </div>
       )}
       {phase === "done" && result !== null && (
         <>

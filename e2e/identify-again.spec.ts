@@ -6,7 +6,7 @@ import { CLIP_RATE, CLIPS, renderClip, syntheticFilm } from "../packages/sync/sr
 import { encodeWav } from "../packages/sync/src/testing/wav";
 import { expect, test } from "./fixtures";
 import { openPlayer } from "./helpers";
-import { openSheet } from "./nav";
+import { enterBlack, openSheet } from "./nav";
 
 // M7b-T5: "Identify again". The fake microphone plays our own synthetic film (no third-party
 // audio) whose subtitles are uploaded, so listening really locks before the button is used.
@@ -69,7 +69,7 @@ test("identify again: subtitles hold at once, a manual sync wins, the report kee
   expect(Math.abs((await clockMs(page)) - START_MS)).toBeLessThan(90_000);
 
   // From the black view's controls.
-  await page.getByRole("button", { name: "Black view" }).click();
+  await enterBlack(page);
   await page.locator(".player").click({ position: { x: 2, y: 2 } });
   await openSheet(page, "Sync");
   await page.getByRole("button", { name: "Identify again" }).click();

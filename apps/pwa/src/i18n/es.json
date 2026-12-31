@@ -506,7 +506,6 @@
   "history.more": "Ver más ({n})",
   "history.less": "Ver menos",
   "history.seeAll": "Ver todo",
-  "history.continue": "Seguir",
   "history.resumeFrom": "Seguir desde {time}",
   "history.fromStart": "Desde el principio",
   "history.next": "Siguiente: {code}",
@@ -750,7 +749,7 @@
   "settings.searchHelp": "Solo hace falta para buscar películas por título. Tus propios archivos de subtítulos y el ejemplo funcionan sin claves.",
   "settings.data": "Datos de este dispositivo",
   "settings.credits": "Sobre Lumiglot",
-  "settings.fontAttribution": "Tipografía: Atkinson Hyperlegible Next y Mono (Braille Institute of America), licencia SIL Open Font License 1.1.",
+  "settings.fontAttribution": "Tipografía: Figtree (The Figtree Project Authors), licencia SIL Open Font License 1.1.",
   "words.parts": "Mis palabras",
   "words.saved": "Guardadas",
   "words.review": "Repaso",
@@ -762,7 +761,6 @@
   "player.timingHelp": "¿Los subtítulos van antes o después que la voz? Muévelos medio segundo cada vez.",
   "player.laterShort": "más tarde",
   "player.earlierShort": "antes",
-  "player.size": "Letra",
   "player.more": "Más",
   "player.sync": "Sincronizar",
   "player.syncTitle": "Sincronizar con la película",
@@ -775,5 +773,9 @@
   "player.state.listening": "Escuchando la película",
   "player.moreActive": "Encendido desde el modo avanzado",
   "display.smaller": "Más pequeña",
-  "display.bigger": "Más grande"
+  "display.bigger": "Más grande",
+  "player.view": "Subtítulos",
+  "player.leave": "Volver a Ver",
+  "player.focusHelp": "Solo los subtítulos, con la pantalla en negro. Tócala y vuelven los controles.",
+  "history.options": "Opciones de {title}"
 }

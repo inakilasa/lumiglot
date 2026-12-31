@@ -1,6 +1,6 @@
 import { expect, test } from "./fixtures";
 import { mockApis, saveKey } from "./helpers";
-import { openSheet, toWords } from "./nav";
+import { go, openSheet, toWords } from "./nav";
 
 // The v0.1 promise in one go: find a film, get its subtitles, sync with the TV, keep a word.
 // Providers are mocked (e2e/helpers.ts); the clock is faked so line timing is deterministic.
@@ -9,11 +9,11 @@ test("happy path: film → subtitles → sync → save a word → review it", as
   await mockApis(page);
   await page.goto("/");
 
-  await page.getByRole("button", { name: "Settings" }).click();
+  await go(page, "Settings");
   await saveKey(page, "TMDB API read access token", "tmdb-e2e", 0);
   await saveKey(page, "OpenSubtitles API key", "os-e2e", 1);
 
-  await page.getByRole("button", { name: "Watch" }).click();
+  await go(page, "Watch");
 
   await page.getByRole("button", { name: /^Search by title/ }).click();
   await page.getByLabel("Film or series title").fill("matrix");

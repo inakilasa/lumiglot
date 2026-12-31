@@ -1,13 +1,14 @@
 /* Accessibility rules that cut across screens (M9-T4, kept in the redesign). Tokens: styles/tokens.css. */
 
-/* The current destination is not told by colour alone (bold + underline, see shell.css). */
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
   }
 }
 
@@ -15,8 +16,7 @@
 @media (forced-colors: active) {
   .language-switcher button[aria-pressed="true"],
   .word[aria-pressed="true"],
-  .quick-row button[aria-pressed="true"],
-  .quick-row button[aria-expanded="true"],
+  .dock button[aria-expanded="true"],
   .first-use .choices button[aria-pressed="true"] {
     border: 3px solid Highlight;
     forced-color-adjust: none;
@@ -30,18 +30,44 @@
     border: 3px solid Highlight;
   }
 
-  .listening-dot,
-  .state-dot.on {
+  /* Filled shapes without an outline get one back. */
+  button,
+  .file-button,
+  .tabbar,
+  .segments,
+  .sheet,
+  .word-panel,
+  .flash,
+  .section {
+    border: 1px solid ButtonBorder;
+  }
+
+  .word {
+    border: 0;
+  }
+
+  input[type="checkbox"]::before {
+    background: ButtonText;
+  }
+
+  input[type="checkbox"]:checked {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+  }
+
+  input[type="checkbox"]:checked::before {
+    background: HighlightText;
+  }
+
+  .film-tile,
+  .listening-dot {
     forced-color-adjust: none;
     background: CanvasText;
   }
 
   .hard {
     text-decoration-color: Highlight;
-  }
-
-  .current-line {
-    background: Canvas;
   }
 
   .segments input {

@@ -1,138 +1,158 @@
-/* What the panels of the player hold: text size, sync, timing, More. */
-/* The slider on its own row: a long way to drag, and nothing squeezed with large text. */
-.size-steps {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s-3);
+/* Panels of the player and the word card: they rise at the thumb, the subtitle stays above. */
+.sheet,
+.stage .word-panel {
+  position: fixed;
+  z-index: 30;
+  inset: auto 0 0;
+  width: min(100%, var(--measure));
+  max-height: 66dvh;
+  margin: 0 auto;
+  padding: var(--s-4) var(--s-4) max(var(--s-5), env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--radius-big) var(--radius-big) 0 0;
+  animation: rise 0.45s var(--out);
 }
 
-.size-steps button {
-  flex: 1 1 7rem;
-}
-
-.size-steps output {
-  order: -2;
-  flex: 1 0 100%;
-  text-align: center;
-  font-family: var(--font-time);
-}
-
-.size-steps label {
-  order: -1;
-  flex: 1 0 100%;
-}
-
-.size-steps input {
-  width: 100%;
-}
-
-/* Manual sync: the line to tap and its neighbours. */
-.sync {
+.sheet {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--s-3);
+  align-content: start;
+  gap: var(--s-4);
+  background: var(--c-raised);
 }
 
-.sync-line {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: var(--s-2);
-  align-items: center;
+.sheet[hidden] {
+  display: none;
 }
 
-.sync-line blockquote {
-  margin: 0;
-  white-space: pre-line;
-  font-weight: 700;
+@keyframes rise {
+  from {
+    transform: translateY(100%);
+  }
 }
 
-.jump {
-  display: grid;
-  gap: var(--s-2);
+@keyframes slide {
+  from {
+    transform: translateX(100%);
+  }
 }
 
-.jump legend {
-  margin-bottom: var(--s-2);
+/* Something is open below: the line moves up, in sight above it. */
+.player:has(.sheet:not([hidden]), .stage .word-panel) .stage {
+  align-content: start;
 }
 
-.time-part {
-  display: inline-flex;
-  gap: var(--s-1);
-  align-items: center;
+/* A phone on its side, a tablet or a computer: the panel opens at the side, full height, and the
+   film keeps the rest. */
+@media (min-width: 48rem), (max-height: 32rem) and (orientation: landscape) {
+  .sheet,
+  .player:not(.screen-mode) .stage .word-panel {
+    inset: 0 0 0 auto;
+    width: min(50vw, 25rem);
+    max-height: none;
+    margin: 0;
+    border-radius: var(--radius-big) 0 0 var(--radius-big);
+    animation-name: slide;
+  }
+
+  .player:not(.screen-mode):has(.sheet:not([hidden]), .stage .word-panel) {
+    max-width: none;
+    padding-inline-end: calc(min(50vw, 25rem) + var(--s-4));
+  }
+
+  .player:has(.sheet:not([hidden]), .stage .word-panel) .stage {
+    align-content: center;
+  }
 }
 
-.time-part input {
-  width: 4.25rem;
-  text-align: center;
-  font-family: var(--font-time);
+.sheet button:not(.primary, .quiet, .word, .recent-toggle),
+.sheet .file-button {
+  background: var(--c-raised-2);
 }
 
-.nudge-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--s-2);
-}
-
-/* «More»: one row per thing, hairlines between them, a label on the left and its control on
-   the right, like the rows of «Watch». */
-#sheet-more .sheet-body {
-  gap: 0;
-}
-
-#sheet-more .sheet-body > * {
-  margin: 0;
-  padding-block: var(--s-3);
-}
-
-#sheet-more .sheet-body > * + * {
-  border-top: 1px solid var(--c-rule);
-}
-
-#sheet-more .subtitle-source,
-#sheet-more .level-picker label {
+.sheet-head {
+  position: sticky;
+  z-index: 1;
+  top: calc(-1 * var(--s-4));
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--s-2) var(--s-3);
+  gap: var(--s-3);
+  margin: calc(-1 * var(--s-4)) calc(-1 * var(--s-4)) 0;
+  padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4);
+  background: var(--c-raised);
 }
 
-#sheet-more .level-picker {
+.sheet-head h3 {
+  min-width: 0;
+  font-size: min(1.75rem, 8vw);
+  letter-spacing: -0.03em;
+}
+
+.sheet-body {
   display: grid;
-  gap: var(--s-2);
-}
-
-#sheet-more .level-picker .hint {
-  margin: 0;
-}
-
-.more-display {
-  display: grid;
-  gap: var(--s-2);
-}
-
-/* «Sync»: two ways, told apart at a glance — a numbered label over each, a rule between. */
-#sheet-sync .sheet-body {
-  counter-reset: sync-way;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s-4);
 }
 
-#sheet-sync .listen,
-#sheet-sync .by-hand {
+.sheet-body :is(section, .by-hand) > h4 {
+  font-size: 1.125rem;
+}
+
+/* The word card: the word huge on the film's colour, what it means, one main action. */
+.word-panel {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border-radius: var(--radius-big);
+}
+
+.word-title {
+  min-width: 0;
+  margin: 0;
+  font-size: min(3rem, 13vw);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+
+.word-head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
   gap: var(--s-3);
 }
 
-#sheet-sync .by-hand {
-  padding-top: var(--s-4);
-  border-top: 1px solid var(--c-edge);
+.word-panel .dictionary {
+  font-size: 1.1875rem;
 }
 
-#sheet-sync :is(#listen-title, #by-hand-title)::before {
-  counter-increment: sync-way;
-  content: counter(sync-way, decimal-leading-zero) "  ";
-  font-family: var(--font-time);
+.dictionary {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.dictionary-entry h3 {
+  font-size: var(--t-body);
+}
+
+.dictionary-entry ul {
+  margin: var(--s-1) 0 0;
+  padding-inline-start: 1.25rem;
+}
+
+.pos {
   color: var(--c-ink-dim);
+  font-size: var(--t-small);
+}
+
+/* Large text: a panel needs more of the screen than the line does. */
+@media (max-width: 14rem) {
+  .sheet,
+  .stage .word-panel {
+    max-height: 78dvh;
+  }
 }

@@ -1,5 +1,6 @@
 import { CEFR_LEVELS, type Profile } from "@lumiglot/core";
 import { useEffect, useRef, useState } from "react";
+import type { FilmColour } from "../app/film-colour";
 import type { ProfilePatch } from "../data/profile";
 import type { Locale, Translate } from "../i18n/i18n";
 import { LanguageSwitcher } from "../LanguageSwitcher";
@@ -29,6 +30,13 @@ export const NEWCOMER_DISPLAY = {
 } as const;
 
 type Step = "target" | "native" | "level" | "test";
+
+/** Each question has its own colour, so a new one is seen at once. */
+const STEP_COLOURS: Record<Exclude<Step, "test">, FilmColour> = {
+  target: "blue",
+  native: "green",
+  level: "pink",
+};
 
 /** First use: the language I learn, my language, my level; then choosing a film (Ver). */
 export function FirstUse({ profile, locale, onLocale, onProfile, onFinish, t }: Props) {
@@ -70,7 +78,11 @@ export function FirstUse({ profile, locale, onLocale, onProfile, onFinish, t }: 
     );
   const index = ["target", "native", "level"].indexOf(step) + 1;
   return (
-    <section className="screen first-use" aria-labelledby="first-use-title">
+    <section
+      className="screen first-use on-field"
+      data-film={STEP_COLOURS[step]}
+      aria-labelledby="first-use-title"
+    >
       <p className="steps-count">
         {t("firstUse.step")} {index} / 3
       </p>
