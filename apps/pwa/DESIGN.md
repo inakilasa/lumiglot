@@ -52,9 +52,12 @@ targets ≥ 44 px, the main ones 52–84 px.
   history, and the example for a newcomer. Older films are rows with a tile (`.film-tile`).
   «From the beginning» and «Remove» wait behind the dots.
 - **Dock** (`player/Dock.tsx`): Sync · pause · Subtitles, always at the thumb.
-- **Sheet** (`player/Sheet.tsx`): the three panels (Sync, Subtitles, More). Rises from the bottom, or
+- **Sheet** (`player/Sheet.tsx`): the four panels (Sync, Subtitles, More, linking). Rises from the bottom, or
   opens at the side on wide or low screens; the line stays in sight. Title takes the focus; Escape
   and Close give it back.
+- **Link icon** (`link/LinkButton.tsx`): a screen with waves, at the end of the title line on Watch and next
+  to More over a film, where it opens a panel (`player/LinkSheet.tsx`) and the film goes on. Its screen is
+  filled while a device is connected.
 - **Word card** (`WordPanel`): the word huge on the film's colour, Save, then the meanings.
 - **Poster** (`catalog/Poster.tsx`): 2:3, its name always written below; without a picture, the name on
   the film's colour. In rows that slide (`PosterRow`) or a grid that goes on (`PosterGrid`).

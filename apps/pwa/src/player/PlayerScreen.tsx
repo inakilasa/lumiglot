@@ -89,6 +89,8 @@ export function PlayerScreen(props: PlayerProps) {
           state={state}
           listenPhase={listenPhase}
           onBack={props.onBack}
+          linkOpen={sheets.sheet === "link"}
+          onLink={() => sheets.toggle("link")}
           moreOpen={sheets.sheet === "more"}
           onMore={() => sheets.toggle("more")}
           t={t}

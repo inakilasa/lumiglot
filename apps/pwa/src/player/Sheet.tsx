@@ -2,7 +2,7 @@ import { type KeyboardEvent, type ReactNode, useEffect, useRef } from "react";
 import type { Translate } from "../i18n/i18n";
 import { Icon } from "../ui/Icon";
 
-export type SheetName = "sync" | "view" | "more";
+export type SheetName = "sync" | "view" | "more" | "link";
 
 /** The button that opens a sheet, to give the focus back when it closes. */
 export function opener(name: SheetName): HTMLElement | null {
