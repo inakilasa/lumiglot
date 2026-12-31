@@ -12,6 +12,8 @@ apps/
   pwa/          React + Vite + vite-plugin-pwa (mobile-first second screen)
                 (src/mic: browser AudioSource via getUserMedia + AudioWorklet, listen panel; envelope-only until M5-T6)
   extension/    WXT (MV3, Chrome + Firefox). Popup, service worker (turns a site on/off), an injected overlay script (shadow DOM box in the top layer) and one adapter per player in src/services (M8-T1a). Videos in another site's frame (ADR-0014): the page script also runs in frames the user allowed inside a page; a background arbiter (`box-ports`/`box-owner`) keeps one box per tab, and a frame census guards listening
+  jellyfin/     Jellyfin server plugin (ADR-0021): C# in server/, the word engine it runs, the layer over the
+                film in Jellyfin's web client, and the phone page that follows and controls the film
   relay/        Cloudflare Worker: stateless OpenSubtitles relay, no keys/logs (ADR-0002);
                 linked-devices rooms (Durable Object `LinkRoom`, WebSocket hibernation, ADR-0009)
 packages/

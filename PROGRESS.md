@@ -7,6 +7,7 @@
 - Herramientas fuera del repo (~/lumiglot-rediseno): `e2e-iso.sh` (e2e en Docker sin ocupar los puertos del equipo), `tools/shot.sh recorrido2.ts` y `lleno.ts` (recorrido de capturas).
 
 ## Current
+- M12-T1 done (branch `claude/project-thread-pibq9s`, PR open): Jellyfin plugin with the phone as remote (ADR-0021, `apps/jellyfin`). Next: M12-T2 (HUMAN).
 - Catalog with posters (ADR-0020), branch `claude/project-thread-bm1xdc` on top of M11 (`claude/project-thread-laqrxx`). Each person uses their own TMDB key (maintainer's choice; a project key on the relay was turned down).
 - M11-T1..T4 done (branch `claude/project-thread-laqrxx`, on top of `rediseno-nuevo`, PR open): key words before the film, short review after it, hear a word, level before watching. All in `apps/pwa/src/chapter/` + `packages/nlp/src/key-words.ts`. HUMAN: M11-T5.
 - M10-T3 PREPARED (branch `m10/t3-npm-prep`, PR open; publishing is HUMAN, task left unticked): `@lumiglot/subtitles` + `@lumiglot/sync` build to `dist` (ESM + .d.ts, no new dependency), public subset in `src/public.ts`, `pnpm check:packages` in CI, `publish-npm.yml` (manual, off, dry run default, OIDC), guide `docs/publicar-npm.md`. Maintainer steps there. Old package READMEs are now `NOTES.md`.
@@ -27,6 +28,7 @@
 - M9-T3/T2 details live in their ROADMAP entries; blind listening and stats were not tried on a real iPhone.
 
 ## Blockers (needs human)
+- Jellyfin plugin licence (ADR-0021): must the built package be offered under the GPL because it links to Jellyfin's libraries? Merging publishes it with the web app.
 - Kodi add-on licence (ADR-0018): is a Python Kodi add-on forced to GPL? Official Kodi repo, or only a zip / own repo? Until decided, T4 stays on hold (MIT like the repo). Also: allow the relay origin `kodi-addon://service.lumiglot` and deploy it at T4b.
 - OpenSubtitles terms (API + site) could not be read by automated tools. Until a person reads them, saving a TV subtitle file is offered ONLY for the user's own uploads (ADR-0016; `EXPORT_ALLOWED_PROVIDERS` in `apps/pwa/src/export/policy.ts`).
 - Terms of Prime Video, Disney+, Max/HBO Max and Filmin must be read by a person in a browser; until then all four are refused (ADR-0015).

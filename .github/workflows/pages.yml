@@ -29,6 +29,12 @@ jobs:
         run: grep -q "\"scope\":\"/$REPO/\"" apps/pwa/dist/manifest.webmanifest
       - name: Mirror the pinned ASR model and onnxruntime WASM (hashes checked, ADR-0004)
         run: node scripts/fetch-asr-model.mjs apps/pwa/dist # after the build: never in the Workbox precache
+      - name: Add the Jellyfin plugin and its catalog file (ADR-0021)
+        env:
+          SITE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+        run: |
+          pnpm --filter @lumiglot/jellyfin build
+          node apps/jellyfin/pack.ts apps/pwa/dist/jellyfin "$SITE/jellyfin"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with: { path: apps/pwa/dist }
   deploy:

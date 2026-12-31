@@ -1,0 +1,436 @@
+/* The app's design («Un color por película», apps/pwa/DESIGN.md) for the remote. The film palettes
+   are the app's own file. */
+@import "../../../pwa/src/styles/film.css";
+
+@font-face {
+  font-family: "Lumiglot";
+  /* Next to this file once built. */
+  src: url("./lumiglot.woff2") format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --c-ground: #0f1012;
+  --c-raised: #1b1d21;
+  --c-raised-2: #2a2d33;
+  --c-rule: #32353c;
+  --c-edge: #80858f;
+  --c-ink: #ffffff;
+  --c-ink-dim: #b2b7c1;
+  --c-tint: #ffffff;
+  --c-yellow: #ffd35c;
+  font-family: "Lumiglot", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 100%;
+  line-height: 1.4;
+  background: var(--c-ground);
+  color: var(--c-ink);
+  transition: background-color 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+p,
+ul,
+dl,
+dd,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+fieldset {
+  min-width: 0;
+  border: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+button,
+.main-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0 1.1rem;
+  border: 0;
+  border-radius: 2rem;
+  background: var(--c-raised-2);
+  color: var(--c-ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+
+button:disabled {
+  opacity: 0.45;
+}
+
+.main-action {
+  background: var(--c-tint);
+  color: var(--c-ground);
+}
+
+.quiet {
+  background: transparent;
+  color: var(--c-ink-dim);
+}
+
+:focus-visible {
+  outline: 3px solid var(--c-yellow);
+  outline-offset: 2px;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.message {
+  display: grid;
+  gap: 1.25rem;
+  align-content: center;
+  justify-items: start;
+  max-width: 34rem;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 1.75rem;
+}
+
+.message h1 {
+  font-size: min(10vw, 2.75rem);
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.message p {
+  color: var(--c-ink-dim);
+  font-size: 1.0625rem;
+}
+
+.screens {
+  display: grid;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.screens button {
+  display: grid;
+  justify-items: start;
+  width: 100%;
+  padding: 1rem 1.25rem;
+  border-radius: 1.5rem;
+  text-align: start;
+}
+
+.screens span {
+  color: var(--c-ink-dim);
+  font-weight: 400;
+}
+
+.film {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 40rem;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: max(0.9rem, env(safe-area-inset-top)) 1.25rem max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.film > header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.film > header h1 {
+  font-size: 1.0625rem;
+  line-height: 1.3;
+}
+
+.film > header p {
+  color: var(--c-ink-dim);
+  font-size: 0.9375rem;
+}
+
+.stage {
+  display: grid;
+  gap: 0.9rem;
+  align-content: center;
+  flex: 1;
+  min-height: min(15rem, 34dvh);
+}
+
+.stage-note {
+  color: var(--c-ink-dim);
+  font-size: 1.375rem;
+  text-wrap: pretty;
+}
+
+.previous-line {
+  color: var(--c-ink-dim);
+  font-size: 1.0625rem;
+  white-space: pre-line;
+}
+
+.current-line {
+  font-size: clamp(1.6rem, min(8.6vw, 6.4dvh), 3.25rem);
+  font-weight: 700;
+  letter-spacing: -0.028em;
+  line-height: 1.16;
+  text-wrap: pretty;
+  white-space: pre-line;
+}
+
+.word {
+  display: inline;
+  min-width: 24px;
+  min-height: 0;
+  margin-inline: -0.12em;
+  padding: 0 0.12em;
+  border-radius: 0.2em;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+.hard {
+  color: var(--c-yellow);
+  text-decoration: underline 0.06em;
+  text-underline-offset: 0.14em;
+}
+
+.native-line {
+  color: var(--c-tint);
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.32;
+  white-space: pre-line;
+}
+
+.glossary {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.glossary dt,
+.glossary dd {
+  display: inline;
+}
+
+.glossary dt,
+.list strong,
+.sheet strong {
+  color: var(--c-yellow);
+  font-weight: 600;
+}
+
+.glossary dd {
+  margin-inline-start: 0.5rem;
+}
+
+.modes legend {
+  margin-bottom: 0.4rem;
+  color: var(--c-ink-dim);
+  font-size: 0.9375rem;
+}
+
+.modes > div {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 2rem;
+  background: var(--c-raised);
+}
+
+.modes > div button {
+  flex: 1 1 auto;
+  min-height: 2.75rem;
+  padding: 0 0.6rem;
+  background: transparent;
+  font-size: min(0.9375rem, 3.9vw);
+}
+
+.modes button[aria-pressed="true"],
+.sheet-actions button[aria-pressed="true"] {
+  background: var(--c-ink);
+  color: var(--c-ground);
+}
+
+.modes p {
+  margin-top: 0.6rem;
+}
+
+.inline-action {
+  min-height: 2.75rem;
+  margin-top: 0.4rem;
+}
+
+.dock {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.dock input {
+  width: 100%;
+  height: 2.75rem;
+  margin: 0;
+  accent-color: var(--c-tint);
+}
+
+.times {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -0.6rem;
+  color: var(--c-ink-dim);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.transport {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+
+.dock svg {
+  width: 1.75rem;
+  height: 1.75rem;
+  fill: currentcolor;
+}
+
+.transport button {
+  width: 4rem;
+  height: 4rem;
+  padding: 0;
+  border-radius: 50%;
+}
+
+.transport .play {
+  width: 5.25rem;
+  height: 5.25rem;
+  background: var(--c-tint);
+  color: var(--c-ground);
+}
+
+.transport .volume {
+  width: 3rem;
+  height: 3rem;
+  background: transparent;
+}
+
+nav {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-top: 1px solid var(--c-rule);
+  background: var(--c-ground);
+}
+
+nav button {
+  padding: 0;
+  background: transparent;
+  color: var(--c-ink-dim);
+  font-size: 0.9375rem;
+}
+
+nav button[aria-current] {
+  color: var(--c-ink);
+  text-decoration: underline 0.14em;
+  text-underline-offset: 0.45em;
+}
+
+.list {
+  display: grid;
+  gap: 1rem;
+  flex: 1;
+  align-content: start;
+}
+
+.list h2,
+.sheet h2 {
+  font-size: min(9vw, 2.25rem);
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--c-rule);
+}
+
+.list li p,
+.list > p,
+.source {
+  color: var(--c-ink-dim);
+  font-size: 0.9375rem;
+}
+
+.sheet {
+  width: 100%;
+  max-width: 40rem;
+  max-height: 80dvh;
+  margin: auto auto 0;
+  padding: 1.75rem 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+  border: 0;
+  border-radius: 2rem 2rem 0 0;
+  background: var(--c-raised);
+  color: var(--c-ink);
+}
+
+.sheet::backdrop {
+  background: rgb(0 0 0 / 55%);
+}
+
+.sheet ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1rem 0 1.5rem;
+  font-size: 1.1875rem;
+}
+
+.sheet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.source {
+  margin-top: 1.25rem;
+  font-size: 0.8125rem;
+}
+
+@media (orientation: landscape) and (max-height: 32rem) {
+  .stage {
+    min-height: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    transition: none;
+  }
+}

@@ -6,6 +6,12 @@ updates:
     groups:
       minor-and-patch: { update-types: [minor, patch] }
     open-pull-requests-limit: 5
+  - package-ecosystem: nuget
+    directory: /apps/jellyfin/server
+    schedule: { interval: weekly }
+    # The oldest server each build must run on, not the newest.
+    ignore:
+      - dependency-name: Jellyfin.Controller
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
