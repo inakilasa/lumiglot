@@ -28,6 +28,10 @@ export const FEATURE_MODES = {
   jumpToTime: "simple",
   highlightWords: "simple",
   difficulty: "simple",
+  // Before and after the film.
+  prepareWords: "simple",
+  chapterQuiz: "simple",
+  hearWord: "simple",
   // Advanced only.
   speechModels: "advanced",
   syncDiagnostics: "advanced",

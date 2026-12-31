@@ -1,4 +1,5 @@
 import type { Profile, StoredTrack } from "@lumiglot/core";
+import { BeforeWatching } from "../chapter/BeforeWatching";
 import { TvExportPanel } from "../export/TvExportPanel";
 import type { Translate } from "../i18n/i18n";
 import { useUiMode } from "../ui-mode/UiModeContext";
@@ -14,6 +15,7 @@ interface Props {
   locale: string;
   t: Translate;
   onOpen: () => void;
+  onPrepare: () => void;
   onTrack: (track: StoredTrack) => void;
 }
 
@@ -36,6 +38,7 @@ export function ReadyStep({
   locale,
   t,
   onOpen,
+  onPrepare,
   onTrack,
 }: Props) {
   const { show } = useUiMode();
@@ -52,6 +55,7 @@ export function ReadyStep({
       <p className="chosen">
         {t("watch.auto.chosen")} <strong>{name}</strong> · {languageName(locale, track.lang)}
       </p>
+      <BeforeWatching track={track} profile={profile} onPrepare={onPrepare} t={t} />
       <button type="button" onClick={() => search.openList(selection)}>
         {t("watch.auto.change")}
       </button>

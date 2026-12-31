@@ -33,6 +33,7 @@ export {
   pushGlossary,
   shortGloss,
 } from "./glossary";
+export { KEY_WORDS, type KeyWord, type KeyWordLearner, keyWords } from "./key-words";
 export {
   applyEvidence,
   EXPOSURE_CAP,

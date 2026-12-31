@@ -2,7 +2,7 @@ import type { Profile } from "@lumiglot/core";
 import { type ReactNode, useState } from "react";
 import type { ProfilePatch } from "../data/profile";
 import type { Translate } from "../i18n/i18n";
-import { PlayerScreen, WatchScreen } from "../lazy/lazy-screens";
+import { PlayerScreen, PrepareScreen, QuizScreen, WatchScreen } from "../lazy/lazy-screens";
 import type { PlayerClock } from "../player/useClock";
 import { FileStart } from "../watch/FileStart";
 import { loadSample } from "../watch/sample";
@@ -57,9 +57,22 @@ export function WatchRoutes(props: Props) {
         subtitleName={film.context?.candidate?.release || film.track.source.ref}
         onChangeSubtitles={routes.changeSubtitles}
         onBack={() => routes.go("watch")}
+        onPrepare={() => routes.go("prepare")}
+        onQuiz={() => routes.go("quiz")}
         t={t}
       />
     );
+  if (screen === "prepare" && film.track)
+    return (
+      <PrepareScreen
+        track={film.track}
+        profile={profile}
+        onDone={() => routes.go("player")}
+        t={t}
+      />
+    );
+  if (screen === "quiz" && film.track)
+    return <QuizScreen track={film.track} onDone={() => routes.go("player")} t={t} />;
   if (screen === "file")
     return (
       <FileStart
@@ -67,6 +80,7 @@ export function WatchRoutes(props: Props) {
         locale={locale}
         t={t}
         onOpen={(track) => routes.openPlayer(track, null)}
+        onPrepare={(track) => routes.prepare(track, null)}
         onBack={() => routes.go("watch")}
       />
     );
@@ -83,6 +97,7 @@ export function WatchRoutes(props: Props) {
         profile={profile}
         t={t}
         onOpenPlayer={(track, how) => routes.openPlayer(track, how)}
+        onPrepare={(track, how) => routes.prepare(track, how)}
         onTrackUpdate={film.update}
         {...(resume ? { resume } : {})}
         onBackToPlayer={() => routes.go("player")}

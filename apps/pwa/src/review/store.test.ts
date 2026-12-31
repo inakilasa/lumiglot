@@ -20,6 +20,10 @@ describe("clozeSentence", () => {
     expect(clozeSentence(item("a"))).toBe("_____ up, Neo...");
     expect(clozeSentence(item("a", { text: "up" }))).toBe("Wake _____, Neo...");
   });
+  it("hides the whole word, not the same letters inside another", () => {
+    const line = { text: "he", sentence: "The day he left" };
+    expect(clozeSentence(item("a", line))).toBe("The day _____ left");
+  });
   it("returns the line unchanged when the text is not in it", () => {
     expect(clozeSentence(item("a", { text: "zzz" }))).toBe("Wake up, Neo...");
   });

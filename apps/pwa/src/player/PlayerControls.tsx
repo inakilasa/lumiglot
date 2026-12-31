@@ -1,6 +1,7 @@
 import type { Cue, Profile, StoredTrack } from "@lumiglot/core";
 import type { Selection } from "@lumiglot/nlp";
 import type { ReactNode } from "react";
+import { AfterWatching } from "../chapter/AfterWatching";
 import type { ProfilePatch } from "../data/profile";
 import type { Translate } from "../i18n/i18n";
 import { BlindSwitch } from "./BlindControls";
@@ -75,8 +76,25 @@ export function PlayerControls(p: Props) {
       blind={display.blind ? { revealed: blind.view.revealed, onAsked: blind.asked } : undefined}
     />
   );
+  const chapter = (props.onPrepare || props.onQuiz) && (
+    <div className="actions">
+      {props.onPrepare && frequency && (
+        <button type="button" onClick={props.onPrepare}>
+          {t("prepare.open")}
+        </button>
+      )}
+      {props.onQuiz && (
+        <button type="button" onClick={props.onQuiz}>
+          {t("quiz.open")}
+        </button>
+      )}
+    </div>
+  );
   return (
     <div className="player-bar">
+      {props.onQuiz && (
+        <AfterWatching track={track} timeMs={clock.timeMs} onQuiz={props.onQuiz} t={t} />
+      )}
       {/* A phone that drives a linked screen reads and saves from the last lines: kept in sight. */}
       {p.linked && !p.focus && recent}
       <Dock
@@ -134,6 +152,7 @@ export function PlayerControls(p: Props) {
           profile={props.profile}
           blindOn={display.blind}
           difficulty={p.difficulty}
+          chapter={chapter}
           source={source}
           recent={p.linked ? null : recent}
           blind={

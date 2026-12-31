@@ -21,6 +21,8 @@ interface Props {
   profile: Profile;
   t: Translate;
   onOpenPlayer: (track: StoredTrack, context: WatchContext) => void;
+  /** Learn its words first, then the player. */
+  onPrepare: (track: StoredTrack, context: WatchContext) => void;
   /** A native line was added after the player opened. */
   onTrackUpdate: (track: StoredTrack) => void;
   /** Coming back from the player to change the subtitles. */
@@ -44,6 +46,7 @@ export function WatchScreen({
   profile,
   t,
   onOpenPlayer,
+  onPrepare,
   onTrackUpdate,
   resume,
   start,
@@ -94,8 +97,8 @@ export function WatchScreen({
     setDetails(null);
     setSelection(null);
   };
-  const open = (ready: StoredTrack) => {
-    if (selection) onOpenPlayer(ready, { selection, lang: ready.lang, candidate: state.chosen });
+  const open = (ready: StoredTrack, then = onOpenPlayer) => {
+    if (selection) then(ready, { selection, lang: ready.lang, candidate: state.chosen });
   };
   // Back from the player's "change subtitles": picking another one goes straight back to the film.
   // biome-ignore lint/correctness/useExhaustiveDependencies: only a newly chosen track matters
@@ -169,6 +172,7 @@ export function WatchScreen({
           locale={locale}
           t={t}
           onOpen={() => open(track)}
+          onPrepare={() => open(track, onPrepare)}
           onTrack={onTrackUpdate}
         />
       )}

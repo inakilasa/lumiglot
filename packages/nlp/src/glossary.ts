@@ -32,6 +32,19 @@ export function shortGloss(
   return senses.flatMap(([, , defs]) => defs)[0] ?? "";
 }
 
+const VERB_FORM = /(?:ed|ing)$/;
+
+/** "stretched" is the verb: its meanings go before those of the noun "stretch". */
+function verbFirst(
+  senses: readonly DictionarySense[],
+  word: string,
+  lemma: string,
+): readonly DictionarySense[] {
+  if (word === lemma || !VERB_FORM.test(word)) return senses;
+  const isVerb = ([pos]: DictionarySense) => pos === "v";
+  return [...senses.filter(isVerb), ...senses.filter((sense) => !isVerb(sense))];
+}
+
 /**
  * Items a line adds to the strip, in reading order. A word enters when `isHard` says so and the
  * dictionary has a gloss for its lemma; a hard word inside a known expression that has a gloss
@@ -78,7 +91,7 @@ export function glossaryItems(
       add({
         key: lemma,
         surface: token.text,
-        gloss: shortGloss(senses, [lemma, token.text]),
+        gloss: shortGloss(verbFirst(senses, token.normal, lemma), [lemma, token.text]),
         kind: "word",
       });
     }

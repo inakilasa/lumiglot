@@ -1,0 +1,115 @@
+// What «prepare» and «review this chapter» read and write in the study database.
+import {
+  cardSchema,
+  type LumiglotDb,
+  lexemeSchema,
+  type SavedItem,
+  type StoredTrack,
+} from "@lumiglot/core";
+import {
+  applyEvidence,
+  type CefrLevel,
+  type Dictionary,
+  type KeyWord,
+  keyWords,
+  type LanguagePack,
+  lemmaKey,
+  lexemeId,
+  lexemeMap,
+} from "@lumiglot/nlp";
+import { type Grade, isDue, newCard } from "@lumiglot/srs";
+import { answerCard } from "../review/store";
+import { listSaved, saveItem } from "../saved/store";
+
+/** Saved titles have their spaces collapsed (see `newSavedItem`). */
+const titleKey = (title: string | undefined) => (title ?? "").replace(/\s+/g, " ").trim();
+
+/** Words to learn before this film, worked out from what this learner knows and has saved. */
+export async function loadKeyWords(
+  db: LumiglotDb,
+  track: Pick<StoredTrack, "lang" | "cues">,
+  pack: LanguagePack,
+  dictionary: Dictionary,
+  level: CefrLevel,
+): Promise<KeyWord[]> {
+  const rows = await db.lexemes.where("lang").equals(track.lang).toArray();
+  const lexemes = rows.flatMap((row) => {
+    const parsed = lexemeSchema.safeParse(row);
+    return parsed.success ? [parsed.data] : [];
+  });
+  const items = (await listSaved(db)).filter((item) => item.lang === track.lang);
+  const saved = items.flatMap((item) => {
+    const token = item.kind === "word" ? pack.tokenize(item.text)[0] : undefined;
+    return [item.text, ...(token ? [pack.lemma(token)] : [])].map(lemmaKey);
+  });
+  return keyWords(track.cues, pack, dictionary, {
+    level,
+    lexemes: lexemeMap(track.lang, lexemes),
+    saved: new Set(saved),
+  });
+}
+
+/** To learn: saved with its line, like a word tapped in the player. */
+export function learnKeyWord(
+  db: LumiglotDb,
+  track: Pick<StoredTrack, "lang" | "title">,
+  word: KeyWord,
+): Promise<SavedItem> {
+  return saveItem(db, {
+    lang: track.lang,
+    kind: word.kind === "word" ? "word" : "phrase",
+    text: word.surface,
+    sentence: word.cue.text,
+    title: track.title,
+    timestampMs: word.cue.startMs,
+  });
+}
+
+/** Already known: never offered again. */
+export async function markKnown(
+  db: LumiglotDb,
+  lang: string,
+  lemma: string,
+  now = Date.now(),
+): Promise<void> {
+  await db.transaction("rw", db.lexemes, async () => {
+    const stored = lexemeSchema.safeParse(await db.lexemes.get(lexemeId(lang, lemma)));
+    const next = applyEvidence(
+      stored.success ? stored.data : undefined,
+      { kind: "mark", status: "known" },
+      { lang, lemma, now },
+    );
+    await db.lexemes.put(lexemeSchema.parse(next));
+  });
+}
+
+/** What was saved from this film or episode (before or while watching). */
+export async function chapterItems(
+  db: LumiglotDb,
+  track: Pick<StoredTrack, "lang" | "title">,
+): Promise<SavedItem[]> {
+  const title = titleKey(track.title);
+  if (title === "") return [];
+  const items = await listSaved(db);
+  return items.filter(
+    (item) => item.lang === track.lang && titleKey(item.titleRef?.title) === title,
+  );
+}
+
+/**
+ * An answer of the quiz counts as a review when the card is due (a new one always is); before its
+ * day it changes nothing, so repeating the quiz never stretches the schedule. Returns if it counted.
+ */
+export async function answerQuiz(
+  db: LumiglotDb,
+  item: SavedItem,
+  right: boolean,
+  now = Date.now(),
+): Promise<boolean> {
+  const parsed = cardSchema.safeParse(await db.cards.get(item.id));
+  const card = parsed.success ? parsed.data : newCard(item.id, now);
+  if (!isDue(card, now)) return false;
+  const grade: Grade = right ? 3 : 1;
+  await answerCard(db, { item, card }, grade, now);
+  return true;
+}
