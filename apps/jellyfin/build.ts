@@ -7,7 +7,7 @@ const root = import.meta.dirname;
 /** Files copied as they are: [from, name in dist]. The font and the icon are the app's own. */
 const COPIES = [
   ["src/remote/index.html", "remote.html"],
-  ["../pwa/src/styles/fonts/lumiglot.woff2", "lumiglot.woff2"],
+  ["../../packages/ui/styles/fonts/lumiglot.woff2", "lumiglot.woff2"],
   ["../pwa/public/pwa-192x192.png", "icon.png"],
 ] as const;
 

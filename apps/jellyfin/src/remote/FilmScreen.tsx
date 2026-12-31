@@ -1,5 +1,5 @@
+import { filmColour } from "@lumiglot/ui";
 import { useLayoutEffect, useState } from "react";
-import { filmColour } from "../shared/film-colour";
 import { t } from "../shared/i18n";
 import type { FilmProps } from "./film-props";
 import { KeyWords } from "./KeyWords";

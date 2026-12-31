@@ -1,6 +1,6 @@
 /* The app's design («Un color por película», apps/pwa/DESIGN.md) for the remote. The film palettes
    are the app's own file. */
-@import "../../../pwa/src/styles/film.css";
+@import "@lumiglot/ui/styles/film.css";
 
 @font-face {
   font-family: "Lumiglot";
