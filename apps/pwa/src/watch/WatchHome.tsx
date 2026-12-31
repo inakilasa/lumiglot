@@ -4,6 +4,7 @@ import { filmColour } from "../app/film-colour";
 import { PosterRow } from "../catalog/PosterRow";
 import { rowsFor } from "../catalog/rows";
 import type { Translate } from "../i18n/i18n";
+import { LinkButton } from "../link/LinkButton";
 import { hasCatalogKey } from "../settings/access";
 import { Icon, type IconName } from "../ui/Icon";
 import { UpdateNotice } from "../update/UpdateNotice";
@@ -28,6 +29,8 @@ interface Props {
   /** A poster of the row on this screen. */
   onTitle: (item: CatalogItem) => void;
   onSample: () => void;
+  /** Link a device. */
+  onLink: () => void;
 }
 
 /** Whether the catalog's key is on this device: without it there are no posters to show here. */
@@ -100,11 +103,17 @@ export function WatchHome({
   onSearch,
   onTitle,
   onSample,
+  onLink,
 }: Props) {
   const hasKey = useHasCatalogKey();
   return (
     <section className="screen" aria-labelledby="watch-home-title">
-      <h2 id="watch-home-title">{t("watchHome.title")}</h2>
+      <div className="home-head">
+        <h2 id="watch-home-title">{t("watchHome.title")}</h2>
+        <div className="home-actions">
+          <LinkButton t={t} onClick={onLink} />
+        </div>
+      </div>
       <HomeSearch t={t} onSearch={(query) => (query ? onSearch(query) : onFind())} />
       <UpdateNotice t={t} />
       {notices}

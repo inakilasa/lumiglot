@@ -8,6 +8,7 @@ import type { PlayerClock } from "./useClock";
 export interface PlayerProps {
   track: StoredTrack;
   clock: PlayerClock;
+  locale: string;
   profile: Profile;
   onProfile: (patch: ProfilePatch) => void;
   /** The subtitles are held while a new lock is searched (linked screens hold too). */

@@ -61,7 +61,7 @@ test.describe("a newcomer", () => {
     await page.getByRole("button", { name: /^Try an example/ }).click();
     await expect(page.getByRole("button", { name: "Sync", exact: true })).toBeVisible();
     await auditScreen(page, "player (simple)");
-    for (const sheet of ["Sync", "Subtitles", "More"] as const) {
+    for (const sheet of ["Sync", "Subtitles", "More", "Link a device"] as const) {
       await openSheet(page, sheet);
       await auditScreen(page, `player sheet: ${sheet}`);
     }

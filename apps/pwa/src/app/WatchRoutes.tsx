@@ -47,6 +47,7 @@ export function WatchRoutes(props: Props) {
     return (
       <PlayerScreen
         track={film.track}
+        locale={locale}
         clock={props.playerClock}
         sourceLine={props.sourceLine}
         profile={profile}
@@ -124,6 +125,7 @@ export function WatchRoutes(props: Props) {
         onSearch={routes.prefillSearch}
         onTitle={routes.openTitle}
         onSample={() => void openSample()}
+        onLink={() => routes.go("devices")}
       />
       {sampleTried && (
         <TaskStatus busy={sample.busy} error={sample.error} detail={sample.detail} t={t} />

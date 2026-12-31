@@ -2,8 +2,13 @@
 .shell {
   max-width: var(--measure);
   margin: 0 auto;
-  padding: max(var(--s-5), env(safe-area-inset-top)) var(--s-4)
-    calc(var(--tabbar-h) + var(--s-6) + env(safe-area-inset-bottom));
+  /* At the sides, only what the column's own margin does not already keep clear of the notch. */
+  --beside: max(0px, (100vw - var(--measure)) / 2);
+
+  padding: max(var(--s-5), env(safe-area-inset-top))
+    max(var(--s-4), env(safe-area-inset-right) - var(--beside))
+    calc(var(--tabbar-h) + var(--s-6) + env(safe-area-inset-bottom))
+    max(var(--s-4), env(safe-area-inset-left) - var(--beside));
 }
 
 .shell.has-film-bar {
@@ -29,7 +34,7 @@
 /* One floating bar, plain words, the current one filled. */
 .tabbar {
   position: fixed;
-  inset-inline: var(--s-4);
+  inset-inline: var(--edge-l) var(--edge-r);
   bottom: max(var(--s-3), env(safe-area-inset-bottom));
   z-index: 20;
   display: flex;
@@ -62,7 +67,7 @@
   --shell-ground: var(--c-ground);
 
   position: fixed;
-  inset-inline: var(--s-4);
+  inset-inline: var(--edge-l) var(--edge-r);
   bottom: calc(var(--tabbar-h) + max(var(--s-3), env(safe-area-inset-bottom)) + var(--s-2));
   z-index: 20;
   max-width: calc(var(--measure) - 2 * var(--s-4));
@@ -133,13 +138,13 @@
 
   /* Little height: the open film and the destinations share one row. */
   .film-bar {
-    inset-inline: var(--s-4) auto;
+    inset-inline: var(--edge-l) auto;
     bottom: max(var(--s-3), env(safe-area-inset-bottom));
-    width: calc(40vw - 1.5 * var(--s-4));
+    width: calc(40vw - var(--edge-l) - 0.5 * var(--s-4));
   }
 
   .film-bar ~ .tabbar {
-    inset-inline: 40vw var(--s-4);
+    inset-inline: 40vw var(--edge-r);
     max-width: none;
   }
 

@@ -8,7 +8,6 @@ import {
   reloadConnection,
   useJellyfinConnection,
 } from "../jellyfin/jellyfin-state";
-import { useLinkService } from "../link/useLinkService";
 import { Icon } from "../ui/Icon";
 import type { UiMode } from "../ui-mode/features";
 import { useUiMode } from "../ui-mode/UiModeContext";
@@ -29,14 +28,13 @@ interface Props {
   onOpenTest: () => void;
 }
 
-/** Ajustes, by sections: interface, languages and level, online search, sources, devices, data. */
+/** Ajustes, by sections: devices, interface, languages and level, online search, sources, data. */
 export function SettingsScreen(props: Props) {
   const { t, onOpenDevices } = props;
   const { mode, show } = useUiMode();
   const keys = useKeys();
   const [jellyfinLocal, setJellyfinLocal] = useState(false);
   const jellyfin = Boolean(useJellyfinConnection());
-  const linked = useLinkService() !== null;
   const titleRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => titleRef.current?.focus(), []);
   const clearAll = async () => {
@@ -58,6 +56,14 @@ export function SettingsScreen(props: Props) {
           {t("settings.error.storage")}
         </p>
       )}
+      <section className="section" aria-labelledby="settings-devices">
+        <h3 id="settings-devices">{t("settings.devices")}</h3>
+        <p className="hint">{t("settings.devicesHelp")}</p>
+        <button type="button" onClick={onOpenDevices}>
+          <Icon name="cast" />
+          {t("settings.devices")}
+        </button>
+      </section>
       <InterfaceSection
         mode={mode}
         onMode={props.onMode}
@@ -77,16 +83,6 @@ export function SettingsScreen(props: Props) {
         <section className="section" aria-labelledby="settings-jellyfin">
           <h3 id="settings-jellyfin">{t("jellyfin.title")}</h3>
           <JellyfinSettings t={t} />
-        </section>
-      )}
-      {show("linkedDevices", linked) && (
-        <section className="section" aria-labelledby="settings-devices">
-          <h3 id="settings-devices">{t("settings.devices")}</h3>
-          <p className="hint">{t("settings.devicesHelp")}</p>
-          <button type="button" onClick={onOpenDevices}>
-            <Icon name="devices" />
-            {t("settings.devices")}
-          </button>
         </section>
       )}
       <section className="section" aria-labelledby="settings-data">
