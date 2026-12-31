@@ -6,7 +6,10 @@ import { buildQuiz, fillerWords, type QuizQuestion } from "./quiz";
 import { answerQuiz, chapterItems } from "./store";
 
 /** The questions of a film, the answer to the one on screen, and how many were right. */
-export function useQuiz(track: StoredTrack) {
+export function useQuiz(opened: StoredTrack) {
+  // The film as it was opened: a native line that lands late does not start the quiz again.
+  const [track] = useState(opened);
+  const [saved, setSaved] = useState(0);
   const [questions, setQuestions] = useState<readonly QuizQuestion[] | null>(null);
   const [position, setPosition] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
@@ -20,7 +23,10 @@ export function useQuiz(track: StoredTrack) {
     setPicked(null);
     setRight(0);
     chapterItems(studyDb(), track).then(
-      (items) => setQuestions(buildQuiz(items, fillerWords(track.cues, track.lang))),
+      (items) => {
+        setSaved(items.length);
+        setQuestions(buildQuiz(items, fillerWords(track.cues, track.lang)));
+      },
       () => setFailed(true),
     );
   }, [track]);
@@ -42,5 +48,5 @@ export function useQuiz(track: StoredTrack) {
     setPicked(null);
     setPosition((n) => n + 1);
   };
-  return { questions, question, position, picked, right, failed, answer, next, start };
+  return { questions, saved, question, position, picked, right, failed, answer, next, start };
 }

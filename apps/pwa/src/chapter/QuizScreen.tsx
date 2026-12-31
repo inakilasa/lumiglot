@@ -22,7 +22,7 @@ export function QuizScreen({ track, onDone, t }: Props) {
   return (
     <ChapterFrame title={t("quiz.title")} film={track.title} onBack={onDone} t={t}>
       {quiz.failed && <p role="alert">{t("quiz.failed")}</p>}
-      {questions?.length === 0 && <p>{t("quiz.empty")}</p>}
+      {questions?.length === 0 && <p>{t(quiz.saved > 0 ? "quiz.tooFew" : "quiz.empty")}</p>}
       {question && (
         <QuestionCard
           key={position}

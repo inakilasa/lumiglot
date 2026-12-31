@@ -9,8 +9,12 @@ import { loadKeyWords } from "./store";
 export type KeyWordsState =
   { status: "loading" | "failed" | "unavailable" } | { status: "ready"; words: readonly KeyWord[] };
 
-/** The words to prepare, worked out once: answering one does not change the ones to come. */
-export function useKeyWords(track: StoredTrack, level: CefrLevel): KeyWordsState {
+/**
+ * The words to prepare, worked out once (remount for another film): neither an answer nor a native
+ * line that lands late changes the ones to come.
+ */
+export function useKeyWords(opened: StoredTrack, level: CefrLevel): KeyWordsState {
+  const [track] = useState(opened);
   const { pack } = useHardWords(track.lang, level);
   const dictionary = useDictionary(track.lang);
   const [state, setState] = useState<KeyWordsState>({ status: "loading" });

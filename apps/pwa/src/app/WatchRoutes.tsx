@@ -65,6 +65,7 @@ export function WatchRoutes(props: Props) {
   if (screen === "prepare" && film.track)
     return (
       <PrepareScreen
+        key={film.track.id}
         track={film.track}
         profile={profile}
         onDone={() => routes.go("player")}
@@ -72,7 +73,9 @@ export function WatchRoutes(props: Props) {
       />
     );
   if (screen === "quiz" && film.track)
-    return <QuizScreen track={film.track} onDone={() => routes.go("player")} t={t} />;
+    return (
+      <QuizScreen key={film.track.id} track={film.track} onDone={() => routes.go("player")} t={t} />
+    );
   if (screen === "file")
     return (
       <FileStart

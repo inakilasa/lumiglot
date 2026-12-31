@@ -286,7 +286,7 @@ No LLM: everything comes from the word list and the offline dictionary already i
 - [x] M11-T3 · Hear a word · S · opus · M9-T1
   Button on the word card, the key words and the quiz answer. Only a voice of the device; without one there is no button.
 - [x] M11-T4 · Level before watching · S · opus · M4-T8
-  Shown once the subtitles are chosen, before the player. `TitleLevel` shows it for a catalogue title whose subtitles are already on the device; it never downloads (few downloads per day).
+  Shown once the subtitles are chosen, before the player. `TitleLevel` is ready for the poster catalogue (separate task, not wired yet): it shows the level of a title whose subtitles are already on the device and never downloads (few downloads per day).
 - [ ] M11-T5 · HUMAN · Try the four on an iPhone (`docs/prueba-m11-antes-y-despues.md`)
 
 ## Later · Stremio — deferred

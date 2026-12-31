@@ -1,14 +1,11 @@
 import type { Profile, StoredTrack } from "@lumiglot/core";
 import type { KeyWord } from "@lumiglot/nlp";
-import { useRef, useState } from "react";
-import { studyDb } from "../data/db";
 import { DictionaryCredit } from "../dictionary/DictionaryCredit";
 import { fill } from "../history/fill";
 import type { Translate } from "../i18n/i18n";
 import { ListenWord } from "../shadow/ListenWord";
 import { ChapterFrame } from "./ChapterFrame";
-import { learnKeyWord, markKnown } from "./store";
-import { useKeyWords } from "./useKeyWords";
+import { usePrepare } from "./usePrepare";
 
 const GLOSS_LANG = "es"; // the bundled dictionary
 
@@ -22,67 +19,43 @@ interface Props {
 
 /** Up to ten words of the film the learner probably does not know, one at a time: learn it, or known. */
 export function PrepareScreen({ track, profile, onDone, t }: Props) {
-  const state = useKeyWords(track, profile.cefr);
-  const [answers, setAnswers] = useState<readonly boolean[]>([]);
-  const [failed, setFailed] = useState(false);
-  const answering = useRef(false);
-  const words = state.status === "ready" ? state.words : [];
-  const word = words[answers.length];
-  const learnt = answers.filter(Boolean).length;
-
-  const answer = async (current: KeyWord, learn: boolean) => {
-    if (answering.current) return;
-    answering.current = true;
-    try {
-      await (learn
-        ? learnKeyWord(studyDb(), track, current)
-        : markKnown(studyDb(), track.lang, current.key));
-      setFailed(false);
-      setAnswers((given) => [...given, learn]);
-    } catch {
-      setFailed(true);
-    } finally {
-      answering.current = false;
-    }
-  };
-
+  const { status, words, word, position, learnt, failed, answer } = usePrepare(track, profile);
+  const count = { n: String(position + 1), total: String(words.length) };
+  const otherLanguage = profile.nativeLang.split("-")[0] !== GLOSS_LANG;
   return (
     <ChapterFrame title={t("prepare.title")} film={track.title} onBack={onDone} t={t}>
-      {state.status === "loading" && <p className="hint">{t("dictionary.loading")}</p>}
-      {state.status === "failed" && <p role="alert">{t("prepare.failed")}</p>}
-      {state.status === "unavailable" && <p>{t("prepare.unavailable")}</p>}
-      {state.status === "ready" && words.length === 0 && <p>{t("prepare.none")}</p>}
+      {status === "loading" && <p className="hint">{t("dictionary.loading")}</p>}
+      {status === "failed" && <p role="alert">{t("prepare.failed")}</p>}
+      {status === "unavailable" && <p>{t("prepare.unavailable")}</p>}
+      {status === "ready" && words.length === 0 && <p>{t("prepare.none")}</p>}
       {failed && <p role="alert">{t("prepare.saveFailed")}</p>}
       {word && (
         <WordCard
           word={word}
           lang={track.lang}
-          count={fill(t("prepare.progress"), {
-            n: String(answers.length + 1),
-            total: String(words.length),
-          })}
-          onAnswer={(learn) => void answer(word, learn)}
+          count={fill(t("prepare.progress"), count)}
+          onAnswer={(learn) => void answer(learn)}
           t={t}
         />
       )}
-      {words.length > 0 && !word && (
-        <div role="status">
-          <p className="chapter-result">{t("prepare.done")}</p>
-          <p>
-            {learnt > 0
-              ? fill(t("prepare.doneSaved"), { n: String(learnt) })
-              : t("prepare.doneNone")}
-          </p>
-        </div>
-      )}
+      {words.length > 0 && !word && <Ready learnt={learnt} t={t} />}
       <button type="button" className={word ? "quiet" : "primary"} onClick={onDone}>
         {t("prepare.watch")}
       </button>
-      {word && profile.nativeLang.split("-")[0] !== GLOSS_LANG && (
-        <p className="hint">{t("dictionary.noNative")}</p>
-      )}
+      {word && otherLanguage && <p className="hint">{t("dictionary.noNative")}</p>}
       {word && <DictionaryCredit t={t} />}
     </ChapterFrame>
+  );
+}
+
+function Ready({ learnt, t }: { learnt: number; t: Translate }) {
+  return (
+    <div role="status">
+      <p className="chapter-result">{t("prepare.done")}</p>
+      <p>
+        {learnt > 0 ? fill(t("prepare.doneSaved"), { n: String(learnt) }) : t("prepare.doneNone")}
+      </p>
+    </div>
   );
 }
 

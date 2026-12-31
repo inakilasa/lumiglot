@@ -805,6 +805,7 @@
   "quiz.result": "{right} of {total}",
   "quiz.resultHelp": "Your words come back in Review, in My words, when it is time.",
   "quiz.empty": "You have not saved any words from this one yet. Tap a word while you watch, or learn key words first.",
+  "quiz.tooFew": "What you saved from this one is not enough for a question. Your words are waiting in Review, in My words.",
   "quiz.failed": "Your saved words could not be read or stored on this device.",
   "quiz.again": "Once more",
   "chapter.back": "Back to the film"

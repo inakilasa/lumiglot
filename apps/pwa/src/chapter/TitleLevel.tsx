@@ -1,51 +1,29 @@
-import { listHistory, type Profile, type StoredTrack, trackSchema } from "@lumiglot/core";
+import type { Profile, StoredTrack } from "@lumiglot/core";
 import { useEffect, useState } from "react";
 import { studyDb } from "../data/db";
 import type { Translate } from "../i18n/i18n";
 import { DifficultyBadge } from "../player/DifficultyBadge";
+import { type CatalogTitle, storedTrackOf } from "./store";
 import { useTrackLevel } from "./useTrackLevel";
 
-export interface TitleLevelProps {
-  providerId: string;
-  catalogId: string;
-  /** Only this episode; absent = the film, or the last episode opened of a series. */
-  episode?: { season: number; number: number };
+interface Props extends CatalogTitle {
   profile: Profile;
   t: Translate;
-}
-
-type Wanted = Pick<TitleLevelProps, "providerId" | "catalogId"> & {
-  season: number | undefined;
-  number: number | undefined;
-};
-
-/** The subtitles of a title already on this device. Never downloads: downloads are few per day. */
-async function storedTrackOf(wanted: Wanted): Promise<StoredTrack | null> {
-  const db = studyDb();
-  const entry = (await listHistory(db)).find(
-    (row) =>
-      row.providerId === wanted.providerId &&
-      row.catalogId === wanted.catalogId &&
-      (wanted.number === undefined ||
-        (row.episode?.season === wanted.season && row.episode?.number === wanted.number)),
-  );
-  if (!entry) return null;
-  const parsed = trackSchema.safeParse(await db.tracks.get(entry.trackId));
-  return parsed.success ? parsed.data : null;
 }
 
 /**
  * The level of a title in a catalogue, before choosing it. It comes from the text of its subtitles,
  * so it is only known (and only then shown) when they are on this device.
  */
-export function TitleLevel({ providerId, catalogId, episode, profile, t }: TitleLevelProps) {
+export function TitleLevel({ providerId, catalogId, episode, profile, t }: Props) {
   const [track, setTrack] = useState<StoredTrack | null>(null);
   const season = episode?.season;
   const number = episode?.number;
   useEffect(() => {
     let live = true;
     setTrack(null);
-    storedTrackOf({ providerId, catalogId, season, number }).then(
+    const only = season === undefined || number === undefined ? undefined : { season, number };
+    storedTrackOf(studyDb(), { providerId, catalogId, episode: only }).then(
       (found) => live && setTrack(found),
       () => undefined,
     );

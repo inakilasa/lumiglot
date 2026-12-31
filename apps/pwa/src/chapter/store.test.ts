@@ -1,8 +1,15 @@
-import { openDb, type StoredTrack } from "@lumiglot/core";
+import { openDb, recordWatch, type StoredTrack } from "@lumiglot/core";
 import { englishPack, parseDictionary, parseFrequencyList } from "@lumiglot/nlp";
 import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
 import { describe, expect, it } from "vitest";
-import { answerQuiz, chapterItems, learnKeyWord, loadKeyWords, markKnown } from "./store";
+import {
+  answerQuiz,
+  chapterItems,
+  learnKeyWord,
+  loadKeyWords,
+  markKnown,
+  storedTrackOf,
+} from "./store";
 
 const NOW = Date.UTC(2026, 11, 31, 12);
 const freshDb = () => openDb({ indexedDB: new IDBFactory(), IDBKeyRange });
@@ -59,5 +66,27 @@ describe("chapter store", () => {
     expect(card?.due).toBeGreaterThan(NOW);
     expect(await answerQuiz(db, item, false, NOW)).toBe(false);
     expect(await db.cards.get(item.id)).toEqual(card);
+  });
+
+  it("leaves an unreadable word row alone", async () => {
+    const db = freshDb();
+    const odd = { id: "en:storm", lang: "en", lemma: "storm", status: "from-the-future" };
+    await db.lexemes.put(odd as never);
+    await markKnown(db, "en", "storm", NOW);
+    expect(await db.lexemes.get("en:storm")).toEqual(odd);
+  });
+
+  it("finds the subtitles of a catalogue title only when they are on the device", async () => {
+    const db = freshDb();
+    const title = { providerId: "tmdb", catalogId: "4607" };
+    expect(await storedTrackOf(db, title)).toBeNull();
+    await db.tracks.put(track);
+    const episode = { season: 1, number: 1, title: "Pilot" };
+    const watched = { ...title, kind: "series" as const, title: "Lost", episode };
+    await recordWatch(db, { ...watched, lang: "en", trackId: track.id }, NOW);
+    expect((await storedTrackOf(db, title))?.id).toBe("t");
+    expect((await storedTrackOf(db, { ...title, episode }))?.id).toBe("t");
+    expect(await storedTrackOf(db, { ...title, episode: { season: 1, number: 2 } })).toBeNull();
+    expect(await storedTrackOf(db, { ...title, catalogId: "1" })).toBeNull();
   });
 });

@@ -805,6 +805,7 @@
   "quiz.result": "{right} de {total}",
   "quiz.resultHelp": "Tus palabras volverán en Repaso, en Mis palabras, cuando toque.",
   "quiz.empty": "Aún no has guardado palabras de esta. Toca una palabra mientras la ves o prepara palabras clave antes.",
+  "quiz.tooFew": "Con lo guardado de esta no sale ninguna pregunta. Tus palabras te esperan en Repaso, en Mis palabras.",
   "quiz.failed": "No se han podido leer o guardar tus palabras en este dispositivo.",
   "quiz.again": "Otra vez",
   "chapter.back": "Volver a la película"

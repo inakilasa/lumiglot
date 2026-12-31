@@ -3,8 +3,10 @@ import {
   cardSchema,
   type LumiglotDb,
   lexemeSchema,
+  listHistory,
   type SavedItem,
   type StoredTrack,
+  trackSchema,
 } from "@lumiglot/core";
 import {
   applyEvidence,
@@ -49,6 +51,30 @@ export async function loadKeyWords(
   });
 }
 
+export interface CatalogTitle {
+  providerId: string;
+  catalogId: string;
+  /** Only this episode; absent = the film, or the last episode opened of a series. */
+  episode?: { season: number; number: number } | undefined;
+}
+
+/** The subtitles of a title already on this device. Never downloads: downloads are few per day. */
+export async function storedTrackOf(
+  db: LumiglotDb,
+  { providerId, catalogId, episode }: CatalogTitle,
+): Promise<StoredTrack | null> {
+  const entry = (await listHistory(db)).find(
+    (row) =>
+      row.providerId === providerId &&
+      row.catalogId === catalogId &&
+      (episode === undefined ||
+        (row.episode?.season === episode.season && row.episode.number === episode.number)),
+  );
+  if (!entry) return null;
+  const parsed = trackSchema.safeParse(await db.tracks.get(entry.trackId));
+  return parsed.success ? parsed.data : null;
+}
+
 /** To learn: saved with its line, like a word tapped in the player. */
 export function learnKeyWord(
   db: LumiglotDb,
@@ -73,7 +99,9 @@ export async function markKnown(
   now = Date.now(),
 ): Promise<void> {
   await db.transaction("rw", db.lexemes, async () => {
-    const stored = lexemeSchema.safeParse(await db.lexemes.get(lexemeId(lang, lemma)));
+    const row = await db.lexemes.get(lexemeId(lang, lemma));
+    const stored = lexemeSchema.safeParse(row);
+    if (row !== undefined && !stored.success) return; // unreadable row: leave it alone
     const next = applyEvidence(
       stored.success ? stored.data : undefined,
       { kind: "mark", status: "known" },
