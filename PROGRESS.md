@@ -1,18 +1,10 @@
 # PROGRESS (agent handoff — keep under 40 lines, overwrite, don't append forever)
 
-## REDISEÑO DE LA INTERFAZ (rama `rediseno-interfaz`, encargo en ~/lumiglot-rediseno/ENCARGO.md)
-Vuelta atrás: etiqueta `antes-del-rediseno` (31b8e3c). Un solo PR al acabar. Checklist:
-- [x] Inventario de funciones (`docs/rediseno/inventario.md`) y capturas del antes (~/lumiglot-rediseno/antes)
-- [x] Impeccable init (PRODUCT.md), document, critique, audit del estado actual
-- [x] 3 direcciones exploradas y elegida (docs/rediseno/direcciones.md)
-- [x] Tokens + fuentes OFL + componentes base; styles.css dividido (`src/styles/`, `apps/pwa/DESIGN.md`)
-- [x] Modos: `src/ui-mode/features.ts` decide, perfil `ui` opcional + prueba contra esquema antiguo
-- [x] Navegación 3 destinos + barra de película; primer uso; Ver (archivo sin clave, ejemplo)
-- [x] Reproductor: Sincronizar (automático / a mano), fila rápida, paneles; vista negra intacta
-- [x] Mis palabras (guardadas/repaso/progreso); Ajustes por secciones; dispositivos
-- [x] e2e adaptadas (fixture `e2e/fixtures.ts`, ayudas `e2e/nav.ts`): suite completa verde salvo un objetivo de 23 px ya corregido (a11y.spec verde)
-- [ ] Estados vacío/cargando/error/sin conexión; adapt/harden/polish; critique+audit de nuevo
-- [ ] Recorrido 320/360/1024/horizontal/200 %/es-en; verify, e2e, build, budget; PR
+## REDISEÑO DE LA INTERFAZ (rama `rediseno-interfaz`, PR abierto, sin fusionar: lo decide el usuario)
+- Hecho: encargo completo (~/lumiglot-rediseno/ENCARGO.md). Crítica final 30/40: `docs/rediseno/critica-despues.md` (incluye lo que queda).
+- Vuelta atrás: etiqueta `antes-del-rediseno` (31b8e3c). Mismo esquema de base de datos.
+- Pendiente HUMANO: `docs/prueba-rediseno.md` en el iPhone 13; después, fusionar.
+- Herramientas fuera del repo (~/lumiglot-rediseno): `e2e-iso.sh` (e2e en Docker sin ocupar los puertos del equipo), `tools/shot.sh recorrido.ts` (recorrido de capturas).
 
 ## Current
 - M10-T3 PREPARED (branch `m10/t3-npm-prep`, PR open; publishing is HUMAN, task left unticked): `@lumiglot/subtitles` + `@lumiglot/sync` build to `dist` (ESM + .d.ts, no new dependency), public subset in `src/public.ts`, `pnpm check:packages` in CI, `publish-npm.yml` (manual, off, dry run default, OIDC), guide `docs/publicar-npm.md`. Maintainer steps there. Old package READMEs are now `NOTES.md`.
