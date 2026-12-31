@@ -191,7 +191,8 @@
   align-content: start;
   min-height: 100dvh;
   padding: max(var(--s-5), env(safe-area-inset-top))
-    max(var(--s-4), calc((100vw - var(--measure)) / 2)) 0;
+    max(var(--edge-r), calc((100vw - var(--measure)) / 2)) 0
+    max(var(--edge-l), calc((100vw - var(--measure)) / 2));
   transition: background-color 0.5s var(--out);
 }
 

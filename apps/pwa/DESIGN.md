@@ -83,7 +83,10 @@ Something advanced that is switched on is shown in the simple mode too, so it ca
 
 ## Rules
 
-- The black view is `#000` with the subtitle only, whatever the film's colour; nothing else until a tap.
+- The black view is `#000` with the subtitle only (and the hard words translated, in that mode),
+  whatever the film's colour; nothing else until a tap.
+- What reaches the edge of the screen uses `--edge-l` / `--edge-r`: they clear the notch on a phone on
+  its side.
 - Text sizes in `rem`, capped by the screen only for display sizes; nothing scrolls sideways at
   200 % text.
 - Colour is never the only sign: hard words are underlined, the film's name is always written.

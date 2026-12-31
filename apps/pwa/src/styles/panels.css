@@ -187,19 +187,20 @@
   gap: var(--s-2);
 }
 
-/* The black view (M7b): pure black, only the subtitles until a tap. */
+/* The black view (M7b): pure black, only the subtitles (and, in that mode, the hard words with
+   their meaning) until a tap. */
 /* It fills the screen, so a tap at the very edge also brings the controls. */
 .player.focus:not(.screen-mode) {
   max-width: none;
-  padding-inline: max(var(--s-4), calc((100vw - 60rem) / 2));
+  padding-inline: max(var(--edge-l), calc((100vw - 60rem) / 2))
+    max(var(--edge-r), calc((100vw - 60rem) / 2));
 }
 
 .player.focus .stage {
   min-height: 60dvh;
 }
 
-.controls-hidden,
-:root[data-focus="hidden"] .player.focus .glossary {
+.controls-hidden {
   position: absolute;
   width: 1px;
   height: 1px;
