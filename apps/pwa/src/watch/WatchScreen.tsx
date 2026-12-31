@@ -3,6 +3,7 @@ import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import { useOnline } from "../app/useOnline";
 import { CatalogScreen } from "../catalog/CatalogScreen";
 import { TitlePage } from "../catalog/TitlePage";
+import { TitleLevel } from "../chapter/TitleLevel";
 import type { Translate } from "../i18n/i18n";
 import { KeySetup } from "../settings/KeySetup";
 import { useKeys } from "../settings/useKeys";
@@ -21,6 +22,8 @@ interface Props {
   profile: Profile;
   t: Translate;
   onOpenPlayer: (track: StoredTrack, context: WatchContext) => void;
+  /** Learn its words first, then the player. */
+  onPrepare: (track: StoredTrack, context: WatchContext) => void;
   /** A native line was added after the player opened. */
   onTrackUpdate: (track: StoredTrack) => void;
   /** Coming back from the player to change the subtitles. */
@@ -44,6 +47,7 @@ export function WatchScreen({
   profile,
   t,
   onOpenPlayer,
+  onPrepare,
   onTrackUpdate,
   resume,
   start,
@@ -113,8 +117,8 @@ export function WatchScreen({
     setSelection(null);
     setBrowsing(true);
   };
-  const open = (ready: StoredTrack) => {
-    if (selection) onOpenPlayer(ready, { selection, lang: ready.lang, candidate: state.chosen });
+  const open = (ready: StoredTrack, then = onOpenPlayer) => {
+    if (selection) then(ready, { selection, lang: ready.lang, candidate: state.chosen });
   };
   // Back from the player's "change subtitles": picking another one goes straight back to the film.
   // biome-ignore lint/correctness/useExhaustiveDependencies: only a newly chosen track matters
@@ -166,6 +170,14 @@ export function WatchScreen({
         <TitlePage
           details={shown}
           status={details ? null : <TaskStatus busy={busy} error={error} detail={detail} t={t} />}
+          level={
+            <TitleLevel
+              providerId={shown.providerId}
+              catalogId={shown.id}
+              profile={profile}
+              t={t}
+            />
+          }
           locale={locale}
           t={t}
           heading={heading}
@@ -199,6 +211,7 @@ export function WatchScreen({
           locale={locale}
           t={t}
           onOpen={() => open(track)}
+          onPrepare={() => open(track, onPrepare)}
           onTrack={onTrackUpdate}
         />
       )}

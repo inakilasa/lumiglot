@@ -52,6 +52,10 @@ export function useWatchRoutes(film: Film, setScreen: (screen: Screen) => void) 
     setChanging(false);
     setScreen("player");
   };
+  const prepare = (track: StoredTrack, how: WatchContext | null) => {
+    openPlayer(track, how);
+    setScreen("prepare");
+  };
   const resume = async (entry: HistoryEntry, positionMs?: number) => {
     const next = await film.resume(entry, positionMs);
     if (next === null) setScreen("player");
@@ -81,6 +85,7 @@ export function useWatchRoutes(film: Film, setScreen: (screen: Screen) => void) 
     startSearch,
     prefillSearch,
     openPlayer,
+    prepare,
     resume,
     changeSubtitles,
     go,

@@ -4,6 +4,8 @@ export type Screen =
   | "find" // Ver: title search → subtitles
   | "file" // Ver: own subtitle file, no key and no title
   | "player" // Ver: the open film
+  | "prepare" // Ver: words to learn before the open film
+  | "quiz" // Ver: short review after the open film
   | "words" // Mis palabras: saved, review, progress
   | "settings" // Ajustes
   | "placement" // Ajustes (and first use): level test
@@ -13,6 +15,10 @@ export type Screen =
 export type Destination = "watch" | "words" | "settings";
 
 export const DESTINATIONS: readonly Destination[] = ["watch", "words", "settings"];
+
+/** Screens where the film (or a card of it) has everything: no tab bar, no film bar. */
+export const fillsScreen = (screen: Screen): boolean =>
+  ["player", "prepare", "quiz"].includes(screen);
 
 export function destinationOf(screen: Screen): Destination {
   if (screen === "words") return "words";

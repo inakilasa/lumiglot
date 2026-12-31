@@ -20,6 +20,13 @@ export const SettingsScreen = lazy(() =>
   import("../settings/SettingsScreen").then((m) => ({ default: m.SettingsScreen })),
 );
 
+export const PrepareScreen = lazy(() =>
+  import("../chapter/PrepareScreen").then((m) => ({ default: m.PrepareScreen })),
+);
+export const QuizScreen = lazy(() =>
+  import("../chapter/QuizScreen").then((m) => ({ default: m.QuizScreen })),
+);
+
 /**
  * The watch flow ends in the player: fetch both while the person is still choosing subtitles.
  * A failed early fetch is silent; opening the screen for real reports it (see ScreenBoundary).

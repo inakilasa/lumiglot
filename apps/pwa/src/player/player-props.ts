@@ -23,5 +23,8 @@ export interface PlayerProps {
   sourceLine?: ReactNode;
   /** Out of the film, back to Watch (it stays open in the film bar). */
   onBack?: (() => void) | undefined;
+  /** The ten words of this film, and the short review of what was saved from it. */
+  onPrepare?: (() => void) | undefined;
+  onQuiz?: (() => void) | undefined;
   t: Translate;
 }

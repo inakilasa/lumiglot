@@ -1,5 +1,6 @@
 import type { Profile, StoredTrack } from "@lumiglot/core";
 import { useEffect, useRef, useState } from "react";
+import { BeforeWatching } from "../chapter/BeforeWatching";
 import type { Translate } from "../i18n/i18n";
 import { Icon } from "../ui/Icon";
 import { uploadTrack } from "./flow";
@@ -20,11 +21,13 @@ interface Props {
   locale: string;
   t: Translate;
   onOpen: (track: StoredTrack) => void;
+  /** Learn its words first, then the player. */
+  onPrepare: (track: StoredTrack) => void;
   onBack: () => void;
 }
 
 /** "I have a subtitle file": no key, no title search; works offline. */
-export function FileStart({ profile, locale, t, onOpen, onBack }: Props) {
+export function FileStart({ profile, locale, t, onOpen, onPrepare, onBack }: Props) {
   const [lang, setLang] = useState<string>(() =>
     defaultStudyLang(profile.targetLang, readLastLang()),
   );
@@ -78,6 +81,12 @@ export function FileStart({ profile, locale, t, onOpen, onBack }: Props) {
           <p role="status" className="feedback ok">
             {t("file.ready")} {track.cues.length} {t("watch.lines")}
           </p>
+          <BeforeWatching
+            track={track}
+            profile={profile}
+            onPrepare={() => onPrepare(track)}
+            t={t}
+          />
           {wantsNative &&
             (track.native ? (
               <p className="feedback ok">
