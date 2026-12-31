@@ -31,6 +31,9 @@ const episodeSchema = z.object({
   runtimeMin: z.number().int().min(0).max(10_000).optional(),
 });
 
+/** Poster path in the catalog's image service. */
+export const posterSchema = z.string().regex(/^\/[\w-]{1,100}\.(?:jpg|png)$/);
+
 export const historyEntrySchema = z.object({
   id,
   /** "file": an own subtitle file with no catalog title; `title` is its name. */
@@ -39,12 +42,8 @@ export const historyEntrySchema = z.object({
   catalogId: text(64).optional(),
   imdbId: text(32).optional(),
   title: text(300),
-  /** Poster path in the catalog's image service, to show it again without a request. */
-  poster: z
-    .string()
-    .regex(/^\/[\w-]{1,100}\.(?:jpg|png)$/)
-    .optional()
-    .catch(undefined),
+  /** To show it again without asking the catalog. */
+  poster: posterSchema.optional().catch(undefined),
   year: z.number().int().min(0).max(3_000).optional(),
   runtimeMin: z.number().int().min(0).max(10_000).optional(),
   /** Seasons of a series, so the next episode is known without a request. */
