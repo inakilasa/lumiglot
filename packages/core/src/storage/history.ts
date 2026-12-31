@@ -6,6 +6,7 @@ import {
   type HistoryInput,
   historyEntrySchema,
   MAX_POSITION_MS,
+  posterSchema,
 } from "./history-schema";
 
 /** One entry per catalog title (a series keeps one entry whatever the episode); files by track. */
@@ -37,8 +38,11 @@ export async function recordWatch(
   const entry = historyEntrySchema.parse({ ...input, id, lastOpenedAt: now });
   await db.transaction("rw", db.history, async () => {
     // Same film again with other subtitles: where it was stays.
-    const kept = options.keepPosition ? (await db.history.get(id))?.positionMs : undefined;
+    const before = await db.history.get(id);
+    const kept = options.keepPosition ? before?.positionMs : undefined;
     if (entry.positionMs === undefined && kept !== undefined) entry.positionMs = kept;
+    const { data: poster } = posterSchema.safeParse(before?.poster);
+    if (entry.poster === undefined && poster !== undefined) entry.poster = poster;
     await db.history.put(entry);
     const extra = (await db.history.count()) - HISTORY_LIMIT;
     if (extra > 0) {
@@ -53,6 +57,11 @@ export async function recordWatch(
 export async function savePosition(db: LumiglotDb, entryId: string, positionMs: number) {
   const position = Math.min(Math.max(0, Math.round(positionMs)), MAX_POSITION_MS);
   await db.history.update(entryId, { positionMs: position });
+}
+
+/** A poster found later for a title saved without one; anything but a poster path is refused. */
+export async function savePoster(db: LumiglotDb, entryId: string, poster: string) {
+  await db.history.update(entryId, { poster: posterSchema.parse(poster) });
 }
 
 /** Removes entries only. Saved subtitle tracks stay: they may be used by saved words and cards. */

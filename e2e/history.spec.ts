@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expectFits, newSteer, pickMatrix, srt, toWatch } from "./auto-subtitles";
+import { mockCatalog } from "./catalog";
 import { expect, test } from "./fixtures";
 import { go, openSheet, toFilm } from "./nav";
 
@@ -260,4 +261,45 @@ test("removing the only entry on the home screen keeps the undo", async ({ page 
   await expect(
     page.getByRole("button", { name: /^(Back to the film: )?The Matrix/ }),
   ).toBeVisible();
+});
+
+test("a title saved before the catalog had posters gets its own, on the cover and for good", async ({
+  page,
+}) => {
+  await openMatrix(page);
+  const asked = await mockCatalog(page);
+  // As saved by an earlier version.
+  const poster = (forget: boolean) =>
+    page.evaluate(
+      (drop) =>
+        new Promise<string | undefined>((resolve) => {
+          const open = indexedDB.open("lumiglot");
+          open.onsuccess = () => {
+            const saving = open.result.transaction("history", "readwrite");
+            const store = saving.objectStore("history");
+            const all = store.getAll();
+            all.onsuccess = () => {
+              const [{ poster, ...rest }] = all.result;
+              if (drop) store.put(rest);
+              saving.oncomplete = () => {
+                open.result.close();
+                resolve(poster);
+              };
+            };
+          };
+        }),
+      forget,
+    );
+  await poster(true);
+  await page.reload();
+  const cover = page.locator(".history-item.cover");
+  await expect(cover.locator("img")).toHaveJSProperty("complete", true);
+  expect(await poster(false)).toBe("/p3.jpg");
+  await expectFits(page, [/^The Matrix/, /^Options for The Matrix/]);
+
+  const details = () => asked.filter((call) => call.startsWith("movie/603")).length;
+  expect(details()).toBe(1);
+  await page.reload();
+  await expect(cover.locator("img")).toBeVisible();
+  expect(details()).toBe(1);
 });

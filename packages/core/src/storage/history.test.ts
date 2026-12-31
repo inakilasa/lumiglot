@@ -11,6 +11,7 @@ import {
   removeHistoryEntry,
   restoreHistoryEntry,
   savePosition,
+  savePoster,
 } from "./history";
 import { HISTORY_LIMIT, type HistoryInput, historyEntrySchema } from "./history-schema";
 
@@ -217,6 +218,25 @@ describe("upgrade from schema version 1", () => {
       expect(await db.table(name).toArray()).toEqual(list);
     expect(await db.history.count()).toBe(0);
     await recordWatch(db, movie, 1);
+    expect(await listHistory(db)).toHaveLength(1);
+  });
+});
+
+describe("posters of titles saved without one", () => {
+  it("saves it without touching the rest, and keeps it when the title is opened again", async () => {
+    const db = open();
+    const { id } = await recordWatch(db, movie, 7);
+    await savePoster(db, id, "/found.jpg");
+    expect(await listHistory(db)).toMatchObject([{ poster: "/found.jpg", lastOpenedAt: 7 }]);
+    await recordWatch(db, movie, 8);
+    expect(await listHistory(db)).toMatchObject([{ poster: "/found.jpg", lastOpenedAt: 8 }]);
+  });
+
+  it("refuses anything that is not a poster path, and never brings back a removed title", async () => {
+    const db = open();
+    const { id } = await recordWatch(db, movie, 7);
+    await expect(savePoster(db, id, "https://example.com/x.jpg")).rejects.toThrow();
+    await savePoster(db, "tmdb:movie:999", "/found.jpg");
     expect(await listHistory(db)).toHaveLength(1);
   });
 });

@@ -7,6 +7,7 @@ import type { Translate } from "../i18n/i18n";
 import { BlindSwitch } from "./BlindControls";
 import type { DisplaySettings } from "./DisplayPrefs";
 import { Dock } from "./Dock";
+import { LinkSheet } from "./LinkSheet";
 import { MoreContent } from "./MoreSheet";
 import type { PlayerProps } from "./player-props";
 import { RecentLines } from "./RecentLines";
@@ -168,6 +169,13 @@ export function PlayerControls(p: Props) {
           t={t}
         />
       </Sheet>
+      <LinkSheet
+        open={sheet === "link"}
+        onClose={close}
+        pin={p.focusControls.pin}
+        locale={props.locale}
+        t={t}
+      />
     </div>
   );
 }

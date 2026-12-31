@@ -5,7 +5,7 @@
 Qué probamos: la tele pone la película (no vinculada), el iPhone es el mando (sabe por dónde va la película) y el iPad, vinculado, enseña los subtítulos grandes. Todo es de tu propiedad y no hace falta cuenta.
 
 1. En el iPhone y en el iPad abre Lumiglot (la app de la pantalla de inicio, no Safari). Si ya estaban vinculados de antes, salta al paso 3.
-2. En el iPhone: Ajustes → Dispositivos vinculados → Mostrar QR. En el iPad: Ajustes → Dispositivos vinculados → Escanear un QR (o «Pegar un enlace»). Acepta en el iPad y espera a ver «Vinculado y funcionando» en los dos.
+2. En el iPhone: icono de vincular (arriba en Ver, o arriba en la película sin salir de ella) → Mostrar QR. En el iPad: el mismo icono en Ver → Escanear un QR (o «Pegar un enlace»). Acepta en el iPad y espera a ver «Vinculado y funcionando» en los dos.
    **Sin cámara, con código corto** (pruébalo también, desvinculando antes los dos con «Desvincular este dispositivo»):
    a. En el iPhone: Dispositivos vinculados → «Mostrar un código». Sale un código de 10 cifras (por ejemplo «482 177 3050») y una cuenta atrás de 2 minutos.
    b. En el iPad: Dispositivos vinculados → «Escribir un código». Debe salir el teclado de números. Escríbelo (con o sin espacios) y toca «Continuar». Prueba también a equivocarte en una cifra: debe decir al momento que hay una errata.

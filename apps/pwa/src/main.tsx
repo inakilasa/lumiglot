@@ -16,6 +16,7 @@ import "./styles/sheets.css";
 import "./styles/panels.css";
 import "./styles/screens.css";
 import "./styles/lists.css";
+import "./styles/cover.css";
 import "./styles/catalog.css";
 import "./styles/study.css";
 import "./a11y.css";

@@ -1,9 +1,9 @@
 import { filmColour } from "@lumiglot/ui";
-import { lazy, useEffect, useState } from "react";
+import { lazy, useEffect, useRef, useState } from "react";
 import { FilmBar } from "./app/FilmBar";
 import { ModeNotice } from "./app/ModeNotice";
 import { OfflineLine } from "./app/OfflineLine";
-import { destinationOf, fillsScreen, type Screen } from "./app/routes";
+import { destinationOf, fillsScreen, linkBack, type Screen } from "./app/routes";
 import { TabBar } from "./app/TabBar";
 import { useFilm } from "./app/useFilm";
 import { useFilmColour } from "./app/useFilmColour";
@@ -36,6 +36,9 @@ const firstScreen = (): Screen => (hasPendingPairFragment() ? "devices" : "watch
 export function App() {
   const { locale, setLocale, t } = useI18n();
   const [screen, setScreen] = useState<Screen>(firstScreen);
+  const beforeLink = useRef<Screen>("settings");
+  if (screen !== "devices" && screen !== "screen") beforeLink.current = screen;
+  const linkExit = linkBack(beforeLink.current);
   const { profile, update, stored } = useProfile(locale);
   const ui = useUiStart(profile, stored, update);
   const film = useFilm();
@@ -139,7 +142,8 @@ export function App() {
             <LinkedDevicesScreen
               locale={locale}
               t={t}
-              onBack={() => setScreen("settings")}
+              backLabel={linkExit.label}
+              onBack={() => setScreen(linkExit.to)}
               onOpenScreen={() => setScreen("screen")}
             />
           ) : screen === "screen" ? (
@@ -190,7 +194,11 @@ export function App() {
       )}
       {/* The film has the whole screen: its own way back is at the top. */}
       {!firstUse && screen !== "screen" && !fillsScreen(screen) && (
-        <TabBar current={destinationOf(screen)} onGo={routes.go} t={t} />
+        <TabBar
+          current={destinationOf(screen === "devices" ? linkExit.to : screen)}
+          onGo={routes.go}
+          t={t}
+        />
       )}
     </UiModeProvider>
   );

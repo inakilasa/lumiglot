@@ -95,3 +95,12 @@ export function errorMessage(error: unknown): MessageKey {
       return "settings.error.generic";
   }
 }
+
+/** Whether the catalog can be asked: the learner's own key is on this device. */
+export async function hasCatalogKey(): Promise<boolean> {
+  try {
+    return (await keyStore().status(tmdbProvider.id)).length > 0;
+  } catch {
+    return false;
+  }
+}

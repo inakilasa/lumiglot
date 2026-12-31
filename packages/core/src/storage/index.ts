@@ -27,6 +27,7 @@ export {
   removeHistoryEntry,
   restoreHistoryEntry,
   savePosition,
+  savePoster,
 } from "./history";
 export {
   HISTORY_LIMIT,
