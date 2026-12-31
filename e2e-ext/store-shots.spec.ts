@@ -1,7 +1,7 @@
 // Store pictures (M8-T6), 1280x800, from our own test page (own clip, invented lines, no real service).
 // Skipped in normal runs: SHOTS_DIR=<dir> pnpm exec playwright test -c playwright.ext.config.ts store-shots
 import type { Page } from "@playwright/test";
-import { expect, openFilm, test, turnOn } from "./fixture";
+import { expect, openFilm, pickMode, test, turnOn } from "./fixture";
 
 const dir = process.env.SHOTS_DIR;
 test.skip(!dir, "set SHOTS_DIR to take store pictures");
@@ -22,18 +22,18 @@ for (const [lang, texts] of Object.entries(TEXTS)) {
       await page.setViewportSize({ width: 1280, height: 800 });
       const popup = await turnOn(context, worker, extensionId, page);
       await popup.locator("#level").selectOption("A2");
-      await popup.locator("#mode").selectOption("native");
+      await pickMode(popup, "native");
       await page.bringToFront();
       await page.mouse.move(0, 0);
       await expect(page.locator("lumiglot-overlay .line.native").first()).toBeVisible();
       await shot(page, "1-two-lines");
 
-      await popup.locator("#mode").selectOption("hardWords");
+      await pickMode(popup, "hardWords");
       await page.bringToFront();
       await expect(page.locator("lumiglot-overlay .line.gloss").first()).toBeVisible();
       await shot(page, "2-hard-words");
 
-      await popup.locator("#mode").selectOption("native");
+      await pickMode(popup, "native");
       await page.bringToFront();
       await page.locator("lumiglot-overlay .w", { hasText: /^reluctant$/ }).click();
       await expect(page.locator("lumiglot-overlay .panel")).toBeVisible();

@@ -1,6 +1,6 @@
 import { formatClock, type StoredTrack } from "@lumiglot/core";
+import { filmColour } from "@lumiglot/ui";
 import type { Translate } from "../i18n/i18n";
-import { filmColour } from "./film-colour";
 
 /** The open film, in its own colour above the destinations: one tap goes back to it. */
 export function FilmBar({

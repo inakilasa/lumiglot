@@ -1,6 +1,6 @@
 import { CEFR_LEVELS, type Profile } from "@lumiglot/core";
+import type { FilmColour } from "@lumiglot/ui";
 import { useEffect, useRef, useState } from "react";
-import type { FilmColour } from "../app/film-colour";
 import type { ProfilePatch } from "../data/profile";
 import type { Locale, Translate } from "../i18n/i18n";
 import { LanguageSwitcher } from "../LanguageSwitcher";

@@ -1,0 +1,149 @@
+/* What every page of the extension shares: the app's look (packages/ui) and its blocks. */
+@import "@lumiglot/ui/styles/tokens.css";
+@import "@lumiglot/ui/styles/film.css";
+@import "@lumiglot/ui/styles/base.css";
+@import "@lumiglot/ui/styles/segments.css";
+
+/* Chrome's own style for extension pages sets another font and size on the body. */
+body {
+  font-family: var(--font-text);
+}
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: var(--s-6) var(--s-4) var(--s-7);
+}
+
+h1 {
+  font-size: var(--t-title);
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+
+h2 {
+  font-size: var(--t-section);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+/* One block per subject. */
+.block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border-radius: var(--radius-big);
+  background: var(--c-raised);
+}
+
+.block button:not(.primary, .quiet),
+.block select {
+  background: var(--c-raised-2);
+}
+
+.block .segments {
+  background: var(--c-ground);
+}
+
+.block.on-field {
+  background: var(--c-field);
+}
+
+.muted {
+  color: var(--c-ink-dim);
+  font-size: var(--t-small);
+}
+
+.alert {
+  color: var(--c-error);
+}
+
+.field {
+  display: grid;
+  gap: var(--s-2);
+}
+
+/* A name on the left, its control on the right. */
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+
+.row > label {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+.buttons button {
+  flex: 1 1 auto;
+}
+
+button.quiet {
+  justify-self: start;
+  text-align: start;
+}
+
+input[type="range"] {
+  width: 100%;
+}
+
+input[type="file"]::file-selector-button {
+  min-height: var(--target);
+  margin-inline-end: var(--s-3);
+  padding: 0 var(--s-4);
+  border: 0;
+  border-radius: 1.375rem;
+  background: var(--c-accent);
+  color: var(--c-ground);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Wins over every display above. */
+[hidden] {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  :root {
+    transition: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .block,
+  .segments,
+  button {
+    border: 1px solid;
+  }
+
+  .segments label:has(input:checked) {
+    outline: 2px solid;
+  }
+}

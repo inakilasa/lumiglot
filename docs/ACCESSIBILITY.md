@@ -3,7 +3,7 @@
 Goal: someone using a screen reader, only a keyboard, large text or low vision can use every screen of the PWA and the extension. **This is not a claim of WCAG 2.2 AA conformance**; it records what was checked and what was not.
 
 ## Checked automatically (every PR)
-- `apps/pwa/src/a11y/contrast.test.ts`: contrast of the colour tokens in `styles/tokens.css` and the six film palettes in `styles/film.css` (text 4.5:1, controls and rings 3:1, on the app background and on pure black), status colours, dimmed text.
+- `apps/pwa/src/a11y/contrast.test.ts`: contrast of the colour tokens in `packages/ui/styles/tokens.css` and the six film palettes in `packages/ui/styles/film.css` (text 4.5:1, controls and rings 3:1, on the app background and on pure black), status colours, dimmed text.
 - `e2e/a11y.spec.ts` at **320 px** (WCAG 1.4.10 reflow), over Watch, My words (saved, practise aloud, review, progress), level test (+ a question), Settings, linked devices, player and each of its panels (Sync, Subtitles, More), word panel, black view, blind listening; a second walk runs as a **newcomer** (first use: languages, level, choose a film, simple mode); `e2e/screen-mode.spec.ts` for screen mode. Per screen (`e2e/a11y-checks.ts`): no control without an accessible name (Playwright's ARIA snapshot), one h1, no skipped heading level, no duplicate id, one `main`, valid `aria-labelledby/describedby`, targets ≥ 24 px, text contrast measured on the painted page (opacity and alpha composited), every control reachable by Tab with a visible focus ring, no sideways scroll. Also: 200 % text with reduced motion (player and its panels included), `html lang` and the language switcher's own `lang`.
 - No axe-core (MPL-2.0 is outside the allowed licences).
 

@@ -1,6 +1,6 @@
 // Screenshots in Spanish of the generic adapter for the PR (SHOTS_DIR=<dir>); skipped in normal runs.
 import type { Page } from "@playwright/test";
-import { expect, overlayBox, test, turnOn } from "./fixture";
+import { expect, overlayBox, pickMode, test, turnOn } from "./fixture";
 
 const dir = process.env.SHOTS_DIR;
 test.skip(!dir, "set SHOTS_DIR to take screenshots");
@@ -17,7 +17,7 @@ test("generic video screenshots", async ({ context, worker, extensionId }) => {
   await page.goto("http://127.0.0.1:4180/generic.html");
   await seek(page, 25);
   const popup = await turnOn(context, worker, extensionId, page);
-  await popup.locator("#mode").selectOption("native");
+  await pickMode(popup, "native");
   await page.bringToFront();
   await page.mouse.move(0, 0);
   await expect(page.locator("lumiglot-overlay .line.native").last()).toHaveText(
@@ -25,7 +25,7 @@ test("generic video screenshots", async ({ context, worker, extensionId }) => {
   );
   await shot(page, "01-web-normal-dos-idiomas");
   await popup.locator("#level").selectOption("A1");
-  await popup.locator("#mode").selectOption("hardWords");
+  await pickMode(popup, "hardWords");
   await page.bringToFront();
   await expect(page.locator("lumiglot-overlay .line.gloss")).toBeVisible();
   await page.mouse.move(0, 0);
@@ -42,7 +42,7 @@ test("generic video screenshots", async ({ context, worker, extensionId }) => {
   await jelly.goto("http://127.0.0.1:4180/jellyfin.html");
   await seek(jelly, 3);
   await popup.bringToFront();
-  await popup.locator("#mode").selectOption("native");
+  await pickMode(popup, "native");
   await jelly.bringToFront();
   await jelly.mouse.move(0, 0);
   await expect(jelly.locator("lumiglot-overlay .line.native")).toBeVisible();

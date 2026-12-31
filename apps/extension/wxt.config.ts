@@ -60,6 +60,11 @@ export default defineConfig({
           absoluteSrc: resolve("../../data/en/frequency-25k.txt"),
           relativeDest: "data/en-frequency-25k.txt",
         },
+        // The font's licence travels with it (packages/ui/styles/fonts/SOURCE.md).
+        {
+          absoluteSrc: resolve("../pwa/public/licenses/OFL-Figtree.txt"),
+          relativeDest: "licenses/OFL-Figtree.txt",
+        },
       );
     },
   },

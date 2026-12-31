@@ -3,7 +3,7 @@
 // inside the page is still the popup press). Test hosts are mapped to 127.0.0.1: other.test has no
 // permission at all, www.netflix.com is our own page under a refused name. No third-party content.
 import type { Frame, FrameLocator, Page } from "@playwright/test";
-import { type Box, expect, test, turnOn } from "./fixture";
+import { type Box, expect, pickMode, test, turnOn } from "./fixture";
 
 const BASE = "http://127.0.0.1:4180";
 const PLAYER = "http://localhost:4180";
@@ -68,7 +68,7 @@ test("a frame's site: asked in plain words, allowed in this page only, one box w
   await expect(page.locator("lumiglot-overlay")).toHaveCount(0);
   expect(await overlaysIn(page)).toBe(1); // one box, even with two frames of the player
   // Subtitles of the frame's own tracks, in two languages, and the word panel.
-  await popup.locator("#mode").selectOption("native");
+  await pickMode(popup, "native");
   await seek(frameAt(page, `${PLAYER}/generic.html`), 25);
   await expect(first.locator("lumiglot-overlay .line.native").last()).toHaveText(
     "pero nunca es puntual.",

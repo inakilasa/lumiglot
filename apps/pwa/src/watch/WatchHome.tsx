@@ -1,6 +1,6 @@
 import type { CatalogItem } from "@lumiglot/core";
+import { filmColour } from "@lumiglot/ui";
 import { type ReactNode, useEffect, useState } from "react";
-import { filmColour } from "../app/film-colour";
 import { PosterRow } from "../catalog/PosterRow";
 import { rowsFor } from "../catalog/rows";
 import type { Translate } from "../i18n/i18n";

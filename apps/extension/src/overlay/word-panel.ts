@@ -1,5 +1,6 @@
 // The word panel: what a clicked word means (offline dictionary) and a button to save it.
 // DOM only; everything that comes from the dictionary or the page goes in with textContent.
+import type { FilmColour } from "@lumiglot/ui";
 import type { LookupReply } from "../shared/messages";
 import { PANEL_CSS } from "./box-styles";
 import type { Layer } from "./layer";
@@ -27,6 +28,7 @@ export interface PanelView {
   element: HTMLElement;
   saveButton: HTMLButtonElement;
   closeButton: HTMLButtonElement;
+  setFilm(colour: FilmColour): void;
   isOpen(): boolean;
   open(word: string): void;
   showLoading(): void;
@@ -40,7 +42,7 @@ export interface PanelView {
 
 const GAP = 8;
 /** Room above the box for its hover tools ("back to the usual place"), which must stay clickable. */
-const TOOLS_GAP = 48;
+const TOOLS_GAP = 54;
 const MIN_HEIGHT = 140;
 const MAX_WIDTH = 420;
 
@@ -49,6 +51,17 @@ function paragraph(doc: Document, className: string, text: string): HTMLElement 
   p.className = className;
   p.textContent = text;
   return p;
+}
+
+/** A cross, drawn: an icon needs no font. */
+function crossIcon(doc: Document): SVGElement {
+  const svg = doc.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  const path = doc.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", "M6 6l12 12M18 6L6 18");
+  svg.append(path);
+  return svg;
 }
 
 function entryRows(doc: Document, reply: LookupReply, labels: PanelLabels): HTMLElement[] {
@@ -77,7 +90,7 @@ export function createPanel(layer: Layer, labels: PanelLabels): PanelView {
   const style = doc.createElement("style");
   style.textContent = PANEL_CSS;
   const element = doc.createElement("section");
-  element.className = "panel";
+  element.className = "panel on-field";
   element.hidden = true;
   element.setAttribute("role", "dialog");
   element.setAttribute("aria-label", labels.region);
@@ -92,16 +105,25 @@ export function createPanel(layer: Layer, labels: PanelLabels): PanelView {
   saveButton.type = "button";
   const closeButton = doc.createElement("button");
   closeButton.type = "button";
-  closeButton.textContent = labels.close;
-  actions.append(saveButton, closeButton);
+  closeButton.className = "round";
+  closeButton.setAttribute("aria-label", labels.close);
+  closeButton.append(crossIcon(doc));
+  const head = doc.createElement("div");
+  head.className = "panel-head";
+  head.append(title, closeButton);
+  actions.append(saveButton);
   const credit = paragraph(doc, "attribution", labels.attribution);
-  element.append(title, body, actions, credit);
+  // Save before the meanings: however many there are, it stays in one place.
+  element.append(head, actions, body, credit);
   layer.root.append(style, element);
 
   const view: PanelView = {
     element,
     saveButton,
     closeButton,
+    setFilm: (colour) => {
+      element.dataset.film = colour;
+    },
     isOpen: () => !element.hidden,
     open(word) {
       title.textContent = word;

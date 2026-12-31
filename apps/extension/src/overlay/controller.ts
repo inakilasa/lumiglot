@@ -1,11 +1,13 @@
 // Ties one adapter session to the box: follows the video, shows the cue at the film time (by mode),
 // opens the word panel, remembers the place per site. No page text ever becomes HTML.
+import { filmColour } from "@lumiglot/ui";
 import type { AdapterSession } from "../services/adapter";
 import type { Settings, SiteState } from "../shared/settings";
 import { type BoxLabels, createBox } from "./box";
 import { bindBoxInput, bindPanelInput } from "./box-input";
 import { createPresenter, type NoticeTexts, type Presented } from "./content";
 import type { DataClient } from "./data-client";
+import { addBoxFont } from "./font";
 import { createLayer } from "./layer";
 import { createLayout } from "./layout";
 import { type Placement, placementFromRect } from "./placement";
@@ -39,6 +41,8 @@ export interface Controller {
   isAdjusting(): boolean;
   /** A bare <video> is full screen right now: the box has nowhere to live. */
   bareFullscreen(): boolean;
+  /** The film's name, as the page gives it. */
+  title(): string | null;
   /** The listening line above the subtitles; null removes it. */
   setBanner(text: string | null, stoppable: boolean): void;
   dispose(options?: { discardPendingPlacement?: boolean }): void;
@@ -50,6 +54,7 @@ export function createController(deps: ControllerDeps): Controller {
   const layer = createLayer(doc);
   const view = createBox(layer, deps.labels);
   const panel = createPanel(layer, deps.panelLabels);
+  const removeFont = addBoxFont(doc);
   const layout = createLayout(win, session, layer, view);
   const saver = createPlacementSaver(win, deps.savePlacement);
   let settings = layout.settings;
@@ -139,8 +144,16 @@ export function createController(deps: ControllerDeps): Controller {
     if (element) observer.observe(element);
   };
   observeVideo();
+  const title = () => session.title()?.slice(0, 200) ?? null;
+  const paintFilm = () => {
+    const colour = filmColour(title() ?? undefined);
+    view.setFilm(colour);
+    panel.setFilm(colour);
+  };
+  paintFilm();
   const unsubscribe = session.onChange(() => {
     observeVideo();
+    paintFilm();
     shownKey = NOTHING_SHOWN;
     showCue();
     layout.run();
@@ -174,6 +187,7 @@ export function createController(deps: ControllerDeps): Controller {
     },
     isAdjusting: () => adjusting,
     bareFullscreen: () => layer.bareFullscreen(),
+    title,
     setBanner(text, stoppable) {
       if (disposed) return;
       view.setBanner(text, stoppable);
@@ -197,6 +211,7 @@ export function createController(deps: ControllerDeps): Controller {
       win.removeEventListener("resize", relayout, opts);
       doc.removeEventListener("fullscreenchange", relayout);
       layer.remove();
+      removeFont();
       session.dispose();
     },
   };

@@ -1,6 +1,6 @@
 # PROGRESS (agent handoff — keep under 40 lines, overwrite, don't append forever)
 
-## REDISEÑO «Un color por película» (rama `rediseno-nuevo`, PR abierto, sin fusionar: lo decide el usuario)
+## REDISEÑO «Un color por película» (#187–#189 publicadas el 31/12/2026; la extensión, en la rama `rediseno-extension`)
 - Sustituye a «Emisión» (PR #186, incluido en esta rama; si se fusiona este, #186 sobra). Por qué: `docs/rediseno/direccion-color.md`; sistema: `apps/pwa/DESIGN.md`.
 - Vuelta atrás: etiqueta `antes-del-rediseno` (31b8e3c). Mismo esquema de base de datos.
 - Pendiente HUMANO: `docs/prueba-rediseno.md` en el iPhone 13; después, fusionar.

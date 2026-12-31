@@ -1,6 +1,6 @@
 import type { Page, Worker } from "@playwright/test";
 import { parseBackup } from "../packages/core/src/index";
-import { box, expect, openFilm, overlayBox, test, turnOn, videoBox } from "./fixture";
+import { box, expect, openFilm, overlayBox, pickMode, test, turnOn, videoBox } from "./fixture";
 
 const panel = (page: Page) => page.locator("lumiglot-overlay .panel");
 const word = (page: Page, text: string) =>
@@ -35,7 +35,7 @@ test("the three modes: original, + my language (both readable), + hard words", a
   const { page, popup } = await ready(context, worker, extensionId);
   await expect(page.locator("lumiglot-overlay .line.native")).toHaveCount(0);
 
-  await popup.locator("#mode").selectOption("native");
+  await pickMode(popup, "native");
   const native = page.locator("lumiglot-overlay .line.native");
   await expect(native).toHaveText("Creo que deberíamos hablar de ello mañana.");
   await expect(overlayBox(page)).toContainText("I think we should talk about it tomorrow.");
@@ -54,7 +54,7 @@ test("the three modes: original, + my language (both readable), + hard words", a
   expect(v.y + v.height - (b.y + b.height)).toBeGreaterThanOrEqual(48 + 8);
 
   await popup.locator("#level").selectOption("A1");
-  await popup.locator("#mode").selectOption("hardWords");
+  await pickMode(popup, "hardWords");
   await page.evaluate(() => {
     (document.querySelector("video") as HTMLVideoElement).currentTime = 25;
   });

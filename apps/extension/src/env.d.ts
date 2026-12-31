@@ -6,3 +6,12 @@ declare const __FAKE_CAPTURE__: boolean;
 // Linked devices (M8-T5a): the app address for the pairing link, and the relay (null = the project relay).
 declare const __LINK_APP_URL__: string;
 declare const __LINK_RELAY_URL__: string | null;
+// Files of packages/ui used as text or bytes (Vite).
+declare module "*?raw" {
+  const text: string;
+  export default text;
+}
+declare module "*?inline" {
+  const dataUrl: string;
+  export default dataUrl;
+}

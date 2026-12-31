@@ -1,6 +1,6 @@
 // Screenshots in Spanish for the PR (SHOTS_DIR=<dir>); skipped in normal runs.
 import type { Page } from "@playwright/test";
-import { expect, openFilm, overlayBox, test, turnOn, videoBox } from "./fixture";
+import { expect, openFilm, overlayBox, pickMode, test, turnOn, videoBox } from "./fixture";
 
 const dir = process.env.SHOTS_DIR;
 test.skip(!dir, "set SHOTS_DIR to take screenshots");
@@ -14,7 +14,7 @@ const seek = (page: Page, seconds: number) =>
 test("screenshots", async ({ context, worker, extensionId }) => {
   const page = await openFilm(context, "", 25);
   const popup = await turnOn(context, worker, extensionId, page);
-  await popup.setViewportSize({ width: 340, height: 430 });
+  await popup.setViewportSize({ width: 360, height: 430 });
   await popup.locator("#level").selectOption("A2");
   await shot(popup, "01-popup");
   await page.bringToFront();
@@ -22,15 +22,15 @@ test("screenshots", async ({ context, worker, extensionId }) => {
   await expect(overlayBox(page)).toContainText("She said");
   await shot(page, "02-modo-original");
 
-  await popup.locator("#mode").selectOption("native");
+  await pickMode(popup, "native");
   await expect(page.locator("lumiglot-overlay .line.native").first()).toBeVisible();
   await shot(page, "03-modo-mi-idioma");
 
-  await popup.locator("#mode").selectOption("hardWords");
+  await pickMode(popup, "hardWords");
   await expect(page.locator("lumiglot-overlay .line.gloss").first()).toBeVisible();
   await shot(page, "04-modo-palabras-dificiles");
 
-  await popup.locator("#mode").selectOption("native");
+  await pickMode(popup, "native");
   await page.bringToFront();
   await page.locator("lumiglot-overlay .w", { hasText: /^reluctant$/ }).click();
   await expect(page.locator("lumiglot-overlay .panel")).toContainText("renuente");
@@ -38,7 +38,7 @@ test("screenshots", async ({ context, worker, extensionId }) => {
   await page.locator("lumiglot-overlay .panel button", { hasText: "Guardar palabra" }).click();
   await expect(page.locator("lumiglot-overlay .panel")).toContainText("Guardada");
   await shot(page, "06-palabra-guardada");
-  await page.locator("lumiglot-overlay .panel button", { hasText: "Cerrar" }).click();
+  await page.locator("lumiglot-overlay .panel .round").click();
 
   await page.locator("#fullscreen").click();
   await expect

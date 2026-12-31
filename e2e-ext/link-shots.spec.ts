@@ -17,7 +17,7 @@ async function shot(page: Page, name: string, fullPage = true) {
 }
 
 async function shotPopup(popup: Page, name: string) {
-  await popup.setViewportSize({ width: 340, height: 600 });
+  await popup.setViewportSize({ width: 360, height: 600 });
   await shot(popup, name);
 }
 

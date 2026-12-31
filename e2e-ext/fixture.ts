@@ -100,6 +100,10 @@ export async function turnOn(
   return popup;
 }
 
+/** Choose a subtitle mode in the popup or the options page. */
+export const pickMode = (page: Page, mode: "original" | "native" | "hardWords") =>
+  page.locator(`#mode input[value="${mode}"]`).check();
+
 export const overlayBox = (page: Page) => page.locator("lumiglot-overlay .box");
 
 export async function box(page: Page): Promise<Box> {
