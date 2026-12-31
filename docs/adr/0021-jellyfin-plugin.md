@@ -1,5 +1,5 @@
 # ADR-0021: A Jellyfin plugin, with the phone as its remote
-- Status: accepted (publishing the package waits for the maintainer, see PROGRESS "Blockers")
+- Status: accepted
 - Date: 2026-12-31
 
 ## Context
@@ -56,7 +56,7 @@ servers with two browsers: what follows. **Not tried: a real TV, an iPhone, a re
 Source: MIT. The package ships Jint and Acornima (BSD) and word data (CC BY-SA 4.0), named in
 `NOTICE.txt`. It runs inside GPL software and links to its libraries without shipping them; the
 built package is therefore offered under GPL-3.0 (`PACKAGE-LICENSE.txt` travels in the zip), the
-cautious reading. Publishing it waits for the maintainer's yes.
+cautious reading. The maintainer agreed on 2026-12-31.
 
 ## Alternatives rejected
 - *File Transformation* or *JavaScript Injector* plugins for the script tag: another thing to install.

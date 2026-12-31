@@ -28,7 +28,6 @@
 - M9-T3/T2 details live in their ROADMAP entries; blind listening and stats were not tried on a real iPhone.
 
 ## Blockers (needs human)
-- Jellyfin plugin licence (ADR-0021): the built zip is prepared under GPL-3.0 (source stays MIT) because it links to Jellyfin's libraries. Merging publishes it with the web app, so it waits for the maintainer's yes.
 - Kodi add-on licence (ADR-0018): is a Python Kodi add-on forced to GPL? Official Kodi repo, or only a zip / own repo? Until decided, T4 stays on hold (MIT like the repo). Also: allow the relay origin `kodi-addon://service.lumiglot` and deploy it at T4b.
 - OpenSubtitles terms (API + site) could not be read by automated tools. Until a person reads them, saving a TV subtitle file is offered ONLY for the user's own uploads (ADR-0016; `EXPORT_ALLOWED_PROVIDERS` in `apps/pwa/src/export/policy.ts`).
 - Terms of Prime Video, Disney+, Max/HBO Max and Filmin must be read by a person in a browser; until then all four are refused (ADR-0015).
