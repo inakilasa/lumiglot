@@ -79,6 +79,9 @@ Code: `apps/relay/src/rooms` (Worker route + `LinkRoom` Durable Object), `packag
 | Keep-alive used to wake / bill the room | The keep-alive is a fixed `ping` string answered by the runtime's WebSocket auto-response: it does not wake the object or bill duration (official docs, 2026-12-23) and is never forwarded. |
 | Echo / cross-room leaks | A frame goes only to the other open sockets of the same Durable Object (one object per room id); never back to its sender, compared by object and by a random per-socket id kept in the attachment (so it holds whatever objects the runtime hands back after a hibernation). Tested on the real runtime (workerd). |
 
+## Jellyfin plugin (M12-T1, ADR-0021)
+Runs inside the user's own server. Everything except the phone page's files needs a signed-in user; a user only reaches their own screens and words, and films Jellyfin lets them see (`apps/jellyfin/smoke.ts` checks it with a second user). Subtitles are untrusted: parsed with the app's limits inside an interpreter without files, network or .NET, and only ever shown as text. The media folder is never written.
+
 ## Jellyfin as source (M8b-T2, ADR-0017)
 Assets: the Jellyfin access token, the server address, what the user watches. Code: `apps/pwa/src/jellyfin`, `apps/pwa/bridge-build.ts`.
 

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <title>Lumiglot</title>
+  </head>
+  <body>
+    <div id="LumiglotConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-select,emby-checkbox">
+      <div data-role="content">
+        <div class="content-primary">
+          <h1>Lumiglot</h1>
+          <p>
+            <strong>El móvil como mando:</strong> abre
+            <a is="emby-linkbutton" class="button-link" id="LumiglotPhone" target="_blank" href="../Lumiglot/">Lumiglot</a>
+            en el móvil, en la misma red. / Open this address on your phone.
+          </p>
+          <form id="LumiglotForm">
+            <div class="selectContainer">
+              <label class="selectLabel" for="LumiglotLevel">Tu nivel / Your level</label>
+              <select is="emby-select" id="LumiglotLevel" class="emby-select-withcolor emby-select">
+                <option>A1</option>
+                <option>A2</option>
+                <option>B1</option>
+                <option>B2</option>
+                <option>C1</option>
+                <option>C2</option>
+              </select>
+              <div class="fieldDescription">Decide qué palabras se marcan y se traducen. / Decides which words are marked.</div>
+            </div>
+            <div class="inputContainer">
+              <input is="emby-input" id="LumiglotStudy" type="text" maxlength="2" pattern="[a-z]{2}" required label="Idioma que estudias / Language you study" />
+              <div class="fieldDescription">Dos letras: en, fr, de… Las palabras difíciles solo funcionan con inglés; los dos idiomas, con cualquiera.</div>
+            </div>
+            <div class="inputContainer">
+              <input is="emby-input" id="LumiglotNative" type="text" maxlength="2" pattern="[a-z]{2}" required label="Tu idioma / Your language" />
+            </div>
+            <div class="checkboxContainer checkboxContainer-withDescription">
+              <label class="emby-checkbox-label">
+                <input is="emby-checkbox" id="LumiglotLayer" type="checkbox" />
+                <span>Mostrar Lumiglot sobre la película en el navegador / Show over the film in the browser</span>
+              </label>
+              <div class="fieldDescription">Añade el botón «L» a los controles del reproductor.</div>
+            </div>
+            <div class="checkboxContainer checkboxContainer-withDescription">
+              <label class="emby-checkbox-label">
+                <input is="emby-checkbox" id="LumiglotLibrary" type="checkbox" />
+                <span>Añadir los subtítulos a toda la biblioteca / Add the tracks to the whole library</span>
+              </label>
+              <div class="fieldDescription">
+                Cada noche a las 4:00, o al momento desde Tareas programadas. Tus archivos no se tocan. Según los ajustes de
+                cada persona, Jellyfin puede activar solo estos subtítulos. Al desmarcarlo, se quitan en la siguiente tarea.
+                Sin marcarlo, los añades película a película desde el móvil.
+              </div>
+            </div>
+            <button is="emby-button" type="submit" class="raised button-submit block"><span>Guardar / Save</span></button>
+          </form>
+        </div>
+      </div>
+      <script type="text/javascript">
+        (() => {
+          var id = "6d1f0c3a-52f4-4d0e-9a43-0f7b8f2c61aa";
+          var page = document.querySelector("#LumiglotConfigPage");
+          var field = (name) => page.querySelector("#Lumiglot" + name);
+          page.addEventListener("pageshow", () => {
+            var phone = ApiClient.getUrl("Lumiglot/");
+            field("Phone").textContent = phone;
+            field("Phone").href = phone;
+            Dashboard.showLoadingMsg();
+            ApiClient.getPluginConfiguration(id).then((config) => {
+              field("Level").value = config.Level;
+              field("Study").value = config.StudyLanguage;
+              field("Native").value = config.NativeLanguage;
+              field("Layer").checked = config.ShowOverFilm;
+              field("Library").checked = config.PrepareWholeLibrary;
+              Dashboard.hideLoadingMsg();
+            });
+          });
+          field("Form").addEventListener("submit", (event) => {
+            event.preventDefault();
+            Dashboard.showLoadingMsg();
+            ApiClient.getPluginConfiguration(id).then((config) => {
+              config.Level = field("Level").value;
+              config.StudyLanguage = field("Study").value.toLowerCase();
+              config.NativeLanguage = field("Native").value.toLowerCase();
+              config.ShowOverFilm = field("Layer").checked;
+              config.PrepareWholeLibrary = field("Library").checked;
+              ApiClient.updatePluginConfiguration(id, config).then(Dashboard.processPluginConfigurationUpdateResult);
+            });
+          });
+        })();
+      </script>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,19 @@
+Lumiglot for Jellyfin
+Source: https://github.com/inakilasa/lumiglot (apps/jellyfin)
+
+The source code is under the MIT licence. This built package links to the libraries of Jellyfin
+Server (GPL) and is offered under the GNU General Public License, version 3; see
+PACKAGE-LICENSE.txt.
+
+This package also contains:
+
+- Jint (https://github.com/sebastienros/jint) and Acornima (https://github.com/adams85/acornima):
+  BSD 2-Clause / BSD 3-Clause licences.
+- React, zod (MIT) and uqr (MIT), inside the scripts.
+- Figtree typeface: SIL Open Font License 1.1.
+- English word list: derived from hermitdave/FrequencyWords, CC BY-SA 4.0; see data/en/SOURCE.md
+  in the source for the changes.
+- English-Spanish dictionary: FreeDict eng-spa, from Wiktionary via WikDict/DBnary,
+  CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); changes: filtered and reformatted.
+
+Jellyfin's own libraries are not included here.

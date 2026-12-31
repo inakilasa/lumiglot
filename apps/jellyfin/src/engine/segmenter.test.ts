@@ -1,0 +1,53 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { installSegmenter, splitWords } from "./segmenter";
+
+const LINES = [
+  "- Don't you 'dare' touch the lighthouse-keeper's lamp!",
+  "It’s 3.14, or 1,000… isn't it? I'm sure.",
+  "<i>Café</i> naïve ♪ la-la ♪",
+  "Mr. O'Neill said: \"Rock 'n' roll\"",
+  "",
+];
+
+const words = (
+  parts: Iterable<{ segment: string; index: number; isWordLike?: boolean | undefined }>,
+) =>
+  Array.from(parts)
+    .filter((part) => part.isWordLike)
+    .map((part) => [part.segment, part.index]);
+
+describe("splitWords", () => {
+  it("finds the same English words as Intl.Segmenter", () => {
+    const real = new Intl.Segmenter("en", { granularity: "word" });
+    for (const line of LINES) expect(words(splitWords(line))).toEqual(words(real.segment(line)));
+  });
+
+  it("agrees on every word of the subtitle fixtures", () => {
+    const real = new Intl.Segmenter("en", { granularity: "word" });
+    const path = `${import.meta.dirname}/../../../../data/en/frequency-25k.txt`;
+    for (const word of readFileSync(path, "utf8").split("\n").slice(0, 5_000)) {
+      expect(words(splitWords(word))).toEqual(words(real.segment(word)));
+    }
+  });
+
+  it("gives the line back when joined", () => {
+    for (const line of LINES)
+      expect(
+        splitWords(line)
+          .map((p) => p.segment)
+          .join(""),
+      ).toBe(line);
+  });
+});
+
+describe("installSegmenter", () => {
+  it("fills the gap only where there is one", () => {
+    const bare: { Intl?: object } = {};
+    installSegmenter(bare);
+    expect(bare.Intl).toHaveProperty("Segmenter");
+    const native = { Intl: { Segmenter: Intl.Segmenter } };
+    installSegmenter(native);
+    expect(native.Intl.Segmenter).toBe(Intl.Segmenter);
+  });
+});

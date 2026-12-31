@@ -11,6 +11,7 @@ const workspaceDirs = ["packages", "apps"].flatMap((group) =>
 
 const expectedDirs = [
   "apps/extension",
+  "apps/jellyfin",
   "apps/relay",
   "apps/pwa",
   ...[
@@ -37,7 +38,7 @@ describe("workspace layout", () => {
       expect(existsSync(join(root, dir, file)), `${dir}/${file}`).toBe(true);
     }
     const entries = dir.startsWith("apps")
-      ? ["src/index.ts", "src/main.tsx", "src/entrypoints/background.ts"]
+      ? ["src/index.ts", "src/main.tsx", "src/entrypoints/background.ts", "src/remote/main.tsx"]
       : ["src/index.ts"];
     expect(entries.some((entry) => existsSync(join(root, dir, entry)))).toBe(true);
   });

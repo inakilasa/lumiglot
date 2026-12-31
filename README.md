@@ -25,6 +25,7 @@ Everything below is built and covered by automated tests. **Honest caveat:** sev
 - **Practise aloud:** repeat a line and see which of its words the speech model heard. Words are compared on your device; nothing is sent or kept.
 - **TV subtitles:** save a subtitle file for the TV, with two languages or only the hard words. Only for your own uploaded files for now.
 - **Linked devices:** an iPad or laptop as the screen and the phone as the remote, paired by QR or short code without accounts, through a small relay ([ADR-0009](docs/adr/0009-linked-devices-protocol.md)).
+- **Jellyfin plugin:** two-language subtitles or hard words explained on your TV, and your phone as the remote, also without https ([how to install it, in Spanish](docs/prueba-complemento-jellyfin.md)).
 - **Jellyfin:** follow what a Jellyfin session is playing, and pause or seek it from the phone.
 - **Browser extension (Chrome and Firefox):** a movable subtitle box over YouTube and over sites with an ordinary `<video>` you turn on one by one. It is **not on any store yet**: you load it from a build ([apps/extension/README.md](apps/extension/README.md)). It refuses Netflix, Prime Video, Disney+, Max/HBO Max and Filmin on purpose ([rules](docs/contributing/rules.md)).
 - **Private by design:** no account, no telemetry. Your API keys stay on your device.

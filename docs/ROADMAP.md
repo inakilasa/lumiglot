@@ -292,6 +292,12 @@ No LLM: everything comes from the word list and the offline dictionary already i
 ## Later · Stremio — deferred
 Maintainer decision 2026-12-22. Its add-ons provide data such as subtitles; no documented way was found to change the player or follow its time. In the browser, M8-T2b could cover Stremio Web.
 
+## M12 · Jellyfin plugin (maintainer request 2026-12-31)
+- [x] M12-T1 · Plugin: tracks for any TV, layer over the film, phone page as remote · L · opus
+  Done (PR open): ADR-0021, `apps/jellyfin`. Tried in real Jellyfin 10.11.11 and 12.4 with two browsers, not on a TV or an iPhone.
+- [ ] M12-T2 · Try on the maintainer's TV and iPhone (HUMAN): `docs/prueba-complemento-jellyfin.md`
+- [ ] M12-T3 · Level and languages per person instead of per server · M · sonnet · T2
+
 ## Later · LLM layer (bring your own model) — deferred
 Deferred to a future version (maintainer decision 2026-12-21): the core stays local, free and key-less. Task ids renamed `LLM-T*`.
 - [ ] LLM-T1 · LlmAdapter: OpenAI-compatible, Anthropic, Ollama · M · sonnet · M0
