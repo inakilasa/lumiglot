@@ -7,6 +7,7 @@
 - Herramientas fuera del repo (~/lumiglot-rediseno): `e2e-iso.sh` (e2e en Docker sin ocupar los puertos del equipo), `tools/shot.sh recorrido2.ts` y `lleno.ts` (recorrido de capturas).
 
 ## Current
+- Linking at hand (branch `claude/project-thread-t0dtg4`, PR open): first in Settings, link icon on Watch, panel over the film (`player/LinkSheet.tsx`); linked devices now belong to the simple mode too. HUMAN: try it on the iPhone + iPad (camera scan over a film while the phone listens is untested on iOS).
 - Catalog with posters (ADR-0020), branch `claude/project-thread-bm1xdc` on top of M11 (`claude/project-thread-laqrxx`). Each person uses their own TMDB key (maintainer's choice; a project key on the relay was turned down).
 - M11-T1..T4 done (branch `claude/project-thread-laqrxx`, on top of `rediseno-nuevo`, PR open): key words before the film, short review after it, hear a word, level before watching. All in `apps/pwa/src/chapter/` + `packages/nlp/src/key-words.ts`. HUMAN: M11-T5.
 - M10-T3 PREPARED (branch `m10/t3-npm-prep`, PR open; publishing is HUMAN, task left unticked): `@lumiglot/subtitles` + `@lumiglot/sync` build to `dist` (ESM + .d.ts, no new dependency), public subset in `src/public.ts`, `pnpm check:packages` in CI, `publish-npm.yml` (manual, off, dry run default, OIDC), guide `docs/publicar-npm.md`. Maintainer steps there. Old package READMEs are now `NOTES.md`.

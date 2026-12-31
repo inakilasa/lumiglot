@@ -1,3 +1,5 @@
+import type { MessageKey } from "../i18n/i18n";
+
 // Where the app is. Three destinations at the bottom; every other screen belongs to one of them.
 export type Screen =
   | "watch" // Ver: continue, choose a film
@@ -24,4 +26,12 @@ export function destinationOf(screen: Screen): Destination {
   if (screen === "words") return "words";
   if (screen === "settings" || screen === "placement" || screen === "devices") return "settings";
   return "watch";
+}
+
+/** The way out of the linked devices: back to where they were opened from. */
+export function linkBack(from: Screen): { to: Screen; label: MessageKey } {
+  if (fillsScreen(from)) return { to: "player", label: "filmBar.back" };
+  return destinationOf(from) === "settings"
+    ? { to: "settings", label: "link.back" }
+    : { to: "watch", label: "player.leave" };
 }

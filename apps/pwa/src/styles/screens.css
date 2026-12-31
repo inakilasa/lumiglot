@@ -90,6 +90,24 @@
   display: contents;
 }
 
+/* Watch: its title, and what is done from it at the far end of the line. */
+.home-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.home-head h2 {
+  min-width: 0;
+}
+
+.home-actions {
+  display: flex;
+  flex: none;
+  gap: var(--s-2);
+}
+
 /* Ways to start a film: one block, three rows. */
 .start {
   display: grid;

@@ -16,7 +16,6 @@ describe("which feature belongs to which mode", () => {
         "tvExport",
         "ankiExport",
         "jellyfin",
-        "linkedDevices",
       ].sort(),
     );
   });
@@ -33,6 +32,7 @@ describe("which feature belongs to which mode", () => {
       "fineTiming",
       "blackView",
       "fontSize",
+      "linkedDevices",
     ];
     for (const feature of essentials) expect(placementOf(feature)).toBe("simple");
   });

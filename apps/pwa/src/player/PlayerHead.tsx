@@ -1,5 +1,6 @@
 import { formatClock } from "@lumiglot/core";
 import type { Translate } from "../i18n/i18n";
+import { LinkButton } from "../link/LinkButton";
 import type { ListenPhase } from "../mic/mic-session";
 import { Icon } from "../ui/Icon";
 
@@ -12,12 +13,14 @@ interface Props {
   /** While the phone listens, say what it is doing: «Sync» may already be folded away. */
   listenPhase: ListenPhase;
   onBack?: (() => void) | undefined;
+  linkOpen: boolean;
+  onLink: () => void;
   moreOpen: boolean;
   onMore: () => void;
   t: Translate;
 }
 
-/** The way out, the film with its time and state, and what is rarely needed (More). */
+/** The way out, the film with its time and state, linking a device, and what is rarely needed (More). */
 export function PlayerHead(p: Props) {
   const { timeMs, state, listenPhase, t } = p;
   const seconds = Math.floor(timeMs / 1000);
@@ -44,6 +47,7 @@ export function PlayerHead(p: Props) {
           {listenPhase !== "idle" ? t(`listen.phase.${listenPhase}`) : t(`player.state.${state}`)}
         </p>
       </div>
+      <LinkButton t={t} onClick={p.onLink} panel={{ open: p.linkOpen, id: "sheet-link" }} />
       <button
         type="button"
         className="round"
