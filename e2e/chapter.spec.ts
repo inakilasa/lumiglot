@@ -1,5 +1,5 @@
 import { auditScreen } from "./a11y-checks";
-import { expect, test } from "./fixtures";
+import { expect, prepare, test } from "./fixtures";
 import { go, openSheet, toWords } from "./nav";
 import { prepare as fakeVoices } from "./shadow-helpers";
 
@@ -21,7 +21,8 @@ const spoken = (page: import("@playwright/test").Page) =>
 
 async function chooseFile(page: import("@playwright/test").Page) {
   await fakeVoices(page, { model: false, voices: [{ lang: "en-GB", local: true }] });
-  await page.goto("/");
+  // Loads the page with the voices. The first use may ask again: leaving at once can lose its last write.
+  await prepare(page, "simple");
   await page.getByRole("button", { name: /^I have a subtitle file/ }).click();
   await page.getByLabel("Choose a subtitle file").setInputFiles({
     name: "Lighthouse.srt",
