@@ -64,4 +64,13 @@ test("the black view keeps the panel while linking; closing it stops the code", 
   await expect(icon(page)).toBeFocused();
   await page.clock.runFor(9_000);
   await expect(page.locator(".controls-hidden").first()).toBeAttached();
+
+  // Hiding the controls by hand takes the panel, and its code, with them.
+  await page.locator(".stage").click({ position: { x: 5, y: 5 } });
+  await icon(page).click();
+  await page.locator("#sheet-link").getByRole("button", { name: "Show a code" }).click();
+  await expect(page.locator(".code-big")).toBeVisible();
+  await page.getByRole("button", { name: "Hide controls" }).dispatchEvent("click");
+  await expect(page.locator(".code-big")).toHaveCount(0);
+  await expect(page.locator(".controls-hidden").first()).toBeAttached();
 });

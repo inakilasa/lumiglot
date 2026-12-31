@@ -12,7 +12,6 @@ const PATHS = {
   file: "M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6",
   search: "M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM15.5 15.5 20 20",
   sample: "M4 6h16v12H4zM10 9.5v5l4-2.5z",
-  devices: "M3 6h12v9H3zM7 19h4M17 9h4v11h-4z",
   // A screen with waves: «link a device». Filled while one is connected.
   cast: "M3 8V6h18v12h-7M3 11.5A6.5 6.5 0 0 1 9.5 18M3 15a3 3 0 0 1 3 3",
   castOn:

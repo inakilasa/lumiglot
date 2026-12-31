@@ -1,5 +1,6 @@
 import type { Translate } from "../i18n/i18n";
 import { Icon } from "../ui/Icon";
+import { isFollowed } from "./link-snapshot";
 import { useLinkService, useLinkSnapshot } from "./useLinkService";
 
 interface Props {
@@ -12,8 +13,7 @@ interface Props {
 /** The cast-like icon. Its screen is filled, and its name says so, while a device is connected. */
 export function LinkButton({ t, onClick, panel }: Props) {
   const snapshot = useLinkSnapshot(useLinkService());
-  const connected =
-    snapshot?.phase === "linked" && !snapshot.quiet && snapshot.devices.some((d) => d.connected);
+  const connected = snapshot !== null && isFollowed(snapshot);
   return (
     <button
       type="button"

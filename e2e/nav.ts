@@ -33,7 +33,7 @@ export async function toLevelTest(page: Page) {
   await page.getByRole("button", { name: "Take the level test" }).click();
 }
 
-export type SheetLabel = "Sync" | "Subtitles" | "More";
+export type SheetLabel = "Sync" | "Subtitles" | "More" | "Link a device";
 
 /**
  * Opens one of the player's three panels: «Sync» (listening, by hand, timing), «Subtitles» (mode,

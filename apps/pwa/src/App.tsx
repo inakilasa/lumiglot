@@ -194,7 +194,11 @@ export function App() {
       )}
       {/* The film has the whole screen: its own way back is at the top. */}
       {!firstUse && screen !== "screen" && !fillsScreen(screen) && (
-        <TabBar current={destinationOf(screen)} onGo={routes.go} t={t} />
+        <TabBar
+          current={destinationOf(screen === "devices" ? linkExit.to : screen)}
+          onGo={routes.go}
+          t={t}
+        />
       )}
     </UiModeProvider>
   );

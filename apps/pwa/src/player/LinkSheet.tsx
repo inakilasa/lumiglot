@@ -30,7 +30,7 @@ export function LinkSheet({ open, onClose, pin, locale, t }: Props) {
       {open && (
         <ScreenBoundary t={t}>
           <Pinned pin={pin} />
-          <LinkPanels locale={locale} t={t} />
+          <LinkPanels locale={locale} t={t} takesOpened={false} />
         </ScreenBoundary>
       )}
     </Sheet>

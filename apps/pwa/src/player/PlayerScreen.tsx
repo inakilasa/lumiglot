@@ -1,6 +1,6 @@
 import type { Cue } from "@lumiglot/core";
 import { type Selection, trackDifficulty } from "@lumiglot/nlp";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { studyDb } from "../data/db";
 import { LinkStatusLine } from "../link/LinkStatusLine";
 import { useLinkService, useLinkSnapshot } from "../link/useLinkService";
@@ -51,6 +51,11 @@ export function PlayerScreen(props: PlayerProps) {
   const [focus, setFocus] = useState(false);
   const focusControls = useFocusControls(focus);
   const { hidden, reveal, hide } = focusControls;
+  const { sheet, close: closeSheet } = sheets;
+  useEffect(() => {
+    // Hidden controls take the link panel with them: no camera or code goes on unseen.
+    if (hidden && sheet === "link") closeSheet();
+  }, [hidden, sheet, closeSheet]);
   const toggleFocus = () => {
     sheets.close();
     hide();

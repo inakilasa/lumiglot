@@ -26,7 +26,7 @@ export default function LinkedDevicesScreen({ locale, t, backLabel, onBack, onOp
         {t("link.title")}
       </h2>
       <p>{t("link.intro")}</p>
-      <LinkPanels locale={locale} t={t} onOpenScreen={onOpenScreen} />
+      <LinkPanels locale={locale} t={t} onOpenScreen={onOpenScreen} takesOpened />
     </section>
   );
 }
