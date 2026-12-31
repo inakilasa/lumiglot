@@ -15,13 +15,14 @@ test("happy path: film → subtitles → sync → save a word → review it", as
 
   await go(page, "Watch");
 
-  await page.getByRole("button", { name: /^Search by title/ }).click();
+  await page.getByRole("button", { name: /^Explore films and series/ }).click();
   await page.getByLabel("Film or series title").fill("matrix");
   await page.getByRole("button", { name: "Search" }).click();
   await page
     .getByRole("main")
     .getByRole("button", { name: /The Matrix \(1999\)/ })
     .click();
+  await page.getByRole("button", { name: "Find subtitles", exact: true }).click();
   await page.getByRole("button", { name: /Best match/ }).click();
   await page.getByRole("button", { name: "Start watching" }).click();
   await expect(page.locator("html[data-focus]")).toHaveCount(0); // opens in the normal view

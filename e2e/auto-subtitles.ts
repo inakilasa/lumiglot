@@ -120,7 +120,11 @@ export async function toWatch(page: Page, steer: Steer, { es = false } = {}) {
     await page.getByLabel("Mi idioma", { exact: true }).selectOption("es");
   }
   await page.getByRole("button", { name: es ? "Ver" : "Watch", exact: true }).click();
-  await page.getByRole("button", { name: es ? /^Buscar por título/ : /^Search by title/ }).click();
+  await page
+    .getByRole("button", {
+      name: es ? /^Explorar películas y series/ : /^Explore films and series/,
+    })
+    .click();
 }
 
 export async function pickMatrix(page: Page, es = false) {
@@ -132,6 +136,7 @@ export async function pickMatrix(page: Page, es = false) {
     .getByRole("main")
     .getByRole("button", { name: /The Matrix \(1999\)/ })
     .click();
+  await page.getByRole("button", { name: /^(Find subtitles|Buscar subtítulos)$/ }).click();
 }
 
 /** Nothing cut off or covered: no sideways scroll, and every named control sits inside the viewport. */

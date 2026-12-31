@@ -7,6 +7,7 @@
 - Herramientas fuera del repo (~/lumiglot-rediseno): `e2e-iso.sh` (e2e en Docker sin ocupar los puertos del equipo), `tools/shot.sh recorrido2.ts` y `lleno.ts` (recorrido de capturas).
 
 ## Current
+- Catalog with posters (ADR-0020), branch `claude/project-thread-bm1xdc` on top of `rediseno-nuevo`. HUMAN: read TMDB terms, set `TMDB_TOKEN`, deploy the relay; until then Explore needs the learner's own TMDB key.
 - M10-T3 PREPARED (branch `m10/t3-npm-prep`, PR open; publishing is HUMAN, task left unticked): `@lumiglot/subtitles` + `@lumiglot/sync` build to `dist` (ESM + .d.ts, no new dependency), public subset in `src/public.ts`, `pnpm check:packages` in CI, `publish-npm.yml` (manual, off, dry run default, OIDC), guide `docs/publicar-npm.md`. Maintainer steps there. Old package READMEs are now `NOTES.md`.
 - M10-T4 done (branch `m10/t4-release-please`, PR open): release-please, off by default. Next: M10-T3 preparation (publish is HUMAN), or M9 leftovers. Maintainer steps in `docs/publicar-version.md`; v0.1 waits for M3-T8/M5-T7.
 - M10-T2 done: issues #136 to #167 created. Next: M10-T4 (release-please), then M10-T3 preparation (publishing is HUMAN).

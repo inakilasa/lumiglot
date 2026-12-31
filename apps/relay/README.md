@@ -1,13 +1,14 @@
 # @lumiglot/relay
 
-Cloudflare Worker with two jobs, both keeping nothing:
+Cloudflare Worker with three jobs, all keeping nothing:
 
 1. **OpenSubtitles relay** ([ADR-0002](../../docs/adr/0002-subtitle-api-access.md)), stateless: lets the browser reach the OpenSubtitles API.
 2. **Linked-devices rooms** ([ADR-0009](../../docs/adr/0009-linked-devices-protocol.md), M7c-T3): a WebSocket room per pairing that forwards encrypted frames between the user's own devices.
+3. **Film catalog** ([ADR-0020](../../docs/adr/0020-catalog-without-user-key.md)): read-only TMDB addresses with the project's token (Worker secret `TMDB_TOKEN`; without it, 503). Code: `src/catalog.ts`.
 
 ## Subtitles
 - Forwards only `GET subtitles`, `POST download`, `POST login`, `GET infos/user` to `api.opensubtitles.com` (bodies validated), and `GET` of download links on OpenSubtitles https hosts (max 2 redirects, each re-checked).
-- Holds **no keys**: the user's `Api-Key` / `Authorization` go to the API host only, never logged or stored.
+- Keeps **no user keys**: the user's `Api-Key` / `Authorization` go to the API host only, never logged or stored.
 - CORS only for the origins in `src/config.ts` (this is not authentication). No cookies, 4 KB request / 2 MB response caps, 15 s timeout, logs off.
 
 ## Rooms

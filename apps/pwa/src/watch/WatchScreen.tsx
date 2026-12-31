@@ -1,17 +1,17 @@
 import type { CatalogItem, Profile, StoredTrack } from "@lumiglot/core";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useOnline } from "../app/useOnline";
+import { CatalogScreen } from "../catalog/CatalogScreen";
+import { TitlePage } from "../catalog/TitlePage";
 import type { Translate } from "../i18n/i18n";
 import { KeySetup } from "../settings/KeySetup";
 import { useKeys } from "../settings/useKeys";
 import { Icon } from "../ui/Icon";
-import { EpisodePicker } from "./EpisodePicker";
 import { loadDetails, type Selection, selectionTitle } from "./flow";
 import { needsNativeTrack } from "./needs-native";
 import { ReadyStep } from "./ReadyStep";
 import { defaultStudyLang, readLastLang } from "./study-lang";
 import { TaskStatus } from "./TaskStatus";
-import { TitleSearch } from "./TitleSearch";
 import { TrackPicker } from "./TrackPicker";
 import { useSubtitleSearch, type WatchContext } from "./useSubtitleSearch";
 import { useTask } from "./useTask";
@@ -27,18 +27,18 @@ interface Props {
   resume?: { context: WatchContext; track: StoredTrack };
   /** A title already known (history): skips the search and goes straight to the subtitles. */
   start?: { selection: Selection; lang: string };
-  /** Open a remembered title (history list at the top). */
-  historyList?: ReactNode;
   /** Another source of the title (Jellyfin, ADR-0017), shown on the search step. */
   sourcePanel?: ReactNode;
   /** Text for the title search, searched at once (a title Jellyfin named). */
   query?: string;
+  /** A title picked on another screen: its page opens at once. */
+  pick?: CatalogItem;
   onBackToPlayer?: () => void;
   /** Back to the other ways of choosing a film. */
   onBack?: () => void;
 }
 
-/** Search → title → (season/episode) → subtitles, found and chosen on their own when clearly good. */
+/** Catalog → title page → (season/episode) → subtitles, found and chosen on their own when clearly good. */
 export function WatchScreen({
   locale,
   profile,
@@ -47,9 +47,9 @@ export function WatchScreen({
   onTrackUpdate,
   resume,
   start,
-  historyList,
   sourcePanel,
   query,
+  pick,
   onBackToPlayer,
   onBack,
 }: Props) {
@@ -61,6 +61,9 @@ export function WatchScreen({
   const [selection, setSelection] = useState<Selection | null>(
     resume?.context.selection ?? start?.selection ?? null,
   );
+  // The title just picked: its page opens at once with what the catalog already said about it.
+  const [opening, setOpening] = useState<CatalogItem | null>(pick ?? null);
+  const shown = details ?? opening;
   const { busy, error, detail, run } = useTask();
   const heading = useRef<HTMLHeadingElement>(null);
   const startLang = useRef(
@@ -76,23 +79,39 @@ export function WatchScreen({
   });
   const { state } = search;
   const track = state.phase === "done" ? state.track : null;
-  const step = track ? "ready" : selection ? "track" : details ? "episode" : "search";
+  const step = track ? "ready" : selection ? "track" : shown ? "title" : "search";
   // Keyboard/screen-reader users land on the heading when the step changes (the clicked button is gone).
   useEffect(() => {
-    if (step !== "search") heading.current?.focus();
+    if (step !== "search") heading.current?.focus({ preventScroll: step === "title" });
+    if (step === "title") window.scrollTo(0, 0);
   }, [step]);
 
+  // The catalog stays as it was under a title's page: same search, same place.
+  const [browsing, setBrowsing] = useState(!details && !pick);
+  const catalogAt = useRef(0);
+  const [noCatalog, setNoCatalog] = useState(false);
+  const needsKey = useCallback(() => setNoCatalog(true), []);
   const pickTitle = async (item: CatalogItem) => {
-    const loaded = await run(() => loadDetails(item));
-    if (!loaded) return;
-    setDetails(loaded);
-    if (loaded.kind === "movie") setSelection({ details: loaded });
+    catalogAt.current = browsing ? window.scrollY : 0;
+    setOpening(item);
+    const loaded = await run(() => loadDetails(item, locale));
+    if (loaded) setDetails(loaded);
   };
-  // If the keys cannot be read, the search stays and says what fails: a key may well be there.
-  const needsTmdb = !details && keys.loaded && !keys.storageError && !keys.hasTmdb;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only the title given at the start
+  useEffect(() => {
+    if (pick) void pickTitle(pick);
+  }, []);
+  useLayoutEffect(() => {
+    if (!shown) window.scrollTo(0, catalogAt.current);
+  }, [shown]);
+  // With the learner's own key on this device the catalog always works: ask for one only without.
+  const needsTmdb = !shown && noCatalog && !keys.hasTmdb;
   const restart = () => {
+    void run(async () => undefined); // a title still loading is no longer wanted
+    setOpening(null);
     setDetails(null);
     setSelection(null);
+    setBrowsing(true);
   };
   const open = (ready: StoredTrack) => {
     if (selection) onOpenPlayer(ready, { selection, lang: ready.lang, candidate: state.chosen });
@@ -105,12 +124,17 @@ export function WatchScreen({
 
   return (
     <section className="screen watch" aria-labelledby="watch-title">
-      <h2 id="watch-title" ref={heading} tabIndex={-1}>
-        {t("watch.title")}
+      <h2
+        id="watch-title"
+        ref={step === "title" ? undefined : heading}
+        tabIndex={-1}
+        className={step === "title" ? "visually-hidden" : undefined}
+      >
+        {t(step === "search" || step === "title" ? "catalog.title" : "watch.title")}
       </h2>
-      {details && (
+      {selection && (
         <p className="breadcrumb">
-          {selection ? selectionTitle(selection) : details.title}{" "}
+          {selectionTitle(selection)}{" "}
           {!resume && (
             <button type="button" onClick={restart}>
               {t("watch.change")}
@@ -119,7 +143,6 @@ export function WatchScreen({
         </p>
       )}
       {step === "search" && sourcePanel}
-      {step === "search" && historyList}
       {!online && (
         <p className="offline-line" role="status">
           <Icon name="offline" />
@@ -127,20 +150,27 @@ export function WatchScreen({
         </p>
       )}
       {needsTmdb && <KeySetup which="tmdb" keys={keys} t={t} />}
-      {!details && !needsTmdb && (
-        <TitleSearch
-          t={t}
-          disabled={busy}
-          onPick={pickTitle}
-          {...(query ? { initialQuery: query } : {})}
-        />
+      {browsing && !needsTmdb && (
+        <div hidden={shown !== null}>
+          <CatalogScreen
+            t={t}
+            locale={locale}
+            targetLang={profile.targetLang}
+            onPick={(item) => void pickTitle(item)}
+            onNeedsKey={needsKey}
+            {...(query ? { initialQuery: query } : {})}
+          />
+        </div>
       )}
-      <TaskStatus busy={busy} error={error} detail={detail} t={t} />
-      {details && !selection && (
-        <EpisodePicker
-          details={details}
+      {shown && !selection && (
+        <TitlePage
+          details={shown}
+          status={details ? null : <TaskStatus busy={busy} error={error} detail={detail} t={t} />}
+          locale={locale}
           t={t}
-          onPick={(episode) => setSelection({ details, episode })}
+          heading={heading}
+          onChoose={(episode) => setSelection({ details: shown, ...(episode ? { episode } : {}) })}
+          onBack={browsing ? restart : (onBack ?? restart)}
         />
       )}
       {selection && !track && (
@@ -172,7 +202,7 @@ export function WatchScreen({
           onTrack={onTrackUpdate}
         />
       )}
-      {onBack && !resume && (
+      {onBack && !resume && step !== "title" && (
         <button type="button" className="quiet" onClick={onBack}>
           <Icon name="back" />
           {t("file.back")}

@@ -5,11 +5,10 @@ import type {
   SubtitleProvider,
   SubtitleQuery,
 } from "@lumiglot/core";
-import { ProviderError } from "@lumiglot/core";
+import { DEFAULT_RELAY_URL, ProviderError } from "@lumiglot/core";
 import { isExpired } from "./jwt";
 import { downloadSchema, loginSchema, type SearchItem, searchSchema } from "./schema";
 
-export const DEFAULT_RELAY_URL = "https://lumiglot-relay.porton-7k2q.workers.dev";
 const PROVIDER_ID = "opensubtitles";
 const LANG = /^[a-z]{2,3}(-[a-z]{2})?$/;
 const IMDB = /^tt(\d{1,10})$/;

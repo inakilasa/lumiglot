@@ -21,8 +21,9 @@ import {
   dropTokenIfExpired,
   errorMessage,
   openSubtitles,
-  tmdbProvider,
+  withCatalog,
 } from "../settings/access";
+import { catalogLanguage } from "./catalog-language";
 import { searchCache } from "./search-cache";
 
 export interface Selection {
@@ -42,15 +43,22 @@ export class NoTrackFound extends Error {
 }
 
 export async function searchTitles(query: string): Promise<CatalogItem[]> {
-  return tmdbProvider.search(query, await contextFor(tmdbProvider));
+  return (await withCatalog((catalog, ctx) => catalog.search(query, ctx))).items;
 }
 
-export async function loadDetails(item: CatalogItem): Promise<CatalogDetails> {
-  return tmdbProvider.details(item, await contextFor(tmdbProvider));
+/** `locale`: the interface language, for titles and texts (English when absent). */
+export async function loadDetails(item: CatalogItem, locale?: string): Promise<CatalogDetails> {
+  const language = catalogLanguage(locale);
+  return withCatalog((catalog, ctx) => catalog.details(item, ctx, { language }));
 }
 
-export async function loadEpisodes(seriesId: string, season: number): Promise<CatalogEpisode[]> {
-  return tmdbProvider.episodes(seriesId, season, await contextFor(tmdbProvider));
+export async function loadEpisodes(
+  seriesId: string,
+  season: number,
+  locale?: string,
+): Promise<CatalogEpisode[]> {
+  const language = catalogLanguage(locale);
+  return withCatalog((catalog, ctx) => catalog.episodes(seriesId, season, ctx, { language }));
 }
 
 export function selectionTitle({ details, episode }: Selection): string {

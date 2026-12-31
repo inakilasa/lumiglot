@@ -14,7 +14,8 @@ export const CONTENT_SECURITY_POLICY = [
   // it does not allow eval(), inline scripts or blob:/data: scripts.
   "script-src 'self' 'wasm-unsafe-eval'",
   "style-src 'self'",
-  "img-src 'self' data:",
+  // Posters come from TMDB's image service (ADR-0020); no other outside picture is shown.
+  "img-src 'self' data: https://image.tmdb.org",
   "font-src 'self'",
   // Providers called from the browser (ADR-0002) and the linked-devices rooms (wss, ADR-0009):
   // the wss host is listed on its own because older Safari does not let https match wss.

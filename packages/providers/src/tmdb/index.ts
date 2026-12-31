@@ -1,141 +1,180 @@
-// TMDB catalog provider (ADR-0002): direct from the browser with the user's read access token.
+// TMDB catalog provider: with the user's own read access token, direct from the browser (ADR-0002),
+// or without any key through the Lumiglot relay, which holds the project's (ADR-0020).
 import type {
-  CatalogDetails,
-  CatalogEpisode,
-  CatalogItem,
+  CatalogKind,
+  CatalogList,
+  CatalogOptions,
+  CatalogPage,
   CatalogProvider,
   ProviderCtx,
 } from "@lumiglot/core";
-import { ProviderError } from "@lumiglot/core";
-import { movieSchema, type SearchResult, searchSchema, seasonSchema, tvSchema } from "./schema";
+import { DEFAULT_RELAY_URL, ProviderError } from "@lumiglot/core";
+import type { z } from "zod";
+import {
+  episodeItem,
+  mixedItem,
+  movieDetails,
+  movieItem,
+  PROVIDER_ID,
+  seriesDetails,
+  seriesItem,
+} from "./items";
+import {
+  discoverRequest,
+  invalid,
+  MAX_PAGE,
+  searchRequest,
+  type TmdbRequest,
+  trendingRequest,
+} from "./requests";
+import {
+  mixedPageSchema,
+  moviePageSchema,
+  movieSchema,
+  seasonSchema,
+  tvPageSchema,
+  tvSchema,
+} from "./schema";
 
-const HOST = "api.themoviedb.org";
-const PROVIDER_ID = "tmdb";
+const DIRECT = "https://api.themoviedb.org/3/";
 const SECRET = "readAccessToken";
-const IMDB_ID = /^tt\d{1,10}$/;
-// TMDB responses we use are a few KB; keep the cap well below the context default.
-const MAX_BYTES = 256 * 1024;
-
-// Titles in English on purpose: learners study the original; localised titles come later.
-function api(path: string, params: Record<string, string> = {}): string {
-  const query = new URLSearchParams({ language: "en-US", ...params });
-  return `https://${HOST}/3/${path}?${query}`;
-}
-
-function headers(ctx: ProviderCtx): Record<string, string> {
-  return { Authorization: `Bearer ${ctx.getSecret(SECRET)}`, Accept: "application/json" };
-}
+// A long season with its texts is the largest answer we use.
+const MAX_BYTES = 1024 * 1024;
+const LANGUAGE = /^[a-z]{2}-[A-Z]{2}$/;
+const NOTHING: CatalogPage = { items: [], hasMore: false };
 
 function numericId(value: string): string {
-  if (!/^[1-9]\d{0,9}$/.test(value)) {
-    throw new ProviderError("invalid-request", PROVIDER_ID, "invalid catalog id");
-  }
+  if (!/^[1-9]\d{0,9}$/.test(value)) throw invalid("catalog id");
   return value;
 }
 
-function yearOf(date: string | undefined): { year?: number } {
-  const year = Number(date?.slice(0, 4));
-  return Number.isInteger(year) && year > 1800 ? { year } : {};
+function pageOf({ page = 1 }: CatalogOptions): string {
+  if (!Number.isInteger(page) || page < 1 || page > MAX_PAGE) throw invalid("page");
+  return String(page);
 }
 
-function imdbOf(value: string | null | undefined): { imdbId?: string } {
-  return value && IMDB_ID.test(value) ? { imdbId: value } : {};
+/** Films and series in turns, so neither hides the other. */
+function interleave(a: CatalogPage, b: CatalogPage): CatalogPage {
+  const length = Math.max(a.items.length, b.items.length);
+  const items = Array.from({ length }, (_, i) => [a.items[i], b.items[i]])
+    .flat()
+    .filter((item) => item !== undefined);
+  return { items, hasMore: a.hasMore || b.hasMore };
 }
 
-function positive(value: number | null | undefined): number | undefined {
-  return value ? value : undefined;
+/** The relay has no catalog (404: an older one; 503: no key set): the user's own key is needed. */
+function relayError(error: unknown): unknown {
+  const off = error instanceof ProviderError && (error.status === 404 || error.status === 503);
+  return off
+    ? new ProviderError("missing-key", PROVIDER_ID, `Missing user key "${SECRET}"`)
+    : error;
 }
 
-function toItem(result: SearchResult): CatalogItem | null {
-  if ("title" in result) {
-    const base = { providerId: PROVIDER_ID, id: String(result.id), kind: "movie" as const };
-    return { ...base, title: result.title, ...yearOf(result.release_date) };
+class TmdbCatalog implements CatalogProvider {
+  readonly id = PROVIDER_ID;
+  readonly displayName = "TMDB";
+  readonly termsUrl = "https://www.themoviedb.org/api-terms-of-use";
+  readonly hosts: readonly string[];
+  readonly secrets: readonly string[];
+  readonly #base: string;
+  readonly #relay: boolean;
+
+  constructor(access: "user-key" | "relay") {
+    this.#relay = access === "relay";
+    this.#base = this.#relay ? `${DEFAULT_RELAY_URL}/tmdb/3/` : DIRECT;
+    this.hosts = [new URL(this.#base).hostname];
+    this.secrets = this.#relay ? [] : [SECRET];
   }
-  if ("name" in result) {
-    const base = { providerId: PROVIDER_ID, id: String(result.id), kind: "series" as const };
-    return { ...base, title: result.name, ...yearOf(result.first_air_date) };
-  }
-  return null;
-}
 
-async function movieDetails(id: string, ctx: ProviderCtx): Promise<CatalogDetails> {
-  const movie = await ctx.requestJson(
-    { url: api(`movie/${id}`), headers: headers(ctx), maxBytes: MAX_BYTES },
-    movieSchema,
-  );
-  const runtimeMin = positive(movie.runtime);
-  return {
-    providerId: PROVIDER_ID,
-    id: String(movie.id),
-    kind: "movie",
-    title: movie.title,
-    ...yearOf(movie.release_date),
-    ...imdbOf(movie.imdb_id),
-    ...(runtimeMin === undefined ? {} : { runtimeMin }),
-  };
-}
-
-async function seriesDetails(id: string, ctx: ProviderCtx): Promise<CatalogDetails> {
-  const url = api(`tv/${id}`, { append_to_response: "external_ids" });
-  const tv = await ctx.requestJson({ url, headers: headers(ctx), maxBytes: MAX_BYTES }, tvSchema);
-  const runtimeMin = positive(tv.episode_run_time?.[0]);
-  const seasons = (tv.seasons ?? [])
-    .filter((season) => season.season_number > 0)
-    .map((season) => ({ number: season.season_number, episodeCount: season.episode_count }));
-  return {
-    providerId: PROVIDER_ID,
-    id: String(tv.id),
-    kind: "series",
-    title: tv.name,
-    ...yearOf(tv.first_air_date),
-    ...imdbOf(tv.external_ids?.imdb_id),
-    ...(runtimeMin === undefined ? {} : { runtimeMin }),
-    seasons,
-  };
-}
-
-export const tmdbProvider: CatalogProvider = {
-  id: PROVIDER_ID,
-  displayName: "TMDB",
-  hosts: [HOST],
-  secrets: [SECRET],
-  termsUrl: "https://www.themoviedb.org/api-terms-of-use",
-
-  async search(query, ctx) {
-    const trimmed = query.trim().slice(0, 200);
-    if (trimmed === "") return [];
-    const url = api("search/multi", { query: trimmed, include_adult: "false", page: "1" });
-    const response = await ctx.requestJson(
-      { url, headers: headers(ctx), maxBytes: MAX_BYTES },
-      searchSchema,
-    );
-    return response.results.map(toItem).filter((item) => item !== null);
-  },
-
-  async details(item, ctx) {
-    const id = numericId(item.id);
-    return item.kind === "movie" ? movieDetails(id, ctx) : seriesDetails(id, ctx);
-  },
-
-  async episodes(seriesId, season, ctx): Promise<CatalogEpisode[]> {
-    if (!Number.isInteger(season) || season < 1 || season > 9999) {
-      throw new ProviderError("invalid-request", PROVIDER_ID, "invalid season");
+  async #get<T extends z.ZodType>(
+    { path, params }: TmdbRequest,
+    schema: T,
+    ctx: ProviderCtx,
+    language = "en-US",
+  ): Promise<z.output<T>> {
+    if (!LANGUAGE.test(language)) throw invalid("language");
+    const url = `${this.#base}${path}?${new URLSearchParams({ language, ...params })}`;
+    const auth = this.#relay ? {} : { Authorization: `Bearer ${ctx.getSecret(SECRET)}` };
+    const request = { url, headers: { ...auth, Accept: "application/json" }, maxBytes: MAX_BYTES };
+    try {
+      return (await ctx.requestJson(request, schema)) as z.output<T>;
+    } catch (error) {
+      throw this.#relay ? relayError(error) : error;
     }
-    const url = api(`tv/${numericId(seriesId)}/season/${season}`);
-    const response = await ctx.requestJson(
-      { url, headers: headers(ctx), maxBytes: MAX_BYTES },
-      seasonSchema,
-    );
-    return response.episodes
-      .filter((episode) => episode.season_number === season)
-      .map((episode) => {
-        const runtimeMin = positive(episode.runtime);
-        return {
-          season: episode.season_number,
-          number: episode.episode_number,
-          title: episode.name,
-          ...(runtimeMin === undefined ? {} : { runtimeMin }),
-        };
-      });
-  },
-};
+  }
+
+  async #page(
+    request: TmdbRequest,
+    kind: CatalogKind | undefined,
+    ctx: ProviderCtx,
+    options: CatalogOptions,
+  ): Promise<CatalogPage> {
+    const paged = { ...request, params: { ...request.params, page: pageOf(options) } };
+    const { language } = options;
+    const more = (r: { page: number; total_pages: number }) =>
+      r.page < Math.min(r.total_pages, MAX_PAGE);
+    if (kind === "movie") {
+      const r = await this.#get(paged, moviePageSchema, ctx, language);
+      return { items: r.results.filter((m) => !m.adult).map(movieItem), hasMore: more(r) };
+    }
+    if (kind === "series") {
+      const r = await this.#get(paged, tvPageSchema, ctx, language);
+      return { items: r.results.filter((s) => !s.adult).map(seriesItem), hasMore: more(r) };
+    }
+    const r = await this.#get(paged, mixedPageSchema, ctx, language);
+    return { items: r.results.map(mixedItem).filter((item) => item !== null), hasMore: more(r) };
+  }
+
+  async browse(list: CatalogList, ctx: ProviderCtx, options: CatalogOptions = {}) {
+    if (list.sort === "trending")
+      return this.#page(trendingRequest(list.kind), list.kind, ctx, options);
+    const of = (kind: CatalogKind) => {
+      const request = discoverRequest(list, kind);
+      return request ? this.#page(request, kind, ctx, options) : Promise.resolve(NOTHING);
+    };
+    if (list.kind) return of(list.kind);
+    const [movies, series] = await Promise.all([of("movie"), of("series")]);
+    return interleave(movies, series);
+  }
+
+  async search(
+    query: string,
+    ctx: ProviderCtx,
+    options: CatalogOptions & { kind?: CatalogKind } = {},
+  ) {
+    const trimmed = query.trim().slice(0, 200);
+    if (trimmed === "") return NOTHING;
+    return this.#page(searchRequest(trimmed, options.kind), options.kind, ctx, options);
+  }
+
+  async details(
+    item: { id: string; kind: CatalogKind },
+    ctx: ProviderCtx,
+    { language }: Pick<CatalogOptions, "language"> = {},
+  ) {
+    const id = numericId(item.id);
+    if (item.kind === "movie")
+      return movieDetails(
+        await this.#get({ path: `movie/${id}`, params: {} }, movieSchema, ctx, language),
+      );
+    const request = { path: `tv/${id}`, params: { append_to_response: "external_ids" } };
+    return seriesDetails(await this.#get(request, tvSchema, ctx, language));
+  }
+
+  async episodes(
+    seriesId: string,
+    season: number,
+    ctx: ProviderCtx,
+    { language }: Pick<CatalogOptions, "language"> = {},
+  ) {
+    if (!Number.isInteger(season) || season < 1 || season > 9999) throw invalid("season");
+    const request = { path: `tv/${numericId(seriesId)}/season/${season}`, params: {} };
+    const { episodes } = await this.#get(request, seasonSchema, ctx, language);
+    return episodes.filter((episode) => episode.season_number === season).map(episodeItem);
+  }
+}
+
+/** With the user's own key. */
+export const tmdbProvider: CatalogProvider = new TmdbCatalog("user-key");
+/** Without a key, when the relay offers the catalog; "missing-key" when it does not. */
+export const tmdbRelayProvider: CatalogProvider = new TmdbCatalog("relay");

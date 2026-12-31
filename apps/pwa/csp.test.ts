@@ -23,6 +23,12 @@ describe("CSP connect-src", () => {
   });
 });
 
+describe("CSP img-src", () => {
+  it("allows only our own pictures and TMDB's image service", () => {
+    expect(CONTENT_SECURITY_POLICY).toContain("; img-src 'self' data: https://image.tmdb.org; ");
+  });
+});
+
 describe("CSP script-src", () => {
   const directive = (name: string) =>
     CONTENT_SECURITY_POLICY.split("; ").find((d) => d.startsWith(`${name} `)) ?? "";

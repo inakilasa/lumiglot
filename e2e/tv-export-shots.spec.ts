@@ -42,6 +42,7 @@ for (const size of [
       .getByRole("main")
       .getByRole("button", { name: /The Matrix \(1999\)/ })
       .click();
+    await page.getByRole("button", { name: es["title.choose"] }).click();
     await page.getByLabel(es["watch.track.upload"]).setInputFiles({
       name: "faro.en.srt",
       mimeType: "text/plain",

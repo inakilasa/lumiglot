@@ -59,7 +59,9 @@ test("a title opened once is listed first, and one tap resumes it with no reques
   await expect(list.getByRole("button", { name: /^The Matrix.*1999/ })).toBeVisible();
   // The history comes before the ways to choose a film (redesign: the search is one of them).
   const historyBox = await page.getByRole("heading", { name: "Recently watched" }).boundingBox();
-  const searchBox = await page.getByRole("button", { name: /^Search by title/ }).boundingBox();
+  const searchBox = await page
+    .getByRole("button", { name: /^Explore films and series/ })
+    .boundingBox();
   expect((historyBox?.y ?? 1) < (searchBox?.y ?? 0)).toBe(true);
   await expectFits(page, [/^The Matrix/, /^Options for The Matrix/, "Clear the list"]);
 
@@ -172,7 +174,7 @@ test("a series offers the next episode through the automatic pick; a missing one
     page.getByRole("button", { name: /^(Back to the film: )?Breaking Bad.*S01E02/ }),
   ).toBeVisible();
   // Nothing breaks: the other ways to choose a film are still there (the search among them).
-  await expect(page.getByRole("button", { name: /^Search by title/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Explore films and series/ })).toBeVisible();
 });
 
 test("remove with undo, then clear everything after a confirmation; saved subtitles stay", async ({

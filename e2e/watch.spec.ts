@@ -11,13 +11,14 @@ test("search → film → best subtitle track is saved", async ({ page }) => {
 
   await go(page, "Watch");
 
-  await page.getByRole("button", { name: /^Search by title/ }).click();
+  await page.getByRole("button", { name: /^Explore films and series/ }).click();
   await page.getByLabel("Film or series title").fill("matrix");
   await page.getByRole("button", { name: "Search" }).click();
   await page
     .getByRole("main")
     .getByRole("button", { name: /The Matrix \(1999\)/ })
     .click();
+  await page.getByRole("button", { name: "Find subtitles", exact: true }).click();
   await page.getByRole("button", { name: /Best match/ }).click();
   await expect(page.getByText("Subtitles ready: 1 lines.")).toBeVisible();
 });
@@ -28,7 +29,7 @@ test("asks for keys before searching", async ({ page }) => {
   await page.goto("/");
   await go(page, "Watch");
   await expect(page.getByRole("button", { name: /^I have a subtitle file/ })).toBeVisible();
-  await page.getByRole("button", { name: /^Search by title/ }).click();
+  await page.getByRole("button", { name: /^Explore films and series/ }).click();
   await expect(page.getByLabel("Film or series title")).toHaveCount(0);
   await expect(page.getByText("Open themoviedb.org and create a free account.")).toBeVisible();
   await expect(page.getByLabel("TMDB API read access token")).toBeVisible();
@@ -47,13 +48,14 @@ test("a missing OpenSubtitles key is explained where it is needed, with its deta
   await go(page, "Settings");
   await saveKey(page, "TMDB API read access token", "tmdb-e2e", 0);
   await go(page, "Watch");
-  await page.getByRole("button", { name: /^Search by title/ }).click();
+  await page.getByRole("button", { name: /^Explore films and series/ }).click();
   await page.getByLabel("Film or series title").fill("matrix");
   await page.getByRole("button", { name: "Search" }).click();
   await page
     .getByRole("main")
     .getByRole("button", { name: /The Matrix \(1999\)/ })
     .click();
+  await page.getByRole("button", { name: "Find subtitles", exact: true }).click();
   const alert = page.getByRole("alert").filter({ hasText: "A key this search needs" });
   await expect(alert).toContainText('Missing user key "apiKey"'); // advanced mode shows the detail
   await expect(page.getByLabel("OpenSubtitles API key")).toBeVisible();
@@ -104,7 +106,7 @@ test("series → season → episode → own uploaded file", async ({ page }) => 
 
   await go(page, "Watch");
 
-  await page.getByRole("button", { name: /^Search by title/ }).click();
+  await page.getByRole("button", { name: /^Explore films and series/ }).click();
   await page.getByLabel("Film or series title").fill("breaking bad");
   await page.getByRole("button", { name: "Search" }).click();
   await page
@@ -131,13 +133,14 @@ test("player: sync to a line, follow time, nudge and pause", async ({ page }) =>
   await go(page, "Settings");
   await saveKey(page, "TMDB API read access token", "tmdb-e2e", 0);
   await go(page, "Watch");
-  await page.getByRole("button", { name: /^Search by title/ }).click();
+  await page.getByRole("button", { name: /^Explore films and series/ }).click();
   await page.getByLabel("Film or series title").fill("matrix");
   await page.getByRole("button", { name: "Search" }).click();
   await page
     .getByRole("main")
     .getByRole("button", { name: /The Matrix \(1999\)/ })
     .click();
+  await page.getByRole("button", { name: "Find subtitles", exact: true }).click();
   await page.getByLabel("Or upload a .srt / .vtt file from this device").setInputFiles({
     name: "matrix.en.srt",
     mimeType: "text/plain",

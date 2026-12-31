@@ -17,7 +17,7 @@ test("screens without a film: names, headings, contrast, targets, keyboard, refl
   await page.getByRole("button", { name: /^I have a subtitle file/ }).click();
   await auditScreen(page, "own subtitle file");
   await page.getByRole("button", { name: "Other ways to choose a film" }).click();
-  await page.getByRole("button", { name: /^Search by title/ }).click();
+  await page.getByRole("button", { name: /^Explore films and series/ }).click();
   await auditScreen(page, "search by title (key steps)");
   await toWords(page, "Saved");
   await seedSavedLines(page, "Add words from a file", "Choose a words file");

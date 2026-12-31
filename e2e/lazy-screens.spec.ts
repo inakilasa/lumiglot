@@ -31,7 +31,7 @@ test("every screen that loads on demand opens offline after the first visit", as
       "Watch → Search by title",
       async () => {
         await nav(page, "Watch").click();
-        await page.getByRole("button", { name: /^Search by title/ }).click();
+        await page.getByRole("button", { name: /^Explore films and series/ }).click();
       },
       page.getByLabel("Film or series title"),
     ],
