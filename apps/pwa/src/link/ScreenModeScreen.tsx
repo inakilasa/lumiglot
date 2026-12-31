@@ -1,6 +1,6 @@
 import { formatClock, type Profile } from "@lumiglot/core";
+import { filmColour } from "@lumiglot/ui";
 import { useRef, useState } from "react";
-import { filmColour } from "../app/film-colour";
 import { useFilmColour } from "../app/useFilmColour";
 import type { ProfilePatch } from "../data/profile";
 import type { Translate } from "../i18n/i18n";

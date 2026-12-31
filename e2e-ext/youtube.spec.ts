@@ -1,7 +1,7 @@
 // The YouTube adapter against OUR page shaped like YouTube's watch page (apps/extension/test-page/youtube.html):
 // our own video and invented captions, no contact with youtube.com.
 import type { BrowserContext, Page, Worker } from "@playwright/test";
-import { box, expect, overlayBox, test, turnOn, videoBox } from "./fixture";
+import { box, expect, overlayBox, pickMode, test, turnOn, videoBox } from "./fixture";
 
 const BASE = "http://127.0.0.1:4180";
 const FILM_A = "/watch?v=aaaaaaaaaaa";
@@ -62,13 +62,13 @@ test("three modes: original, + my language notice, + hard words", async ({
 }) => {
   const { page, popup } = await ready(context, worker, extensionId);
   await expect(overlayBox(page)).toContainText("I think we should talk");
-  await popup.locator("#mode").selectOption("native");
+  await pickMode(popup, "native");
   await expect(page.locator("lumiglot-overlay .notice")).toHaveText(
     "Este vídeo no tiene subtítulos en tu idioma.",
   );
   await expect(overlayBox(page)).toContainText("I think we should talk");
   await popup.locator("#level").selectOption("A1");
-  await popup.locator("#mode").selectOption("hardWords");
+  await pickMode(popup, "hardWords");
   await seek(page, 10);
   await expect(page.locator("lumiglot-overlay .line.gloss")).toContainText("punctual = puntual");
   await expect(overlayBox(page)).toContainText("She said that she would be late,");

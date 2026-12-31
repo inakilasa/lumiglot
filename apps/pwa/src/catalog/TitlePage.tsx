@@ -1,6 +1,6 @@
 import type { CatalogDetails, CatalogEpisode } from "@lumiglot/core";
+import { filmColour } from "@lumiglot/ui";
 import type { ReactNode, Ref } from "react";
-import { filmColour } from "../app/film-colour";
 import { useFilmColour } from "../app/useFilmColour";
 import { fill } from "../history/fill";
 import type { Translate } from "../i18n/i18n";

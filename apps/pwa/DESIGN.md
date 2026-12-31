@@ -14,7 +14,8 @@ colours speak. The only pictures are the catalog's posters and frames; no gradie
 
 ## Tokens
 
-`src/styles/tokens.css` holds the app's own colours, type and space; `src/styles/film.css` holds the
+The shared look lives in `packages/ui/styles/`, used by the app and by the browser extension:
+`tokens.css` holds the app's own colours, type and space; `film.css` holds the
 six film palettes. They are the only files with colour literals.
 
 | Token | Value | Use |
@@ -39,7 +40,7 @@ Film palettes (`amber`, `blue`, `green`, `red`, `teal`, `pink`):
 `src/a11y/contrast.test.ts` checks the app and the six palettes (AA) and that no other CSS file has
 a colour literal.
 
-Type: **Figtree** (variable, 300–900), self-hosted, subset to Latin, OFL 1.1 (`src/styles/fonts/`,
+Type: **Figtree** (variable, 300–900), self-hosted, subset to Latin, OFL 1.1 (`packages/ui/styles/fonts/`,
 with `SOURCE.md`; licence in `public/licenses/`). One family, big jumps: line
 `clamp(1.75rem, min(10.5vw, 11vh), 4rem)` × the learner's scale, covers `min(13vw, 4.25rem)`, titles
 `min(10vw, 2.75rem)`, sections 1.375rem, body 1.0625rem, small 0.9375rem. Large sizes are bold and
@@ -89,3 +90,15 @@ Something advanced that is switched on is shown in the simple mode too, so it ca
 - Colour is never the only sign: hard words are underlined, the film's name is always written.
 - Every string through `t()`; subtitle text only as text nodes.
 - Reduced motion and forced colours are handled in `src/a11y.css`.
+
+## The browser extension
+
+`apps/extension` uses the same tokens, controls and film palettes. Its pages (menu, options, link a
+phone, own file) share `src/ui/page.css`; what it draws over a video is in `src/overlay/box-styles.ts`.
+
+- **Menu**: one block on top says what is happening, with the switch. While a film is on it takes the
+  film's colour and name. Below, only mode and level; how the box looks waits behind «Look of the box».
+- **Box over the video**: no background of its own unless the learner asks for one. My language in the
+  film's light colour, hard words in yellow, always with a dark outline.
+- **Word card**: the app's, on the film's colour. Sizes are in px: `rem` would follow the page's own.
+- **Font**: handed over as bytes (`src/overlay/font.ts`), because a page can forbid loading fonts.

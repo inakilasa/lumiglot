@@ -127,6 +127,7 @@ function answerPopup(
     adjusting: built.controller.isAdjusting(),
     bareFullscreen: bareFullscreen(),
     own: built.wiring.status(),
+    title: built.controller.title(),
   });
 }
 

@@ -1,7 +1,7 @@
 import { formatClock, type SavedItem } from "@lumiglot/core";
 import { savedItemsToAnkiCsv, savedItemsToApkg } from "@lumiglot/srs";
+import { filmColour } from "@lumiglot/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { filmColour } from "../app/film-colour";
 import { studyDb } from "../data/db";
 import type { Translate } from "../i18n/i18n";
 import { ShadowPractice } from "../shadow/ShadowPractice";

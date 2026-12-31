@@ -9,15 +9,15 @@
     <main>
       <h1 id="title">Link your phone</h1>
       <p id="own-devices" class="muted"></p>
-      <section aria-labelledby="status-heading">
-        <h2 id="status-heading">Now</h2>
+      <section class="block" aria-labelledby="status-heading">
+        <h2 id="status-heading" class="visually-hidden">Now</h2>
         <p id="state" role="status"></p>
         <p id="devices" class="muted"></p>
         <button id="stop" type="button" hidden></button>
         <button id="relink" type="button" class="primary" hidden></button>
       </section>
       <div id="pairing">
-        <section aria-labelledby="qr-heading">
+        <section class="block on-field" data-film="blue" aria-labelledby="qr-heading">
           <h2 id="qr-heading">Scan with your phone</h2>
           <p id="qr-hint" class="muted"></p>
           <button id="show-qr" type="button" hidden></button>
@@ -30,7 +30,7 @@
             </details>
           </div>
         </section>
-        <section aria-labelledby="code-heading">
+        <section class="block" aria-labelledby="code-heading">
           <h2 id="code-heading">Or use a short code</h2>
           <p id="code-hint" class="muted"></p>
           <button id="code-show" type="button"></button>

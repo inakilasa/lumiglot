@@ -4,7 +4,7 @@
 |---|---|---|---|---|
 | `lumiglot.woff2` | Figtree, variable (`wght` 300–900), `ofl/figtree/Figtree[wght].ttf` | https://github.com/google/fonts | `979fa3c` | SIL OFL 1.1, `apps/pwa/public/licenses/OFL-Figtree.txt` |
 
-Downloaded 2026-12-31 from the repository above only. The licence lives in `public/` so that it is published next to the font, as the OFL asks.
+Downloaded 2026-12-31 from the repository above only. The licence lives in the app's `public/` so that it is published next to the font, as the OFL asks; the extension's build copies it too (`wxt.config.ts`).
 
 **Reserved Font Name:** the licence declares none (its copyright line has no "with Reserved Font Name"), so the subset may keep the original name. The file and the CSS family (`Lumiglot`) carry our own name anyway, so nobody mistakes the subset for the complete font; the name table inside the file is left as the authors wrote it (copyright and licence lines included).
 

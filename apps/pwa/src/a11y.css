@@ -1,4 +1,4 @@
-/* Accessibility rules that cut across screens (M9-T4, kept in the redesign). Tokens: styles/tokens.css. */
+/* Accessibility rules that cut across screens (M9-T4, kept in the redesign). Tokens: packages/ui/styles/tokens.css. */
 
 @media (prefers-reduced-motion: reduce) {
   *,

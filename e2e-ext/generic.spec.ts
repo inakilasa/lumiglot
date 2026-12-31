@@ -1,7 +1,7 @@
 // The generic <video> adapter on OUR local fixtures (apps/extension/test-page): a plain page with two
 // <track>s, a page that swaps its video, a Jellyfin-shaped page. Our clip, invented lines, no third party.
 import type { BrowserContext, Page, Worker } from "@playwright/test";
-import { box, expect, overlayBox, test, turnOn } from "./fixture";
+import { box, expect, overlayBox, pickMode, test, turnOn } from "./fixture";
 
 const BASE = "http://127.0.0.1:4180";
 const notice = (page: Page) => page.locator("lumiglot-overlay .notice");
@@ -54,7 +54,7 @@ test("plain page: reads the English track, adds the Spanish one, restores the pa
   expect(b.x + b.width).toBeLessThanOrEqual(v.x + v.width + 1);
   expect(b.y + b.height).toBeLessThanOrEqual(bar.y - 4);
 
-  await popup.locator("#mode").selectOption("native");
+  await pickMode(popup, "native");
   await expect(page.locator("lumiglot-overlay .line.native")).toHaveText(
     "Creo que deberíamos hablarlo mañana.",
   );
@@ -129,7 +129,7 @@ test("Jellyfin-shaped page: its own text is read, hidden while shown, second lin
   const [b, osd] = [await box(page), await rectOf(page, ".osd")];
   expect(b.y + b.height).toBeLessThanOrEqual(osd.y);
 
-  await popup.locator("#mode").selectOption("native");
+  await pickMode(popup, "native");
   await page.bringToFront();
   await expect(page.locator("lumiglot-overlay .line.native")).toHaveText(
     "Creo que deberíamos hablarlo mañana.",

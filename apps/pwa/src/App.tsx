@@ -1,6 +1,6 @@
+import { filmColour } from "@lumiglot/ui";
 import { lazy, useEffect, useState } from "react";
 import { FilmBar } from "./app/FilmBar";
-import { filmColour } from "./app/film-colour";
 import { ModeNotice } from "./app/ModeNotice";
 import { OfflineLine } from "./app/OfflineLine";
 import { destinationOf, fillsScreen, type Screen } from "./app/routes";

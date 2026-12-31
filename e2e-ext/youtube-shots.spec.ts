@@ -1,6 +1,6 @@
 // Screenshots in Spanish for the PR (SHOTS_DIR=<dir>); skipped in normal runs.
 import type { Page } from "@playwright/test";
-import { expect, overlayBox, test, turnOn } from "./fixture";
+import { expect, overlayBox, pickMode, test, turnOn } from "./fixture";
 
 const dir = process.env.SHOTS_DIR;
 test.skip(!dir, "set SHOTS_DIR to take screenshots");
@@ -22,11 +22,11 @@ test("youtube screenshots", async ({ context, worker, extensionId }) => {
   await page.mouse.move(0, 0);
   await expect(overlayBox(page)).toContainText("She said that she would be late");
   await shot(page, "01-modo-original");
-  await popup.locator("#mode").selectOption("native");
+  await pickMode(popup, "native");
   await expect(page.locator("lumiglot-overlay .notice")).toBeVisible();
   await shot(page, "02-modo-mi-idioma-sin-segunda-pista");
   await popup.locator("#level").selectOption("A1");
-  await popup.locator("#mode").selectOption("hardWords");
+  await pickMode(popup, "hardWords");
   await expect(page.locator("lumiglot-overlay .line.gloss")).toBeVisible();
   await page.bringToFront();
   await shot(page, "03-modo-palabras-dificiles");

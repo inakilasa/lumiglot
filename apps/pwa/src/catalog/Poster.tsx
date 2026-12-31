@@ -1,5 +1,5 @@
 import type { CatalogItem } from "@lumiglot/core";
-import { filmColour } from "../app/film-colour";
+import { filmColour } from "@lumiglot/ui";
 import type { Translate } from "../i18n/i18n";
 import { Picture } from "../ui/Picture";
 

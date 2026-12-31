@@ -8,6 +8,8 @@ export default defineConfig({
       "apps/*/*.test.ts",
       "tests/**/*.test.ts",
     ],
+    // Stylesheets used as text (apps/extension/src/overlay/look.ts): Vitest empties them otherwise.
+    css: { include: [/packages\/ui\/styles\//] },
     passWithNoTests: true,
   },
 });
