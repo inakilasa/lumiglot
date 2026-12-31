@@ -1,20 +1,13 @@
 // Bridges the settings screen to providers: key storage, a ProviderCtx per call, error → message.
 import {
-  type CatalogProvider,
   createProviderContext,
   type KeyStore,
   KeyStoreError,
   openKeyStore,
-  type ProviderCtx,
   ProviderError,
   type ProviderInfo,
 } from "@lumiglot/core";
-import {
-  createOpenSubtitlesProvider,
-  tmdbProvider,
-  tmdbRelayProvider,
-  tokenExpiry,
-} from "@lumiglot/providers";
+import { createOpenSubtitlesProvider, tmdbProvider, tokenExpiry } from "@lumiglot/providers";
 import type { MessageKey } from "../i18n/i18n";
 
 export const openSubtitles = createOpenSubtitlesProvider();
@@ -35,27 +28,6 @@ export async function contextFor(provider: ProviderInfo, signal?: AbortSignal) {
       fetch(url, signal ? { ...init, signal: combine(init?.signal, signal) } : init),
     readSecret: (name) => secrets[name],
   });
-}
-
-let relayHasNoCatalog = false;
-
-/**
- * The film catalog with the learner's own key when there is one, else through the relay (ADR-0020).
- * "missing-key" when neither works; the relay is then not asked again in this session.
- */
-export async function withCatalog<T>(
-  call: (provider: CatalogProvider, ctx: ProviderCtx) => Promise<T>,
-): Promise<T> {
-  const ownKey = (await keyStore().status(tmdbProvider.id)).length > 0;
-  if (ownKey) return call(tmdbProvider, await contextFor(tmdbProvider));
-  if (relayHasNoCatalog)
-    throw new ProviderError("missing-key", tmdbProvider.id, "No catalog without a key");
-  try {
-    return await call(tmdbRelayProvider, await contextFor(tmdbRelayProvider));
-  } catch (error) {
-    relayHasNoCatalog = error instanceof ProviderError && error.code === "missing-key";
-    throw error;
-  }
 }
 
 function combine(own: AbortSignal | null | undefined, outer: AbortSignal): AbortSignal {

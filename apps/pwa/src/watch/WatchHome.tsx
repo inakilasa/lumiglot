@@ -1,9 +1,10 @@
 import type { CatalogItem } from "@lumiglot/core";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { filmColour } from "../app/film-colour";
 import { PosterRow } from "../catalog/PosterRow";
 import { rowsFor } from "../catalog/rows";
 import type { Translate } from "../i18n/i18n";
+import { keyStore, tmdbProvider } from "../settings/access";
 import { Icon, type IconName } from "../ui/Icon";
 import { UpdateNotice } from "../update/UpdateNotice";
 
@@ -24,6 +25,18 @@ interface Props {
   /** A poster of the row on this screen. */
   onTitle: (item: CatalogItem) => void;
   onSample: () => void;
+}
+
+/** Whether the catalog's key is on this device: without it there are no posters to show here. */
+function useHasCatalogKey(): boolean {
+  const [has, setHas] = useState(false);
+  useEffect(() => {
+    keyStore()
+      .status(tmdbProvider.id)
+      .then((names) => setHas(names.length > 0))
+      .catch(() => setHas(false));
+  }, []);
+  return has;
 }
 
 function Way({
@@ -87,6 +100,7 @@ export function WatchHome({
   onTitle,
   onSample,
 }: Props) {
+  const hasKey = useHasCatalogKey();
   return (
     <section className="screen" aria-labelledby="watch-home-title">
       <h2 id="watch-home-title">{t("watchHome.title")}</h2>
@@ -95,7 +109,7 @@ export function WatchHome({
       {sourcePanel}
       {history}
       {newcomer && <SampleCover t={t} busy={busy} onSample={onSample} />}
-      {TRENDING && (
+      {hasKey && TRENDING && (
         <PosterRow
           row={TRENDING}
           targetLang="en"
@@ -112,7 +126,7 @@ export function WatchHome({
           <Way
             icon="search"
             title={t("watchHome.find")}
-            help={t("watchHome.findHelp")}
+            help={t(hasKey ? "watchHome.findReady" : "watchHome.findHelp")}
             onClick={onFind}
           />
           <Way

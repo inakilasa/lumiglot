@@ -1,6 +1,6 @@
 // Pages of the catalog, kept in memory for a while: going back and forth asks nothing again.
 import type { CatalogKind, CatalogList, CatalogPage } from "@lumiglot/core";
-import { withCatalog } from "../settings/access";
+import { contextFor, tmdbProvider } from "../settings/access";
 import { createBoundedMap } from "../watch/bounded-map";
 import { catalogLanguage } from "../watch/catalog-language";
 
@@ -17,14 +17,14 @@ export async function loadPage(source: Source, page: number, locale: string) {
   const known = kept.get(key);
   if (known && Date.now() - known.at < FRESH_MS) return known.page;
   const options = { language: catalogLanguage(locale), page };
-  const loaded = await withCatalog((catalog, ctx) =>
+  const ctx = await contextFor(tmdbProvider);
+  const loaded =
     "list" in source
-      ? catalog.browse(source.list, ctx, options)
-      : catalog.search(source.query, ctx, {
+      ? await tmdbProvider.browse(source.list, ctx, options)
+      : await tmdbProvider.search(source.query, ctx, {
           ...options,
           ...(source.kind ? { kind: source.kind } : {}),
-        }),
-  );
+        });
   kept.set(key, { page: loaded, at: Date.now() });
   return loaded;
 }

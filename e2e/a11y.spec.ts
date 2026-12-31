@@ -1,5 +1,5 @@
 import { auditScreen, keyboardProblems, lowContrast, unnamedControls } from "./a11y-checks";
-import { mockCatalog } from "./catalog";
+import { giveKey, mockCatalog } from "./catalog";
 import { expect, test } from "./fixtures";
 import { openPlayer } from "./helpers";
 import { closeSheet, enterBlack, go, openSheet, toLevelTest, toWords } from "./nav";
@@ -173,7 +173,7 @@ test("document language and title follow the interface language", async ({ page 
 
 test("catalog: rows, a search and a title's page", async ({ page }) => {
   await mockCatalog(page);
-  await page.goto("/");
+  await giveKey(page);
   await page.getByRole("button", { name: /^Explore films and series/ }).click();
   await expect(page.getByRole("region", { name: "Best rated series" })).toBeVisible();
   await auditScreen(page, "catalog");

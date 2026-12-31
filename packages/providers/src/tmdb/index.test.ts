@@ -4,7 +4,7 @@ import { createProviderContext } from "@lumiglot/core";
 import { fakeFetch } from "@lumiglot/core/testing";
 import { describe, expect, it } from "vitest";
 import { catalogImageUrl } from "./images";
-import { tmdbProvider, tmdbRelayProvider } from "./index";
+import { tmdbProvider } from "./index";
 
 const fixture = (name: string) =>
   readFileSync(join(import.meta.dirname, "__fixtures__", name), "utf8");
@@ -190,29 +190,6 @@ describe("tmdb catalog: browsing", () => {
     const lang = { sort: "popular", kind: "movie", originalLang: "en|es" } as const;
     await expect(tmdbProvider.browse(lang, ctx)).rejects.toMatchObject(bad);
     expect(calls).toHaveLength(0);
-  });
-
-  it("goes through the relay without any key", async () => {
-    const relay = "https://lumiglot-relay.porton-7k2q.workers.dev/tmdb/3";
-    const fake = fakeFetch({
-      [`${relay}/search/movie?language=en-US&query=x&include_adult=false&page=1`]: page([film(1)]),
-      [`${relay}/movie/1?language=en-US`]: { status: 503, body: "catalog not configured" },
-      [`${relay}/movie/2?language=en-US`]: { status: 410, body: "catalog error" },
-    });
-    const ctx = createProviderContext({
-      provider: tmdbRelayProvider,
-      fetch: fake.fetch,
-      readSecret: () => "never-sent",
-    });
-    const found = await tmdbRelayProvider.search("x", ctx, { kind: "movie" });
-    expect(found.items).toHaveLength(1);
-    expect(fake.calls[0]?.headers.Authorization).toBeUndefined();
-    await expect(tmdbRelayProvider.details({ id: "1", kind: "movie" }, ctx)).rejects.toMatchObject({
-      code: "missing-key",
-    });
-    await expect(tmdbRelayProvider.details({ id: "2", kind: "movie" }, ctx)).rejects.toMatchObject({
-      code: "http",
-    });
   });
 
   it("builds picture addresses only from plain names", () => {

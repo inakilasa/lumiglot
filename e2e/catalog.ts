@@ -1,5 +1,7 @@
 // A made-up catalog (invented titles, drawn posters): no real film, no real request.
-import type { Page, Route } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { saveKey } from "./helpers";
+import { go } from "./nav";
 
 const TITLES = [
   ["El faro del norte", "Northern Light"],
@@ -70,7 +72,7 @@ const season = (number: number, es: boolean) => ({
 
 function answer(url: URL): unknown {
   const es = url.searchParams.get("language") === "es-ES";
-  const path = url.pathname.replace(/^(?:\/tmdb)?\/3\//, "");
+  const path = url.pathname.replace("/3/", "");
   const one = /^(movie|tv)\/(\d+)$/.exec(path);
   if (one) return details(Number(one[2]), es);
   const episodes = /^tv\/\d+\/season\/(\d+)$/.exec(path);
@@ -101,24 +103,24 @@ function drawn(url: URL): string {
     <g fill="#fff" font-family="sans-serif" font-weight="800">${letter === "p" ? text : ""}</g></svg>`;
 }
 
-export interface CatalogCalls {
-  /** Who was asked, in order: "relay" or "tmdb", and the address below /3/. */
-  asked: string[];
-}
-
-/** `relay`: the catalog works without a key; otherwise only with the learner's own. */
-export async function mockCatalog(page: Page, { relay = true } = {}): Promise<CatalogCalls> {
-  const calls: CatalogCalls = { asked: [] };
-  const reply = (who: string) => (r: Route) => {
+/** The catalog for a learner with their own key (`giveKey`); returns the addresses asked, below /3/. */
+export async function mockCatalog(page: Page): Promise<string[]> {
+  const asked: string[] = [];
+  await page.route("https://api.themoviedb.org/3/**", (r) => {
     const url = new URL(r.request().url());
-    calls.asked.push(`${who} ${url.pathname.replace(/^(?:\/tmdb)?\/3\//, "")}${url.search}`);
+    asked.push(`${url.pathname.replace("/3/", "")}${url.search}`);
     return r.fulfill({ status: 200, headers: cors, json: answer(url) });
-  };
-  if (relay)
-    await page.route("https://lumiglot-relay.porton-7k2q.workers.dev/tmdb/3/**", reply("relay"));
-  await page.route("https://api.themoviedb.org/3/**", reply("tmdb"));
+  });
   await page.route("https://image.tmdb.org/t/p/**", (r) =>
     r.fulfill({ contentType: "image/svg+xml", body: drawn(new URL(r.request().url())) }),
   );
-  return calls;
+  return asked;
+}
+
+/** Saves a TMDB key as a person does, in Settings, and goes back to Watch. */
+export async function giveKey(page: Page) {
+  await page.goto("/");
+  await go(page, "Settings");
+  await saveKey(page, "TMDB API read access token", "tmdb-e2e", 0);
+  await go(page, "Watch");
 }

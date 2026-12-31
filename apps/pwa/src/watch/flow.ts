@@ -21,7 +21,7 @@ import {
   dropTokenIfExpired,
   errorMessage,
   openSubtitles,
-  withCatalog,
+  tmdbProvider,
 } from "../settings/access";
 import { catalogLanguage } from "./catalog-language";
 import { searchCache } from "./search-cache";
@@ -43,13 +43,13 @@ export class NoTrackFound extends Error {
 }
 
 export async function searchTitles(query: string): Promise<CatalogItem[]> {
-  return (await withCatalog((catalog, ctx) => catalog.search(query, ctx))).items;
+  return (await tmdbProvider.search(query, await contextFor(tmdbProvider))).items;
 }
 
 /** `locale`: the interface language, for titles and texts (English when absent). */
 export async function loadDetails(item: CatalogItem, locale?: string): Promise<CatalogDetails> {
   const language = catalogLanguage(locale);
-  return withCatalog((catalog, ctx) => catalog.details(item, ctx, { language }));
+  return tmdbProvider.details(item, await contextFor(tmdbProvider), { language });
 }
 
 export async function loadEpisodes(
@@ -58,7 +58,7 @@ export async function loadEpisodes(
   locale?: string,
 ): Promise<CatalogEpisode[]> {
   const language = catalogLanguage(locale);
-  return withCatalog((catalog, ctx) => catalog.episodes(seriesId, season, ctx, { language }));
+  return tmdbProvider.episodes(seriesId, season, await contextFor(tmdbProvider), { language });
 }
 
 export function selectionTitle({ details, episode }: Selection): string {

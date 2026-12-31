@@ -1,5 +1,4 @@
-// TMDB catalog provider: with the user's own read access token, direct from the browser (ADR-0002),
-// or without any key through the Lumiglot relay, which holds the project's (ADR-0020).
+// TMDB catalog provider (ADR-0002, ADR-0020): direct from the browser with the user's read access token.
 import type {
   CatalogKind,
   CatalogList,
@@ -8,7 +7,6 @@ import type {
   CatalogProvider,
   ProviderCtx,
 } from "@lumiglot/core";
-import { DEFAULT_RELAY_URL, ProviderError } from "@lumiglot/core";
 import type { z } from "zod";
 import {
   episodeItem,
@@ -36,7 +34,7 @@ import {
   tvSchema,
 } from "./schema";
 
-const DIRECT = "https://api.themoviedb.org/3/";
+const HOST = "api.themoviedb.org";
 const SECRET = "readAccessToken";
 // A long season with its texts is the largest answer we use.
 const MAX_BYTES = 1024 * 1024;
@@ -62,80 +60,58 @@ function interleave(a: CatalogPage, b: CatalogPage): CatalogPage {
   return { items, hasMore: a.hasMore || b.hasMore };
 }
 
-/** The relay has no catalog (404: an older one; 503: no key set): the user's own key is needed. */
-function relayError(error: unknown): unknown {
-  const off = error instanceof ProviderError && (error.status === 404 || error.status === 503);
-  return off
-    ? new ProviderError("missing-key", PROVIDER_ID, `Missing user key "${SECRET}"`)
-    : error;
+async function get<T extends z.ZodType>(
+  { path, params }: TmdbRequest,
+  schema: T,
+  ctx: ProviderCtx,
+  language = "en-US",
+): Promise<z.output<T>> {
+  if (!LANGUAGE.test(language)) throw invalid("language");
+  const url = `https://${HOST}/3/${path}?${new URLSearchParams({ language, ...params })}`;
+  const headers = { Authorization: `Bearer ${ctx.getSecret(SECRET)}`, Accept: "application/json" };
+  return (await ctx.requestJson({ url, headers, maxBytes: MAX_BYTES }, schema)) as z.output<T>;
 }
 
-class TmdbCatalog implements CatalogProvider {
-  readonly id = PROVIDER_ID;
-  readonly displayName = "TMDB";
-  readonly termsUrl = "https://www.themoviedb.org/api-terms-of-use";
-  readonly hosts: readonly string[];
-  readonly secrets: readonly string[];
-  readonly #base: string;
-  readonly #relay: boolean;
-
-  constructor(access: "user-key" | "relay") {
-    this.#relay = access === "relay";
-    this.#base = this.#relay ? `${DEFAULT_RELAY_URL}/tmdb/3/` : DIRECT;
-    this.hosts = [new URL(this.#base).hostname];
-    this.secrets = this.#relay ? [] : [SECRET];
+async function getPage(
+  request: TmdbRequest,
+  kind: CatalogKind | undefined,
+  ctx: ProviderCtx,
+  options: CatalogOptions,
+): Promise<CatalogPage> {
+  const paged = { ...request, params: { ...request.params, page: pageOf(options) } };
+  const { language } = options;
+  const more = (r: { page: number; total_pages: number }) =>
+    r.page < Math.min(r.total_pages, MAX_PAGE);
+  if (kind === "movie") {
+    const r = await get(paged, moviePageSchema, ctx, language);
+    return { items: r.results.filter((m) => !m.adult).map(movieItem), hasMore: more(r) };
   }
-
-  async #get<T extends z.ZodType>(
-    { path, params }: TmdbRequest,
-    schema: T,
-    ctx: ProviderCtx,
-    language = "en-US",
-  ): Promise<z.output<T>> {
-    if (!LANGUAGE.test(language)) throw invalid("language");
-    const url = `${this.#base}${path}?${new URLSearchParams({ language, ...params })}`;
-    const auth = this.#relay ? {} : { Authorization: `Bearer ${ctx.getSecret(SECRET)}` };
-    const request = { url, headers: { ...auth, Accept: "application/json" }, maxBytes: MAX_BYTES };
-    try {
-      return (await ctx.requestJson(request, schema)) as z.output<T>;
-    } catch (error) {
-      throw this.#relay ? relayError(error) : error;
-    }
+  if (kind === "series") {
+    const r = await get(paged, tvPageSchema, ctx, language);
+    return { items: r.results.filter((s) => !s.adult).map(seriesItem), hasMore: more(r) };
   }
+  const r = await get(paged, mixedPageSchema, ctx, language);
+  return { items: r.results.map(mixedItem).filter((item) => item !== null), hasMore: more(r) };
+}
 
-  async #page(
-    request: TmdbRequest,
-    kind: CatalogKind | undefined,
-    ctx: ProviderCtx,
-    options: CatalogOptions,
-  ): Promise<CatalogPage> {
-    const paged = { ...request, params: { ...request.params, page: pageOf(options) } };
-    const { language } = options;
-    const more = (r: { page: number; total_pages: number }) =>
-      r.page < Math.min(r.total_pages, MAX_PAGE);
-    if (kind === "movie") {
-      const r = await this.#get(paged, moviePageSchema, ctx, language);
-      return { items: r.results.filter((m) => !m.adult).map(movieItem), hasMore: more(r) };
-    }
-    if (kind === "series") {
-      const r = await this.#get(paged, tvPageSchema, ctx, language);
-      return { items: r.results.filter((s) => !s.adult).map(seriesItem), hasMore: more(r) };
-    }
-    const r = await this.#get(paged, mixedPageSchema, ctx, language);
-    return { items: r.results.map(mixedItem).filter((item) => item !== null), hasMore: more(r) };
-  }
+export const tmdbProvider: CatalogProvider = {
+  id: PROVIDER_ID,
+  displayName: "TMDB",
+  hosts: [HOST],
+  secrets: [SECRET],
+  termsUrl: "https://www.themoviedb.org/api-terms-of-use",
 
   async browse(list: CatalogList, ctx: ProviderCtx, options: CatalogOptions = {}) {
     if (list.sort === "trending")
-      return this.#page(trendingRequest(list.kind), list.kind, ctx, options);
+      return getPage(trendingRequest(list.kind), list.kind, ctx, options);
     const of = (kind: CatalogKind) => {
       const request = discoverRequest(list, kind);
-      return request ? this.#page(request, kind, ctx, options) : Promise.resolve(NOTHING);
+      return request ? getPage(request, kind, ctx, options) : Promise.resolve(NOTHING);
     };
     if (list.kind) return of(list.kind);
     const [movies, series] = await Promise.all([of("movie"), of("series")]);
     return interleave(movies, series);
-  }
+  },
 
   async search(
     query: string,
@@ -144,8 +120,8 @@ class TmdbCatalog implements CatalogProvider {
   ) {
     const trimmed = query.trim().slice(0, 200);
     if (trimmed === "") return NOTHING;
-    return this.#page(searchRequest(trimmed, options.kind), options.kind, ctx, options);
-  }
+    return getPage(searchRequest(trimmed, options.kind), options.kind, ctx, options);
+  },
 
   async details(
     item: { id: string; kind: CatalogKind },
@@ -155,11 +131,11 @@ class TmdbCatalog implements CatalogProvider {
     const id = numericId(item.id);
     if (item.kind === "movie")
       return movieDetails(
-        await this.#get({ path: `movie/${id}`, params: {} }, movieSchema, ctx, language),
+        await get({ path: `movie/${id}`, params: {} }, movieSchema, ctx, language),
       );
     const request = { path: `tv/${id}`, params: { append_to_response: "external_ids" } };
-    return seriesDetails(await this.#get(request, tvSchema, ctx, language));
-  }
+    return seriesDetails(await get(request, tvSchema, ctx, language));
+  },
 
   async episodes(
     seriesId: string,
@@ -169,12 +145,7 @@ class TmdbCatalog implements CatalogProvider {
   ) {
     if (!Number.isInteger(season) || season < 1 || season > 9999) throw invalid("season");
     const request = { path: `tv/${numericId(seriesId)}/season/${season}`, params: {} };
-    const { episodes } = await this.#get(request, seasonSchema, ctx, language);
+    const { episodes } = await get(request, seasonSchema, ctx, language);
     return episodes.filter((episode) => episode.season_number === season).map(episodeItem);
-  }
-}
-
-/** With the user's own key. */
-export const tmdbProvider: CatalogProvider = new TmdbCatalog("user-key");
-/** Without a key, when the relay offers the catalog; "missing-key" when it does not. */
-export const tmdbRelayProvider: CatalogProvider = new TmdbCatalog("relay");
+  },
+};

@@ -1,5 +1,5 @@
 // Cloudflare Worker entry point for the Lumiglot relay: OpenSubtitles (ADR-0002) and
-// linked-devices rooms (ADR-0009) and the film catalog (ADR-0020).
+// linked-devices rooms (ADR-0009).
 import { CLOSE, type RoomCloseReason } from "@lumiglot/link-relay/protocol";
 import { defaultConfig } from "./config";
 import { errorResponse } from "./http";
@@ -9,11 +9,6 @@ import { LinkRoom } from "./rooms/object";
 import { isRoomRequest, roomDecision } from "./rooms/route";
 
 export { LinkRoom };
-
-interface Env {
-  /** The project's TMDB read access token (Worker secret); absent = no catalog without a key. */
-  TMDB_TOKEN?: string;
-}
 
 // null in every build (deploys included); a number only on the local dev server the e2e suite starts.
 const attempts = new ClientAttempts(__E2E_CLIENT_ATTEMPTS__ ?? undefined);
@@ -34,9 +29,8 @@ function openRoom(request: Request, ctx: ExecutionContext): Promise<Response> | 
 }
 
 export default {
-  fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> | Response {
+  fetch(request: Request, _env: unknown, ctx: ExecutionContext): Promise<Response> | Response {
     if (isRoomRequest(request)) return openRoom(request, ctx);
-    const upstream = (url: string, init: RequestInit) => fetch(url, init);
-    return handleRelay(request, defaultConfig, upstream, env.TMDB_TOKEN);
+    return handleRelay(request, defaultConfig, (url, init) => fetch(url, init));
   },
-} satisfies ExportedHandler<Env>;
+} satisfies ExportedHandler;

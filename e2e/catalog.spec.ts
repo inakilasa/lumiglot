@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { mockCatalog } from "./catalog";
+import { giveKey, mockCatalog } from "./catalog";
 import { expect, test } from "./fixtures";
 
 const explore = (page: Page) =>
@@ -9,11 +9,9 @@ const grid = (page: Page) => page.locator(".poster-grid");
 
 test.use({ uiStart: "simple" });
 
-test("browse without a key: rows, a film's page, back to the same place, its subtitles", async ({
-  page,
-}) => {
-  const calls = await mockCatalog(page);
-  await page.goto("/");
+test("browse: rows, a film's page, back to the same place, its subtitles", async ({ page }) => {
+  await mockCatalog(page);
+  await giveKey(page);
   await explore(page);
   await expect(page.getByRole("heading", { name: "Explore", exact: true })).toBeVisible();
   const row = page.getByRole("region", { name: "Films made in English" });
@@ -42,19 +40,18 @@ test("browse without a key: rows, a film's page, back to the same place, its sub
   await row.getByRole("button", { name: "Northern Light (2024), film" }).click();
   await page.getByRole("button", { name: "Find subtitles", exact: true }).click();
   await expect(page.getByText("Northern Light (2024)", { exact: false }).first()).toBeVisible();
-  expect(calls.asked.every((call) => call.startsWith("relay "))).toBe(true);
 });
 
 test("search while typing, films or series only, and clear", async ({ page }) => {
   const calls = await mockCatalog(page);
-  await page.goto("/");
+  await giveKey(page);
   await explore(page);
   await search(page).fill("glass");
   await expect(page.getByRole("heading", { name: "Results for “glass”" })).toBeVisible();
   await expect(grid(page).getByRole("listitem")).toHaveCount(1);
   await page.getByRole("radio", { name: "Series" }).check();
   await expect(grid(page).getByRole("button", { name: /The Glass Garden .*series/ })).toBeVisible();
-  expect(calls.asked.some((call) => call.startsWith("relay search/tv"))).toBe(true);
+  expect(calls.some((call) => call.startsWith("search/tv"))).toBe(true);
   await search(page).fill("zzz");
   await expect(page.getByText("Nothing found. Try another title.")).toBeVisible();
   await search(page).fill("");
@@ -63,7 +60,7 @@ test("search while typing, films or series only, and clear", async ({ page }) =>
 
 test("a genre holds everything: more pages come near the end", async ({ page }) => {
   const calls = await mockCatalog(page);
-  await page.goto("/");
+  await giveKey(page);
   await explore(page);
   await page.getByRole("button", { name: "Comedy", exact: true }).click();
   await expect(grid(page).getByRole("button").first()).toBeVisible();
@@ -74,13 +71,13 @@ test("a genre holds everything: more pages come near the end", async ({ page }) 
   await expect(page.getByRole("button", { name: "Show more" })).toHaveCount(0);
   await page.getByRole("checkbox", { name: "Only made in English" }).check();
   await expect
-    .poll(() => calls.asked.filter((c) => c.includes("with_original_language=en")).at(-1))
+    .poll(() => calls.filter((c) => c.includes("with_original_language=en")).at(-1))
     .toContain("with_genres=35");
 });
 
 test("series: from a poster on Watch to an episode; back returns to Watch", async ({ page }) => {
   await mockCatalog(page);
-  await page.goto("/");
+  await giveKey(page);
   const row = page.getByRole("region", { name: "Popular this week" });
   await row
     .getByRole("button", { name: /, series$/ })
@@ -100,10 +97,10 @@ test("series: from a poster on Watch to an episode; back returns to Watch", asyn
 
 test("a title that does not load says so on its page, and back works", async ({ page }) => {
   await mockCatalog(page);
-  await page.route(/\/tmdb\/3\/movie\//, (r) =>
+  await page.route(/\/3\/movie\//, (r) =>
     r.fulfill({ status: 502, headers: { "Access-Control-Allow-Origin": "*" }, body: "" }),
   );
-  await page.goto("/");
+  await giveKey(page);
   await explore(page);
   const row = page.getByRole("region", { name: "Best rated films" });
   await row.getByRole("button", { name: /^High Tide/ }).click();
@@ -116,9 +113,9 @@ test("a title that does not load says so on its page, and back works", async ({ 
 
 test("no connection: said once, and trying again brings the catalog", async ({ page }) => {
   await mockCatalog(page);
-  await page.goto("/");
+  await giveKey(page);
   await expect(page.getByRole("region", { name: "Popular this week" })).toBeVisible();
-  const down = /\/tmdb\/3\/(?:discover|search)\//;
+  const down = /\/3\/(?:discover|search)\//;
   await page.route(down, (r) => r.abort());
   await explore(page);
   await expect(page.getByRole("alert")).toHaveCount(1);
@@ -135,24 +132,24 @@ test("no connection: said once, and trying again brings the catalog", async ({ p
   await expect(page.getByRole("region", { name: "Best rated films" })).toBeVisible();
 });
 
-test("without a catalog on the relay: Watch says nothing, Explore asks for the key once", async ({
+test("without a key: Watch shows no posters, Explore explains the key, then the catalog", async ({
   page,
 }) => {
-  const calls = await mockCatalog(page, { relay: false });
+  const asked = await mockCatalog(page);
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Choose a film" })).toBeVisible();
   await explore(page);
   await page.getByLabel("TMDB API read access token").fill("tmdb-e2e");
+  expect(asked).toEqual([]);
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByRole("region", { name: "Best rated films" })).toBeVisible();
-  expect(calls.asked.every((call) => call.startsWith("tmdb "))).toBe(true);
 });
 
 for (const width of [320, 390]) {
   test(`nothing scrolls sideways at ${width} px with 200 % text`, async ({ page }) => {
     await mockCatalog(page);
     await page.setViewportSize({ width, height: 844 });
-    await page.goto("/");
+    await giveKey(page);
     await page.evaluate(() => {
       document.documentElement.style.fontSize = "200%";
     });

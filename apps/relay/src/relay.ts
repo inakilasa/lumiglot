@@ -1,6 +1,4 @@
-// Stateless relay: OpenSubtitles with each user's own keys (ADR-0002) and the film catalog with the
-// project's (ADR-0020). Logs nothing, stores nothing.
-import { catalogTarget, handleCatalog } from "./catalog";
+// Stateless OpenSubtitles relay (ADR-0002). Holds no keys, logs nothing, stores nothing.
 import type { RelayConfig } from "./config";
 import { allowedOrigin, corsHeaders, errorResponse, readCapped, TooLargeError } from "./http";
 import { resolveTarget, safeFileUrl, type Target } from "./routes";
@@ -139,23 +137,15 @@ function failure(error: unknown, origin: string): Response {
   );
 }
 
-export async function handleRelay(
-  request: Request,
-  config: RelayConfig,
-  fetchImpl: UpstreamFetch,
-  catalogToken?: string,
-) {
+export async function handleRelay(request: Request, config: RelayConfig, fetchImpl: UpstreamFetch) {
   const origin = allowedOrigin(request, config);
   if (origin === null) return errorResponse(403, "origin not allowed", null);
   if (request.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: corsHeaders(origin) });
   }
+  const target = resolveTarget(request);
+  if (target === null) return errorResponse(404, "not found", origin);
   try {
-    const catalog = catalogTarget(request);
-    if (catalog !== null)
-      return await handleCatalog(catalog, catalogToken, config, origin, fetchImpl);
-    const target = resolveTarget(request);
-    if (target === null) return errorResponse(404, "not found", origin);
     return await forward(request, target, config, origin, fetchImpl);
   } catch (error) {
     return failure(error, origin);

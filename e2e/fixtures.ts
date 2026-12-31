@@ -28,15 +28,12 @@ export async function prepare(page: Page, start: UiStart = "advanced") {
 }
 
 /**
- * No test reaches the real catalog: by default the relay offers none (404) and TMDB answers nothing.
+ * No test reaches the real catalog: by default TMDB answers nothing (404).
  * `mockApis` and `mockCatalog` put their own answers over this.
  */
 async function withoutCatalog(page: Page) {
   const headers = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*" };
   const none = { status: 404, headers, body: "not found" };
-  await page.route("https://lumiglot-relay.porton-7k2q.workers.dev/tmdb/**", (r) =>
-    r.fulfill(none),
-  );
   await page.route("https://api.themoviedb.org/**", (r) => r.fulfill(none));
   await page.route("https://image.tmdb.org/**", (r) => r.fulfill(none));
 }
