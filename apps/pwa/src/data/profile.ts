@@ -6,6 +6,8 @@ import { studyDb } from "./db";
 const PROFILE_ID = "me";
 
 export type ProfilePatch = Partial<Omit<Profile, "id">>;
+/** A patch, or one worked out from the profile as it is right now (not as last rendered). */
+export type ProfileChange = ProfilePatch | ((current: Profile) => ProfilePatch);
 
 export function defaultProfile(nativeLang: string): Profile {
   return {
@@ -68,7 +70,8 @@ export function useProfile(nativeLang: string) {
     };
   }, [nativeLang]);
 
-  const update = useCallback((patch: ProfilePatch) => {
+  const update = useCallback((change: ProfileChange) => {
+    const patch = typeof change === "function" ? change(latest.current) : change;
     const next = profileSchema.parse({ ...latest.current, ...patch, id: PROFILE_ID });
     changed.current = true;
     latest.current = next;

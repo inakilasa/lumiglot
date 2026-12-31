@@ -1,7 +1,7 @@
 import type { Profile } from "@lumiglot/core";
 import { useEffect, useRef, useState } from "react";
 import { studyDb } from "../data/db";
-import type { ProfilePatch } from "../data/profile";
+import type { ProfileChange, ProfilePatch } from "../data/profile";
 import type { UiMode } from "./features";
 import { uiStart } from "./mode-start";
 import { hasOtherData } from "./stored-facts";
@@ -20,7 +20,7 @@ export interface UiState {
 export function useUiStart(
   profile: Profile,
   stored: boolean | null,
-  update: (patch: ProfilePatch) => void,
+  update: (change: ProfileChange) => void,
 ): UiState {
   const [other, setOther] = useState<boolean | null>(null);
   const done = useRef(false);
@@ -40,13 +40,14 @@ export function useUiStart(
     done.current = true;
     update({ ui: start.persist });
   }, [start?.persist, update]);
-  const ui = profile.ui ?? {};
+  const setUi = (ui: Profile["ui"], patch: ProfilePatch = {}) =>
+    update((now) => ({ ...patch, ui: { ...now.ui, ...ui } }));
   return {
     mode: start?.mode ?? null,
     firstUse: start?.firstUse ?? false,
     showNotice: start?.showNotice ?? false,
-    setMode: (mode) => update({ ui: { ...ui, mode, modeNoticeSeen: true } }),
-    dismissNotice: () => update({ ui: { ...ui, modeNoticeSeen: true } }),
-    finishFirstUse: (patch = {}) => update({ ...patch, ui: { ...ui, onboarded: true } }),
+    setMode: (mode) => setUi({ mode, modeNoticeSeen: true }),
+    dismissNotice: () => setUi({ modeNoticeSeen: true }),
+    finishFirstUse: (patch = {}) => setUi({ onboarded: true }, patch),
   };
 }

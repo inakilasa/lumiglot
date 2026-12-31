@@ -27,5 +27,12 @@ export function nativeOffersFor(target: string): readonly LanguageOffer[] {
   return NATIVE_OFFERS.filter((offer) => offer.code !== target);
 }
 
+/** My language once the one I learn changes: kept, or (now the same one) swapped with the old one. */
+export function nativeAfterTarget(native: string, target: string, previousTarget: string): string {
+  if (native !== target) return native;
+  const offers = nativeOffersFor(target);
+  return (offers.find((offer) => offer.code === previousTarget) ?? offers[0])?.code ?? native;
+}
+
 /** The level test only exists for English (it uses the English word list). */
 export const hasLevelTest = (target: string) => target === "en";

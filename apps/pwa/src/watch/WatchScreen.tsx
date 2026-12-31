@@ -88,6 +88,8 @@ export function WatchScreen({
     setDetails(loaded);
     if (loaded.kind === "movie") setSelection({ details: loaded });
   };
+  // If the keys cannot be read, the search stays and says what fails: a key may well be there.
+  const needsTmdb = !details && keys.loaded && !keys.storageError && !keys.hasTmdb;
   const restart = () => {
     setDetails(null);
     setSelection(null);
@@ -124,8 +126,8 @@ export function WatchScreen({
           {t("watch.offline")}
         </p>
       )}
-      {!details && keys.loaded && !keys.hasTmdb && <KeySetup which="tmdb" keys={keys} t={t} />}
-      {!details && (keys.hasTmdb || !keys.loaded) && (
+      {needsTmdb && <KeySetup which="tmdb" keys={keys} t={t} />}
+      {!details && !needsTmdb && (
         <TitleSearch
           t={t}
           disabled={busy}

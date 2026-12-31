@@ -39,6 +39,63 @@ test("asks for keys before searching", async ({ page }) => {
   await expect(page.getByLabel("Film or series title")).toBeVisible();
 });
 
+test("a missing OpenSubtitles key is explained where it is needed, with its detail", async ({
+  page,
+}) => {
+  await mockApis(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Settings" }).click();
+  await saveKey(page, "TMDB API read access token", "tmdb-e2e", 0);
+  await page.getByRole("button", { name: "Watch" }).click();
+  await page.getByRole("button", { name: /^Search by title/ }).click();
+  await page.getByLabel("Film or series title").fill("matrix");
+  await page.getByRole("button", { name: "Search" }).click();
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: /The Matrix \(1999\)/ })
+    .click();
+  const alert = page.getByRole("alert").filter({ hasText: "A key this search needs" });
+  await expect(alert).toContainText('Missing user key "apiKey"'); // advanced mode shows the detail
+  await expect(page.getByLabel("OpenSubtitles API key")).toBeVisible();
+});
+
+test("settings: learning my own language swaps the two", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByLabel("My language", { exact: true }).selectOption("es");
+  await page.getByLabel("Language I am learning").selectOption("es");
+  await expect(page.getByLabel("My language", { exact: true })).toHaveValue("en");
+});
+
+test.describe("a newcomer", () => {
+  test.use({ uiStart: "new" });
+
+  test("skipping after switching the interface to Spanish keeps Spanish as my language", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Español" }).click();
+    await page.getByRole("button", { name: "Saltar y elegir película" }).click();
+    await page.getByRole("button", { name: "Ajustes", exact: true }).click();
+    await expect(page.getByLabel("Mi idioma", { exact: true })).toHaveValue("es");
+  });
+
+  test("the simple mode shows the plain error without its code", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Skip and choose a film" }).click();
+    await page.getByRole("button", { name: /^I have a subtitle file/ }).click();
+    await page
+      .locator('input[type="file"]')
+      .first()
+      .setInputFiles({
+        name: "x.srt",
+        mimeType: "text/plain",
+        buffer: Buffer.from("nothing here"),
+      });
+    await expect(page.getByRole("alert")).toHaveText("That file has no readable subtitles.");
+  });
+});
+
 test("series → season → episode → own uploaded file", async ({ page }) => {
   await mockApis(page);
   await page.goto("/");

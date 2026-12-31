@@ -44,6 +44,13 @@ export function FirstUse({ profile, locale, onLocale, onProfile, onFinish, t }: 
   useEffect(() => heading.current?.focus(), [step]);
   // Skipping before picking a language keeps the defaults (they follow the interface language).
   const [picked, setPicked] = useState(false);
+  const [nativePicked, setNativePicked] = useState(false);
+  const changeLocale = (next: Locale) => {
+    onLocale(next);
+    if (nativePicked || !natives.some((offer) => offer.code === next)) return;
+    setNative(next);
+    setPicked(true);
+  };
   const languages = { targetLang: target, nativeLang: nativeOk };
   const finish = (cefr = profile.cefr, skipped = false) =>
     onFinish({
@@ -83,7 +90,7 @@ export function FirstUse({ profile, locale, onLocale, onProfile, onFinish, t }: 
             fullNote="firstUse.target.full"
             t={t}
           />
-          <LanguageSwitcher locale={locale} onChange={onLocale} t={t} />
+          <LanguageSwitcher locale={locale} onChange={changeLocale} t={t} />
         </>
       )}
       {step === "native" && (
@@ -93,6 +100,7 @@ export function FirstUse({ profile, locale, onLocale, onProfile, onFinish, t }: 
           locale={locale}
           onPick={(code) => {
             setPicked(true);
+            setNativePicked(true);
             setNative(code);
           }}
           fullNote="firstUse.native.full"

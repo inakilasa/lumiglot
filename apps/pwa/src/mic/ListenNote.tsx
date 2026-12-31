@@ -4,7 +4,10 @@ import { useEffect, useRef } from "react";
 export function ListenNote({ text }: { text: string }) {
   const note = useRef<HTMLParagraphElement>(null);
   // biome-ignore lint/correctness/useExhaustiveDependencies: a different problem must be seen too
-  useEffect(() => note.current?.scrollIntoView({ block: "nearest" }), [text]);
+  useEffect(() => {
+    // Braces matter: newer Chromium returns a promise here, and React would call it on unmount.
+    note.current?.scrollIntoView({ block: "nearest" });
+  }, [text]);
   return (
     <p className="listen-note" role="alert" ref={note}>
       {text}

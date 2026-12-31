@@ -1,6 +1,11 @@
 import { CEFR_LEVELS, type Profile } from "@lumiglot/core";
 import type { ProfilePatch } from "../data/profile";
-import { hasLevelTest, nativeOffersFor, TARGET_OFFERS } from "../first-use/languages";
+import {
+  hasLevelTest,
+  nativeAfterTarget,
+  nativeOffersFor,
+  TARGET_OFFERS,
+} from "../first-use/languages";
 import type { Translate } from "../i18n/i18n";
 import { languageLabel } from "../watch/language-name";
 
@@ -21,6 +26,11 @@ export function StudySection({
   const target = TARGET_OFFERS.find((offer) => offer.code === profile.targetLang);
   const natives = nativeOffersFor(profile.targetLang);
   const native = natives.find((offer) => offer.code === profile.nativeLang);
+  const learn = (code: string) =>
+    onProfile({
+      targetLang: code,
+      nativeLang: nativeAfterTarget(profile.nativeLang, code, profile.targetLang),
+    });
   return (
     <section className="section" aria-labelledby="settings-study">
       <h3 id="settings-study">{t("settings.study")}</h3>
@@ -28,7 +38,7 @@ export function StudySection({
       <select
         id="settings-target"
         value={profile.targetLang}
-        onChange={(event) => onProfile({ targetLang: event.target.value })}
+        onChange={(event) => learn(event.target.value)}
       >
         {TARGET_OFFERS.map(({ code }) => (
           <option key={code} value={code}>
