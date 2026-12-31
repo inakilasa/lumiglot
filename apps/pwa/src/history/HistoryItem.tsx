@@ -1,6 +1,6 @@
 import type { HistoryEntry } from "@lumiglot/core";
+import { filmColour } from "@lumiglot/ui";
 import { useId, useState } from "react";
-import { filmColour } from "../app/film-colour";
 import type { Translate } from "../i18n/i18n";
 import { Icon } from "../ui/Icon";
 import { Picture } from "../ui/Picture";

@@ -52,6 +52,8 @@ export interface PageStatus {
   bareFullscreen: boolean;
   /** The own file and listening (M8-T4); null when there is no player. */
   own: OwnStatus | null;
+  /** The film's name as the page gives it: untrusted, shown as text. */
+  title: string | null;
 }
 
 // ── Content script -> background: dictionary lookups and saving a word ─────────────────────────

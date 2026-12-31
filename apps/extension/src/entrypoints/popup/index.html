@@ -8,60 +8,67 @@
   </head>
   <body>
     <main>
-      <h1 id="title">Lumiglot</h1>
-      <p id="site" class="muted"></p>
-      <p id="no-site" hidden></p>
-      <div id="controls" hidden>
-        <div class="row"><input id="toggle" type="checkbox" /> <label id="toggle-label" for="toggle">Subtitle box on this site</label></div>
-        <p id="status" class="muted" role="status"></p>
-        <p id="denied" role="alert" hidden></p>
-        <p id="bare" role="status" hidden></p>
-        <section id="frames" class="section" aria-labelledby="frames-heading" hidden>
-          <h2 id="frames-heading">Video from another site</h2>
-          <div id="frames-list"></div>
-          <p id="frames-denied" role="alert" hidden></p>
-        </section>
-        <div id="settings">
-          <div class="field"><label id="mode-label" for="mode">Subtitles</label>
-            <select id="mode"></select></div>
-          <div class="field"><label id="level-label" for="level">My level</label>
-            <select id="level"></select></div>
+      <header id="hero" class="block hero">
+        <h1 id="title">Lumiglot</h1>
+        <p id="film" hidden></p>
+        <p id="site" class="muted"></p>
+        <p id="no-site" hidden></p>
+        <p id="status" role="status"></p>
+        <div id="switch" class="row" hidden><label id="toggle-label" for="toggle">Subtitle box on this site</label><input id="toggle" type="checkbox" /></div>
+      </header>
+      <p id="denied" class="block alert" role="alert" hidden></p>
+      <p id="bare" class="block" role="status" hidden></p>
+      <section id="frames" class="block" aria-labelledby="frames-heading" hidden>
+        <h2 id="frames-heading">Video from another site</h2>
+        <div id="frames-list"></div>
+        <p id="frames-denied" class="alert" role="alert" hidden></p>
+      </section>
+      <section id="settings" class="block" aria-labelledby="mode-label" hidden>
+        <h2 id="mode-label">Subtitles</h2>
+        <div id="mode" class="segments" role="radiogroup" aria-labelledby="mode-label"></div>
+        <div class="row"><label id="level-label" for="level">My level</label><select id="level"></select></div>
+      </section>
+      <section id="own" class="block" aria-labelledby="own-heading" hidden>
+        <h2 id="own-heading">My subtitle file</h2>
+        <p id="own-none" class="muted"></p>
+        <button id="own-choose" type="button"></button>
+        <div id="own-loaded" hidden>
+          <p id="own-name" class="muted"></p>
+          <p id="own-offset" role="status"></p>
+          <div class="buttons"><button id="own-earlier" type="button"></button><button id="own-later" type="button"></button></div>
+          <div id="own-audio">
+            <button id="own-listen" type="button" class="primary"></button>
+            <button id="own-stop" type="button" class="primary" hidden></button>
+            <p id="own-listen-state" role="status"></p>
+            <p id="own-listen-note" class="muted"></p>
+          </div>
+          <p id="own-audio-absent" class="muted" hidden></p>
+          <div class="by-hand">
+            <p id="own-line-label" class="muted"></p>
+            <div class="line-pick"><button id="own-prev" type="button" class="round"></button><p id="own-line"></p><button id="own-next" type="button" class="round"></button></div>
+            <button id="own-line-now" type="button"></button>
+          </div>
+          <button id="own-remove" type="button" class="quiet"></button>
+        </div>
+      </section>
+      <section id="phone" class="block" aria-labelledby="phone-heading" hidden>
+        <h2 id="phone-heading">Your phone</h2>
+        <p id="phone-state" class="muted" role="status"></p>
+        <button id="phone-share" type="button" hidden></button>
+        <button id="phone-stop" type="button" hidden></button>
+        <button id="phone-page" type="button" class="quiet"></button>
+      </section>
+      <details id="look" class="block" hidden>
+        <summary id="look-label">Look of the box</summary>
+        <div class="look">
           <div class="field"><label id="size-label" for="size">Text size</label>
             <input id="size" type="range" min="0.6" max="2.5" step="0.1" /></div>
           <div class="field"><label id="opacity-label" for="opacity">Box background</label>
             <input id="opacity" type="range" min="0" max="1" step="0.05" /></div>
           <button id="adjust" type="button"></button>
-          <button id="options" type="button" class="link">More options</button>
-          <section id="own" class="section" aria-labelledby="own-heading">
-            <h2 id="own-heading">My subtitle file</h2>
-            <p id="own-none" class="muted"></p>
-            <button id="own-choose" type="button"></button>
-            <div id="own-loaded" hidden>
-              <p id="own-name" class="muted"></p>
-              <p id="own-offset" role="status"></p>
-              <div class="buttons"><button id="own-earlier" type="button"></button><button id="own-later" type="button"></button></div>
-              <p id="own-line-label" class="muted"></p>
-              <div class="line-pick"><button id="own-prev" type="button"></button><p id="own-line"></p><button id="own-next" type="button"></button></div>
-              <button id="own-line-now" type="button"></button>
-              <div id="own-audio">
-                <button id="own-listen" type="button"></button>
-                <button id="own-stop" type="button" hidden></button>
-                <p id="own-listen-state" role="status"></p>
-                <p id="own-listen-note" class="muted"></p>
-              </div>
-              <p id="own-audio-absent" class="muted" hidden></p>
-              <button id="own-remove" type="button" class="link"></button>
-            </div>
-          </section>
         </div>
-        <section id="phone" class="section" aria-labelledby="phone-heading" hidden>
-          <h2 id="phone-heading">Your phone</h2>
-          <p id="phone-state" class="muted" role="status"></p>
-          <button id="phone-share" type="button" hidden></button>
-          <button id="phone-stop" type="button" hidden></button>
-          <button id="phone-page" type="button" class="link"></button>
-        </section>
-      </div>
+      </details>
+      <button id="options" type="button" class="quiet" hidden>More options</button>
     </main>
     <script type="module" src="./main.ts"></script>
   </body>

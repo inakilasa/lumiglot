@@ -1,6 +1,6 @@
 import type { HistoryEntry } from "@lumiglot/core";
+import { sameFilm } from "@lumiglot/ui";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { sameFilm } from "../app/film-colour";
 import type { Translate } from "../i18n/i18n";
 import type { Selection } from "../watch/flow";
 import { ClearConfirm } from "./ClearConfirm";

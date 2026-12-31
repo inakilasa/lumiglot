@@ -1,5 +1,5 @@
 import { CEFR_LEVELS } from "@lumiglot/core";
-import { SUBTITLE_MODES } from "@lumiglot/nlp";
+import { filmColour } from "@lumiglot/ui";
 import { browser } from "wxt/browser";
 import { ownStatusSchema } from "../../shared/audio-messages";
 import { pickLanguage, translator } from "../../shared/i18n";
@@ -13,6 +13,7 @@ import {
 } from "../../shared/settings";
 import { isRefusedSite, originPattern, pendingKey, siteOrigin } from "../../shared/sites";
 import { z } from "../../shared/zod";
+import { bindModePicker } from "../../ui/mode-picker";
 import { askBox } from "./ask-box";
 import { askFrames, createFramesSection } from "./frames-section";
 import { createLinkSection } from "./link-section";
@@ -26,6 +27,7 @@ const statusSchema = z.object({
   adjusting: z.boolean(),
   bareFullscreen: z.boolean(),
   own: ownStatusSchema.nullable(),
+  title: z.string().max(200).nullable().catch(null),
 });
 const STATUS_EVERY_MS = 1_000;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -63,9 +65,25 @@ function statusText(on: boolean, status: PageStatus | null): string {
   return status?.adapter ? t("popup.statusReady") : t("popup.statusNoPlayer");
 }
 
+/** The block on top: the film in its own colour, as in the app, once there is one. */
+function showFilm(title: string | null) {
+  const hero = $("hero");
+  $("film").hidden = !title;
+  $("film").textContent = title ?? "";
+  hero.classList.toggle("on-field", Boolean(title));
+  if (title) hero.dataset.film = filmColour(title);
+  else delete hero.dataset.film;
+}
+
+/** Read aloud when it changes, not every second. */
+function setText(id: string, text: string) {
+  if ($(id).textContent !== text) $(id).textContent = text;
+}
+
 function showStatus(on: boolean, status: PageStatus | null) {
-  $("status").textContent = statusText(on, status);
-  $("settings").hidden = !on;
+  setText("status", statusText(on, status));
+  showFilm(on && status?.own?.hasVideo ? status.title : null);
+  for (const id of ["settings", "look"]) $(id).hidden = !on;
   if (!on) $("frames").hidden = true;
   $("bare").hidden = !(on && status?.bareFullscreen);
 }
@@ -79,6 +97,7 @@ function labelPopup() {
   $("level-label").textContent = t("popup.level");
   $("bare").textContent = t("popup.bareFullscreen");
   $("options").textContent = t("popup.options");
+  $("look-label").textContent = t("popup.look");
 }
 
 type Tab = { id: number; url: string | undefined };
@@ -125,14 +144,9 @@ function bindSettings(tab: Tab) {
   const size = $<HTMLInputElement>("size");
   const opacity = $<HTMLInputElement>("opacity");
   const adjust = $<HTMLButtonElement>("adjust");
-  const mode = $<HTMLSelectElement>("mode");
+  const showMode = bindModePicker($("mode"), t);
   const level = $<HTMLSelectElement>("level");
-  for (const value of SUBTITLE_MODES) mode.add(new Option(t(`mode.${value}`), value));
   for (const value of CEFR_LEVELS) level.add(new Option(value, value));
-  mode.addEventListener(
-    "change",
-    () => void patchSettings({ mode: settingsSchema.shape.mode.parse(mode.value) }),
-  );
   level.addEventListener(
     "change",
     () => void patchSettings({ level: settingsSchema.shape.level.parse(level.value) }),
@@ -145,7 +159,7 @@ function bindSettings(tab: Tab) {
   void readSettings().then((settings) => {
     size.value = String(settings.textScale);
     opacity.value = String(settings.backgroundOpacity);
-    mode.value = settings.mode;
+    showMode(settings.mode);
     level.value = settings.level;
   });
   // Sliders write only their own settings: the mode and level are changed from the same page.
@@ -173,7 +187,7 @@ async function main() {
     $("no-site").hidden = false;
     return;
   }
-  $("controls").hidden = false;
+  $("options").hidden = false;
   $("site").textContent = `${t("popup.site")}: ${origin}`;
   const toggle = $<HTMLInputElement>("toggle");
   const site = await readSite(origin);
@@ -187,8 +201,17 @@ async function main() {
     own.blockListening(reply && reply.listen !== "ok" ? reply.listen : null);
   };
   const frames = createFramesSection(tab.id, origin, () => void lookAtFrames());
-  const first = site.enabled ? await askPage(tab.id, { type: "status" }) : null;
-  showStatus(site.enabled, first);
+  toggle.addEventListener("change", async () => {
+    $("denied").hidden = true;
+    await (toggle.checked ? turnOn(tab, origin, toggle) : turnOff(origin));
+    if (!toggle.checked) own.render(null);
+    await lookAtFrames();
+  });
+  // Shown only when it works: a press before this point would be lost.
+  $("switch").hidden = false;
+  if (!toggle.checked) showStatus(false, null);
+  const first = toggle.checked ? await askPage(tab.id, { type: "status" }) : null;
+  if (toggle.checked) showStatus(true, first);
   await lookAtFrames();
   own.render(first?.own ?? null);
   // While the popup is open: the offset and the listening state change under it, and the box can
@@ -199,11 +222,6 @@ async function main() {
     showStatus(true, status);
     own.render(status?.own ?? null);
   }, STATUS_EVERY_MS);
-  toggle.addEventListener("change", async () => {
-    $("denied").hidden = true;
-    await (toggle.checked ? turnOn(tab, origin, toggle) : turnOff(origin));
-    await lookAtFrames();
-  });
 }
 
 void main();

@@ -1,5 +1,5 @@
+import type { FilmColour } from "@lumiglot/ui";
 import { useLayoutEffect } from "react";
-import type { FilmColour } from "./film-colour";
 
 function paint(colour: FilmColour | null) {
   const root = document.documentElement;

@@ -1,8 +1,10 @@
 // The subtitle box: DOM and rendering only. Text goes in with textContent, never as HTML.
 import { segmentLine } from "@lumiglot/nlp";
+import type { FilmColour } from "@lumiglot/ui";
 import { BOX_CSS } from "./box-styles";
 import type { BoxContent } from "./content";
 import type { Layer } from "./layer";
+import { LOOK_CSS } from "./look";
 import type { Rect } from "./placement";
 
 export interface BoxLabels {
@@ -36,6 +38,8 @@ export interface BoxView {
   /** The word under a node of the box (a click, a key), if it is one. */
   wordAt(node: EventTarget | null): ClickedWord | null;
   setLook(look: { fontSizePx: number; backgroundOpacity: number }): void;
+  /** The film's colour: the line in my language takes its light shade. */
+  setFilm(colour: FilmColour): void;
   setAdjusting(on: boolean): void;
   setDragging(on: boolean): void;
   /** Width first, then measure: the height depends on how the text wraps. */
@@ -66,7 +70,7 @@ interface Dom {
 function buildDom(layer: Layer, labels: BoxLabels): Dom {
   const doc = layer.host.ownerDocument;
   const style = doc.createElement("style");
-  style.textContent = BOX_CSS;
+  style.textContent = `${LOOK_CSS}${BOX_CSS}`;
   const element = doc.createElement("div");
   element.className = "box";
   element.tabIndex = 0;
@@ -79,7 +83,7 @@ function buildDom(layer: Layer, labels: BoxLabels): Dom {
   tools.className = "tools";
   const resetButton = doc.createElement("button");
   resetButton.type = "button";
-  resetButton.textContent = `↺ ${labels.reset}`;
+  resetButton.textContent = labels.reset;
   tools.append(resetButton);
   const leftEdge = makeEdge(doc, "left", labels.resizeLeft);
   const rightEdge = makeEdge(doc, "right", labels.resizeRight);
@@ -181,6 +185,9 @@ export function createBox(layer: Layer, labels: BoxLabels): BoxView {
     setLook({ fontSizePx, backgroundOpacity }) {
       element.style.setProperty("--font-size", `${fontSizePx}px`);
       element.style.setProperty("--bg", String(backgroundOpacity));
+    },
+    setFilm: (colour) => {
+      element.dataset.film = colour;
     },
     setAdjusting(on) {
       adjusting = on;

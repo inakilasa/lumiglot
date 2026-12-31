@@ -1,10 +1,10 @@
 // The options page: subtitle settings and the words you saved (count, export, delete).
 import { CEFR_LEVELS, parseBackup } from "@lumiglot/core";
-import { SUBTITLE_MODES } from "@lumiglot/nlp";
 import { browser } from "wxt/browser";
 import { pickLanguage, translator } from "../../shared/i18n";
 import { buildBackup, clearSaved, readSaved, SAVED_KEY } from "../../shared/saved";
 import { patchSettings, readSettings, settingsSchema } from "../../shared/settings";
+import { bindModePicker } from "../../ui/mode-picker";
 
 const t = translator();
 // The page language follows the interface language (screen readers pick the voice from it).
@@ -23,7 +23,6 @@ const NATIVE_LANGS: ReadonlyArray<[string, string]> = [
 function labelPage() {
   $("title").textContent = t("options.title");
   $("subtitles-title").textContent = t("options.subtitles");
-  $("mode-label").textContent = t("popup.mode");
   $("level-label").textContent = t("popup.level");
   $("native-label").textContent = t("options.nativeLang");
   $("pause-label").textContent = t("options.pauseOnWord");
@@ -36,22 +35,17 @@ function labelPage() {
 }
 
 async function bindSettings() {
-  const mode = $<HTMLSelectElement>("mode");
+  const showMode = bindModePicker($("mode"), t);
   const level = $<HTMLSelectElement>("level");
   const native = $<HTMLSelectElement>("native");
   const pause = $<HTMLInputElement>("pause");
-  for (const value of SUBTITLE_MODES) mode.add(new Option(t(`mode.${value}`), value));
   for (const value of CEFR_LEVELS) level.add(new Option(value, value));
   for (const [value, name] of NATIVE_LANGS) native.add(new Option(name, value));
   const settings = await readSettings();
-  mode.value = settings.mode;
+  showMode(settings.mode);
   level.value = settings.level;
   native.value = settings.nativeLang;
   pause.checked = settings.pauseOnWord;
-  mode.addEventListener(
-    "change",
-    () => void patchSettings({ mode: settingsSchema.shape.mode.parse(mode.value) }),
-  );
   level.addEventListener(
     "change",
     () => void patchSettings({ level: settingsSchema.shape.level.parse(level.value) }),

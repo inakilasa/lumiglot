@@ -1,12 +1,15 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { FILM_COLOURS } from "@lumiglot/ui";
 import { describe, expect, it } from "vitest";
-import { FILM_COLOURS } from "../app/film-colour";
 import { blockTokens, contrast, over, parseHex, rootTokens } from "./contrast";
 
 const read = (...path: string[]) => readFileSync(join(import.meta.dirname, "..", ...path), "utf8");
-const tokens = rootTokens(read("styles", "tokens.css"));
-const filmCss = read("styles", "film.css");
+/** The stylesheets shared with the browser extension. */
+const shared = (name: string) =>
+  readFileSync(join(import.meta.dirname, "../../../../packages/ui/styles", name), "utf8");
+const tokens = rootTokens(shared("tokens.css"));
+const filmCss = shared("film.css");
 const token = (name: string) => parseHex(tokens[name] ?? "");
 const BLACK = parseHex("#000");
 
@@ -102,7 +105,6 @@ describe("colour tokens meet WCAG 2.2 AA", () => {
       ["search", "search.css"],
       ["shadow", "shadow.css"],
       ["jellyfin", "jellyfin.css"],
-      ["styles", "base.css"],
       ["styles", "player.css"],
       ["styles", "panels.css"],
       ["styles", "shell.css"],
@@ -116,6 +118,8 @@ describe("colour tokens meet WCAG 2.2 AA", () => {
     ]) {
       expect(read(...path).match(/#[0-9a-f]{3,6}\b/gi) ?? [], path.join("/")).toEqual([]);
     }
+    for (const name of ["base.css", "segments.css"])
+      expect(shared(name).match(/#[0-9a-f]{3,6}\b/gi) ?? [], name).toEqual([]);
   });
 
   it("documented exception: the blind-listening placeholder in the black view is deliberately dim", () => {

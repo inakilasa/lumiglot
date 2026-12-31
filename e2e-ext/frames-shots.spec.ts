@@ -2,7 +2,7 @@
 // skipped in normal runs. Our own pages on 127.0.0.1 and localhost; other.test and www.netflix.com are
 // mapped to 127.0.0.1 (our own page under those names).
 import type { Page } from "@playwright/test";
-import { expect, test, turnOn } from "./fixture";
+import { expect, pickMode, test, turnOn } from "./fixture";
 
 const dir = process.env.SHOTS_DIR;
 test.skip(!dir, "set SHOTS_DIR to take screenshots");
@@ -42,7 +42,7 @@ test("frames screenshots", async ({ context, worker, extensionId }) => {
   await shotPopup(popup, "02-popup-pide-permiso-para-otra-web");
   await popup.getByRole("button", { name: "Permitir localhost:4180 en esta página" }).click();
   await expect(popup.locator("#frames")).toContainText("está permitido");
-  await popup.locator("#mode").selectOption("native");
+  await pickMode(popup, "native");
   await shotPopup(popup, "03-popup-web-permitida");
   const frame = page.frames().find((f) => f.url().startsWith(PLAYER));
   await frame?.evaluate(() => {

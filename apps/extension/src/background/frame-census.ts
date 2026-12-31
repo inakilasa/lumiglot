@@ -41,6 +41,8 @@ export function censusFrame(): FrameReport {
     const roots: Array<Document | ShadowRoot> = [doc]; // frames and players can be in either
     for (let i = 0; i < roots.length; i++)
       for (const el of Array.from(roots[i]?.querySelectorAll("*") ?? [])) {
+        // Only HTML elements can hold a shadow root, and the browser's call throws on any other (an SVG icon).
+        if (el.namespaceURI !== "http://www.w3.org/1999/xhtml") continue;
         const root = shadowOf ? shadowOf(el) : el.shadowRoot;
         if (root && roots.length < 500) roots.push(root);
         else if (root) out.incomplete = true;
