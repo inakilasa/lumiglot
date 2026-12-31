@@ -82,7 +82,7 @@ public sealed class ScreensController(ISessionManager sessions, PlaybackClock cl
             session.Client,
             itemId,
             TitleOf(item),
-            Plugin.Settings.StudyLanguage,
+            Plugin.Settings.SafeStudyLanguage(),
             clock.PositionMs(session),
             (item.RunTimeTicks ?? 0) / TimeSpan.TicksPerMillisecond,
             session.PlayState?.IsPaused ?? false,

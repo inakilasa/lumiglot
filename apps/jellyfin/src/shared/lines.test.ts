@@ -47,6 +47,11 @@ describe("lineParts", () => {
     ]);
   });
 
+  it("starts a word after a dialogue dash or a quote", () => {
+    const parts = lineParts({ text: "-What 'now'?", words: [] }, new Set());
+    expect(parts.filter((part) => part.isWord).map((part) => part.index)).toEqual([1, 7]);
+  });
+
   it("marks hard words and whole expressions, not known ones", () => {
     const words = [word("turn off", "turn it off"), word("lighthouse")];
     const hard = (known: string[]) =>

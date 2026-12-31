@@ -13,7 +13,7 @@ public sealed class WordsController(SavedWords words) : LumiglotControllerBase
     public Task<ActionResult<WordList>> Save([FromBody] SaveRequest request) => ForMeAsync(user => words.SaveAsync(
         user,
         SavedWord.Create(
-            Plugin.Settings.StudyLanguage,
+            Plugin.Settings.SafeStudyLanguage(),
             request.Text,
             request.Meaning ?? string.Empty,
             request.Sentence,

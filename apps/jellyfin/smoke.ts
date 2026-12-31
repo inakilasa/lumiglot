@@ -110,17 +110,18 @@ async function setUp(base: string) {
     }
     return list.Items[0]?.MediaStreams.length >= 3 ? list.Items[0].Id : undefined;
   });
-  const guest = await admin.ok("POST", "Users/New", { Name: "leo", Password: "leo" });
-  await admin.ok("POST", `Users/${guest.Id}/Policy`, {
-    ...guest.Policy,
-    EnableAllFolders: false,
-    EnabledFolders: [],
-  });
-  return { admin, film, guest: await new Client(base).signIn("leo") };
+  const addUser = async (name: string, policy: object) => {
+    const user = await admin.ok("POST", "Users/New", { Name: name, Password: name });
+    await admin.ok("POST", `Users/${user.Id}/Policy`, { ...user.Policy, ...policy });
+    return new Client(base).signIn(name);
+  };
+  const guest = await addUser("leo", { EnableAllFolders: false, EnabledFolders: [] });
+  const viewer = await addUser("eva", { EnableSubtitleManagement: false });
+  return { admin, film, guest, viewer };
 }
 
 async function check(base: string): Promise<void> {
-  const { admin, film, guest } = await setUp(base);
+  const { admin, film, guest, viewer } = await setUp(base);
   assert.match(await admin.ok("GET", "web/"), /Lumiglot\/assets\/overlay\.js/);
   const stranger = new Client(base);
   assert.equal((await stranger.call("GET", "Lumiglot")).status, 302);
@@ -137,6 +138,9 @@ async function check(base: string): Promise<void> {
   );
   assert.equal((await guest.call("GET", `Lumiglot/Films/${film}`)).status, 404);
   assert.equal((await guest.call("POST", `Lumiglot/Films/${film}/Tracks`, {})).status, 404);
+
+  assert.equal((await viewer.call("GET", `Lumiglot/Films/${film}`)).status, 200);
+  assert.equal((await viewer.call("POST", `Lumiglot/Films/${film}/Tracks`, {})).status, 403);
 
   const tracks = await admin.ok("POST", `Lumiglot/Films/${film}/Tracks`, {});
   assert.ok(

@@ -83,7 +83,7 @@ public sealed class TrackWriter(FilmPreparer preparer, IFileSystem files)
 
     private static string FileFor(Video video, string kind) => Path.Combine(
         video.GetInternalMetadataPath(),
-        $"{video.FileNameWithoutExtension}.{Title(kind)}.{Plugin.Settings.StudyLanguage}.srt");
+        $"{video.FileNameWithoutExtension}.{Title(kind)}.{Plugin.Settings.SafeStudyLanguage()}.srt");
 
     private static async Task<bool> PutAsync(Video video, string kind, string? text)
     {

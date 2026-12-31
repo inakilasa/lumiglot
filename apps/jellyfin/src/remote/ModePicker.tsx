@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { t } from "../shared/i18n";
 import { type Film, MODES, type Mode } from "../shared/schemas";
-import type { Server } from "../shared/server";
+import { type Server, ServerError } from "../shared/server";
 import { modeOf, needsRestart, setMode } from "./commands";
 import type { Playing } from "./useScreens";
 
@@ -42,8 +42,9 @@ export function ModePicker({ server, playing, film }: Props) {
       const result = await setMode(server, screen, mode, now);
       if (result === "done") setChosen(mode);
       setNote(result === "noKind" ? t.noKind : null);
-    } catch {
-      setNote(t.tracksFailed);
+    } catch (error) {
+      const forbidden = error instanceof ServerError && error.status === 403;
+      setNote(forbidden ? t.tracksForbidden : t.tracksFailed);
     } finally {
       setBusy(false);
     }

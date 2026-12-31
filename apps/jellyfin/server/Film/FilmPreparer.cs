@@ -11,6 +11,7 @@ namespace Lumiglot.Jellyfin.Film;
 /// <summary>Works out a film's lines, translations and hard words once, and keeps the result on disk.</summary>
 public sealed class FilmPreparer(SubtitlePicker picker, WordEngine engine)
 {
+    private static readonly TimeSpan FailureRest = TimeSpan.FromSeconds(30);
     private readonly ConcurrentDictionary<string, Lazy<Task<string>>> _running = new();
 
     private static string Folder => Path.Combine(
@@ -21,13 +22,13 @@ public sealed class FilmPreparer(SubtitlePicker picker, WordEngine engine)
     public async Task<string?> GetAsync(BaseItem item, CancellationToken token)
     {
         var settings = Plugin.Settings;
-        var study = picker.Pick(item, settings.StudyLanguage);
+        var study = picker.Pick(item, settings.SafeStudyLanguage());
         if (study is null)
         {
             return null;
         }
 
-        var native = picker.Pick(item, settings.NativeLanguage);
+        var native = picker.Pick(item, settings.SafeNativeLanguage());
         var file = Path.Combine(Folder, $"{item.Id:N}-{Fingerprint(item, study, native)}.json");
         if (File.Exists(file))
         {
@@ -35,18 +36,8 @@ public sealed class FilmPreparer(SubtitlePicker picker, WordEngine engine)
         }
 
         // The TV and the phone ask at once: both wait for one piece of work, which no caller cancels.
-        var work = _running.GetOrAdd(file, _ => new Lazy<Task<string>>(() => MakeAsync(item, study, native, file)));
-        try
-        {
-            return await work.Value.WaitAsync(token).ConfigureAwait(false);
-        }
-        finally
-        {
-            if (work.Value.IsCompleted)
-            {
-                _running.TryRemove(file, out _);
-            }
-        }
+        var work = _running.GetOrAdd(file, _ => new Lazy<Task<string>>(() => RunAsync(item, study, native, file)));
+        return await work.Value.WaitAsync(token).ConfigureAwait(false);
     }
 
     /// <summary>Gets the subtitle files made for the TV.</summary>
@@ -65,8 +56,8 @@ public sealed class FilmPreparer(SubtitlePicker picker, WordEngine engine)
         var parts = string.Join(
             '\n',
             typeof(FilmPreparer).Assembly.GetName().Version,
-            settings.StudyLanguage,
-            settings.NativeLanguage,
+            settings.SafeStudyLanguage(),
+            settings.SafeNativeLanguage(),
             settings.SafeLevel(),
             Describe(item, study),
             native is null ? "-" : Describe(item, native));
@@ -81,6 +72,22 @@ public sealed class FilmPreparer(SubtitlePicker picker, WordEngine engine)
         return string.Create(CultureInfo.InvariantCulture, $"{file}|{changed}|{track.Language}|{track.Title}");
     }
 
+    private async Task<string> RunAsync(BaseItem item, MediaStream study, MediaStream? native, string file)
+    {
+        try
+        {
+            var json = await MakeAsync(item, study, native, file).ConfigureAwait(false);
+            _running.TryRemove(file, out _);
+            return json;
+        }
+        catch
+        {
+            // A subtitle that cannot be prepared answers at once for a while instead of being tried on every request.
+            _ = Task.Delay(FailureRest).ContinueWith(_ => _running.TryRemove(file, out Lazy<Task<string>>? _), TaskScheduler.Default);
+            throw;
+        }
+    }
+
     private async Task<string> MakeAsync(BaseItem item, MediaStream study, MediaStream? native, string file)
     {
         var settings = Plugin.Settings;
@@ -88,8 +95,8 @@ public sealed class FilmPreparer(SubtitlePicker picker, WordEngine engine)
         var request = new PrepareRequest(
             await picker.ReadAsync(item, study, token).ConfigureAwait(false),
             native is null ? null : await picker.ReadAsync(item, native, token).ConfigureAwait(false),
-            settings.StudyLanguage,
-            settings.NativeLanguage,
+            settings.SafeStudyLanguage(),
+            settings.SafeNativeLanguage(),
             settings.SafeLevel());
         var json = await engine.PrepareAsync(request, token).ConfigureAwait(false);
         Directory.CreateDirectory(Folder);

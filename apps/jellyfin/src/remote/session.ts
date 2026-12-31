@@ -16,6 +16,16 @@ export function storedToken(): string | null {
 
 export const forgetToken = (): void => localStorage.removeItem(TOKEN_KEY);
 
+/** Whether this phone came in with a code. The web client's session is Jellyfin's to close. */
+export const hasOwnToken = (): boolean => localStorage.getItem(TOKEN_KEY) !== null;
+
+/** Ends this phone's session on the server too; here it is forgotten even if that fails. */
+export async function disconnect(server: Server): Promise<void> {
+  await server.send("Sessions/Logout").catch(() => undefined);
+  forgetToken();
+  window.location.reload();
+}
+
 export const signedIn = (token: string): Server => connect(() => tokenHeader(token));
 
 function deviceId(): string {

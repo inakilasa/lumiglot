@@ -48,15 +48,20 @@ export function WordSheet(props: Props) {
     const timestampMs = Math.round(startMs);
     order(words.save({ text, meaning, sentence, title: screen.title, timestampMs }));
   };
+  const finish = () => {
+    if (onTv) order(setView(server, screen, { mode: screen.mode ?? "off" }));
+    onClose();
+  };
   const isKnown = main !== undefined && words.known.has(main.key);
-  const onTv = Boolean(screen.word);
+  const [onTv, setOnTv] = useState(false);
   const show = () => {
     const mode = screen.mode ?? "off";
     const word = onTv ? {} : { word: text, meaning: main?.gloss ?? "" };
+    setOnTv(!onTv);
     order(setView(server, screen, { mode, ...word }));
   };
   return (
-    <dialog ref={dialog} className="sheet" aria-labelledby="picked-word" onClose={onClose}>
+    <dialog ref={dialog} className="sheet" aria-labelledby="picked-word" onClose={finish}>
       <h2 id="picked-word">{text}</h2>
       {meanings === null && <p role="status">{t.looking}</p>}
       {meanings?.length === 0 && <p>{t.noMeaning}</p>}

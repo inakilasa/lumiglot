@@ -2,6 +2,7 @@ import { t } from "../shared/i18n";
 import { seek } from "./commands";
 import { downloadWords } from "./export-words";
 import type { FilmProps } from "./film-props";
+import { disconnect, hasOwnToken } from "./session";
 
 /** Saved words, newest first, and the way to take them to the app for its spaced review. */
 export function SavedList({ server, playing, words }: FilmProps) {
@@ -44,6 +45,11 @@ export function SavedList({ server, playing, words }: FilmProps) {
           </button>
           <p>{t.exportText}</p>
         </>
+      )}
+      {hasOwnToken() && (
+        <button type="button" className="quiet" onClick={() => void disconnect(server)}>
+          {t.signOut}
+        </button>
       )}
     </section>
   );

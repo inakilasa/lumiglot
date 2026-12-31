@@ -33,6 +33,7 @@ export function nextStart(lines: readonly Line[], ms: number): number | null {
 
 export interface LinePart {
   text: string;
+  /** Where the word starts in the line. */
   index: number;
   isWord: boolean;
   /** The hard word or expression this part belongs to. */
@@ -70,7 +71,14 @@ export function lineParts(
   const parts: LinePart[] = [];
   let index = 0;
   for (const text of line.text.match(PARTS) ?? []) {
-    parts.push({ text, index, isWord: !SEPARATOR.test(text) && /[^\d'-]/.test(text), hard: null });
+    // Where the word itself starts: dialogue dashes and quotes ("-What") are not part of it.
+    const lead = /^['’-]*/.exec(text)?.[0].length ?? 0;
+    parts.push({
+      text,
+      index: index + (lead < text.length ? lead : 0),
+      isWord: !SEPARATOR.test(text) && /[^\d'-]/.test(text),
+      hard: null,
+    });
     index += text.length;
   }
   for (const word of line.words) if (!known.has(word.key)) markWord(parts, word);

@@ -23,7 +23,18 @@ public sealed class PluginConfiguration : BasePluginConfiguration
     /// <summary>Gets or sets a value indicating whether Jellyfin's web client loads the layer over the film.</summary>
     public bool ShowOverFilm { get; set; } = true;
 
+    /// <summary>Gets the language being learnt as two plain letters: it becomes part of file names.</summary>
+    /// <returns>The language code.</returns>
+    public string SafeStudyLanguage() => SafeLanguage(StudyLanguage, "en");
+
+    /// <summary>Gets the learner's language as two plain letters.</summary>
+    /// <returns>The language code.</returns>
+    public string SafeNativeLanguage() => SafeLanguage(NativeLanguage, "es");
+
     /// <summary>Gets a level the word engine accepts, whatever the stored file says.</summary>
     /// <returns>The CEFR level.</returns>
     public string SafeLevel() => Levels.Contains(Level) ? Level : "B1";
+
+    private static string SafeLanguage(string? value, string fallback) =>
+        value is { Length: 2 } && value.All(char.IsAsciiLetterLower) ? value : fallback;
 }

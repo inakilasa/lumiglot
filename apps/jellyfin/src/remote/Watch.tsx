@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { t } from "../shared/i18n";
 import { type LinePart, startedLine } from "../shared/lines";
 import type { Line } from "../shared/schemas";
-import { playPause, setView } from "./commands";
+import { playPause } from "./commands";
 import { Dock } from "./Dock";
 import type { FilmProps, Picked } from "./film-props";
 import { ModePicker } from "./ModePicker";
@@ -50,8 +50,6 @@ export function Watch({ state, ...props }: FilmProps & { state: FilmState }) {
     setPicked({ part, line });
   };
   const close = () => {
-    const { mode, word, hasLayer } = playing.screen;
-    if (hasLayer && word) order(setView(server, playing.screen, { mode: mode ?? "off" }));
     if (resume) {
       playing.expect({ paused: false });
       order(playPause(server, playing.screen, true));

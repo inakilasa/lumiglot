@@ -40,6 +40,9 @@ const es = {
   addingTracks: "Poniendo los subtítulos en la tele…",
   tracksFailed:
     "La tele no ha podido cambiar los subtítulos. Elígelos en su menú: empiezan por «Lumiglot».",
+  tracksForbidden:
+    "Tu usuario de Jellyfin no puede gestionar subtítulos. Pide ese permiso al administrador.",
+  signOut: "Desconectar este móvil",
   noKind: "Esta película no tiene subtítulos para ese modo.",
   commandFailed: "La tele no ha aceptado la orden.",
   save: "Guardar",
@@ -110,6 +113,9 @@ const en: Texts = {
   addingTracks: "Putting the subtitles on the TV…",
   tracksFailed:
     "The TV could not change the subtitles. Pick them in its menu: they start with “Lumiglot”.",
+  tracksForbidden:
+    "Your Jellyfin user may not manage subtitles. Ask the administrator for that permission.",
+  signOut: "Disconnect this phone",
   noKind: "This film has no subtitles for that mode.",
   commandFailed: "The TV did not accept the command.",
   save: "Save",

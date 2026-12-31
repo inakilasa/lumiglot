@@ -1,4 +1,6 @@
 using System.Net.Mime;
+using Jellyfin.Data;
+using Jellyfin.Database.Implementations.Enums;
 using Lumiglot.Jellyfin.Film;
 using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Library;
@@ -9,7 +11,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Lumiglot.Jellyfin.Api;
 
 /// <summary>A film's lines, translations and words. Only for films this user may see.</summary>
-public sealed class FilmsController(ILibraryManager library, FilmPreparer preparer, TrackWriter writer, WordEngine engine) : LumiglotControllerBase
+public sealed class FilmsController(ILibraryManager library, FilmPreparer preparer, TrackWriter writer, WordEngine engine, IUserManager users) : LumiglotControllerBase
 {
     [HttpGet("Films/{id:guid}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -36,6 +38,13 @@ public sealed class FilmsController(ILibraryManager library, FilmPreparer prepar
             return NotFound();
         }
 
+        // Everybody in the house sees the new tracks: only people who may manage subtitles add them.
+        if (users.GetUserById(UserId) is not { } user
+            || !(user.HasPermission(PermissionKind.IsAdministrator) || user.HasPermission(PermissionKind.EnableSubtitleManagement)))
+        {
+            return StatusCode(StatusCodes.Status403Forbidden);
+        }
+
         await writer.AddAsync(item, token).ConfigureAwait(false);
         var streams = item.GetMediaStreams();
         return new TracksDto(
@@ -48,7 +57,7 @@ public sealed class FilmsController(ILibraryManager library, FilmPreparer prepar
     public async Task<IActionResult> Lookup([FromBody] LookupRequest request, CancellationToken token)
     {
         var settings = Plugin.Settings;
-        var json = await engine.LookupAsync(request.Line, request.Index, settings.StudyLanguage, settings.NativeLanguage, token).ConfigureAwait(false);
+        var json = await engine.LookupAsync(request.Line, request.Index, settings.SafeStudyLanguage(), settings.SafeNativeLanguage(), token).ConfigureAwait(false);
         return Content(json, MediaTypeNames.Application.Json);
     }
 

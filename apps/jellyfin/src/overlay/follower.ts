@@ -16,6 +16,8 @@ const POLL_MS = 1_000;
 const DRAW_MS = 100;
 const PREPARE_MS = 180_000;
 const RETRY_MS = 30_000;
+/** After a skip the server believes the old position until the player reports again. */
+const REPORT_MS = 15_000;
 /** A video whose clock starts at the middle of the film (some conversions): seen this many times. */
 const OFFSET_SEEN = 3;
 const OFFSET_MIN_MS = 5_000;
@@ -37,6 +39,11 @@ export class FilmFollower {
   private offsetMs = 0;
   private offsetSeen = 0;
   private polling = false;
+  private skippedAt = 0;
+  private readonly onSkip = () => {
+    this.skippedAt = Date.now();
+    this.offsetSeen = 0;
+  };
 
   constructor(
     private readonly server: Server,
@@ -50,6 +57,7 @@ export class FilmFollower {
   start(video: HTMLVideoElement): void {
     this.stop();
     this.video = video;
+    video.addEventListener("seeking", this.onSkip);
     this.timers = [
       window.setInterval(() => void this.poll(), POLL_MS),
       window.setInterval(() => this.draw(), DRAW_MS),
@@ -66,6 +74,7 @@ export class FilmFollower {
   stop(): void {
     for (const timer of this.timers) window.clearInterval(timer);
     this.timers = [];
+    this.video?.removeEventListener("seeking", this.onSkip);
     this.video = null;
     this.screen = null;
     this.film = null;
@@ -117,7 +126,7 @@ export class FilmFollower {
   }
 
   private checkOffset(screen: Screen): void {
-    if (!this.video || this.video.seeking) return;
+    if (!this.video || Date.now() - this.skippedAt < REPORT_MS) return;
     const difference = screen.positionMs - this.video.currentTime * 1000;
     const isOff = Math.abs(difference - this.offsetMs) > OFFSET_MIN_MS;
     this.offsetSeen = isOff ? this.offsetSeen + 1 : 0;

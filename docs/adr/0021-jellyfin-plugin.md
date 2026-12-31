@@ -41,6 +41,7 @@ servers with two browsers: what follows. **Not tried: a real TV, an iPhone, a re
 - Everything but the page and its files needs a signed-in user. API keys are refused (no user). A user
   sees only their own screens and words, and only films Jellyfin lets them see (tested with a second user).
 - Page CSP: `default-src 'none'`, own scripts only, no framing. Subtitle text is only ever text.
+- Adding tracks to a film changes it for the whole house: it needs Jellyfin's "manage subtitles" permission.
 - The QR code holds the address and nothing secret.
 
 ## Consequences
