@@ -30,7 +30,7 @@ CSS file carries a colour literal.
 
 Type: **Atkinson Hyperlegible Next** (Regular, Bold) for text and **Atkinson Hyperlegible Mono**
 (Medium) for timecodes, self-hosted, subset to Latin, OFL 1.1 (`src/styles/fonts/`, with
-`SOURCE.md` and the licences). Sizes: caption `clamp(1.625rem, 7.2vw, 2.25rem)` × the learner's
+`SOURCE.md`; licences in `public/licenses/`). Sizes: caption `clamp(1.625rem, 7.2vw, 2.25rem)` × the learner's
 scale; title 1.5rem; section 1.0625rem; body 1rem; small 0.875rem; label 0.8125rem. Space is
 4-based (`--s-1` … `--s-7`). Radius 10 px (controls) and 16 px (sheets). Touch targets ≥ 44 px.
 

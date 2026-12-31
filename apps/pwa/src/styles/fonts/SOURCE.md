@@ -2,10 +2,10 @@
 
 | File | Font | Source (official repository) | Commit | Licence |
 |---|---|---|---|---|
-| `lumiglot-text-Regular.woff2`, `lumiglot-text-Bold.woff2` | Atkinson Hyperlegible Next, Regular and Bold (`fonts/ttf/`) | https://github.com/googlefonts/atkinson-hyperlegible-next | `7925f50` | SIL OFL 1.1, `OFL-AtkinsonHyperlegibleNext.txt` |
-| `lumiglot-time-Medium.woff2` | Atkinson Hyperlegible Mono, Medium (`fonts/ttf/`) | https://github.com/googlefonts/atkinson-hyperlegible-next-mono | `154d503` | SIL OFL 1.1, `OFL-AtkinsonHyperlegibleMono.txt` |
+| `lumiglot-text-Regular.woff2`, `lumiglot-text-Bold.woff2` | Atkinson Hyperlegible Next, Regular and Bold (`fonts/ttf/`) | https://github.com/googlefonts/atkinson-hyperlegible-next | `7925f50` | SIL OFL 1.1, `apps/pwa/public/licenses/OFL-AtkinsonHyperlegibleNext.txt` |
+| `lumiglot-time-Medium.woff2` | Atkinson Hyperlegible Mono, Medium (`fonts/ttf/`) | https://github.com/googlefonts/atkinson-hyperlegible-next-mono | `154d503` | SIL OFL 1.1, `apps/pwa/public/licenses/OFL-AtkinsonHyperlegibleMono.txt` |
 
-Downloaded 2026-12-26 from the repositories above only.
+Downloaded 2026-12-26 from the repositories above only. The licences live in `public/` so that they are published next to the fonts, as the OFL asks.
 
 **Reserved Font Name:** neither licence declares one (checked: the copyright line has no "with Reserved Font Name"), so the subsets may keep the original names. The files (`lumiglot-text`, `lumiglot-time`) and the CSS families (`Lumiglot Text`, `Lumiglot Time`) carry our own names anyway, so nobody mistakes the subsets for the complete fonts; the name table inside the files is left as the authors wrote it (copyright and licence lines included).
 
