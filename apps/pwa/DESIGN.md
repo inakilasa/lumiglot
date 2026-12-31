@@ -48,7 +48,12 @@ scale; title 1.5rem; section 1.0625rem; body 1rem; small 0.875rem; label 0.8125r
 - **Segments** (`ModePicker`): Original / + My language / + Hard words, each with its colour swatch.
 - **Quick row**: a five-cell toolbar (Pause, Timing, Black view, Text size, More); icon over word.
 - **Sheet** (`player/Sheet.tsx`): rises at the thumb over the controls on tall screens and follows
-  them on short ones; title takes the focus, Escape and Close give it back to the opener.
+  them on short or wide ones, scrolled clear of the tab bar; title takes the focus, Escape and
+  Close give it back to the opener.
+- **Word panel** (`.word-panel`): the word, then Save and Back to live, then the meanings — the
+  two actions never move, however long the entry is.
+- **Errors**: one plain sentence that says what to do next; the service and code behind it only in
+  the advanced mode (`errorDetail`).
 - **Notice** (`.notice`): a ruled block for updates, warnings and the one-time mode notice.
 
 ## Modes

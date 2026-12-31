@@ -118,6 +118,13 @@
   text-align: start;
 }
 
+/* Large text on a narrow phone: the title needs the room more than the icon. */
+@media (max-width: 16rem) {
+  .film-bar .icon:first-child {
+    display: none;
+  }
+}
+
 .film-bar time {
   color: var(--c-ink-dim);
 }

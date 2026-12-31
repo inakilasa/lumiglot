@@ -221,6 +221,13 @@
   background: var(--c-raised);
 }
 
+/* Save and the way back share a row on a phone. */
+.word-panel .primary {
+  min-height: var(--target);
+  padding-inline: var(--s-3);
+  font-size: var(--t-small);
+}
+
 .word-title {
   margin: 0;
   font-size: 1.75rem;

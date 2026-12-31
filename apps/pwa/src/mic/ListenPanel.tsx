@@ -11,6 +11,7 @@ import { BatterySaver } from "./BatterySaver";
 import { CrashNote, crashedModels } from "./CrashNote";
 import { DiagnosticsPanel } from "./DiagnosticsPanel";
 import { ListenControls } from "./ListenControls";
+import { ListenNote } from "./ListenNote";
 import type { ListenPhase } from "./mic-session";
 import { loadMicPrefs, type MicPrefs, saveMicPrefs } from "./prefs";
 import { useListening } from "./useListening";
@@ -98,6 +99,8 @@ export function ListenPanel(props: Props) {
     <section className="listen" aria-labelledby="listen-title">
       <h4 id="listen-title">{t(props.title ?? "listen.title")}</h4>
       <CrashNote model={asr} busy={phase !== "idle"} t={t} />
+      {asrFailed && phase !== "idle" && <ListenNote text={t("listen.note.asr-failed")} />}
+      {note && <ListenNote text={t(`listen.note.${note}`)} />}
       <ListenControls
         phase={phase}
         reading={reading}
@@ -110,16 +113,6 @@ export function ListenPanel(props: Props) {
         onAccept={accept}
         t={t}
       />
-      {asrFailed && phase !== "idle" && (
-        <p className="listen-note" role="alert">
-          {t("listen.note.asr-failed")}
-        </p>
-      )}
-      {note && (
-        <p className="listen-note" role="alert">
-          {t(`listen.note.${note}`)}
-        </p>
-      )}
       {show("batterySaver", prefs.batterySaver) && (
         <BatterySaver
           on={prefs.batterySaver}

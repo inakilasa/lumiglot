@@ -1,26 +1,30 @@
 /* What the panels of the player hold: text size, sync, timing, More. */
+/* The slider on its own row: a long way to drag, and nothing squeezed with large text. */
 .size-steps {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr));
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--s-3);
 }
 
-/* The slider on its own row: a long way to drag, and nothing squeezed with large text. */
+.size-steps button {
+  flex: 1 1 7rem;
+}
+
+.size-steps output {
+  order: -2;
+  flex: 1 0 100%;
+  text-align: center;
+  font-family: var(--font-time);
+}
+
 .size-steps label {
-  grid-column: 1 / -1;
   order: -1;
+  flex: 1 0 100%;
 }
 
 .size-steps input {
   width: 100%;
-}
-
-.size-steps output {
-  grid-column: 1 / -1;
-  order: -2;
-  text-align: center;
-  font-family: var(--font-time);
 }
 
 /* Manual sync: the line to tap and its neighbours. */

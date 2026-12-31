@@ -68,6 +68,7 @@ test("privacy notice first, then a visible indicator; stop releases the micropho
 });
 
 test("permission denied is explained and manual sync still works", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 664 });
   await page.addInitScript(() => {
     navigator.mediaDevices.getUserMedia = () =>
       Promise.reject(new DOMException("denied", "NotAllowedError"));
@@ -76,9 +77,8 @@ test("permission denied is explained and manual sync still works", async ({ page
   await openPlayer(page);
   await openSheet(page, "Sync");
   await page.getByRole("button", { name: "Let the phone listen" }).click();
-  await expect(
-    page.getByRole("alert").filter({ hasText: "Microphone access was denied" }),
-  ).toBeVisible();
+  const denied = page.getByRole("alert").filter({ hasText: "Microphone access was denied" });
+  await expect(denied).toBeInViewport({ ratio: 1 });
   await openSheet(page, "Sync");
   await expect(page.getByRole("button", { name: "Let the phone listen" })).toBeVisible();
   await openSheet(page, "Sync");

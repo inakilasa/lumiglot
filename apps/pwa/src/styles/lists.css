@@ -75,6 +75,7 @@
 /* Opening the film is the row's job; removing it is a quiet aside. */
 .history button.quiet {
   justify-self: start;
+  min-width: var(--target);
   padding-inline: 0;
   color: var(--c-ink-dim);
 }

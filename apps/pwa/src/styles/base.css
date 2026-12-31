@@ -218,7 +218,8 @@ details > summary::-webkit-details-marker {
 }
 
 /* Our own disclosure mark (a chevron drawn in CSS borders, turns when open). */
-details > summary::after {
+details > summary::after,
+.recent-toggle::after {
   content: "";
   width: 0.5rem;
   height: 0.5rem;
@@ -229,7 +230,8 @@ details > summary::after {
   flex: none;
 }
 
-details[open] > summary::after {
+details[open] > summary::after,
+.recent-toggle[aria-expanded="true"]::after {
   transform: rotate(-135deg) translateY(-2px);
 }
 

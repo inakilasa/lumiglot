@@ -135,7 +135,7 @@
   align-items: center;
   gap: var(--s-2);
   min-height: var(--target);
-  padding: 0 var(--s-4);
+  padding: var(--s-2) var(--s-4);
   border: 1px solid var(--c-edge);
   border-radius: var(--radius);
   background: var(--c-raised);
