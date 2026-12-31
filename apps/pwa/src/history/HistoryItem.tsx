@@ -71,11 +71,9 @@ export function HistoryItem(props: Props) {
         className="history-open"
         onClick={() => (openFilm ? openFilm.onBack() : onOpen(entry, position))}
       >
-        {!cover && (
-          <span className="film-tile" aria-hidden="true">
-            <Picture path={entry.poster} width={185} />
-          </span>
-        )}
+        <span className={cover ? "cover-art" : "film-tile"} aria-hidden="true">
+          <Picture path={entry.poster} width={cover ? 780 : 185} eager={cover} />
+        </span>
         <span className="history-title">
           {openFilm && <span className="visually-hidden">{t("filmBar.back")}: </span>}
           {entry.title}
