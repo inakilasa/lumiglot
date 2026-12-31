@@ -72,6 +72,7 @@
   "catalog.row.ratedSeries": "Best rated series",
   "catalog.seeAll": "See all",
   "catalog.allRows": "Back to the whole catalog",
+  "catalog.retry": "Try again",
   "catalog.more": "Show more",
   "catalog.resultsFor": "Results for “{query}”",
   "catalog.onlyOriginal": "Only made in {lang}",

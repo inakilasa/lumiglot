@@ -54,7 +54,12 @@ export function PosterGrid({ source, label, locale, t, onPick, onError }: Props)
           {t("watch.search.none")}
         </p>
       )}
-      {hasMore && (
+      {error && (
+        <button type="button" onClick={more}>
+          {t("catalog.retry")}
+        </button>
+      )}
+      {hasMore && !error && (
         <button type="button" ref={button} disabled={busy} onClick={more}>
           {t("catalog.more")}
         </button>

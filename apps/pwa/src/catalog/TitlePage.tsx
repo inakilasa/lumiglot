@@ -20,6 +20,8 @@ interface Props {
   /** Go on with the film, or with an episode of the series. */
   onChoose: (episode?: CatalogEpisode) => void;
   onBack: () => void;
+  /** Where back leads, in words. */
+  backLabel: string;
 }
 
 function facts(details: CatalogDetails, locale: string, t: Translate): string {
@@ -38,13 +40,23 @@ function facts(details: CatalogDetails, locale: string, t: Translate): string {
 }
 
 /** One film or series before choosing it: what it is about, and the way to its subtitles. */
-export function TitlePage({ details, status, locale, t, level, heading, onChoose, onBack }: Props) {
+export function TitlePage({
+  details,
+  status,
+  locale,
+  t,
+  level,
+  heading,
+  onChoose,
+  onBack,
+  backLabel,
+}: Props) {
   useFilmColour(filmColour(details.title));
   return (
     <article className="title-page" aria-labelledby="title-name">
       <div className="title-art">
         <Picture path={details.backdrop ?? details.poster} width={780} eager />
-        <button type="button" className="round" aria-label={t("title.back")} onClick={onBack}>
+        <button type="button" className="round" aria-label={backLabel} onClick={onBack}>
           <Icon name="back" />
         </button>
       </div>

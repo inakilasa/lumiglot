@@ -101,7 +101,7 @@ export function WatchHome({
           targetLang="en"
           locale={locale}
           t={t}
-          quiet
+          allLabel={t("catalog.title")}
           onPick={onTitle}
           onAll={onFind}
         />

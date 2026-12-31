@@ -36,9 +36,8 @@ test("browse without a key: rows, a film's page, back to the same place, its sub
   await expect(page.getByText("2024 · 112 min · ★ 8.4")).toBeVisible();
   await expect(page.getByText(/^A retired lighthouse keeper/)).toBeVisible();
   await page.getByRole("button", { name: "Back to the catalog" }).click();
-  await expect(row).toBeVisible();
-  const after = await page.evaluate(() => window.scrollY);
-  expect(after).toBeGreaterThan(0);
+  await expect(row.getByRole("button", { name: "Northern Light (2024), film" })).toBeFocused();
+  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 
   await row.getByRole("button", { name: "Northern Light (2024), film" }).click();
   await page.getByRole("button", { name: "Find subtitles", exact: true }).click();
@@ -88,7 +87,7 @@ test("series: from a poster on Watch to an episode; back returns to Watch", asyn
     .first()
     .click();
   await expect(page.getByText("2 seasons")).toBeVisible();
-  await page.getByRole("button", { name: "Back to the catalog" }).click();
+  await page.getByRole("button", { name: "Back to Watch", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Watch", exact: true })).toBeVisible();
   await row
     .getByRole("button", { name: /, series$/ })
@@ -113,6 +112,27 @@ test("a title that does not load says so on its page, and back works", async ({ 
   await expect(page.getByRole("button", { name: "Find subtitles", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Back to the catalog" }).click();
   await expect(row).toBeInViewport();
+});
+
+test("no connection: said once, and trying again brings the catalog", async ({ page }) => {
+  await mockCatalog(page);
+  await page.goto("/");
+  await expect(page.getByRole("region", { name: "Popular this week" })).toBeVisible();
+  const down = /\/tmdb\/3\/(?:discover|search)\//;
+  await page.route(down, (r) => r.abort());
+  await explore(page);
+  await expect(page.getByRole("alert")).toHaveCount(1);
+  await search(page).fill("glass");
+  await expect(page.getByRole("heading", { name: "Results for “glass”" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Try again" })).toHaveCount(1);
+  await page.unroute(down);
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(grid(page).getByRole("listitem")).toHaveCount(1);
+  await search(page).fill("");
+  await page.getByRole("button", { name: "See all: Best rated films" }).click();
+  await expect(page.getByRole("heading", { name: "Best rated films" })).toBeFocused();
+  await page.getByRole("button", { name: "Back to the whole catalog" }).click();
+  await expect(page.getByRole("region", { name: "Best rated films" })).toBeVisible();
 });
 
 test("without a catalog on the relay: Watch says nothing, Explore asks for the key once", async ({

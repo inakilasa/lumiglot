@@ -1,4 +1,5 @@
 import { auditScreen, keyboardProblems, lowContrast, unnamedControls } from "./a11y-checks";
+import { mockCatalog } from "./catalog";
 import { expect, test } from "./fixtures";
 import { openPlayer } from "./helpers";
 import { closeSheet, enterBlack, go, openSheet, toLevelTest, toWords } from "./nav";
@@ -58,6 +59,7 @@ test.describe("a newcomer", () => {
     await page.getByRole("button", { name: /^B1/ }).click();
     await auditScreen(page, "watch (simple)");
     await page.getByRole("button", { name: /^Try an example/ }).click();
+    await expect(page.getByRole("button", { name: "Sync", exact: true })).toBeVisible();
     await auditScreen(page, "player (simple)");
     for (const sheet of ["Sync", "Subtitles", "More"] as const) {
       await openSheet(page, sheet);
@@ -167,4 +169,19 @@ test("document language and title follow the interface language", async ({ page 
   await expect(page.locator("html")).toHaveAttribute("lang", "es");
   await expect(page.getByRole("button", { name: "Español" })).toHaveAttribute("lang", "es");
   await auditScreen(page, "settings (Spanish)");
+});
+
+test("catalog: rows, a search and a title's page", async ({ page }) => {
+  await mockCatalog(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: /^Explore films and series/ }).click();
+  await expect(page.getByRole("region", { name: "Best rated series" })).toBeVisible();
+  await auditScreen(page, "catalog");
+  await page.getByRole("searchbox").fill("glass");
+  const found = page.getByRole("button", { name: /^The Glass Garden/ });
+  await expect(found).toHaveCount(1);
+  await auditScreen(page, "catalog search");
+  await found.click();
+  await expect(page.getByRole("button", { name: "Find subtitles", exact: true })).toBeVisible();
+  await auditScreen(page, "title page");
 });

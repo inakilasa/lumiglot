@@ -26,6 +26,7 @@ export function usePosters(source: Source, locale: string) {
   );
   // biome-ignore lint/correctness/useExhaustiveDependencies: `key` stands for the source
   useEffect(() => {
+    page.current = 0; // so `more` after a failure asks for the first page again
     setItems(null);
     setHasMore(false);
     void load(1);

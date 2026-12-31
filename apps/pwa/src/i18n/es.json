@@ -72,6 +72,7 @@
   "catalog.row.ratedSeries": "Series mejor valoradas",
   "catalog.seeAll": "Ver todo",
   "catalog.allRows": "Volver a todo el catálogo",
+  "catalog.retry": "Reintentar",
   "catalog.more": "Mostrar más",
   "catalog.resultsFor": "Resultados de «{query}»",
   "catalog.onlyOriginal": "Solo rodadas en {lang}",

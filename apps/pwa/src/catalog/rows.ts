@@ -1,6 +1,8 @@
 // The rows of the catalog's front page, for each kind and the language being learned. Pure.
 import type { CatalogKind, CatalogList } from "@lumiglot/core";
-import type { MessageKey } from "../i18n/i18n";
+import { fill } from "../history/fill";
+import type { MessageKey, Translate } from "../i18n/i18n";
+import { languageName } from "../watch/language-name";
 
 export interface Row {
   id: string;
@@ -52,3 +54,6 @@ export function rowsFor(kind: CatalogKind | undefined, targetLang: string): Row[
     genre("scifi", kind),
   ];
 }
+
+export const rowTitle = (row: Row, targetLang: string, locale: string, t: Translate) =>
+  fill(t(row.title), { lang: languageName(locale, targetLang) });

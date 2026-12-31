@@ -20,7 +20,7 @@ The catalog screen (rows, genres, search, title pages) must work like Netflix, S
 ## Consequences
 - The relay holds one secret; ADR-0002's "holds no keys" now applies to users' keys only.
 - Origin checks are not authentication: a stranger could use the relay to read the catalog. Bounded by the allowlist and the free plan (100,000 requests a day, shared with subtitles and linked devices).
-- Watch shows a row of posters, so opening the app now contacts the relay or TMDB. It sends no history or personal data.
+- Watch shows a row of posters, so opening the app now contacts the relay or TMDB. The relay is told nothing about the learner. The posters in «continue watching» do come from TMDB's image service, so TMDB can tell which pictures (and so which titles) a given IP address loads.
 - Subtitles still need the learner's own OpenSubtitles key.
 - To do before publishing: the TMDB logo next to the notice (its host was not reachable when this was built).
 

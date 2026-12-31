@@ -1,5 +1,5 @@
 import type { CatalogItem, Profile, StoredTrack } from "@lumiglot/core";
-import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { useOnline } from "../app/useOnline";
 import { CatalogScreen } from "../catalog/CatalogScreen";
 import { TitlePage } from "../catalog/TitlePage";
@@ -8,14 +8,14 @@ import type { Translate } from "../i18n/i18n";
 import { KeySetup } from "../settings/KeySetup";
 import { useKeys } from "../settings/useKeys";
 import { Icon } from "../ui/Icon";
-import { loadDetails, type Selection, selectionTitle } from "./flow";
+import { type Selection, selectionTitle } from "./flow";
 import { needsNativeTrack } from "./needs-native";
 import { ReadyStep } from "./ReadyStep";
 import { defaultStudyLang, readLastLang } from "./study-lang";
 import { TaskStatus } from "./TaskStatus";
 import { TrackPicker } from "./TrackPicker";
 import { useSubtitleSearch, type WatchContext } from "./useSubtitleSearch";
-import { useTask } from "./useTask";
+import { useTitleChoice } from "./useTitleChoice";
 
 interface Props {
   locale: string;
@@ -59,16 +59,12 @@ export function WatchScreen({
 }: Props) {
   const keys = useKeys();
   const online = useOnline();
-  const [details, setDetails] = useState<Selection["details"] | null>(
-    resume?.context.selection.details ?? start?.selection.details ?? null,
-  );
-  const [selection, setSelection] = useState<Selection | null>(
-    resume?.context.selection ?? start?.selection ?? null,
-  );
-  // The title just picked: its page opens at once with what the catalog already said about it.
-  const [opening, setOpening] = useState<CatalogItem | null>(pick ?? null);
-  const shown = details ?? opening;
-  const { busy, error, detail, run } = useTask();
+  const title = useTitleChoice({
+    initial: resume?.context.selection ?? start?.selection,
+    pick,
+    locale,
+  });
+  const { shown, selection, browsing, restart } = title;
   const heading = useRef<HTMLHeadingElement>(null);
   const startLang = useRef(
     start?.lang ?? defaultStudyLang(profile.targetLang, readLastLang()),
@@ -90,33 +86,10 @@ export function WatchScreen({
     if (step === "title") window.scrollTo(0, 0);
   }, [step]);
 
-  // The catalog stays as it was under a title's page: same search, same place.
-  const [browsing, setBrowsing] = useState(!details && !pick);
-  const catalogAt = useRef(0);
   const [noCatalog, setNoCatalog] = useState(false);
   const needsKey = useCallback(() => setNoCatalog(true), []);
-  const pickTitle = async (item: CatalogItem) => {
-    catalogAt.current = browsing ? window.scrollY : 0;
-    setOpening(item);
-    const loaded = await run(() => loadDetails(item, locale));
-    if (loaded) setDetails(loaded);
-  };
-  // biome-ignore lint/correctness/useExhaustiveDependencies: only the title given at the start
-  useEffect(() => {
-    if (pick) void pickTitle(pick);
-  }, []);
-  useLayoutEffect(() => {
-    if (!shown) window.scrollTo(0, catalogAt.current);
-  }, [shown]);
   // With the learner's own key on this device the catalog always works: ask for one only without.
   const needsTmdb = !shown && noCatalog && !keys.hasTmdb;
-  const restart = () => {
-    void run(async () => undefined); // a title still loading is no longer wanted
-    setOpening(null);
-    setDetails(null);
-    setSelection(null);
-    setBrowsing(true);
-  };
   const open = (ready: StoredTrack, then = onOpenPlayer) => {
     if (selection) then(ready, { selection, lang: ready.lang, candidate: state.chosen });
   };
@@ -160,7 +133,7 @@ export function WatchScreen({
             t={t}
             locale={locale}
             targetLang={profile.targetLang}
-            onPick={(item) => void pickTitle(item)}
+            onPick={(item) => void title.pickTitle(item)}
             onNeedsKey={needsKey}
             {...(query ? { initialQuery: query } : {})}
           />
@@ -169,7 +142,7 @@ export function WatchScreen({
       {shown && !selection && (
         <TitlePage
           details={shown}
-          status={details ? null : <TaskStatus busy={busy} error={error} detail={detail} t={t} />}
+          status={title.loaded ? null : <TaskStatus {...title.task} t={t} />}
           level={
             <TitleLevel
               providerId={shown.providerId}
@@ -181,8 +154,9 @@ export function WatchScreen({
           locale={locale}
           t={t}
           heading={heading}
-          onChoose={(episode) => setSelection({ details: shown, ...(episode ? { episode } : {}) })}
+          onChoose={(episode) => title.select({ details: shown, ...(episode ? { episode } : {}) })}
           onBack={browsing ? restart : (onBack ?? restart)}
+          backLabel={t(browsing ? "title.back" : "player.leave")}
         />
       )}
       {selection && !track && (

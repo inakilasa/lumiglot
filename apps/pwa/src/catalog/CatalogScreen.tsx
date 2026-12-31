@@ -1,14 +1,13 @@
-import type { CatalogGenre, CatalogItem, CatalogKind } from "@lumiglot/core";
-import { useCallback, useMemo, useState } from "react";
+import type { CatalogItem } from "@lumiglot/core";
+import { useCallback, useEffect, useRef } from "react";
 import { fill } from "../history/fill";
 import type { MessageKey, Translate } from "../i18n/i18n";
 import { languageName } from "../watch/language-name";
-import { GenrePicker, genresFor, KindPicker } from "./CatalogFilters";
+import { GenrePicker, KindPicker } from "./CatalogFilters";
+import { CatalogRows } from "./CatalogRows";
 import { PosterGrid } from "./PosterGrid";
-import { PosterRow, rowTitle } from "./PosterRow";
-import type { Source } from "./pages";
-import { type Row, rowsFor } from "./rows";
 import { SearchBox } from "./SearchBox";
+import { useCatalogView } from "./useCatalogView";
 
 interface Props {
   t: Translate;
@@ -24,102 +23,58 @@ interface Props {
 /** The whole catalog: rows to look through, everything of one genre or row, and the search. */
 export function CatalogScreen(props: Props) {
   const { t, locale, targetLang, initialQuery = "", onPick, onNeedsKey } = props;
-  const [query, setQuery] = useState(initialQuery.trim());
-  const [kind, setKind] = useState<CatalogKind | undefined>();
-  const [genre, setGenre] = useState<CatalogGenre | null>(null);
-  const [row, setRow] = useState<Row | null>(null);
-  const [onlyOriginal, setOnlyOriginal] = useState(false);
-  const rows = useMemo(() => rowsFor(kind, targetLang), [kind, targetLang]);
+  const lang = targetLang.split("-")[0] ?? targetLang;
+  const view = useCatalogView({ initialQuery: initialQuery.trim(), lang, locale, t });
+  const { source, label, openRow } = view;
   const onError = useCallback(
     (error: MessageKey) => {
       if (error === "watch.error.needKeys") onNeedsKey();
     },
     [onNeedsKey],
   );
-
-  const pickKind = (next: CatalogKind | undefined) => {
-    setKind(next);
-    setRow(null);
-    if (genre && !genresFor(next).includes(genre)) setGenre(null);
+  // «See all» is gone once pressed: its list's name takes the focus.
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (!openRow) return;
+    heading.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }, [openRow]);
+  const closeRow = () => {
+    document.getElementById("watch-title")?.focus({ preventScroll: true });
+    view.setRow(null);
   };
-  const lang = targetLang.split("-")[0] ?? targetLang;
-  const source: Source | null = query
-    ? { query, ...(kind ? { kind } : {}) }
-    : genre
-      ? {
-          list: {
-            sort: "popular",
-            genre,
-            ...(kind ? { kind } : {}),
-            ...(onlyOriginal ? { originalLang: lang } : {}),
-          },
-        }
-      : row
-        ? { list: row.list }
-        : null;
-  const label = query
-    ? fill(t("catalog.resultsFor"), { query })
-    : genre
-      ? t(`catalog.genre.${genre}`)
-      : row
-        ? rowTitle(row, targetLang, locale, t)
-        : "";
+  const shared = { locale, t, onPick, onError };
   return (
     <div className="catalog">
-      <SearchBox t={t} initial={initialQuery} onQuery={setQuery} />
-      <KindPicker kind={kind} t={t} onKind={pickKind} />
-      {!query && (
-        <GenrePicker
-          kind={kind}
-          genre={genre}
-          t={t}
-          onGenre={(next) => {
-            setGenre(next);
-            setRow(null);
-          }}
-        />
+      <SearchBox t={t} initial={initialQuery} onQuery={view.setQuery} />
+      <KindPicker kind={view.kind} t={t} onKind={view.pickKind} />
+      {!view.query && (
+        <GenrePicker kind={view.kind} genre={view.genre} t={t} onGenre={view.pickGenre} />
       )}
-      {source && <h3 className="catalog-label">{label}</h3>}
-      {!query && genre && (
+      {source && (
+        <h3 ref={heading} tabIndex={-1}>
+          {label}
+        </h3>
+      )}
+      {!view.query && view.genre && (
         <label className="check">
           <input
             type="checkbox"
-            checked={onlyOriginal}
-            onChange={(event) => setOnlyOriginal(event.target.checked)}
+            checked={view.onlyOriginal}
+            onChange={(event) => view.setOnlyOriginal(event.target.checked)}
           />
           {fill(t("catalog.onlyOriginal"), { lang: languageName(locale, lang) })}
         </label>
       )}
-      {!query && !genre && row && (
-        <button type="button" className="quiet" onClick={() => setRow(null)}>
+      {openRow && (
+        <button type="button" className="quiet" onClick={closeRow}>
           {t("catalog.allRows")}
         </button>
       )}
       {source ? (
-        <PosterGrid
-          source={source}
-          label={label}
-          locale={locale}
-          t={t}
-          onPick={onPick}
-          onError={onError}
-        />
+        <PosterGrid source={source} label={label} {...shared} />
       ) : (
-        rows.map((each) => (
-          <PosterRow
-            key={`${kind ?? "all"}-${each.id}`}
-            row={each}
-            targetLang={lang}
-            locale={locale}
-            t={t}
-            onPick={onPick}
-            onAll={(chosen) => {
-              setRow(chosen);
-              window.scrollTo(0, 0);
-            }}
-            onError={onError}
-          />
-        ))
+        <CatalogRows rows={view.rows} lang={lang} onAll={view.setRow} {...shared} />
       )}
       <p className="attribution">{t("settings.tmdbAttribution")}</p>
     </div>
