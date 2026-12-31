@@ -57,6 +57,10 @@ export interface LinkSnapshot {
   quiet: boolean;
 }
 
+/** A device is there and answers: the only case shown as «connected». */
+export const isFollowed = (snapshot: LinkSnapshot): boolean =>
+  snapshot.phase === "linked" && !snapshot.quiet && snapshot.devices.some((d) => d.connected);
+
 export interface SnapshotInput {
   phase: LinkPhase | null;
   transportUp: boolean;

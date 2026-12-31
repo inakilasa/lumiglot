@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DESTINATIONS, destinationOf } from "./routes";
+import { DESTINATIONS, destinationOf, linkBack } from "./routes";
 
 describe("navigation", () => {
   it("has exactly three destinations", () => {
@@ -14,5 +14,12 @@ describe("navigation", () => {
   it("puts the level test and linked devices under Ajustes", () => {
     expect(destinationOf("placement")).toBe("settings");
     expect(destinationOf("devices")).toBe("settings");
+  });
+
+  it("leaves the linked devices towards where they were opened", () => {
+    expect(linkBack("settings").to).toBe("settings");
+    expect(linkBack("watch").to).toBe("watch");
+    expect(linkBack("words").to).toBe("watch");
+    expect(linkBack("quiz").to).toBe("player");
   });
 });

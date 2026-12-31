@@ -21,14 +21,18 @@ export function useFocusControls(focus: boolean) {
     setOpen(true);
     if (!pinned.current) timer.current = setTimeout(() => setOpen(false), CONTROLS_SHOWN_MS);
   }, []);
+  const hideLater = useCallback(() => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setOpen(false), CONTROLS_SHOWN_MS);
+  }, []);
   /** While pinned (e.g. diagnostics being read) the controls do not hide on their own. */
   const pin = useCallback(
     (on: boolean) => {
       pinned.current = on;
       if (on) clearTimeout(timer.current);
-      else reveal();
+      else hideLater();
     },
-    [reveal],
+    [hideLater],
   );
 
   const hidden = focus && !open;

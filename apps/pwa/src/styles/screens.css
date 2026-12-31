@@ -90,6 +90,24 @@
   display: contents;
 }
 
+/* Watch: its title, and what is done from it at the far end of the line. */
+.home-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+
+.home-head h2 {
+  min-width: 0;
+}
+
+.home-actions {
+  display: flex;
+  flex: none;
+  gap: var(--s-2);
+}
+
 /* Ways to start a film: one block, three rows. */
 .start {
   display: grid;
@@ -191,7 +209,8 @@
   align-content: start;
   min-height: 100dvh;
   padding: max(var(--s-5), env(safe-area-inset-top))
-    max(var(--s-4), calc((100vw - var(--measure)) / 2)) 0;
+    max(var(--edge-r), calc((100vw - var(--measure)) / 2)) 0
+    max(var(--edge-l), calc((100vw - var(--measure)) / 2));
   transition: background-color 0.5s var(--out);
 }
 

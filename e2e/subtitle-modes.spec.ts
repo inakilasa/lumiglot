@@ -135,7 +135,12 @@ test("black view shows the translated hard words", async ({ page }) => {
   await startPlaying(page);
   await pick(page, /^\+ Hard words/);
   await enterBlack(page);
+  await expect(page.locator("html[data-focus=hidden]")).toBeAttached();
   await expect(page.locator(".glossary")).toContainText("meticuloso");
+  // On screen, not only in the page: it was once kept for screen readers alone (1 px, clipped).
+  const strip = await page.locator(".glossary li").first().boundingBox();
+  expect(strip?.height ?? 0).toBeGreaterThan(20);
+  await expect(page.locator(".glossary")).toHaveCSS("clip-path", "none");
   await shot(page, "iphone13-black-hard-words");
 });
 

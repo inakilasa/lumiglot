@@ -64,6 +64,10 @@
   --s-5: 1.75rem;
   --s-6: 2.5rem;
   --s-7: 4rem;
+  /* The side margin of what reaches the edge of the screen: on a phone on its side it grows to clear
+     the notch and the round corners. */
+  --edge-l: max(var(--s-4), env(safe-area-inset-left));
+  --edge-r: max(var(--s-4), env(safe-area-inset-right));
   --radius: 1rem;
   --radius-big: 2rem;
   --control: 3.25rem;

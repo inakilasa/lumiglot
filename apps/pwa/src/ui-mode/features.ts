@@ -32,6 +32,8 @@ export const FEATURE_MODES = {
   prepareWords: "simple",
   chapterQuiz: "simple",
   hearWord: "simple",
+  // One tap from Watch, the film and Settings.
+  linkedDevices: "simple",
   // Advanced only.
   speechModels: "advanced",
   syncDiagnostics: "advanced",
@@ -43,7 +45,6 @@ export const FEATURE_MODES = {
   tvExport: "advanced",
   ankiExport: "advanced",
   jellyfin: "advanced",
-  linkedDevices: "advanced",
   // The service and code behind an error; the plain message is always shown.
   errorDetail: "advanced",
   // Always: never hidden by a mode.

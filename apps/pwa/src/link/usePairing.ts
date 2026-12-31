@@ -21,8 +21,11 @@ const CODE_NOTICES: Record<CodeOutcome, Notice> = {
   failed: { key: "link.failed", tone: "error" },
 };
 
-/** Drives the pairing screen: the pure flow plus the few side effects it asks for. */
-export function usePairing(service: LinkService | null, t: Translate) {
+/**
+ * Drives the pairing screen: the pure flow plus the few side effects it asks for. `takesOpened`:
+ * a link the app was opened with is confirmed here (only one place may take it).
+ */
+export function usePairing(service: LinkService | null, t: Translate, takesOpened: boolean) {
   const [view, setView] = useState<PairingView>(IDLE);
   const [notice, setNotice] = useState<Notice | null>(null);
   const viewRef = useRef(view);
@@ -52,6 +55,7 @@ export function usePairing(service: LinkService | null, t: Translate) {
   );
 
   useEffect(() => {
+    if (!takesOpened) return;
     // A pairing link the app was opened with, or that arrived while it is open (already
     // removed from the address bar).
     const take = () => {
@@ -60,7 +64,7 @@ export function usePairing(service: LinkService | null, t: Translate) {
     };
     take();
     return subscribePairFragment(take);
-  }, [parse]);
+  }, [parse, takesOpened]);
 
   return {
     view,
