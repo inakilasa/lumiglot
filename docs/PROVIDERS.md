@@ -12,7 +12,7 @@ What every provider gets from `ProviderCtx` (enforced, not optional):
 |---|---|---|---|---|---|
 | Manual upload (`readSubtitleUpload`) | local .srt/.vtt file | none, no network | 2 MiB, parser limits (10k cues) | n/a | done (M2-T6) |
 | `_template` (api.example.org) | subtitles | `apiKey` | — | n/a (fictional) | example only, not registered |
-| TMDB | catalog | user read access token (Bearer header), direct from browser | fair use; attribution required | 2026-12-15, non-commercial OK (maintainer) | done (M2-T3) |
+| TMDB | catalog and posters | user read access token (Bearer header), direct from browser ([ADR-0020](adr/0020-film-catalog.md)) | fair use; attribution required | 2026-12-15, non-commercial OK (maintainer) | done (M2-T3) |
 | OpenSubtitles | subtitles | user API key (`Api-Key` header) via the Lumiglot relay ([ADR-0002](adr/0002-subtitle-api-access.md)) | downloads 5/24 h anonymous, more when logged in | 2026-12-15, per-user keys in open-source client OK (maintainer) | done (M2-T5) |
 
 Attribution: the UI must show "This product uses the TMDB API but is not endorsed or certified by TMDB" wherever TMDB data appears (About/Settings).

@@ -88,13 +88,14 @@ export function WatchRoutes(props: Props) {
       />
     );
   if (screen === "find") {
-    const { start, prefill, changing } = routes;
+    const { start, prefill, pick, changing } = routes;
     const resume =
       changing && film.context && film.track ? { context: film.context, track: film.track } : null;
     return (
       <WatchScreen
-        key={changing ? "change" : `new-${start?.key ?? 0}-${prefill?.key ?? 0}`}
+        key={changing ? "change" : `new-${start?.key ?? 0}-${prefill?.key ?? 0}-${pick?.key ?? 0}`}
         {...(prefill ? { query: prefill.text } : {})}
+        {...(pick && !changing ? { pick: pick.item } : {})}
         {...(start && !changing ? { start } : {})}
         locale={locale}
         profile={profile}
@@ -112,6 +113,7 @@ export function WatchRoutes(props: Props) {
     <>
       <WatchHome
         t={t}
+        locale={locale}
         history={props.history}
         newcomer={props.newcomer}
         sourcePanel={props.sourcePanel}
@@ -119,6 +121,7 @@ export function WatchRoutes(props: Props) {
         busy={sample.busy}
         onFile={() => routes.go("file")}
         onFind={() => routes.go("find")}
+        onTitle={routes.openTitle}
         onSample={() => void openSample()}
       />
       {sampleTried && (

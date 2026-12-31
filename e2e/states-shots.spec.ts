@@ -27,7 +27,7 @@ test("offline and own file", async ({ page, context }) => {
   await page.goto("/");
   await context.setOffline(true);
   await shot(page, "01-sin-conexion-ver");
-  await page.getByRole("button", { name: /^Search by title/ }).click();
+  await page.getByRole("button", { name: /^Explore films and series/ }).click();
   await shot(page, "02-sin-conexion-buscar");
   await page.getByRole("button", { name: "Other ways to choose a film" }).click();
   await page.getByRole("button", { name: /^I have a subtitle file/ }).click();
@@ -50,7 +50,7 @@ test("searching: loading, none, network error, bad key", async ({ page }) => {
   await page.waitForTimeout(3000);
   await shot(page, "12-subtitulos-ninguno");
   await go(page, "Watch");
-  await page.getByRole("button", { name: /^Search by title/ }).click();
+  await page.getByRole("button", { name: /^Explore films and series/ }).click();
   const url = "https://api.themoviedb.org/3/search/multi**";
   const search = page.getByRole("button", { name: "Search", exact: true });
   for (const [name, status] of [

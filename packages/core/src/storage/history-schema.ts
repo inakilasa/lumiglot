@@ -39,6 +39,12 @@ export const historyEntrySchema = z.object({
   catalogId: text(64).optional(),
   imdbId: text(32).optional(),
   title: text(300),
+  /** Poster path in the catalog's image service, to show it again without a request. */
+  poster: z
+    .string()
+    .regex(/^\/[\w-]{1,100}\.(?:jpg|png)$/)
+    .optional()
+    .catch(undefined),
   year: z.number().int().min(0).max(3_000).optional(),
   runtimeMin: z.number().int().min(0).max(10_000).optional(),
   /** Seasons of a series, so the next episode is known without a request. */

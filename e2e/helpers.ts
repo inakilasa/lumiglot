@@ -11,6 +11,10 @@ const RELAY = "https://lumiglot-relay.porton-7k2q.workers.dev";
 export async function mockApis(page: Page) {
   const json = (body: string) => ({ status: 200, contentType: "application/json", body });
   const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*" };
+  const empty = JSON.stringify({ page: 1, total_pages: 1, results: [] });
+  await page.route(/api\.themoviedb\.org\/3\/(?:trending|discover)\//, (r) =>
+    r.fulfill({ ...json(empty), headers: cors }),
+  );
   await page.route("https://api.themoviedb.org/3/search/multi**", (r) =>
     r.fulfill({ ...json(fixture("tmdb/__fixtures__/search.json")), headers: cors }),
   );
@@ -57,13 +61,14 @@ export async function openPlayer(
   await go(page, "Settings");
   await saveKey(page, "TMDB API read access token", "tmdb-e2e", 0);
   await go(page, "Watch");
-  await page.getByRole("button", { name: /^Search by title/ }).click();
+  await page.getByRole("button", { name: /^Explore films and series/ }).click();
   await page.getByLabel("Film or series title").fill("matrix");
   await page.getByRole("button", { name: "Search" }).click();
   await page
     .getByRole("main")
     .getByRole("button", { name: /The Matrix \(1999\)/ })
     .click();
+  await page.getByRole("button", { name: "Find subtitles", exact: true }).click();
   if (lang !== "en") await page.getByLabel("Subtitle language").selectOption(lang);
   await page.getByLabel("Or upload a .srt / .vtt file from this device").setInputFiles({
     name: `matrix.${lang}.srt`,

@@ -1,5 +1,8 @@
+import type { CatalogItem } from "@lumiglot/core";
 import { type ReactNode, useEffect, useState } from "react";
 import { filmColour } from "../app/film-colour";
+import { PosterRow } from "../catalog/PosterRow";
+import { rowsFor } from "../catalog/rows";
 import type { Translate } from "../i18n/i18n";
 import { keyStore, tmdbProvider } from "../settings/access";
 import { Icon, type IconName } from "../ui/Icon";
@@ -7,6 +10,7 @@ import { UpdateNotice } from "../update/UpdateNotice";
 
 interface Props {
   t: Translate;
+  locale: string;
   /** Remembered titles (continue watching). */
   history: ReactNode;
   /** Nothing opened yet: the example is the cover of the screen. */
@@ -18,12 +22,14 @@ interface Props {
   busy: boolean;
   onFile: () => void;
   onFind: () => void;
+  /** A poster of the row on this screen. */
+  onTitle: (item: CatalogItem) => void;
   onSample: () => void;
 }
 
-/** Whether the search key is already on this device: the search row says what it needs. */
-function useHasSearchKey(): boolean | null {
-  const [has, setHas] = useState<boolean | null>(null);
+/** Whether the catalog's key is on this device: without it there are no posters to show here. */
+function useHasCatalogKey(): boolean {
+  const [has, setHas] = useState(false);
   useEffect(() => {
     keyStore()
       .status(tmdbProvider.id)
@@ -78,9 +84,12 @@ function SampleCover({ t, busy, onSample }: Pick<Props, "t" | "busy" | "onSample
   );
 }
 
-/** Ver: the last film as a cover, the ones before it, and three ways to choose another. */
+const [TRENDING] = rowsFor(undefined, "en");
+
+/** Ver: the last film as a cover, the ones before it, what is on now and the ways to choose another. */
 export function WatchHome({
   t,
+  locale,
   history,
   newcomer,
   sourcePanel,
@@ -88,9 +97,10 @@ export function WatchHome({
   busy,
   onFile,
   onFind,
+  onTitle,
   onSample,
 }: Props) {
-  const hasKey = useHasSearchKey();
+  const hasKey = useHasCatalogKey();
   return (
     <section className="screen" aria-labelledby="watch-home-title">
       <h2 id="watch-home-title">{t("watchHome.title")}</h2>
@@ -99,20 +109,31 @@ export function WatchHome({
       {sourcePanel}
       {history}
       {newcomer && <SampleCover t={t} busy={busy} onSample={onSample} />}
+      {hasKey && TRENDING && (
+        <PosterRow
+          row={TRENDING}
+          targetLang="en"
+          locale={locale}
+          t={t}
+          allLabel={t("catalog.title")}
+          onPick={onTitle}
+          onAll={onFind}
+        />
+      )}
       <section className="start" aria-labelledby="start-title">
         <h3 id="start-title">{t("watchHome.choose")}</h3>
         <ul className="start-ways">
-          <Way
-            icon="file"
-            title={t("file.title")}
-            help={t("watchHome.fileHelp")}
-            onClick={onFile}
-          />
           <Way
             icon="search"
             title={t("watchHome.find")}
             help={t(hasKey ? "watchHome.findReady" : "watchHome.findHelp")}
             onClick={onFind}
+          />
+          <Way
+            icon="file"
+            title={t("file.title")}
+            help={t("watchHome.fileHelp")}
+            onClick={onFile}
           />
           {!newcomer && (
             <Way

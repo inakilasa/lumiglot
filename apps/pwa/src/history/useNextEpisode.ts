@@ -7,6 +7,7 @@ import { nextEpisodeRef, selectionOf } from "./entry";
 
 export function useNextEpisode(
   entry: HistoryEntry,
+  locale: string,
   onNext: (selection: Selection, lang: string) => void,
 ) {
   const { busy, error, detail, run } = useTask();
@@ -16,7 +17,7 @@ export function useNextEpisode(
     if (!next || !entry.catalogId) return;
     setMissing(false);
     const episode = await run(async () => {
-      const list = await loadEpisodes(entry.catalogId ?? "", next.season);
+      const list = await loadEpisodes(entry.catalogId ?? "", next.season, locale);
       return list.find((e) => e.number === next.number) ?? null;
     });
     if (episode === null) setMissing(true);

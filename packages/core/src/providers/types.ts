@@ -80,12 +80,24 @@ export interface CatalogItem {
   providerId: string;
   id: string;
   kind: "movie" | "series";
+  /** In the language asked for, when the catalog has it. */
   title: string;
   year?: number;
+  /** Only when it differs from `title`. */
+  originalTitle?: string;
+  /** Image path within the catalog's own image service (never a full address). */
+  poster?: string;
+  /** 0 to 10; absent while there are too few votes. */
+  rating?: number;
 }
 
 export interface CatalogDetails extends CatalogItem {
   imdbId?: string;
+  overview?: string;
+  /** Genre names, in the language asked for. */
+  genres?: string[];
+  /** Wide picture; same kind of path as `poster`. */
+  backdrop?: string;
   runtimeMin?: number;
   seasons?: { number: number; episodeCount: number }[];
 }
@@ -95,10 +107,67 @@ export interface CatalogEpisode {
   number: number;
   title: string;
   runtimeMin?: number;
+  overview?: string;
+  /** A frame of the episode; same kind of path as `poster`. */
+  still?: string;
+}
+
+export const CATALOG_GENRES = [
+  "comedy",
+  "drama",
+  "action",
+  "crime",
+  "animation",
+  "scifi",
+  "family",
+  "mystery",
+  "documentary",
+  "romance",
+  "thriller",
+  "horror",
+] as const;
+export type CatalogGenre = (typeof CATALOG_GENRES)[number];
+export type CatalogKind = CatalogItem["kind"];
+
+/** A part of the catalog to look through, page by page. */
+export interface CatalogList {
+  /** "trending": this week; "popular" and "rated" take the filters below. */
+  sort: "trending" | "popular" | "rated";
+  /** Absent: films and series together. */
+  kind?: CatalogKind;
+  genre?: CatalogGenre;
+  /** Only titles made in this language (ISO 639-1). */
+  originalLang?: string;
+}
+
+export interface CatalogPage {
+  items: CatalogItem[];
+  hasMore: boolean;
+}
+
+export interface CatalogOptions {
+  /** Language of titles, texts and posters, e.g. "es-ES"; English by default. */
+  language?: string;
+  /** From 1. */
+  page?: number;
 }
 
 export interface CatalogProvider extends ProviderInfo {
-  search(query: string, ctx: ProviderCtx): Promise<CatalogItem[]>;
-  details(item: Pick<CatalogItem, "id" | "kind">, ctx: ProviderCtx): Promise<CatalogDetails>;
-  episodes(seriesId: string, season: number, ctx: ProviderCtx): Promise<CatalogEpisode[]>;
+  browse(list: CatalogList, ctx: ProviderCtx, options?: CatalogOptions): Promise<CatalogPage>;
+  search(
+    query: string,
+    ctx: ProviderCtx,
+    options?: CatalogOptions & { kind?: CatalogKind },
+  ): Promise<CatalogPage>;
+  details(
+    item: Pick<CatalogItem, "id" | "kind">,
+    ctx: ProviderCtx,
+    options?: Pick<CatalogOptions, "language">,
+  ): Promise<CatalogDetails>;
+  episodes(
+    seriesId: string,
+    season: number,
+    ctx: ProviderCtx,
+    options?: Pick<CatalogOptions, "language">,
+  ): Promise<CatalogEpisode[]>;
 }

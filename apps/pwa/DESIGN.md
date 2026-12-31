@@ -10,7 +10,7 @@ from recent award winners: [`docs/rediseno/direccion-color.md`](../../docs/redis
 its title, so it is always the same one. On Watch the last film is a big cover in that colour. When
 it opens, a deep version of the colour fills the whole screen and nothing is left but the line, very
 big, and three controls: Sync, pause, Subtitles. The rest of the app is a quiet dark that lets those
-colours speak. No artwork, gradients, glow, frosted glass, emoji or celebrations.
+colours speak. The only pictures are the catalog's posters and frames; no gradients, glow, frosted glass, emoji or celebrations.
 
 ## Tokens
 
@@ -56,6 +56,10 @@ targets ≥ 44 px, the main ones 52–84 px.
   opens at the side on wide or low screens; the line stays in sight. Title takes the focus; Escape
   and Close give it back.
 - **Word card** (`WordPanel`): the word huge on the film's colour, Save, then the meanings.
+- **Poster** (`catalog/Poster.tsx`): 2:3, its name always written below; without a picture, the name on
+  the film's colour. In rows that slide (`PosterRow`) or a grid that goes on (`PosterGrid`).
+- **Title page** (`catalog/TitlePage.tsx`): one film or series on its deep colour, one way on:
+  «Find subtitles», or an episode.
 - **Tab bar** (`TabBar`): three plain words; the current one is filled. It is not on the player: the
   film has the screen, with its own way back at the top.
 - **Film bar** (`FilmBar`): the open film on the other screens. Not on Watch, where its cover is the

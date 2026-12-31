@@ -7,11 +7,11 @@
 - Herramientas fuera del repo (~/lumiglot-rediseno): `e2e-iso.sh` (e2e en Docker sin ocupar los puertos del equipo), `tools/shot.sh recorrido2.ts` y `lleno.ts` (recorrido de capturas).
 
 ## Current
+- Catalog with posters (ADR-0020), branch `claude/project-thread-bm1xdc` on top of M11 (`claude/project-thread-laqrxx`). Each person uses their own TMDB key (maintainer's choice; a project key on the relay was turned down).
 - M11-T1..T4 done (branch `claude/project-thread-laqrxx`, on top of `rediseno-nuevo`, PR open): key words before the film, short review after it, hear a word, level before watching. All in `apps/pwa/src/chapter/` + `packages/nlp/src/key-words.ts`. HUMAN: M11-T5.
 - M10-T3 PREPARED (branch `m10/t3-npm-prep`, PR open; publishing is HUMAN, task left unticked): `@lumiglot/subtitles` + `@lumiglot/sync` build to `dist` (ESM + .d.ts, no new dependency), public subset in `src/public.ts`, `pnpm check:packages` in CI, `publish-npm.yml` (manual, off, dry run default, OIDC), guide `docs/publicar-npm.md`. Maintainer steps there. Old package READMEs are now `NOTES.md`.
 - M10-T4 done (branch `m10/t4-release-please`, PR open): release-please, off by default. Next: M10-T3 preparation (publish is HUMAN), or M9 leftovers. Maintainer steps in `docs/publicar-version.md`; v0.1 waits for M3-T8/M5-T7.
 - M10-T2 done: issues #136 to #167 created. Next: M10-T4 (release-please), then M10-T3 preparation (publishing is HUMAN).
-- M10-T1 (contributor walkthroughs) done on branch `m10/t1-contributing`, PR open. Next: M10-T2 (issues, human-approved) or M9 leftovers T1b/T3b/T4b. M8b-T4 stays on hold.
 - M9-T5 (performance budget) done on branch `m9/t5-performance`, PR open. Next: M9-T1b/T3b/T4b leftovers or M10.
 - M9-T4 (accessibility pass) done on branch `m9/t4-accessibility`, PR open. Next: M9-T5 or M9-T4b (after the VoiceOver try). Device try: `docs/prueba-m9-t4-accesibilidad.md`.
 - M9-T3 (stats & streaks) done on branch `m9/t3-stats-streaks`, PR open. Next: M9-T1b or M9-T4. Device try: `docs/prueba-m9-t3-progreso.md`.

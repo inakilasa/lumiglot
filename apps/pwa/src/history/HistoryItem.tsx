@@ -3,6 +3,7 @@ import { useId, useState } from "react";
 import { filmColour } from "../app/film-colour";
 import type { Translate } from "../i18n/i18n";
 import { Icon } from "../ui/Icon";
+import { Picture } from "../ui/Picture";
 import type { Selection } from "../watch/flow";
 import { TaskStatus } from "../watch/TaskStatus";
 import { episodeCode, nextEpisodeRef, offeredPosition } from "./entry";
@@ -51,7 +52,7 @@ export function HistoryItem(props: Props) {
   const { entry, cover, openFilm, t, onOpen, onNext, onRemove } = props;
   const [more, setMore] = useState(false);
   const moreId = useId();
-  const { busy, error, detail, missing, goNext } = useNextEpisode(entry, onNext);
+  const { busy, error, detail, missing, goNext } = useNextEpisode(entry, props.locale, onNext);
   const position = offeredPosition(entry);
   const next = nextEpisodeRef(entry);
   const facts = openFilm
@@ -70,7 +71,11 @@ export function HistoryItem(props: Props) {
         className="history-open"
         onClick={() => (openFilm ? openFilm.onBack() : onOpen(entry, position))}
       >
-        {!cover && <span className="film-tile" aria-hidden="true" />}
+        {!cover && (
+          <span className="film-tile" aria-hidden="true">
+            <Picture path={entry.poster} width={185} />
+          </span>
+        )}
         <span className="history-title">
           {openFilm && <span className="visually-hidden">{t("filmBar.back")}: </span>}
           {entry.title}

@@ -19,6 +19,7 @@ export {
   type OpenSubtitlesProvider,
 } from "./opensubtitles";
 export { tokenExpiry } from "./opensubtitles/jwt";
+export { catalogImageUrl, type ImageWidth } from "./tmdb/images";
 export { tmdbProvider };
 
 export const subtitleProviders: readonly SubtitleProvider[] = [createOpenSubtitlesProvider()];

@@ -29,7 +29,7 @@ test("a clearly good track is picked and the film opens, with one search and one
   await expectFits(page, ["Change subtitles"]);
   // Back and forth does not repeat any request: the saved choice answers.
   await go(page, "Watch");
-  await page.getByRole("button", { name: /^Search by title/ }).click();
+  await page.getByRole("button", { name: /^Explore films and series/ }).click();
   await pickMatrix(page);
   await expect(ready(page)).toBeVisible();
   expect(steer.counts.search).toEqual(["en"]);

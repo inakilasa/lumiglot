@@ -1,5 +1,5 @@
 // Navigation inside Ver (hub, title search, own file, player) and the three destinations.
-import type { HistoryEntry, StoredTrack } from "@lumiglot/core";
+import type { CatalogItem, HistoryEntry, StoredTrack } from "@lumiglot/core";
 import { useCallback, useState } from "react";
 import type { Selection } from "../watch/flow";
 import type { WatchContext } from "../watch/useSubtitleSearch";
@@ -14,17 +14,21 @@ export function useWatchRoutes(film: Film, setScreen: (screen: Screen) => void) 
     null,
   );
   const [prefill, setPrefill] = useState<{ text: string; key: number } | null>(null);
+  // A poster picked on Watch: its page opens at once.
+  const [pick, setPick] = useState<{ item: CatalogItem; key: number } | null>(null);
   // Back from the player to change the subtitles of the film being watched.
   const [changing, setChanging] = useState(false);
   const reset = () => {
     setStart(null);
     setPrefill(null);
+    setPick(null);
     setChanging(false);
   };
   const startSearch = useCallback(
     (selection: Selection, lang: string) => {
       setStart({ selection, lang, key: Date.now() });
       setPrefill(null);
+      setPick(null);
       setChanging(false);
       setScreen("find");
     },
@@ -34,6 +38,7 @@ export function useWatchRoutes(film: Film, setScreen: (screen: Screen) => void) 
     (text: string) => {
       setStart(null);
       setPrefill({ text, key: Date.now() });
+      setPick(null);
       setChanging(false);
       setScreen("find");
     },
@@ -57,6 +62,11 @@ export function useWatchRoutes(film: Film, setScreen: (screen: Screen) => void) 
     else if ("file" in next) setScreen("file");
     else startSearch(next.search, next.lang);
   };
+  const openTitle = (item: CatalogItem) => {
+    reset();
+    setPick({ item, key: Date.now() });
+    setScreen("find");
+  };
   const changeSubtitles = () => {
     setChanging(true);
     // An own file or the example has no catalog title: choose another file.
@@ -69,6 +79,8 @@ export function useWatchRoutes(film: Film, setScreen: (screen: Screen) => void) 
   return {
     start,
     prefill,
+    pick,
+    openTitle,
     changing,
     startSearch,
     prefillSearch,
