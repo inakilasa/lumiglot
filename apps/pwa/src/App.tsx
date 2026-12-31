@@ -3,7 +3,7 @@ import { FilmBar } from "./app/FilmBar";
 import { filmColour } from "./app/film-colour";
 import { ModeNotice } from "./app/ModeNotice";
 import { OfflineLine } from "./app/OfflineLine";
-import { destinationOf, type Screen } from "./app/routes";
+import { destinationOf, fillsScreen, type Screen } from "./app/routes";
 import { TabBar } from "./app/TabBar";
 import { useFilm } from "./app/useFilm";
 import { useFilmColour } from "./app/useFilmColour";
@@ -42,7 +42,7 @@ export function App() {
   const online = useOnline();
   const [newcomer, setNewcomer] = useState(false);
   const [coverShown, setCoverShown] = useState(false);
-  useFilmColour(screen === "player" && film.track ? filmColour(film.track.title) : null);
+  useFilmColour(fillsScreen(screen) && film.track ? filmColour(film.track.title) : null);
   const linkService = useLinkService();
   useEffect(() => subscribePairFragment(() => setScreen("devices")), []);
   // Choosing subtitles leads to the player: fetch both while the person is still choosing.
@@ -93,7 +93,7 @@ export function App() {
   const mode = ui.mode ?? "simple";
   const firstUse = ui.firstUse && screen !== "devices" && screen !== "screen";
   const showFilmBar =
-    film.track !== null && screen !== "player" && screen !== "screen" && !firstUse && !coverShown;
+    film.track !== null && !fillsScreen(screen) && screen !== "screen" && !firstUse && !coverShown;
   const shellClass =
     screen === "screen" ? "shell screen-first" : showFilmBar ? "shell has-film-bar" : "shell";
   const notices = (
@@ -110,7 +110,9 @@ export function App() {
       <main className={shellClass}>
         <h1 className="visually-hidden">{t("app.title")}</h1>
         {/* «Search by title» says it with what to do instead. */}
-        {!online && !["player", "screen", "find"].includes(screen) && <OfflineLine t={t} />}
+        {!online && !fillsScreen(screen) && !["screen", "find"].includes(screen) && (
+          <OfflineLine t={t} />
+        )}
         <ScreenBoundary key={firstUse ? "first-use" : screen} t={t}>
           {firstUse ? (
             <FirstUse
@@ -187,7 +189,7 @@ export function App() {
         />
       )}
       {/* The film has the whole screen: its own way back is at the top. */}
-      {!firstUse && screen !== "screen" && screen !== "player" && (
+      {!firstUse && screen !== "screen" && !fillsScreen(screen) && (
         <TabBar current={destinationOf(screen)} onGo={routes.go} t={t} />
       )}
     </UiModeProvider>

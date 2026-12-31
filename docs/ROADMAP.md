@@ -277,6 +277,18 @@ Complete (T1–T5 done). Only the optional leftovers T1b, T3b and T4b remain.
   `release.yml` (off unless variable `RELEASE_PLEASE_ENABLED` is `true`), one root version, extension version from `apps/extension/package.json`, zips + SHA256SUMS attached to the release. Guide: `docs/publicar-version.md`. Release PR checks: maintainer closes and reopens it.
 - [ ] M10-T5 · HUMAN · Launch: Show HN, r/languagelearning, r/Anki, r/selfhosted, Product Hunt
 
+## M11 · Before and after the film (maintainer request 2026-12-31)
+No LLM: everything comes from the word list and the offline dictionary already in the app.
+- [x] M11-T1 · Key words before the film · M · opus · M4, M7
+  `keyWords` (nlp): up to ten unknown words with a meaning, most repeated first, shown in film order; known, ignored and saved ones left out. One card at a time: "I'll learn it" saves it with its line, "I know it" marks the lemma as known. The line is not shown (spoilers).
+- [x] M11-T2 · Short review after the film · M · opus · T1, M4-T6
+  Offered when the last line has been said, and in "More". The film's line with the saved word missing and up to four words. An answer counts as a spaced review only when the card is due.
+- [x] M11-T3 · Hear a word · S · opus · M9-T1
+  Button on the word card, the key words and the quiz answer. Only a voice of the device; without one there is no button.
+- [x] M11-T4 · Level before watching · S · opus · M4-T8
+  Shown once the subtitles are chosen, before the player. `TitleLevel` is ready for the poster catalogue (separate task, not wired yet): it shows the level of a title whose subtitles are already on the device and never downloads (few downloads per day).
+- [ ] M11-T5 · HUMAN · Try the four on an iPhone (`docs/prueba-m11-antes-y-despues.md`)
+
 ## Later · Stremio — deferred
 Maintainer decision 2026-12-22. Its add-ons provide data such as subtitles; no documented way was found to change the player or follow its time. In the browser, M8-T2b could cover Stremio Web.
 

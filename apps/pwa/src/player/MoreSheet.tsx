@@ -10,6 +10,8 @@ interface Props {
   /** Listening without subtitles is switched on. */
   blindOn: boolean;
   difficulty: ReactNode;
+  /** Words before the film, review after it. */
+  chapter: ReactNode;
   /** "Subtitles chosen: … Change". */
   source: ReactNode;
   recent: ReactNode;
@@ -25,6 +27,7 @@ export function MoreContent(props: Props) {
     <>
       {props.source}
       {props.difficulty}
+      {props.chapter}
       {props.recent}
       {mode === "simple" && props.blindOn && <h4>{t("player.moreActive")}</h4>}
       {show("blindListening", props.blindOn) && props.blind}

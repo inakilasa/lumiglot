@@ -18,9 +18,20 @@ export interface DueCard {
   card: Card;
 }
 
+const LETTER = /[\p{L}\p{N}]/u;
+
+/** Where `text` is in `line`: as whole words if possible ("he" is not the one inside "the"). */
+function findText(line: string, text: string): number {
+  const first = line.indexOf(text);
+  for (let at = first; at >= 0 && text !== ""; at = line.indexOf(text, at + 1)) {
+    if (!LETTER.test(line[at - 1] ?? "") && !LETTER.test(line[at + text.length] ?? "")) return at;
+  }
+  return first;
+}
+
 /** The line with the studied text hidden. Falls back to the whole line when the text is not in it. */
-export function clozeSentence(item: SavedItem, blank = "_____"): string {
-  const index = item.sentence.toLowerCase().indexOf(item.text.toLowerCase());
+export function clozeSentence(item: Pick<SavedItem, "sentence" | "text">, blank = "_____"): string {
+  const index = findText(item.sentence.toLowerCase(), item.text.toLowerCase());
   if (index < 0 || item.text === "") return item.sentence;
   return item.sentence.slice(0, index) + blank + item.sentence.slice(index + item.text.length);
 }

@@ -1,6 +1,7 @@
 import { type LanguagePack, type Selection, selectionText } from "@lumiglot/nlp";
 import { useEffect, useRef, useState } from "react";
 import type { Translate } from "../i18n/i18n";
+import { ListenWord } from "../shadow/ListenWord";
 import { Icon } from "../ui/Icon";
 import { DictionaryEntries } from "./DictionaryEntries";
 
@@ -55,6 +56,7 @@ export function WordPanel({ line, lang, selection, pack, nativeLang, onSave, onR
         <p className="word-title" lang={lang}>
           {picked.text}
         </p>
+        <ListenWord text={picked.text} lang={lang} t={t} />
         <button
           type="button"
           className="round"

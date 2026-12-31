@@ -124,3 +124,35 @@
   font-size: inherit;
   text-align: start;
 }
+
+/* Before and after a film: one card on its colour. */
+.chapter > .round {
+  justify-self: start;
+}
+
+.chapter-word {
+  margin-block: auto;
+}
+
+.flash > .round {
+  align-self: start;
+  min-height: 0;
+  height: 3rem;
+  border-radius: 50%;
+}
+
+.chapter-gloss {
+  font-size: var(--t-section);
+  font-weight: 600;
+}
+
+.chapter-result {
+  font-size: min(var(--t-huge), 12vw);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.after-watching {
+  width: 100%;
+}

@@ -43,6 +43,25 @@ describe("shortGloss", () => {
 });
 
 describe("glossaryItems", () => {
+  it("gives the verb's meaning for a verb form, the usual order otherwise", () => {
+    const words = parseDictionary(
+      JSON.stringify({
+        format: 1,
+        entries: {
+          stretch: [
+            ["n", ["estiramiento"], []],
+            ["v", ["estirar"], []],
+          ],
+        },
+      }),
+    );
+    const list = englishPack(parseFrequencyList("he\nstretch\n"));
+    const gloss = (line: string) =>
+      glossaryItems(line, list, words, (w) => w !== "he").map((i) => i.gloss);
+    expect(gloss("he stretched")).toEqual(["estirar, estiramiento"]);
+    expect(gloss("he stretch")).toEqual(["estiramiento, estirar"]);
+  });
+
   it("lists hard words with a gloss, in reading order, by lemma", () => {
     const items = glossaryItems("He ran and ran, rabbit", pack, dictionary, hard);
     expect(items.map((i) => [i.key, i.surface])).toEqual([
