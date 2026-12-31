@@ -58,6 +58,21 @@ test("search while typing, films or series only, and clear", async ({ page }) =>
   await expect(page.getByRole("region", { name: "Series made in English" })).toBeVisible();
 });
 
+test("search at hand on Watch: its results, and without text the whole catalog", async ({
+  page,
+}) => {
+  await mockCatalog(page);
+  await giveKey(page);
+  await search(page).fill("glass");
+  await search(page).press("Enter");
+  await expect(page.getByRole("heading", { name: "Results for “glass”" })).toBeVisible();
+  await expect(search(page)).toHaveValue("glass");
+  await expect(grid(page).getByRole("button", { name: /^The Glass Garden/ })).toBeVisible();
+  await page.getByRole("button", { name: "Watch", exact: true }).click();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await expect(page.getByRole("region", { name: "Best rated films" })).toBeVisible();
+});
+
 test("a genre holds everything: more pages come near the end", async ({ page }) => {
   const calls = await mockCatalog(page);
   await giveKey(page);

@@ -40,5 +40,5 @@ export function useHistory() {
     setRemoved(null);
     await reload();
   };
-  return { entries, removed, remove, undo, clear };
+  return { entries, reload, removed, remove, undo, clear };
 }

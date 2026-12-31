@@ -4,9 +4,10 @@ import { filmColour } from "../app/film-colour";
 import { PosterRow } from "../catalog/PosterRow";
 import { rowsFor } from "../catalog/rows";
 import type { Translate } from "../i18n/i18n";
-import { keyStore, tmdbProvider } from "../settings/access";
+import { hasCatalogKey } from "../settings/access";
 import { Icon, type IconName } from "../ui/Icon";
 import { UpdateNotice } from "../update/UpdateNotice";
+import { HomeSearch } from "./HomeSearch";
 
 interface Props {
   t: Translate;
@@ -22,6 +23,8 @@ interface Props {
   busy: boolean;
   onFile: () => void;
   onFind: () => void;
+  /** Text for the catalog's search. */
+  onSearch: (query: string) => void;
   /** A poster of the row on this screen. */
   onTitle: (item: CatalogItem) => void;
   onSample: () => void;
@@ -31,10 +34,7 @@ interface Props {
 function useHasCatalogKey(): boolean {
   const [has, setHas] = useState(false);
   useEffect(() => {
-    keyStore()
-      .status(tmdbProvider.id)
-      .then((names) => setHas(names.length > 0))
-      .catch(() => setHas(false));
+    void hasCatalogKey().then(setHas);
   }, []);
   return has;
 }
@@ -97,6 +97,7 @@ export function WatchHome({
   busy,
   onFile,
   onFind,
+  onSearch,
   onTitle,
   onSample,
 }: Props) {
@@ -104,6 +105,7 @@ export function WatchHome({
   return (
     <section className="screen" aria-labelledby="watch-home-title">
       <h2 id="watch-home-title">{t("watchHome.title")}</h2>
+      <HomeSearch t={t} onSearch={(query) => (query ? onSearch(query) : onFind())} />
       <UpdateNotice t={t} />
       {notices}
       {sourcePanel}

@@ -1,5 +1,5 @@
 import type { HistoryEntry } from "@lumiglot/core";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { sameFilm } from "../app/film-colour";
 import type { Translate } from "../i18n/i18n";
 import type { Selection } from "../watch/flow";
@@ -10,6 +10,7 @@ import { HistoryStatus } from "./HistoryStatus";
 import type { OpenFilm } from "./open-film";
 import { useFocusAfterRemoval } from "./useFocusAfterRemoval";
 import { useHistory } from "./useHistory";
+import { useMissingPosters } from "./useMissingPosters";
 
 interface Props {
   t: Translate;
@@ -39,7 +40,7 @@ export function HistoryList({
   onEmpty,
   openFilm,
 }: Props) {
-  const { entries, removed, remove, undo, clear } = useHistory();
+  const { entries, reload, removed, remove, undo, clear } = useHistory();
   const [all, setAll] = useState(false);
   const [asking, setAsking] = useState(false);
   // A newcomer sees no empty list at all; the empty text answers only "Clear the list".
@@ -53,14 +54,16 @@ export function HistoryList({
   const open = openFilm && first && sameFilm(first.title, openFilm.title) ? openFilm : null;
   const isOpen = open !== null;
   const onCover = openFilm?.onCover;
-  useEffect(() => {
+  // Before painting: the film bar never shows for an instant beside the cover.
+  useLayoutEffect(() => {
     onCover?.(isOpen);
     return () => onCover?.(false);
   }, [isOpen, onCover]);
   const focusAt = useFocusAfterRemoval(root, entries);
+  const shown = (all ? entries : entries?.slice(0, visible)) ?? [];
+  useMissingPosters(shown, locale, reload);
   if (!entries) return null;
   if (entries.length === 0 && !removed && !(full && cleared)) return null;
-  const shown = all ? entries : entries.slice(0, visible);
   const removeAt = (entry: HistoryEntry) => {
     focusAt.current = entries.indexOf(entry);
     void remove(entry);

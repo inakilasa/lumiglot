@@ -1,0 +1,61 @@
+/* The poster melts into the film's colour, where the words are always legible. */
+.cover-art {
+  display: none;
+}
+
+.cover:has(.cover-art img) {
+  --art-h: min(25rem, 52dvh);
+  min-height: 0;
+  background: linear-gradient(transparent var(--radius-big), var(--c-field) 0);
+}
+
+.cover:has(.cover-art img) .history-open {
+  padding-top: calc(var(--art-h) - var(--s-7));
+}
+
+.cover:has(.cover-art img) .history-title {
+  padding-inline-end: 0;
+}
+
+.cover:has(.cover-art img) .cover-art {
+  position: absolute;
+  inset: 0 0 auto;
+  display: block;
+  height: var(--art-h);
+  overflow: hidden;
+  border-radius: var(--radius-big) var(--radius-big) 0 0;
+  mask-image: linear-gradient(black 58%, transparent 90%);
+}
+
+.cover-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+.cover:has(.cover-art img) .history-more {
+  background: var(--c-field);
+}
+
+/* Room for both: the whole poster beside the words. */
+@media (min-width: 40rem) {
+  .cover:has(.cover-art img) {
+    --art-w: min(16rem, 38dvh);
+    min-height: min(24rem, 56dvh);
+    background: var(--c-field);
+  }
+
+  .cover:has(.cover-art img) .history-open {
+    padding-top: 0;
+    padding-inline-end: var(--art-w);
+  }
+
+  .cover:has(.cover-art img) .cover-art {
+    inset: 0 0 0 auto;
+    width: var(--art-w);
+    height: auto;
+    border-radius: 0 var(--radius-big) var(--radius-big) 0;
+    mask-image: linear-gradient(to left, black 75%, transparent);
+  }
+}

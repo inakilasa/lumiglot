@@ -121,6 +121,7 @@ export function WatchRoutes(props: Props) {
         busy={sample.busy}
         onFile={() => routes.go("file")}
         onFind={() => routes.go("find")}
+        onSearch={routes.prefillSearch}
         onTitle={routes.openTitle}
         onSample={() => void openSample()}
       />
