@@ -15,6 +15,7 @@ const BUILDS = [
   { framework: "net9.0", targetAbi: "10.11.0.0", suffix: 11 },
 ];
 const FILES = ["Lumiglot.Jellyfin.dll", "Jint.dll", "Acornima.dll"];
+const NOTICES = ["NOTICE.txt", "PACKAGE-LICENSE.txt"];
 const target = resolve(out);
 
 const project = await readFile(`${root}/server/Lumiglot.Jellyfin.csproj`, "utf8");
@@ -38,9 +39,9 @@ async function pack({ framework, targetAbi, suffix }: (typeof BUILDS)[number]) {
     "-p:RestoreLockedMode=true",
   ];
   execFileSync("dotnet", publish, { cwd: `${root}/server`, stdio: "inherit" });
-  await copyFile(`${root}/NOTICE.txt`, `${folder}/NOTICE.txt`);
+  for (const file of NOTICES) await copyFile(`${root}/${file}`, `${folder}/${file}`);
   const name = `lumiglot-jellyfin_${version}.zip`;
-  const zip = ["-m", "zipfile", "-c", `${target}/${name}`, ...FILES, "NOTICE.txt"];
+  const zip = ["-m", "zipfile", "-c", `${target}/${name}`, ...FILES, ...NOTICES];
   execFileSync("python3", zip, { cwd: folder });
   const bytes = await readFile(`${target}/${name}`);
   return {
