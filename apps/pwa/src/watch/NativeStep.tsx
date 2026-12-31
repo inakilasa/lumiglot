@@ -1,5 +1,6 @@
 import type { StoredTrack } from "@lumiglot/core";
 import type { Translate } from "../i18n/i18n";
+import { Icon } from "../ui/Icon";
 import { NoTrackFound, type Selection } from "./flow";
 import { downloadNativeTrack, findNativeTracks, uploadNativeTrack } from "./native";
 import { TaskStatus } from "./TaskStatus";
@@ -57,16 +58,11 @@ export function NativeStep({ track, selection, nativeLang, locale, t, onChange }
       <button type="button" disabled={busy} onClick={addBest}>
         {t("watch.native.add")}
       </button>
-      <label htmlFor="native-file" className="upload">
+      <label className="file-button">
+        <Icon name="file" />
         {t("watch.native.upload")}
+        <input type="file" accept=".srt,.vtt" disabled={busy} onChange={(e) => upload(e.target)} />
       </label>
-      <input
-        id="native-file"
-        type="file"
-        accept=".srt,.vtt"
-        disabled={busy}
-        onChange={(e) => upload(e.target)}
-      />
       <TaskStatus busy={busy} error={error} detail={detail} t={t} />
     </div>
   );

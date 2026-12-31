@@ -40,6 +40,8 @@ export const FEATURE_MODES = {
   ankiExport: "advanced",
   jellyfin: "advanced",
   linkedDevices: "advanced",
+  // The service and code behind an error; the plain message is always shown.
+  errorDetail: "advanced",
   // Always: never hidden by a mode.
   micErrors: "always",
   micPrivacy: "always",

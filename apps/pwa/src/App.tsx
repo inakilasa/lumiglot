@@ -97,7 +97,8 @@ export function App() {
         <h1 className={screen === "player" ? "app-title visually-hidden" : "app-title"}>
           {t("app.title")}
         </h1>
-        {!online && screen !== "player" && screen !== "screen" && <OfflineLine t={t} />}
+        {/* «Search by title» says it with what to do instead. */}
+        {!online && !["player", "screen", "find"].includes(screen) && <OfflineLine t={t} />}
         <ScreenBoundary key={firstUse ? "first-use" : screen} t={t}>
           {firstUse ? (
             <FirstUse

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import "./link.css";
 import type { Translate } from "../i18n/i18n";
+import { Icon } from "../ui/Icon";
 import { CodePanel } from "./CodePanel";
 import { ConfirmPanel, isSafariTabOnIos } from "./ConfirmPanel";
 import { DevicePanel } from "./DevicePanel";
@@ -42,8 +43,8 @@ export default function LinkedDevicesScreen({ locale, t, onBack, onOpenScreen }:
 
   return (
     <section className="settings linked-devices" aria-labelledby="link-title">
-      <button type="button" className="link-back" onClick={onBack}>
-        <span aria-hidden="true">← </span>
+      <button type="button" className="quiet link-back" onClick={onBack}>
+        <Icon name="back" />
         {t("link.back")}
       </button>
       <h2 id="link-title" ref={titleRef} tabIndex={-1}>

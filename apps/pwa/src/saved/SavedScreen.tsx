@@ -85,20 +85,8 @@ export function SavedScreen({ t }: { t: Translate }) {
       <h2 id="saved-title" ref={titleRef} tabIndex={-1}>
         {t("saved.title")}
       </h2>
-      <ImportWords t={t} onDone={() => void refresh()} />
       {failed && <p role="alert">{t("saved.storageError")}</p>}
       {items?.length === 0 && <p className="hint">{t("saved.empty")}</p>}
-      {items !== null && items.length > 0 && show("ankiExport") && (
-        <>
-          <button type="button" onClick={exportApkg}>
-            {t("saved.exportApkg")}
-          </button>{" "}
-          <button type="button" onClick={exportAnki}>
-            {t("saved.exportAnki")}
-          </button>
-          <p className="hint">{t("saved.exportAnkiHelp")}</p>
-        </>
-      )}
       <ul className="saved-list">
         {items?.map((item) => (
           <li key={item.id}>
@@ -137,6 +125,18 @@ export function SavedScreen({ t }: { t: Translate }) {
           </li>
         ))}
       </ul>
+      <ImportWords t={t} onDone={() => void refresh()} />
+      {items !== null && items.length > 0 && show("ankiExport") && (
+        <>
+          <button type="button" onClick={exportApkg}>
+            {t("saved.exportApkg")}
+          </button>
+          <button type="button" onClick={exportAnki}>
+            {t("saved.exportAnki")}
+          </button>
+          <p className="hint">{t("saved.exportAnkiHelp")}</p>
+        </>
+      )}
     </section>
   );
 }

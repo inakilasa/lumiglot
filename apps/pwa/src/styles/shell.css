@@ -72,7 +72,8 @@
   border-radius: 0;
   background: transparent;
   color: var(--c-ink-dim);
-  font-size: var(--t-label);
+  /* Three labels share the width: with large text they stop growing before a word breaks. */
+  font-size: min(var(--t-label), 6vw);
   font-weight: 400;
 }
 
@@ -127,6 +128,8 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--s-3);
   margin-top: var(--s-3);
+  /* Opened in the flow, it stops clear of the tab bar. */
+  scroll-margin-block: var(--s-3) calc(var(--tabbar-h) + var(--s-3) + env(safe-area-inset-bottom));
   padding: var(--s-4);
   border: 1px solid var(--c-rule);
   border-radius: var(--radius-sheet);
@@ -148,7 +151,7 @@
     z-index: 30;
     width: min(100%, var(--measure));
     /* Room for the subtitle above; never so short that the panel cannot be used (large text). */
-    max-height: max(40dvh, min(60dvh, calc(100dvh - var(--tabbar-h) - 16rem)));
+    max-height: max(50dvh, min(60dvh, calc(100dvh - var(--tabbar-h) - 16rem)));
     margin: 0 auto;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -185,7 +188,8 @@
 }
 
 .sheet-head h3 {
-  font-size: var(--t-section);
+  min-width: 0;
+  font-size: min(var(--t-section), 7.5vw);
 }
 
 /* A row list: hairlines between rows, no cards. */
@@ -238,20 +242,7 @@
   background: var(--c-raised-2);
 }
 
-/* Screen-wide states: loading, empty, error, offline. */
-.state {
-  display: grid;
-  gap: var(--s-3);
-  justify-items: start;
-  padding: var(--s-5) 0;
-  color: var(--c-ink-dim);
-}
-
-.state strong {
-  color: var(--c-ink);
-  font-size: var(--t-section);
-}
-
+/* No network: one quiet line, with its icon. */
 .offline-line {
   display: flex;
   align-items: center;

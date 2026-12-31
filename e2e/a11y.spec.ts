@@ -145,6 +145,8 @@ test("200% text and reduced motion: no sideways scroll", async ({ page }) => {
       },
     ],
     ["Sync", () => openSheet(page, "Sync")],
+    ["Timing", () => openSheet(page, "Timing")],
+    ["Text size", () => openSheet(page, "Text size")],
     ["More", () => openSheet(page, "More")],
   ];
   for (const [name, open] of screens) {

@@ -45,7 +45,7 @@ export function ReviewScreen({ t }: { t: Translate }) {
   };
 
   return (
-    <section className="review" aria-labelledby="review-title">
+    <section className="screen review" aria-labelledby="review-title">
       <h2 id="review-title" ref={headingRef} tabIndex={-1}>
         {t("review.title")}
       </h2>

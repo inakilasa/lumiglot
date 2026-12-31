@@ -9,6 +9,7 @@ import "./styles/base.css";
 import "./styles/shell.css";
 import "./styles/player.css";
 import "./styles/controls.css";
+import "./styles/sheets.css";
 import "./styles/panels.css";
 import "./styles/screens.css";
 import "./styles/lists.css";

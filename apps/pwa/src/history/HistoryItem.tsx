@@ -66,6 +66,7 @@ export function HistoryItem({ entry, t, locale, now, onOpen, onNext, onRemove }:
         )}
         <button
           type="button"
+          className="quiet"
           aria-label={fill(t("history.removeLabel"), { title: entry.title })}
           onClick={() => onRemove(entry)}
         >

@@ -29,9 +29,13 @@ export function Sheet({
   children: ReactNode;
   t: Translate;
 }) {
+  const panel = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    if (open) heading.current?.focus();
+    if (!open) return;
+    heading.current?.focus({ preventScroll: true });
+    // On a short or wide screen the panel follows the controls: bring it above the tab bar.
+    panel.current?.scrollIntoView({ block: "nearest" });
   }, [open]);
   const close = () => {
     onClose();
@@ -44,6 +48,7 @@ export function Sheet({
   };
   return (
     <section
+      ref={panel}
       className="sheet"
       id={`sheet-${name}`}
       hidden={!open}

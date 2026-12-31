@@ -65,7 +65,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--s-3);
-  min-height: 12rem;
+  min-height: min(12rem, 40dvh);
   align-content: end;
   padding: var(--s-4) 0 var(--s-2);
 }
@@ -76,7 +76,7 @@
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: var(--s-3);
-  min-height: 9rem;
+  min-height: min(9rem, 30dvh);
   align-content: end;
   text-align: center;
 }

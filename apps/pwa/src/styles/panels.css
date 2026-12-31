@@ -48,6 +48,14 @@
   margin-bottom: var(--s-2);
 }
 
+/* A long notice in a short panel: its two answers stay in sight at the bottom. */
+.listen-notice .stay {
+  position: sticky;
+  bottom: calc(-1 * var(--s-4));
+  padding-block: var(--s-3);
+  background: var(--c-raised);
+}
+
 .listen-note {
   margin: 0;
 }
@@ -191,9 +199,21 @@
 }
 
 /* The black view (M7b): pure black, only the subtitles until a tap. */
+:root[data-focus] .shell {
+  max-width: none;
+  padding: 0;
+}
+
+/* It fills the screen, so a tap at the very edge also brings the controls. */
 .player.focus {
-  min-height: calc(100dvh - 2rem);
+  min-height: 100dvh;
   align-content: center;
+  padding: max(var(--s-4), env(safe-area-inset-top))
+    max(var(--s-4), calc((100vw - var(--measure)) / 2)) max(var(--s-4), env(safe-area-inset-bottom));
+}
+
+:root[data-focus="open"] .player.focus {
+  padding-bottom: calc(var(--tabbar-h) + var(--s-6) + env(safe-area-inset-bottom));
 }
 
 .player.focus .current-line {

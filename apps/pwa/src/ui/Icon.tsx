@@ -12,7 +12,8 @@ const PATHS = {
   nudge: "M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4",
   black: "M3 5.5h18v13H3zM8 15h8",
   textSize: "M3 19 8.5 5l5.5 14M5.2 14h6.6M15 19l3-7.5 3 7.5M16 16.5h4",
-  more: "M5 12h.01M12 12h.01M19 12h.01",
+  // Three small rings, so the dots weigh as much as the other icons.
+  more: "M4 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0M11 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0M18 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0",
   // Sound waves: sync by listening.
   listen: "M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4",
   close: "M6 6l12 12M18 6 6 18",

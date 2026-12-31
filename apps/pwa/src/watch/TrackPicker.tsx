@@ -1,6 +1,7 @@
 import type { RankedCandidate } from "@lumiglot/core";
 import { type ReactNode, useEffect, useRef } from "react";
 import type { MessageKey, Translate } from "../i18n/i18n";
+import { Icon } from "../ui/Icon";
 import type { Selection } from "./flow";
 import { languageLabel, languageName } from "./language-name";
 import { SUBTITLE_LANGS } from "./study-lang";
@@ -103,20 +104,20 @@ export function TrackPicker({ selection, locale, t, search, onBack, keySetup }: 
           </ol>
         </>
       )}
-      <label htmlFor="sub-file" className="upload">
+      <label className="file-button">
+        <Icon name="file" />
         {t("watch.track.upload")}
+        <input
+          type="file"
+          accept=".srt,.vtt"
+          disabled={state.phase === "downloading"}
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = "";
+            if (file) search.upload(selection, file);
+          }}
+        />
       </label>
-      <input
-        id="sub-file"
-        type="file"
-        accept=".srt,.vtt"
-        disabled={state.phase === "downloading"}
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          e.target.value = "";
-          if (file) search.upload(selection, file);
-        }}
-      />
       {onBack && (
         <button type="button" onClick={onBack.run}>
           {t(onBack.label)}

@@ -14,7 +14,7 @@ export function ListenNotice({
     <fieldset className="listen-notice">
       <legend>{t("listen.notice.title")}</legend>
       <p>{t("listen.notice.body")}</p>
-      <div className="actions">
+      <div className="actions stay">
         <button type="button" onClick={onCancel}>
           {t("listen.notice.cancel")}
         </button>

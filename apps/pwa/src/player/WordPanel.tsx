@@ -53,16 +53,7 @@ export function WordPanel({ line, lang, selection, pack, nativeLang, onSave, onR
       <p className="word-title" lang={lang}>
         {picked.text}
       </p>
-      <p className="hint">{t("player.phraseHint")}</p>
-      <DictionaryEntries
-        line={line}
-        lang={lang}
-        pack={pack}
-        from={selection.anchor}
-        to={selection.focus}
-        nativeLang={nativeLang}
-        t={t}
-      />
+      {/* Before the meanings: however many there are, Save and the way back stay in one place. */}
       <div className="actions">
         {onSave && (
           <button
@@ -82,6 +73,16 @@ export function WordPanel({ line, lang, selection, pack, nativeLang, onSave, onR
         {state === "saved" ? t("player.saved") : ""}
       </p>
       {state === "failed" && <p role="alert">{t("player.saveFailed")}</p>}
+      <DictionaryEntries
+        line={line}
+        lang={lang}
+        pack={pack}
+        from={selection.anchor}
+        to={selection.focus}
+        nativeLang={nativeLang}
+        t={t}
+      />
+      <p className="hint">{t("player.phraseHint")}</p>
     </section>
   );
 }

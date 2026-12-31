@@ -63,6 +63,7 @@ describe("colour tokens meet WCAG 2.2 AA", () => {
       ["styles", "panels.css"],
       ["styles", "shell.css"],
       ["styles", "controls.css"],
+      ["styles", "sheets.css"],
       ["styles", "screens.css"],
       ["styles", "lists.css"],
     ]) {

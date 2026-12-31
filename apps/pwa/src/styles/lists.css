@@ -72,6 +72,13 @@
   min-width: 0;
 }
 
+/* Opening the film is the row's job; removing it is a quiet aside. */
+.history button.quiet {
+  justify-self: start;
+  padding-inline: 0;
+  color: var(--c-ink-dim);
+}
+
 .history button {
   max-width: 100%;
   overflow-wrap: anywhere;
@@ -109,6 +116,14 @@
   padding: 0;
   list-style: none;
   border-top: 1px solid var(--c-rule);
+}
+
+.saved-list:empty {
+  display: none;
+}
+
+.import-words > * + * {
+  margin-top: var(--s-2);
 }
 
 .saved-list li {
