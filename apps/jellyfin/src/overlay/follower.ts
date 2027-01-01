@@ -11,6 +11,7 @@ import {
   wordListSchema,
 } from "../shared/schemas";
 import type { Server } from "../shared/server";
+import { cardsNow, type WordCard, wordCards } from "../shared/word-cards";
 import type { Layer } from "./layer";
 
 const POLL_MS = 1_000;
@@ -38,6 +39,8 @@ export class FilmFollower {
   /** As it came: its times do not count the film's own adjustment. */
   private loaded: Film | null = null;
   private wantedFilm = "";
+  private cards: readonly WordCard[] = [];
+  private cardsFor: [Film | null, ReadonlySet<string>] = [null, new Set()];
   private placed: Film | null = null;
   private placedAt = 0;
   private retryAt = 0;
@@ -150,6 +153,15 @@ export class FilmFollower {
     this.offsetMs = Math.abs(difference) < OFFSET_MIN_MS ? 0 : difference;
   }
 
+  /** Worked out again only for another film, other times or other known words. */
+  private cardsAt(film: Film, ms: number): WordCard[] {
+    if (this.cardsFor[0] !== film || this.cardsFor[1] !== this.known) {
+      this.cardsFor = [film, this.known];
+      this.cards = wordCards(film.lines, this.known);
+    }
+    return cardsNow(this.cards, ms);
+  }
+
   private draw(): void {
     if (!this.video) return;
     const { mode, film, screen } = this;
@@ -157,6 +169,7 @@ export class FilmFollower {
     this.layer.show({
       mode: film ? mode : "off",
       line: film && mode !== "off" ? lineNow(film.lines, ms) : null,
+      cards: film && (mode === "dual" || mode === "words") ? this.cardsAt(film, ms) : [],
       known: this.known,
       word: screen?.word ?? null,
       meaning: screen?.meaning ?? null,

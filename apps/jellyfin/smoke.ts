@@ -10,6 +10,7 @@ const [folder, ...tags] = process.argv.slice(2);
 if (!folder) throw new Error("Usage: smoke.ts <folder with the zips> [image tag…]");
 const zips = readdirSync(folder).filter((name) => name.endsWith(".zip"));
 const TAGS = tags.length > 0 ? tags : ["10.11.11", "12.4"];
+const PLUGIN = "6d1f0c3a-52f4-4d0e-9a43-0f7b8f2c61aa";
 const START_MS = 60_000;
 const FILM = "Harbour Lights (2024)";
 const SRT = {
@@ -76,7 +77,7 @@ class Client {
     const response = await this.call(method, path, body);
     const text = await response.text();
     assert.ok(response.ok, `${method} ${path}: ${response.status} ${text.slice(0, 200)}`);
-    return text.startsWith("{") || text.startsWith("[") ? JSON.parse(text) : text;
+    return /^[{[](?!Script Info)/.test(text) ? JSON.parse(text) : text;
   }
 
   async signIn(name: string): Promise<this> {
@@ -170,6 +171,23 @@ async function checkSubtitles({ admin, film, guest, viewer }: Lab): Promise<void
   assert.equal(await firstLine(), "The dusty lantern.");
 }
 
+/** Hard words: in capitals with the meaning below, or in colour when the owner asks for it. */
+async function checkWords(admin: Client, film: string, index: number): Promise<void> {
+  const read = (track: number, type: string) =>
+    admin.ok("GET", `Videos/${film}/${film}/Subtitles/${track}/0/Stream.${type}`);
+  // The meanings stay after the line, which ends at second 3.
+  assert.match(
+    await read(index, "srt"),
+    /The DUSTY LANTERN\.\r?\nDUSTY = .*\r?\nLANTERN = .*[\s\S]*00:00:03,000 --> 00:00:11,000\r?\n(<[^>]*>)?DUSTY = /,
+  );
+  const plugin = `Plugins/${PLUGIN}/Configuration`;
+  const settings = await admin.ok("GET", plugin);
+  await admin.ok("POST", plugin, { ...settings, StyledTracks: true });
+  const styled = await admin.ok("POST", `Lumiglot/Films/${film}/Tracks`, {});
+  assert.match(await read(styled.words, "ass"), /Dialogue: 0,0:00:01\.00,.*\{\\c&H5CD3FF&\}dusty/);
+  await admin.ok("POST", plugin, settings);
+}
+
 async function check(base: string): Promise<void> {
   const { admin, film, guest, viewer } = await setUp(base);
   assert.match(await admin.ok("GET", "web/"), /Lumiglot\/assets\/overlay\.js/);
@@ -198,7 +216,8 @@ async function check(base: string): Promise<void> {
     JSON.stringify(tracks),
   );
   const srt = await admin.ok("GET", `Videos/${film}/${film}/Subtitles/${tracks.dual}/0/Stream.srt`);
-  assert.match(srt, /The dusty lantern\.\r?\nEl farol polvoriento\./);
+  assert.match(srt, /The DUSTY LANTERN\.\r?\nEl farol polvoriento\./);
+  await checkWords(admin, film, tracks.words);
 
   await checkSubtitles({ admin, film, guest, viewer });
 

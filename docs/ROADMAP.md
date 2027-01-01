@@ -297,6 +297,8 @@ Maintainer decision 2026-12-22. Its add-ons provide data such as subtitles; no d
   Done (PR open): ADR-0021, `apps/jellyfin`. Tried in real Jellyfin 10.11.11 and 12.4 with two browsers, not on a TV or an iPhone.
 - [x] M12-T4 · Choose, search and time the film's subtitles from the phone; "original" mode · L · opus · T1
   Done (PR open): ADR-0021 points 9 to 11. Tried in Jellyfin 10.11.11 and 12.4 with browsers; OpenSubtitles only against a stand-in server, not with a real key.
+- [x] M12-T5 · Hard words in any TV app: capitals and a meaning that stays up to 10 s; colour as an option · M · opus · T4
+  Done (PR open): ADR-0021 points 12 to 14. Tried in both servers with a browser without the layer; not on a Fire TV.
 - [ ] M12-T2 · Try on the maintainer's TV and iPhone (HUMAN): `docs/prueba-complemento-jellyfin.md`
 - [ ] M12-T3 · Level and languages per person instead of per server · M · sonnet · T2
 

@@ -5,7 +5,7 @@ Hazlo desde un ordenador o desde el navegador del móvil, con tu usuario **admin
 Necesitas Jellyfin 10.11 o 12. La versión sale en **Panel de control**, arriba. La película puede tener subtítulos o no: los eliges o los buscas desde el móvil.
 
 ## Si ya lo tenías instalado: actualizar
-1. En **Panel de control › Complementos**, abre **Lumiglot** e instala la versión que empieza por **0.2.0**.
+1. En **Panel de control › Complementos**, abre **Lumiglot** e instala la versión que empieza por **0.3.0**.
 2. Reinicia Jellyfin y vuelve a abrir la página del móvil.
 
 ## 1. Añadir el catálogo de Lumiglot
@@ -46,7 +46,12 @@ La elección se queda guardada para esa película y vale para toda la casa. Hace
 
 ### Lo que verás en la tele
 - **Jellyfin en un navegador:** las palabras difíciles salen marcadas en color sobre la película.
-- **App propia de la tele** (por ejemplo, Android TV): salen como subtítulos normales, sin color. La primera vez, la película se vuelve a abrir por donde ibas.
+- **App propia de la tele** (Fire TV, Android TV y otras): la palabra difícil sale en MAYÚSCULAS dentro de la frase y su traducción en una línea aparte, debajo. La primera vez, la película se vuelve a abrir por donde ibas.
+- **Cuánto se queda la traducción:** hasta 10 segundos, aunque cambie la frase o haya silencio. Hay dos a la vez como mucho; si llega una tercera, se quita la más antigua.
+
+### Si quieres color en la app de la tele
+En **Panel de control › Complementos › Lumiglot**, marca «Color y palabras a un lado en las apps de la tele» y guarda. Después, en el móvil, toca «Actualizar la tele». Si la app no sabe dibujar el color, el servidor lo pinta sobre la imagen y trabaja bastante más. Si va a tirones, desmárcalo.
+En Fire TV y Android TV, la app 0.20 o posterior puede dibujarlo ella misma: está en sus ajustes avanzados de reproducción, como opción experimental para subtítulos ASS.
 
 ## Si algo falla
 - **El móvil no abre la dirección:** comprueba que está en la misma wifi. Si la dirección empieza por `127.0.0.1` o `localhost`, cambia esa parte por la que usas para entrar en Jellyfin desde el móvil.

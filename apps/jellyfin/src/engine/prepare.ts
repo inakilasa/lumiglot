@@ -21,6 +21,9 @@ import {
   serializeTvSrt,
   type TvGroup,
 } from "@lumiglot/subtitles";
+import { wordCards } from "../shared/word-cards";
+import { serializeAss } from "./ass";
+import { addCards, inCapitals, withCapitals } from "./capitals";
 
 export interface WordTools {
   pack: LanguagePack;
@@ -49,6 +52,9 @@ export interface Prepared {
   originalSrt: string;
   dualSrt: string | null;
   wordsSrt: string | null;
+  /** The same two with colour, and the words beside the picture. */
+  dualAss: string | null;
+  wordsAss: string | null;
 }
 
 export interface PrepareInput {
@@ -69,6 +75,9 @@ function dualGroups(cues: readonly Cue[], native: NativeTrack): TvGroup[] {
   });
 }
 
+const single = (cues: readonly Cue[]): TvGroup[] =>
+  cues.map((cue) => ({ cues: [cue], native: [] }));
+
 /** Cue id → translation. Every cue of a group shows the whole group's translation. */
 function nativeByCue(native: NativeTrack | null): Map<string, string> {
   const map = new Map<string, string>();
@@ -76,6 +85,32 @@ function nativeByCue(native: NativeTrack | null): Map<string, string> {
     for (const id of line.primaryIds) map.set(id, line.native.join("\n"));
   }
   return map;
+}
+
+type TvTracks = Pick<Prepared, "originalSrt" | "dualSrt" | "wordsSrt" | "dualAss" | "wordsAss">;
+
+function tvTracks(
+  cues: readonly Cue[],
+  lines: readonly PreparedLine[],
+  native: NativeTrack | null,
+  hasWords: boolean,
+): TvTracks {
+  const withText = (texts: readonly string[]) =>
+    cues.map((cue, i) => ({ ...cue, text: texts[i] ?? cue.text }));
+  const alone = (texts: readonly string[]) =>
+    buildTvCues({ kind: "originalPlusWords", groups: single(withText(texts)) });
+  const cards = wordCards(lines);
+  // With the translation below, every hard word can be marked; alone, only those explained.
+  const marked = withText(lines.map((line) => inCapitals(line.text, line.words)));
+  return {
+    originalSrt: serializeTvSrt(alone([])),
+    dualSrt: native
+      ? serializeTvSrt(buildTvCues({ kind: "dual", groups: dualGroups(marked, native) }))
+      : null,
+    wordsSrt: hasWords ? serializeTvSrt(addCards(alone(withCapitals(lines, cards)), cards)) : null,
+    dualAss: native ? serializeAss(lines, true) : null,
+    wordsAss: hasWords ? serializeAss(lines, false) : null,
+  };
 }
 
 export function prepare(input: PrepareInput, tools: WordTools | null): Prepared {
@@ -94,15 +129,15 @@ export function prepare(input: PrepareInput, tools: WordTools | null): Prepared 
   const glosses = (line: string) =>
     tools ? glossaryItems(line, tools.pack, tools.dictionary, isHard).map(toWord) : [];
   const learner = { level: input.level, lexemes: new Map(), saved: new Set<string>() };
-  const single = cues.map((cue) => ({ cues: [cue], native: [] }));
+  const lines = cues.map((cue) => ({
+    startMs: cue.startMs,
+    endMs: cue.endMs,
+    text: cue.text,
+    native: translations.get(cue.id) ?? "",
+    words: glosses(cue.text),
+  }));
   return {
-    lines: cues.map((cue) => ({
-      startMs: cue.startMs,
-      endMs: cue.endMs,
-      text: cue.text,
-      native: translations.get(cue.id) ?? "",
-      words: glosses(cue.text),
-    })),
+    lines,
     keyWords: tools
       ? keyWords(cues, tools.pack, tools.dictionary, learner).map((word) => ({
           ...toWord(word),
@@ -111,13 +146,7 @@ export function prepare(input: PrepareInput, tools: WordTools | null): Prepared 
         }))
       : [],
     difficulty: tools ? (trackDifficulty(cues, tools.pack, isHard)?.label ?? null) : null,
-    originalSrt: serializeTvSrt(buildTvCues({ kind: "originalPlusWords", groups: single })),
-    dualSrt: native
-      ? serializeTvSrt(buildTvCues({ kind: "dual", groups: dualGroups(cues, native) }))
-      : null,
-    wordsSrt: tools
-      ? serializeTvSrt(buildTvCues({ kind: "originalPlusWords", groups: single, glosses }))
-      : null,
+    ...tvTracks(cues, lines, native, tools !== null),
   };
 }
 

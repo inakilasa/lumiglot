@@ -50,6 +50,20 @@ servers with two browsers: what follows. **Not tried: a real TV, an iPhone, a re
    line you hear" do the rest. Every change gives the film a new edition number, which the phone and
    the layer notice; a native app must open the film again, and the phone offers that.
 
+12. **Hard words in any app** (2027-01-01, maintainer request; he watches on a Fire TV). Colour in
+   plain subtitles is not dependable, so the plain track needs none: the word goes in CAPITALS and its
+   meaning on a line of its own below. A meaning stays ten seconds at most, also in silences and under
+   other lines; two at once; a third takes the oldest away; a word said again starts again. Players
+   show one subtitle at a time, so the file is cut wherever a line or a meaning changes. In two
+   languages the capitals mark the word and the translation is the whole line's.
+13. **Colour is a setting, off by default.** The same tracks as ASS (colour, words at the side).
+   Jellyfin never turns ASS into plain text: an app that cannot draw it gets the subtitles painted on
+   the picture, which means converting the whole video (seen in both servers). Android TV / Fire TV
+   draws ASS itself only from version 0.20, with an experimental setting. The phone says when the
+   server is painting. The layer in the web client keeps its colour and follows the same times.
+14. Opening the film again must name its media source: without it Jellyfin ignores the subtitles asked
+   for. The phone then checks what the TV reports and asks once more if it is not ours.
+
 ## Downloaded files (relation to ADR-0016)
 ADR-0016 does not offer *saving* a downloaded track from the app, because the current OpenSubtitles
 terms could not be read. Here the server keeps the file and writes `.srt` tracks from it in its own

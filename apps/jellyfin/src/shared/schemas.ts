@@ -36,6 +36,8 @@ export const screenSchema = z.object({
   offsetMs: z.number(),
   /** Which of the film's audio tracks is on: first, second… */
   audioPlace: trackIndex,
+  /** The server is converting the video to paint the subtitles on it. */
+  painting: z.boolean(),
 });
 export type Screen = z.infer<typeof screenSchema>;
 export const screensSchema = z.array(screenSchema);

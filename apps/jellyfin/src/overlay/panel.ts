@@ -5,7 +5,7 @@ import { qrPath } from "../shared/qr";
 import { MODES } from "../shared/schemas";
 import type { Server } from "../shared/server";
 import type { FilmFollower } from "./follower";
-import { element } from "./layer";
+import { element, refill } from "./layer";
 
 const SVG = "http://www.w3.org/2000/svg";
 const QUIET = 4;
@@ -82,7 +82,7 @@ export class Panel {
     document.body.append(panel);
     this.node = panel;
     void this.phoneAddress().then((address) =>
-      code.replaceChildren(qrPicture(address), element("p", "", address)),
+      refill(code, [qrPicture(address), element("p", "", address)]),
     );
     // Before Jellyfin, which would seek or close the film with the same keys.
     window.addEventListener("keydown", this.onKey, true);

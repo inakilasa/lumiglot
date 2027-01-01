@@ -23,6 +23,12 @@ public sealed class PluginConfiguration : BasePluginConfiguration
     /// <summary>Gets or sets a value indicating whether Jellyfin's web client loads the layer over the film.</summary>
     public bool ShowOverFilm { get; set; } = true;
 
+    /// <summary>
+    /// Gets or sets a value indicating whether the tracks for TV apps have colour and places. Off by
+    /// default: apps that cannot draw them make the server convert the video.
+    /// </summary>
+    public bool StyledTracks { get; set; }
+
     /// <summary>Gets the language being learnt as two plain letters: it becomes part of file names.</summary>
     /// <returns>The language code.</returns>
     public string SafeStudyLanguage() => SafeLanguage(StudyLanguage, "en");

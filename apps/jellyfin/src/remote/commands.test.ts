@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Screen } from "../shared/schemas";
 import type { Server } from "../shared/server";
 import { isBehind, modeOf, needsRestart, setMode } from "./commands";
@@ -16,19 +16,24 @@ const screen: Screen = {
   canSeek: true,
   canControl: true,
   hasLayer: false,
+  painting: false,
   audioPlace: 1,
   tracksReady: true,
   edition: "",
   offsetMs: 0,
 };
 
-function fakeServer(tracks: object) {
+function fakeServer(tracks: object, screens: Screen[] = []) {
   const send = vi.fn(async (_path: string, _body?: unknown) => undefined);
   const post = vi.fn(async () => tracks);
-  return { send, server: { send, post } as unknown as Server };
+  const get = vi.fn(async () => screens);
+  return { send, server: { send, post, get } as unknown as Server };
 }
 
 describe("setMode", () => {
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+
   it("draws on the layer where there is one", async () => {
     const { send, server } = fakeServer({});
     await setMode(server, { ...screen, hasLayer: true }, "dual", () => 0);
@@ -48,16 +53,32 @@ describe("setMode", () => {
 
   it("opens the film again where it was, with the same audio, when the track is new", async () => {
     const { send, server } = fakeServer({ dual: 0, words: 1, audio: [3, 5] });
-    expect(await setMode(server, screen, "words", () => 61_000)).toBe("done");
+    const change = setMode(server, screen, "words", () => 61_000);
+    await vi.runAllTimersAsync();
+    expect(await change).toBe("done");
     const url = new URL(send.mock.calls[0]?.[0] ?? "", "http://x");
     expect(url.pathname).toBe("/Sessions/s1/Playing");
     expect(Object.fromEntries(url.searchParams)).toEqual({
       playCommand: "PlayNow",
       itemIds: "film",
+      mediaSourceId: "film",
       startPositionTicks: "610000000",
       subtitleStreamIndex: "1",
       audioStreamIndex: "5",
     });
+  });
+
+  it("asks for the subtitles again only when the TV opened the film without them", async () => {
+    const orders = async (subtitle: number) => {
+      const opened = { ...screen, wordsTrack: 1, subtitle };
+      const { send, server } = fakeServer({ words: 1, audio: [] }, [opened]);
+      const change = setMode(server, screen, "words", () => 0);
+      await vi.runAllTimersAsync();
+      await change;
+      return send.mock.calls.slice(1).map(([path]) => path);
+    };
+    expect(await orders(1)).toEqual([]);
+    expect(await orders(-1)).toEqual(["Sessions/s1/Command"]);
   });
 
   it("leaves the film alone when that kind cannot be made", async () => {

@@ -81,7 +81,7 @@ public sealed record FilmChoice(SourceChoice? Study, SourceChoice? Native, int O
 
     /// <summary>Gets what the tracks for the TV depend on.</summary>
     /// <returns>The text to compare with <see cref="Written"/>.</returns>
-    public string State() => string.Create(CultureInfo.InvariantCulture, $"{Edition()}|{OffsetMs}");
+    public string State() => string.Create(CultureInfo.InvariantCulture, $"{Edition()}|{OffsetMs}{(Plugin.Settings.StyledTracks ? "|colour" : "|capitals")}");
 
     public SourceChoice? For(string role) => role == Roles.Study ? Study : Native;
 

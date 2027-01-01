@@ -42,6 +42,16 @@
             </div>
             <div class="checkboxContainer checkboxContainer-withDescription">
               <label class="emby-checkbox-label">
+                <input is="emby-checkbox" id="LumiglotStyled" type="checkbox" />
+                <span>Color y palabras a un lado en las apps de la tele / Colour and side words in TV apps</span>
+              </label>
+              <div class="fieldDescription">
+                Sin marcar, la palabra difícil sale en MAYÚSCULAS y funciona en cualquier app. Al marcarlo sale en color; si la
+                app no sabe dibujarlo, el servidor lo pinta sobre la imagen y trabaja más. Si la película va a tirones, desmárcalo.
+              </div>
+            </div>
+            <div class="checkboxContainer checkboxContainer-withDescription">
+              <label class="emby-checkbox-label">
                 <input is="emby-checkbox" id="LumiglotLibrary" type="checkbox" />
                 <span>Añadir los subtítulos a toda la biblioteca / Add the tracks to the whole library</span>
               </label>
@@ -70,6 +80,7 @@
               field("Study").value = config.StudyLanguage;
               field("Native").value = config.NativeLanguage;
               field("Layer").checked = config.ShowOverFilm;
+              field("Styled").checked = config.StyledTracks;
               field("Library").checked = config.PrepareWholeLibrary;
               Dashboard.hideLoadingMsg();
             });
@@ -82,6 +93,7 @@
               config.StudyLanguage = field("Study").value.toLowerCase();
               config.NativeLanguage = field("Native").value.toLowerCase();
               config.ShowOverFilm = field("Layer").checked;
+              config.StyledTracks = field("Styled").checked;
               config.PrepareWholeLibrary = field("Library").checked;
               ApiClient.updatePluginConfiguration(id, config).then(Dashboard.processPluginConfigurationUpdateResult);
             });
