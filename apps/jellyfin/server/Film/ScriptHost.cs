@@ -65,7 +65,7 @@ internal sealed class ScriptHost : IDisposable
                 language,
                 Resources.ReadText($"data/frequency-{language}.txt"),
                 Resources.Exists(lemmas) ? Resources.ReadText(lemmas) : string.Empty,
-                Resources.ReadText($"data/dictionary-{language}-es.json"));
+                Resources.ReadText($"data/dictionary-{language}.json"));
             _languages.Add(language);
         }
 

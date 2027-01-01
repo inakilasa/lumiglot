@@ -14,6 +14,7 @@ const dictionary = parseDictionary(
   }),
 );
 let fail = false;
+let nativeLang = "es";
 vi.mock("./data", () => ({
   loadLanguage: async () => {
     if (fail) throw new Error("no file");
@@ -22,7 +23,7 @@ vi.mock("./data", () => ({
 }));
 vi.mock("../shared/settings", async (original) => ({
   ...(await original<typeof import("../shared/settings")>()),
-  readSettings: async () => ({ level: "A1" }),
+  readSettings: async () => ({ level: "A1", levelEs: "A1", nativeLang }),
 }));
 
 const { glosses, lookup } = await import("./lookup");
@@ -57,6 +58,14 @@ describe("dictionary answers", () => {
     const reply = await glosses({ type: "glosses", lang: "en", line: "The run of serendipity" });
     expect(reply.status).toBe("ready");
     expect(reply.items.map((i) => i.surface)).toEqual(["serendipity"]);
+  });
+
+  it("explains no hard words of the viewer's own language", async () => {
+    const ask = () => glosses({ type: "glosses", lang: "es", line: "serendipity" });
+    expect(await ask()).toEqual({ status: "unavailable", items: [] });
+    nativeLang = "en";
+    expect((await ask()).status).toBe("ready");
+    nativeLang = "es";
   });
 
   it("glosses an expression of easy words, and gives at most as many as a reply takes", async () => {

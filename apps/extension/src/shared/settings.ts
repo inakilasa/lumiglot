@@ -34,6 +34,8 @@ export const settingsSchema = z.object({
   levelFr: z.enum(CEFR_LEVEL_LIST).optional().catch(undefined),
   /** The same in Italian. */
   levelIt: z.enum(CEFR_LEVEL_LIST).optional().catch(undefined),
+  /** The same in Spanish. */
+  levelEs: z.enum(CEFR_LEVEL_LIST).optional().catch(undefined),
   /** Language of the glosses and the second line. Only a language tag, never free text. */
   nativeLang: z
     .string()
@@ -53,14 +55,14 @@ export const DEFAULT_SETTINGS: Settings = {
 };
 
 /** Where the level of a language is kept; English has the first one there was. */
-const LEVEL_KEYS = { en: "level", fr: "levelFr", it: "levelIt" } as const;
+const LEVEL_KEYS = { en: "level", fr: "levelFr", it: "levelIt", es: "levelEs" } as const;
 type LevelKey = (typeof LEVEL_KEYS)[keyof typeof LEVEL_KEYS];
 export const levelKeyOf = (lang: string): LevelKey =>
-  lang === "fr" || lang === "it" ? LEVEL_KEYS[lang] : LEVEL_KEYS.en;
+  lang === "fr" || lang === "it" || lang === "es" ? LEVEL_KEYS[lang] : LEVEL_KEYS.en;
 
 /** The level for the words of a film in `lang`. */
 export function levelIn(
-  settings: Pick<Settings, "level" | "levelFr" | "levelIt">,
+  settings: Pick<Settings, "level" | "levelFr" | "levelIt" | "levelEs">,
   lang: string,
 ): Settings["level"] {
   const key = levelKeyOf(lang);

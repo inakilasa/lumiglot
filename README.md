@@ -13,13 +13,13 @@ Put your phone next to the TV and follow the film's subtitles at your level. You
 2. In **Settings**, paste your own free [TMDB](https://www.themoviedb.org/settings/api) key (to find titles) and, to search subtitles online, an [OpenSubtitles](https://www.opensubtitles.com/consumers) key. Keys stay on your device.
 3. **Watch**: search the film or episode, pick the subtitles (or upload your own .srt / .vtt).
 4. Start the film on the TV and tap **I hear this line now** when the first line is spoken.
-5. Tap a word to freeze the line, then **Save word** (tap a second word first to save a phrase). Saved words are listed in **Saved**. Words above your level (English, French and Italian) are highlighted.
+5. Tap a word to freeze the line, then **Save word** (tap a second word first to save a phrase). Saved words are listed in **Saved**. Words above your level (English, French, Italian and Spanish) are highlighted.
 
 ## What it does today
 Everything below is built and covered by automated tests. **Honest caveat:** several parts have not yet been tried on real devices: blind listening and practising aloud on an iPhone, linked devices with an iPad next to a TV, Jellyfin, and the extension on real sites. Sync by listening and the on-device speech models depend on your phone, your room and the film. Treat all of it as a preview. The pending real-device checks are the HUMAN tasks in [docs/ROADMAP.md](docs/ROADMAP.md).
 
-- **Subtitles at your level:** search a title, pick subtitles online or upload your own `.srt` / `.vtt`. Words above your level (English, French and Italian) are highlighted; tap a word to freeze the line and save a word or a phrase. Offline English→Spanish, French→Spanish and Italian→Spanish dictionaries, no key needed.
-- **Sync:** one tap on "I hear this line now", or listening through the microphone. Speech models (Moonshine tiny for English, Citrinet for French and Italian, Whisper tiny for the rest) run on your device; audio never leaves it.
+- **Subtitles at your level:** search a title, pick subtitles online or upload your own `.srt` / `.vtt`. Words above your level (English, French, Italian and Spanish) are highlighted; tap a word to freeze the line and save a word or a phrase. Offline English→Spanish, French→Spanish, Italian→Spanish and Spanish→English dictionaries, no key needed.
+- **Sync:** one tap on "I hear this line now", or listening through the microphone. Speech models (Moonshine tiny for English, Citrinet for French, Italian and Spanish, Whisper tiny for the rest) run on your device; audio never leaves it.
 - **Your words:** Saved words, spaced review (FSRS), Anki export, a level placement test, and a Progress view (practice counts and streaks, stored only on your device).
 - **Blind listening (beta):** hide the subtitles, listen, then check yourself.
 - **Practise aloud (beta):** repeat a line and see which of its words the speech model heard. Words are compared on your device; nothing is sent or kept.
@@ -30,7 +30,7 @@ Everything below is built and covered by automated tests. **Honest caveat:** sev
 - **Browser extension (beta, Chrome and Firefox):** a movable subtitle box over YouTube and over sites with an ordinary `<video>` you turn on one by one. It is **not on any store yet**: you load it from a build ([apps/extension/README.md](apps/extension/README.md)). It refuses Netflix, Prime Video, Disney+, Max/HBO Max and Filmin on purpose ([rules](docs/contributing/rules.md)).
 - **Private by design:** no account, no telemetry. Your API keys stay on your device.
 
-Not built: the AI recap and explain features (planned for a later version, bring-your-own-model), a Kodi add-on (on hold), and any language other than English, French and Italian as the language you learn.
+Not built: the AI recap and explain features (planned for a later version, bring-your-own-model), a Kodi add-on (on hold), and any language other than English, French, Italian and Spanish as the language you learn.
 
 ## Status
 See the [roadmap](docs/ROADMAP.md) and [docs/PRODUCT.md](docs/PRODUCT.md).
@@ -40,6 +40,7 @@ See the [roadmap](docs/ROADMAP.md) and [docs/PRODUCT.md](docs/PRODUCT.md).
 | English | works (words, lemmas, levels, phrasal verbs, idioms) |
 | French | works (words, lemmas, levels, expressions); new, not yet tried by learners |
 | Italian | works (words, lemmas, levels, expressions, false friends with Spanish); new, not yet tried by learners |
+| Spanish | works, explained in English (words, lemmas, levels, expressions, subjunctive, false friends with English); new, not yet tried by learners |
 | Your language? | [add a language pack](docs/contributing/language-pack.md) |
 
 The app itself is in English and Spanish; [translate it](docs/contributing/interface-language.md) into yours.
@@ -59,5 +60,5 @@ Please report vulnerabilities privately — see [SECURITY.md](SECURITY.md).
 ## License
 Code: MIT. Bundled data keeps its own licence: `data/en/` is CC BY-SA 4.0 (derived from FrequencyWords by Hermit Dave, OpenSubtitles 2018), see `data/en/SOURCE.md`.
 `data/en-es/` (offline English→Spanish dictionary) is CC BY-SA 4.0 too, derived from FreeDict eng-spa, i.e. Wiktionary contributors and WikDict, see `data/en-es/SOURCE.md`.
-`data/fr/` (French words; FrequencyWords and Lexique 3.83 by Boris New and Christophe Pallier) and `data/fr-es/` (French→Spanish dictionary; FreeDict fra-spa, i.e. Wiktionary contributors and WikDict) are CC BY-SA 4.0, see their `SOURCE.md`. `data/it/` (Italian words; FrequencyWords and Morph-it! 0.4.8 by Marco Baroni and Eros Zanchetta) and `data/it-es/` (Italian→Spanish dictionary; FreeDict ita-spa, i.e. Wiktionary contributors and WikDict) are CC BY-SA 4.0, see their `SOURCE.md`.
-Optional on-device speech models are not in git: the Pages build mirrors pinned, hash-checked files next to the app with their licence texts in `asr/licenses/` (`NOTICE.txt` lists them). Whisper tiny: OpenAI weights MIT, Xenova ONNX conversion Apache-2.0 (ADR-0004). Moonshine tiny (English films): Useful Sensors / Moonshine AI weights MIT, onnx-community ONNX conversion MIT (ADR-0007). Citrinet (French, Italian): Neongecko.com BSD-3-Clause, from an NVIDIA checkpoint under CC-BY-4.0 (ADR-0022). Runtime: transformers.js (Apache-2.0), onnxruntime-web (MIT, with its third-party notices).
+`data/fr/` (French words; FrequencyWords and Lexique 3.83 by Boris New and Christophe Pallier) and `data/fr-es/` (French→Spanish dictionary; FreeDict fra-spa, i.e. Wiktionary contributors and WikDict) are CC BY-SA 4.0, see their `SOURCE.md`. `data/it/` (Italian words; FrequencyWords and Morph-it! 0.4.8 by Marco Baroni and Eros Zanchetta) and `data/it-es/` (Italian→Spanish dictionary; FreeDict ita-spa, i.e. Wiktionary contributors and WikDict) are CC BY-SA 4.0, see their `SOURCE.md`. `data/es/` (Spanish words; FrequencyWords and the English Wiktionary) and `data/es-en/` (Spanish→English dictionary; English Wiktionary contributors, by way of kaikki.org and Sean Reed) are CC BY-SA 4.0, see their `SOURCE.md`.
+Optional on-device speech models are not in git: the Pages build mirrors pinned, hash-checked files next to the app with their licence texts in `asr/licenses/` (`NOTICE.txt` lists them). Whisper tiny: OpenAI weights MIT, Xenova ONNX conversion Apache-2.0 (ADR-0004). Moonshine tiny (English films): Useful Sensors / Moonshine AI weights MIT, onnx-community ONNX conversion MIT (ADR-0007). Citrinet (French, Italian, Spanish): Neongecko.com BSD-3-Clause, from an NVIDIA checkpoint under CC-BY-4.0 (ADR-0022). Runtime: transformers.js (Apache-2.0), onnxruntime-web (MIT, with its third-party notices).

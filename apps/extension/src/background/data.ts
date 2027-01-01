@@ -28,6 +28,11 @@ const FILES = {
     frequency: "/data/it-frequency-25k.txt",
     lemmas: "/data/it-lemmas.txt",
   },
+  es: {
+    dictionary: "/data/es-en-dictionary.json",
+    frequency: "/data/es-frequency-25k.txt",
+    lemmas: "/data/es-lemmas.txt",
+  },
 } as const satisfies Record<
   StudyLang,
   { dictionary: string; frequency: string; lemmas: string | null }

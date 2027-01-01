@@ -24,6 +24,10 @@ This package also contains:
 - Italian-Spanish dictionary: FreeDict ita-spa, from Wiktionary via WikDict/DBnary, CC BY-SA 3.0,
   adapted under CC BY-SA 4.0; changes: filtered, corrected by hand and reformatted; see
   data/it-es/SOURCE.md.
+- Spanish words, their forms and the Spanish-English dictionary: derived from hermitdave/FrequencyWords
+  and from the English Wiktionary (its contributors; taken from kaikki.org with wiktextract and
+  prepared by Sean Reed), CC BY-SA 4.0; changes: filtered, corrected by hand and reformatted; see
+  data/es/SOURCE.md and data/es-en/SOURCE.md.
 - English-Spanish dictionary: FreeDict eng-spa, from Wiktionary via WikDict/DBnary,
   CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); changes: filtered and reformatted.
 

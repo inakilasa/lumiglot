@@ -14,12 +14,14 @@ export const ASR_MODEL_IDS = [
   "moonshine-tiny-fp32enc-q8dec",
   "citrinet-fr-int8w",
   "citrinet-it-int8w",
+  "citrinet-es-int8w",
 ] as const;
 export type AsrModelId = (typeof ASR_MODEL_IDS)[number];
 export const WHISPER_TINY = "whisper-tiny-fp32enc-q8dec" satisfies AsrModelId;
 export const MOONSHINE_TINY = "moonshine-tiny-fp32enc-q8dec" satisfies AsrModelId;
 export const CITRINET_FR = "citrinet-fr-int8w" satisfies AsrModelId;
 export const CITRINET_IT = "citrinet-it-int8w" satisfies AsrModelId;
+export const CITRINET_ES = "citrinet-es-int8w" satisfies AsrModelId;
 const ASR_FAMILIES = ["whisper", "moonshine", "citrinet"] as const;
 export type AsrFamily = (typeof ASR_FAMILIES)[number];
 

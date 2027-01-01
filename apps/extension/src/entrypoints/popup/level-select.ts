@@ -18,6 +18,7 @@ const LABELS = {
   level: "popup.level",
   levelFr: "options.levelFr",
   levelIt: "options.levelIt",
+  levelEs: "options.levelEs",
 } as const;
 
 export function bindLevelSelect(

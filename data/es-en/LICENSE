@@ -1,0 +1,14 @@
+The files in this directory (data/es-en/) are licensed under the
+Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0).
+Full text: https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+Attribution: dictionary.json is derived from the English Wiktionary (https://en.wiktionary.org/,
+Wiktionary contributors, CC BY-SA 4.0), dump of 2026-10-25, by way of wiktextract / kaikki.org
+(Tatu Ylonen) and "wiktionary-dictionary" by Sean Reed
+(https://huggingface.co/datasets/sean-reed/wiktionary-dictionary, CC BY-SA 4.0). Modified by the
+Lumiglot contributors: filtered to the lemmas and expressions Lumiglot uses, names and
+pronunciations removed, definitions shortened, capped and deduplicated, entries written by hand
+added (expressions.txt, words.txt), reformatted as JSON.
+See SOURCE.md.
+
+This licence applies only to data/es-en/. The rest of the Lumiglot repository is MIT-licensed.

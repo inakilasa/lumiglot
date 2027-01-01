@@ -3,9 +3,9 @@
 import { CEFR_LEVELS } from "@lumiglot/core";
 import {
   buildPack,
-  DICTIONARY_GLOSS_LANG,
   isStudyLang,
   parseDictionary,
+  readsGlosses,
   type StudyLang,
 } from "@lumiglot/nlp";
 import { z } from "zod";
@@ -25,9 +25,9 @@ const inputSchema = z.object({
 
 const loaded = new Map<StudyLang, WordTools>();
 
-/** Word hints explain in Spanish, the only language of the dictionaries shipped so far. */
+/** Word hints only for who reads the language the dictionary explains in. */
 const toolsFor = (studyLang: string, nativeLang: string) =>
-  isStudyLang(studyLang) && nativeLang === DICTIONARY_GLOSS_LANG
+  isStudyLang(studyLang) && readsGlosses(nativeLang, studyLang)
     ? (loaded.get(studyLang) ?? null)
     : null;
 

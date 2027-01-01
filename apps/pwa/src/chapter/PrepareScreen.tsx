@@ -1,13 +1,11 @@
 import type { Profile, StoredTrack } from "@lumiglot/core";
-import type { KeyWord } from "@lumiglot/nlp";
+import { glossLangOf, type KeyWord, readsGlosses } from "@lumiglot/nlp";
 import { DictionaryCredit } from "../dictionary/DictionaryCredit";
 import { fill } from "../history/fill";
 import type { Translate } from "../i18n/i18n";
 import { ListenWord } from "../shadow/ListenWord";
 import { ChapterFrame } from "./ChapterFrame";
 import { usePrepare } from "./usePrepare";
-
-const GLOSS_LANG = "es"; // the bundled dictionary
 
 interface Props {
   track: StoredTrack;
@@ -21,7 +19,7 @@ interface Props {
 export function PrepareScreen({ track, profile, onDone, t }: Props) {
   const { status, words, word, position, learnt, failed, answer } = usePrepare(track, profile);
   const count = { n: String(position + 1), total: String(words.length) };
-  const otherLanguage = profile.nativeLang.split("-")[0] !== GLOSS_LANG;
+  const otherLanguage = !readsGlosses(profile.nativeLang, track.lang);
   return (
     <ChapterFrame title={t("prepare.title")} film={track.title} onBack={onDone} t={t}>
       {status === "loading" && <p className="hint">{t("dictionary.loading")}</p>}
@@ -82,7 +80,7 @@ function WordCard({ word, lang, count, onAnswer, t }: CardProps) {
             {word.key}
           </p>
         )}
-        <p className="chapter-gloss" lang={GLOSS_LANG}>
+        <p className="chapter-gloss" lang={glossLangOf(lang)}>
           {word.gloss}
         </p>
         {word.kind === "expression" && <p className="hint">{t("dictionary.expression")}</p>}

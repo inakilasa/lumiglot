@@ -48,7 +48,7 @@ describe("study language", () => {
   });
 
   it("offers the languages to study, and the film's own when it is another one", () => {
-    expect(filmLangs("fr")).toEqual(["en", "fr", "it"]);
-    expect(filmLangs("de")).toEqual(["en", "fr", "it", "de"]);
+    expect(filmLangs("fr")).toEqual(["en", "fr", "it", "es"]);
+    expect(filmLangs("de")).toEqual(["en", "fr", "it", "es", "de"]);
   });
 });

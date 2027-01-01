@@ -1,4 +1,4 @@
-import { type LanguagePack, lookupSelection } from "@lumiglot/nlp";
+import { glossLangOf, type LanguagePack, lookupSelection, readsGlosses } from "@lumiglot/nlp";
 import { useMemo } from "react";
 import { DictionaryCredit } from "../dictionary/DictionaryCredit";
 import { useDictionary } from "../dictionary/useDictionary";
@@ -10,18 +10,20 @@ interface Props {
   pack: LanguagePack | null;
   from: number;
   to: number;
-  /** Native language of the learner; the bundled glosses are Spanish. */
+  /** Native language of the learner, which may not be that of the glosses. */
   nativeLang: string;
   t: Translate;
 }
-
-const GLOSS_LANG = "es";
 
 /** Part of speech in the interface language; parts we have no label for show as the file has them. */
 function posLabel(pos: string, t: Translate): string {
   switch (pos) {
     case "n":
       return t("dictionary.pos.n");
+    case "nm":
+      return t("dictionary.pos.nm");
+    case "nf":
+      return t("dictionary.pos.nf");
     case "v":
       return t("dictionary.pos.v");
     case "adj":
@@ -63,7 +65,7 @@ export function DictionaryEntries({ line, lang, pack, from, to, nativeLang, t }:
   if (state.status === "loading" || pack === null) {
     return <p className="hint">{t("dictionary.loading")}</p>;
   }
-  const otherLanguage = nativeLang.split("-")[0] !== GLOSS_LANG;
+  const otherLanguage = !readsGlosses(nativeLang, lang);
   return (
     <div className="dictionary">
       {otherLanguage && <p className="hint">{t("dictionary.noNative")}</p>}
@@ -80,7 +82,7 @@ export function DictionaryEntries({ line, lang, pack, from, to, nativeLang, t }:
             {result.senses.map(([pos, glosses, defs]) => (
               <li key={`${pos}:${glosses.join("|")}:${defs.join("|")}`}>
                 <span className="pos">{posLabel(pos, t)}</span>{" "}
-                <span lang={GLOSS_LANG}>{glosses.join(", ")}</span>
+                <span lang={glossLangOf(lang)}>{glosses.join(", ")}</span>
                 {defs.map((definition) => (
                   <span key={definition} className="hint" lang={lang}>
                     {glosses.length > 0 ? " — " : ""}

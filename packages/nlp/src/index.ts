@@ -18,7 +18,9 @@ export { type IsKnownWord, lemmatizeEn } from "./en/lemma";
 export { normalizeEn } from "./en/normalize";
 export { englishPack } from "./en/pack";
 export { tokenizeEn } from "./en/tokenize";
+export { spanishPack } from "./es/pack";
 export { expressionAt, isExpressionToLearn, offsetsToMark } from "./expressions";
+export { type FormTable, parseFormTable } from "./form-table";
 export { type LemmaTable, parseLemmaTable } from "./fr/lemma";
 export { frenchPack } from "./fr/pack";
 export {
@@ -95,15 +97,16 @@ export {
   type SpokenWordStatus,
 } from "./shadow/compare-line";
 export {
-  DICTIONARY_GLOSS_LANG,
   type DictionaryStatus,
   effectiveMode,
+  glossLangOf,
   type LegacyDisplay,
   type ModeContext,
   type ModeLayers,
   type ModeNotice,
   modeLayers,
   modeNotice,
+  readsGlosses,
   SUBTITLE_MODES,
   type SubtitleMode,
 } from "./subtitle-modes";

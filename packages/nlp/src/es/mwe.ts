@@ -139,13 +139,15 @@ function onlyHelps({ verb, rest }: Pattern, line: LineEs, head: number): boolean
 }
 
 function verbCandidate(pattern: Pattern, line: LineEs, head: number, group: VerbGroup) {
-  if (pattern.verb?.isNegative && !group.isNegative) return undefined;
+  const negation = pattern.verb?.isNegative ? group.negation : undefined;
+  if (pattern.verb?.isNegative && negation === undefined) return undefined;
   const clitics = findClitics(pattern, group);
   if (clitics === undefined || onlyHelps(pattern, line, head)) return undefined;
   const tail = matchFrom(pattern.rest, line, head + 1, true);
-  return (
-    tail && [...new Set([...clitics.map((c) => c.token), head, ...tail])].sort((a, b) => a - b)
-  );
+  if (tail === undefined) return undefined;
+  const parts = new Set([...clitics.map((c) => c.token), head, ...tail]);
+  if (negation !== undefined) parts.add(negation);
+  return [...parts].sort((a, b) => a - b);
 }
 
 /** "da igual" as written says more than "dar igual". */

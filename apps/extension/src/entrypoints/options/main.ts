@@ -33,6 +33,7 @@ function labelPage() {
   $("level-label").textContent = t("popup.level");
   $("level-fr-label").textContent = t("options.levelFr");
   $("level-it-label").textContent = t("options.levelIt");
+  $("level-es-label").textContent = t("options.levelEs");
   $("native-label").textContent = t("options.nativeLang");
   $("pause-label").textContent = t("options.pauseOnWord");
   $("saved-title").textContent = t("options.saved");
@@ -48,6 +49,7 @@ const LEVELS: ReadonlyArray<[id: string, lang: string]> = [
   ["level", "en"],
   ["level-fr", "fr"],
   ["level-it", "it"],
+  ["level-es", "es"],
 ];
 function bindLevel(id: string, lang: string, settings: Settings) {
   const select = $<HTMLSelectElement>(id);

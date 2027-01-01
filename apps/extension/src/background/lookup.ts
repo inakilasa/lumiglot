@@ -42,10 +42,10 @@ export async function glosses(
   const lang = studyLangOf(message.lang);
   if (lang === undefined) return { status: "unavailable", items: [] };
   try {
-    const [{ pack, dictionary }, settings] = await Promise.all([
-      loadLanguage(lang),
-      readSettings(),
-    ]);
+    const settings = await readSettings();
+    // Nobody needs the hard words of their own language (a Spanish speaker, a Spanish film).
+    if (lang === studyLangOf(settings.nativeLang)) return { status: "unavailable", items: [] };
+    const { pack, dictionary } = await loadLanguage(lang);
     const level = levelIn(settings, lang);
     const isHard = (word: string) => isAboveLevelByLemma(word, pack, level);
     const found = glossaryItems(message.line, pack, dictionary, isHard, level);

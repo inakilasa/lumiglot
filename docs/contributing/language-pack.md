@@ -2,7 +2,7 @@
 
 A *language pack* teaches Lumiglot the words of a language you want to learn from films: how to split a line into words, find the dictionary form (lemma), and rank words by frequency so the app can guess what is hard for a given level. English is the model: `packages/nlp/src/en/`.
 
-English, French and Italian (`packages/nlp/src/fr/` and `it/`, with a table of forms instead of rules; why Italian is as it is: `italian.md`) can be chosen in the app, the extension and the Jellyfin plugin. Step 5 makes yours selectable too; if you prefer, leave it to a maintainer and say so in your PR.
+English, French, Italian and Spanish (`packages/nlp/src/fr/`, `it/` and `es/`, with a table of forms instead of rules; why they are as they are: `italian.md`, `spanish.md`) can be chosen in the app, the extension and the Jellyfin plugin. Step 5 makes yours selectable too; if you prefer, leave it to a maintainer and say so in your PR.
 
 ## What you need
 - You read the language well (a lemmatizer for it is the hard part).
@@ -22,7 +22,7 @@ English, French and Italian (`packages/nlp/src/fr/` and `it/`, with a table of f
 4. **Tests** in `packages/nlp/src/<iso>/`:
    - at least 20 sentences from **public-domain** text (or your own) with the expected tokens and lemmas,
    - one test that loads your real data file (`parseFrequencyList(readFileSync(new URL("../../../../data/<iso>/frequency-<N>.txt", import.meta.url), "utf8"))`, as `en/pack.test.ts` does) and runs `checkPack(pack, sentences)` from `../pack-contract`; it must return `[]` (it catches bad token offsets, empty lemmas, ranks that are not whole numbers, and spans outside the line).
-5. **Make it selectable.** Add it to `STUDY_LANGS` and `BUILDERS` in `packages/nlp/src/languages.ts`; the type checker then points at every loader that misses its files: `apps/pwa/src/player/language-pack.ts`, `apps/pwa/src/dictionary/loadDictionary.ts` and `apps/extension/src/background/data.ts` (its files are copied by `apps/extension/wxt.config.ts`). Also: `apps/pwa/src/first-use/languages.ts`, `PSEUDO_WORDS_*` in `packages/nlp/src/placement.ts`, and the resources in `apps/jellyfin/server/Lumiglot.Jellyfin.csproj`. Without a dictionary of `data/<iso>-es/` there are no meanings to show.
+5. **Make it selectable.** Add it to `STUDY_LANGS` and `BUILDERS` in `packages/nlp/src/languages.ts`; the type checker then points at every loader that misses its files: `apps/pwa/src/player/language-pack.ts`, `apps/pwa/src/dictionary/loadDictionary.ts` and `apps/extension/src/background/data.ts` (its files are copied by `apps/extension/wxt.config.ts`). Also: `apps/pwa/src/first-use/languages.ts`, `PSEUDO_WORDS_*` in `packages/nlp/src/placement.ts`, and the resources in `apps/jellyfin/server/Lumiglot.Jellyfin.csproj`. Without a dictionary there are no meanings to show: `data/<iso>-es/`, or another language if Spanish speakers are not who learns it (Spanish has `data/es-en/`; `glossLangOf` in `subtitle-modes.ts` says which).
 6. **Docs.** Add your language to the table in `README.md` (say what does not work yet), and a line to `packages/nlp/README.md`.
 
 ## Test it

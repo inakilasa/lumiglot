@@ -298,6 +298,9 @@ No LLM: everything comes from the word list and the offline dictionary already i
 - [x] M11-T11 · Light speech models for French and Italian, on the iPhone too · M · opus · T7, T9
   Done (PR open): ADR-0022. Tried with real read speech in Chromium; not on an iPhone nor with a film.
 - [ ] M11-T12 · HUMAN · Try them on an iPhone (`docs/prueba-voz-frances-italiano.md`)
+- [x] M11-T13 · Spanish as a language to learn, explained in English, with everything the others have · L · opus · T9, T11
+  Done (PR open): words, level test, dictionary to English, 2,600 expressions with level, subjunctive, false friends, speech model; in the app, the extension and the Jellyfin plugin. How Spanish is studied and what it changed: `docs/contributing/spanish.md`. Data: FrequencyWords, English Wiktionary and entries written by hand (`data/es`, `data/es-en`).
+- [ ] M11-T14 · HUMAN · Try Spanish on an iPhone, best with a learner (`docs/prueba-espanol.md`)
 - [ ] M11-T5 · HUMAN · Try the four on an iPhone (`docs/prueba-m11-antes-y-despues.md`)
 
 ## Later · Stremio — deferred

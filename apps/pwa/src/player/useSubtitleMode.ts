@@ -52,6 +52,7 @@ export function useSubtitleMode(
           hasNativeTrack: hasNative,
           dictionary: dictionary.status,
           learnerLang: profile.nativeLang,
+          studyLang: lang,
         });
   const pick = (subtitleMode: SubtitleMode) => {
     if (display.subtitleMode === subtitleMode) return;

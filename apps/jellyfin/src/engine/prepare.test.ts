@@ -109,6 +109,30 @@ describe("an Italian film", () => {
   });
 });
 
+describe("a Spanish film, explained in English", () => {
+  const spanish = {
+    pack: buildPack("es", {
+      frequency: data("es/frequency-25k.txt"),
+      lemmas: data("es/lemmas.txt"),
+    }).pack,
+    dictionary: parseDictionary(data("es-en/dictionary.json")),
+  };
+
+  it("marks and explains the hard words, not the ones that read the same in English", () => {
+    const study = srt(["He visto un mono en el hospital."]);
+    const languages = { studyLang: "es", nativeLang: "en", level: "A2" } as const;
+    const film = prepare({ ...input, study, native: null, ...languages }, spanish);
+    expect(film.wordsSrt).toContain("MONO");
+    expect(film.wordsSrt).toContain("monkey");
+    expect(film.keyWords.map((word) => word.key)).toEqual(["mono"]);
+  });
+
+  it("looks up a verb with its pronouns, its expression first", () => {
+    expect(lookupWord("No me di cuenta.", 6, spanish)[0]?.key).toBe("darse cuenta");
+    expect(lookupWord("Devuélvemelo.", 0, spanish)[0]?.key).toBe("devolver");
+  });
+});
+
 describe("lookupWord", () => {
   it("puts the expression a word belongs to first", () => {
     expect(lookupWord("Turn it off!", 0, tools).map((word) => word.key)).toEqual([

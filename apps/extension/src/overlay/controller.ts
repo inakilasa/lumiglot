@@ -1,5 +1,6 @@
 // Ties one adapter session to the box: follows the video, shows the cue at the film time (by mode),
 // opens the word panel, remembers the place per site. No page text ever becomes HTML.
+import { readsGlosses } from "@lumiglot/nlp";
 import { filmColour } from "@lumiglot/ui";
 import type { AdapterSession } from "../services/adapter";
 import type { Settings, SiteState } from "../shared/settings";
@@ -22,7 +23,7 @@ export interface ControllerDeps {
   labels: BoxLabels;
   panelLabels: PanelLabels;
   notices: NoticeTexts;
-  /** Said in the panel when the glosses are Spanish and the learner's language is not. */
+  /** Said in the panel when the glosses are not in the learner's language. */
   glossHint: string;
   /** Remember (or forget, with undefined) the place for this site. */
   savePlacement(placement: Placement | undefined): void;
@@ -32,7 +33,6 @@ export interface ControllerDeps {
 
 const TICK_MS = 100;
 const NOTHING_SHOWN = "\u0000";
-const DEFAULT_LEARNER_GLOSS_LANG = "es";
 
 export interface Controller {
   readonly adapterId: string;
@@ -85,8 +85,7 @@ export function createController(deps: ControllerDeps): Controller {
     data: deps.data,
     panel,
     settings: () => settings,
-    glossHint: (now) =>
-      now.nativeLang.split("-")[0] === DEFAULT_LEARNER_GLOSS_LANG ? null : deps.glossHint,
+    glossHint: (now) => (readsGlosses(now.nativeLang, session.language()) ? null : deps.glossHint),
     changed: () => layout.run(),
     fallbackFocus: () => view.element.focus(),
   });
@@ -175,6 +174,7 @@ export function createController(deps: ControllerDeps): Controller {
         next.level !== settings.level ||
         next.levelFr !== settings.levelFr ||
         next.levelIt !== settings.levelIt ||
+        next.levelEs !== settings.levelEs ||
         next.nativeLang !== settings.nativeLang
       )
         presenter.reset();

@@ -30,8 +30,10 @@ describe("a level for each language", () => {
       levels: { de: "B2" },
     });
     expect(withStudyLang({ ...german, levels: { en: "C1" } }).cefr).toBe("C1");
+    const fromEnglish = { ...german, nativeLang: "en" };
+    expect(withStudyLang(fromEnglish)).toMatchObject({ targetLang: "fr", nativeLang: "en" });
     const spanish = { ...english, targetLang: "es", nativeLang: "en" };
-    expect(withStudyLang(spanish)).toMatchObject({ targetLang: "fr", nativeLang: "en" });
+    expect(withStudyLang(spanish)).toBe(spanish);
     expect(withStudyLang(english)).toBe(english);
   });
 

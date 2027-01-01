@@ -32,6 +32,9 @@ See [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md) and [docs/ROADMAP.md](../
   `data/it-es/expressions.txt`, are found with the verb in any
   form and its pronouns before or joined to it ("non ce la faccio", "farcela"). `ownLevel` keeps
   words that read the same in Spanish unmarked and teaches false friends until B1.
+- `spanishPack(list, table)` (`src/es/`): the same for Spanish, for who reads English (`parseFormTable(data/es/lemmas.txt)`):
+  meanings and false friends are English, expressions are in `data/es-en/expressions.txt`.
+- `glossLangOf(studyLang)`, `readsGlosses(learnerLang, studyLang)`: the language the meanings are in.
 - `buildPack(lang, { frequency, lemmas })`, `STUDY_LANGS`, `studyLangOf(tag)` (`src/languages.ts`):
   the languages the apps offer words of, and the one place that builds their packs.
 - Known-word model (M4-T4, `src/known-words.ts`): `applyEvidence(lexeme, evidence, { lang, lemma, now })`

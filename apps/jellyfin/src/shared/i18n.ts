@@ -134,7 +134,7 @@ const es = {
   tvBehind: "La tele aún tiene los subtítulos de antes. Volverá a abrir la película por donde vas.",
   updateTv: "Actualizar la tele",
   dictionary:
-    "Diccionario: FreeDict inglés-español, francés-español e italiano-español, de Wiktionary vía WikDict/DBnary; formas francesas: Lexique 3.83; italianas: Morph-it! 0.4.8. CC BY-SA 4.0, filtrado, con otro formato y con expresiones añadidas.",
+    "Diccionario: FreeDict inglés-español, francés-español e italiano-español, de Wiktionary vía WikDict/DBnary; formas francesas: Lexique 3.83; italianas: Morph-it! 0.4.8. Español: Wiktionary en inglés vía kaikki.org y Sean Reed. CC BY-SA 4.0, filtrado, con otro formato y con expresiones añadidas.",
 };
 
 type Texts = Record<keyof typeof es, string>;
@@ -270,7 +270,7 @@ const en: Texts = {
   tvBehind: "The TV still has the earlier subtitles. It will open the film again where you are.",
   updateTv: "Update the TV",
   dictionary:
-    "Dictionary: FreeDict English–Spanish, French–Spanish and Italian–Spanish, from Wiktionary via WikDict/DBnary; French word forms: Lexique 3.83; Italian: Morph-it! 0.4.8. CC BY-SA 4.0, filtered, reformatted, expressions added.",
+    "Dictionary: FreeDict English–Spanish, French–Spanish and Italian–Spanish, from Wiktionary via WikDict/DBnary; French word forms: Lexique 3.83; Italian: Morph-it! 0.4.8. Spanish: English Wiktionary via kaikki.org and Sean Reed. CC BY-SA 4.0, filtered, reformatted, expressions added.",
 };
 
 export const t: Texts = navigator.language.toLowerCase().startsWith("es") ? es : en;

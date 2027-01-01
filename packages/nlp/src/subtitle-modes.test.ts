@@ -16,6 +16,7 @@ const context = (patch: Partial<ModeContext> = {}): ModeContext => ({
   hasNativeTrack: true,
   dictionary: "ready",
   learnerLang: "es",
+  studyLang: "en",
   ...patch,
 });
 
@@ -81,6 +82,11 @@ describe("modeNotice", () => {
   });
   it("treats regional codes of the gloss language as the same language", () => {
     expect(modeNotice(words, context({ learnerLang: "es-MX" }))).toBeNull();
+  });
+  it("expects a learner of Spanish to read English", () => {
+    const spanish = { studyLang: "es-MX" };
+    expect(modeNotice(words, context({ ...spanish, learnerLang: "en-GB" }))).toBeNull();
+    expect(modeNotice(words, context({ ...spanish, learnerLang: "es" }))).toBe("glossLangDiffers");
   });
   it("does not care about the dictionary in native mode", () => {
     expect(modeNotice(native, context({ dictionary: "unavailable" }))).toBeNull();

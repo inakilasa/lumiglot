@@ -1,5 +1,6 @@
 import {
   type AsrModelId,
+  CITRINET_ES,
   CITRINET_FR,
   CITRINET_IT,
   MOONSHINE_TINY,
@@ -15,6 +16,7 @@ const KEYS: Record<AsrModelId, string> = {
   [MOONSHINE_TINY]: "lumiglot.fake-asr-moonshine",
   [CITRINET_FR]: "lumiglot.fake-asr-fr",
   [CITRINET_IT]: "lumiglot.fake-asr-it",
+  [CITRINET_ES]: "lumiglot.fake-asr-es",
 };
 /** Fake download sizes: model + runtime (the runtime is not counted again for a second model). */
 const RUNTIME = 14_000_000;
@@ -23,6 +25,7 @@ const MODEL: Record<AsrModelId, number> = {
   [MOONSHINE_TINY]: 55_000_000,
   [CITRINET_FR]: 43_000_000,
   [CITRINET_IT]: 42_000_000,
+  [CITRINET_ES]: 42_000_000,
 };
 /** "offer": the fake device has a WebGPU adapter and the CPU-only runtime. */
 const GPU = "lumiglot.fake-asr-gpu";

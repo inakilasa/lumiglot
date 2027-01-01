@@ -1,7 +1,9 @@
 // Difficulty of a subtitle track for one learner (M4-T8): unknown-word ratio, speech speed and
 // slang density, combined into a label shown where a track is played.
+
 import type { Cue } from "@lumiglot/core";
 import type { LanguagePack } from "./pack";
+import { glossLangOf } from "./subtitle-modes";
 
 export const DIFFICULTY_LABELS = ["easy", "medium", "hard", "veryHard"] as const;
 export type DifficultyLabel = (typeof DIFFICULTY_LABELS)[number];
@@ -56,7 +58,7 @@ export function trackDifficulty(
     words += tokens.length;
     for (const token of tokens) if (isUnknown(token.text)) unknown += 1;
     // The native language only selects false friends; slang spans do not depend on it.
-    for (const span of pack.findPriorities(tokens, "es")) {
+    for (const span of pack.findPriorities(tokens, glossLangOf(pack.iso))) {
       if (span.category === "slang") slangWords += span.end - span.start;
     }
   }

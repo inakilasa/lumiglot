@@ -77,9 +77,11 @@ export interface VerbGroup {
   finite: string | undefined;
   /** An order with its pronoun joined: "levántate". */
   isJoinedOrder: boolean;
-  isNegative: boolean;
+  /** The token of "no" or "nunca" before it, if there is one. */
+  negation: number | undefined;
 }
 
+const isNegation = (line: LineEs, i: number) => /^(?:no|nunca)$/.test(normalAt(line, i));
 const isFiniteForm = (word: string) => !/(?:[aeií]r|ndo|[ai]do)$/.test(word);
 
 /** "voy A casarme", and not "voy A casa". */
@@ -92,7 +94,7 @@ export function verbGroupAt(line: LineEs, head: number): VerbGroup {
   const clitics = [...(joined?.clitics ?? [])];
   const own = joined?.host ?? normalAt(line, head);
   let finite = isFiniteForm(own) ? own : undefined;
-  let isNegative = false;
+  let negation: number | undefined;
   let at = head;
   for (let step = 0; step < MAX_STEPS && !startsClause(line, at); step++) {
     const left = at - 1;
@@ -101,10 +103,10 @@ export function verbGroupAt(line: LineEs, head: number): VerbGroup {
       const cluster = clusterAt(line, left);
       clitics.unshift(...cluster);
       const first = cluster[0]?.token ?? left;
-      isNegative ||= !startsClause(line, first) && normalAt(line, first - 1) === "no";
+      if (!startsClause(line, first) && isNegation(line, first - 1)) negation ??= first - 1;
       break;
     }
-    if (normal === "no" || normal === "nunca") isNegative = true;
+    if (isNegation(line, left)) negation ??= left;
     else if (isHelperAt(line, left)) {
       const helper = joinedAt(line, left);
       clitics.unshift(...(helper?.clitics ?? []));
@@ -113,7 +115,7 @@ export function verbGroupAt(line: LineEs, head: number): VerbGroup {
     at = left;
   }
   const isJoinedOrder = joined !== undefined && isFiniteForm(joined.host);
-  return { clitics, finite, isJoinedOrder, isNegative };
+  return { clitics, finite, isJoinedOrder, negation };
 }
 
 /** Verbs said of oneself nearly always: "para irme" needs no more proof than "para llamarme". */

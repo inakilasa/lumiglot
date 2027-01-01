@@ -62,7 +62,7 @@ En Fire TV y Android TV, la app 0.20 o posterior puede dibujarlo ella misma: est
 - **No sale la película en el móvil:** usa el mismo usuario en la tele y en el móvil.
 - **No deja elegir subtítulos:** tu usuario no tiene permiso para gestionarlos. Entra con el administrador.
 - **OpenSubtitles no acepta la clave o has llegado al límite:** revisa la clave, o entra también con tu usuario.
-- **No hay «Palabras difíciles»:** solo funcionan de inglés, francés o italiano a español y con subtítulos de texto, no de imagen.
+- **No hay «Palabras difíciles»:** solo funcionan de inglés, francés o italiano a español, y de español a inglés, y con subtítulos de texto, no de imagen.
 
 ## Dime
 - Qué tele y qué app de Jellyfin usas.

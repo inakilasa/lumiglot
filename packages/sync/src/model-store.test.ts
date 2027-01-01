@@ -242,10 +242,11 @@ describe("ASR_MANIFEST", () => {
     expect(totalBytes(moonshine.files)).toBeLessThan(56_000_000);
   });
 
-  it("pins the French and Italian Citrinet (~42 MB each, one language)", () => {
+  it("pins the French, Italian and Spanish Citrinet (~42 MB each, one language)", () => {
     for (const [id, language] of [
       ["citrinet-fr-int8w", "fr"],
       ["citrinet-it-int8w", "it"],
+      ["citrinet-es-int8w", "es"],
     ] as const) {
       const model = asrModel(id);
       expect(model).toMatchObject({ family: "citrinet", languages: [language] });
