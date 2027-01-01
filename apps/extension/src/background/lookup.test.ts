@@ -15,13 +15,15 @@ const dictionary = parseDictionary(
 );
 let fail = false;
 vi.mock("./data", () => ({
-  isEnglish: (lang: string) => lang === "en" || lang.startsWith("en-"),
-  loadEnglish: async () => {
+  loadLanguage: async () => {
     if (fail) throw new Error("no file");
     return { pack, dictionary };
   },
 }));
-vi.mock("../shared/settings", () => ({ readSettings: async () => ({ level: "A1" }) }));
+vi.mock("../shared/settings", async (original) => ({
+  ...(await original<typeof import("../shared/settings")>()),
+  readSettings: async () => ({ level: "A1" }),
+}));
 
 const { glosses, lookup } = await import("./lookup");
 
@@ -41,7 +43,7 @@ describe("dictionary answers", () => {
 
   it("says unavailable for another language and failed when the file does not load", async () => {
     expect(
-      (await lookup({ type: "lookup", lang: "fr", line: "Bonjour", from: 0, to: 0 })).status,
+      (await lookup({ type: "lookup", lang: "de", line: "Hallo", from: 0, to: 0 })).status,
     ).toBe("unavailable");
     fail = true;
     expect((await lookup({ type: "lookup", lang: "en", line: "run", from: 0, to: 0 })).status).toBe(

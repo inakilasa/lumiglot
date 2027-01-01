@@ -91,6 +91,8 @@ export interface LanguagePack {
   iso: string;
   tokenize(text: string): Token[];
   lemma(token: Token): string;
+  /** Dictionary terms of a tapped word in its line, best first; without it, only its lemma. */
+  readings?(tokens: readonly Token[], index: number): string[];
   findMwes(tokens: readonly Token[]): Mwe[];
   /** Priority-category items in a line; `nativeLang` selects the false-friend list. */
   findPriorities(tokens: readonly Token[], nativeLang: string): PrioritySpan[];

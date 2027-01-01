@@ -48,7 +48,7 @@ export default defineConfig({
   }),
   imports: false,
   hooks: {
-    // The dictionary and the frequency list are the repo's own data files: copied into the build, not
+    // The dictionaries and the word lists are the repo's own data files: copied into the build, not
     // into git twice, and not bundled into any script (the background reads them when a word needs them).
     "build:publicAssets": (_wxt, files) => {
       files.push(
@@ -59,6 +59,18 @@ export default defineConfig({
         {
           absoluteSrc: resolve("../../data/en/frequency-25k.txt"),
           relativeDest: "data/en-frequency-25k.txt",
+        },
+        {
+          absoluteSrc: resolve("../../data/fr-es/dictionary.json"),
+          relativeDest: "data/fr-es-dictionary.json",
+        },
+        {
+          absoluteSrc: resolve("../../data/fr/frequency-25k.txt"),
+          relativeDest: "data/fr-frequency-25k.txt",
+        },
+        {
+          absoluteSrc: resolve("../../data/fr/lemmas.txt"),
+          relativeDest: "data/fr-lemmas.txt",
         },
         // The font's licence travels with it (packages/ui/styles/fonts/SOURCE.md).
         {

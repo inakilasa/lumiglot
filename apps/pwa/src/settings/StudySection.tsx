@@ -1,13 +1,10 @@
 import { CEFR_LEVELS, type Profile } from "@lumiglot/core";
+import { switchTarget } from "../data/level";
 import type { ProfilePatch } from "../data/profile";
-import {
-  hasLevelTest,
-  nativeAfterTarget,
-  nativeOffersFor,
-  TARGET_OFFERS,
-} from "../first-use/languages";
+import { hasLevelTest, nativeOffersFor, TARGET_OFFERS } from "../first-use/languages";
 import type { Translate } from "../i18n/i18n";
 import { languageLabel } from "../watch/language-name";
+import { rememberLang } from "../watch/study-lang";
 
 /** Settings → Languages and level: what I learn, my language, my level, the level test. */
 export function StudySection({
@@ -26,11 +23,6 @@ export function StudySection({
   const target = TARGET_OFFERS.find((offer) => offer.code === profile.targetLang);
   const natives = nativeOffersFor(profile.targetLang);
   const native = natives.find((offer) => offer.code === profile.nativeLang);
-  const learn = (code: string) =>
-    onProfile({
-      targetLang: code,
-      nativeLang: nativeAfterTarget(profile.nativeLang, code, profile.targetLang),
-    });
   return (
     <section className="section" aria-labelledby="settings-study">
       <h3 id="settings-study">{t("settings.study")}</h3>
@@ -38,7 +30,10 @@ export function StudySection({
       <select
         id="settings-target"
         value={profile.targetLang}
-        onChange={(event) => learn(event.target.value)}
+        onChange={(event) => {
+          rememberLang(event.target.value); // the next search starts in it
+          onProfile(switchTarget(profile, event.target.value));
+        }}
       >
         {TARGET_OFFERS.map(({ code }) => (
           <option key={code} value={code}>

@@ -1,0 +1,16 @@
+The files in this directory (data/fr/) are licensed under the
+Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0).
+Full text: https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+Attribution:
+- frequency-25k.txt: derived from "FrequencyWords" by Hermit Dave
+  (https://github.com/hermitdave/FrequencyWords, CC BY-SA 4.0), itself built from the
+  OpenSubtitles 2018 corpus (OPUS, https://opus.nlpl.eu/OpenSubtitles2018.php) of
+  OpenSubtitles.org.
+- lemmas.txt, and which words frequency-25k.txt keeps: derived from Lexique 3.83 by Boris New
+  and Christophe Pallier (http://www.lexique.org/, CC BY-SA 4.0).
+Modified by the Lumiglot contributors: filtered, lowercased, truncated to 25,000 entries,
+counts removed, one lemma kept per form, some lemmas corrected by hand, reformatted.
+See SOURCE.md.
+
+This licence applies only to data/fr/. The rest of the Lumiglot repository is MIT-licensed.

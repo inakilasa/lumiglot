@@ -29,11 +29,23 @@ export const PSEUDO_WORDS: readonly string[] = [
   "trundlefax",
 ];
 
+/** The same for French. */
+export const PSEUDO_WORDS_FR: readonly string[] = [
+  "flornir",
+  "gourbette",
+  "vrandage",
+  "plomitude",
+  "cravussier",
+  "trindelle",
+  "mardouiller",
+  "sonchard",
+];
+
 export const PLACEMENT_REAL_WORDS = 32;
 export const PLACEMENT_PSEUDO_WORDS = 6;
 const MIN_RANK = 150;
 const MAX_RANK = 20_000;
-const BASE_FORM = /^[a-z]{3,12}$/;
+const BASE_FORM = /^\p{Ll}{3,12}$/u;
 
 function shuffled<T>(values: readonly T[], random: () => number): T[] {
   const out = [...values];
@@ -89,7 +101,10 @@ export function buildPlacementItems(
     const word = candidates[Math.floor(random() * candidates.length)];
     if (word !== undefined) items.push({ word, rank: pack.frequencyRank(word) });
   }
-  const fakes = shuffled(PSEUDO_WORDS, random).slice(0, PLACEMENT_PSEUDO_WORDS);
+  const fakes = shuffled(pack.iso === "fr" ? PSEUDO_WORDS_FR : PSEUDO_WORDS, random).slice(
+    0,
+    PLACEMENT_PSEUDO_WORDS,
+  );
   for (const word of fakes) items.push({ word, rank: undefined });
   return shuffled(items, random);
 }

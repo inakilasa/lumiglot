@@ -71,7 +71,10 @@ export function FirstUse({ profile, locale, onLocale, onProfile, onFinish, t }: 
     return (
       <PlacementScreen
         profile={profile}
-        onProfile={onProfile}
+        lang={target}
+        locale={locale}
+        // With its language: a level saved here must not become that of another one.
+        onProfile={(patch) => onProfile({ ...languages, ...patch })}
         t={t}
         onDone={{ label: "firstUse.toFilm", run: () => finish(undefined) }}
       />

@@ -2,6 +2,7 @@ import type { Profile, StoredTrack } from "@lumiglot/core";
 import { DICTIONARY_GLOSS_LANG } from "@lumiglot/nlp";
 import type { TvTrackKind } from "@lumiglot/subtitles";
 import { useState } from "react";
+import { levelFor } from "../data/level";
 import { useDictionary } from "../dictionary/useDictionary";
 import { displayWithDefaults } from "../player/DisplayPrefs";
 import { useHardWords } from "../player/useHardWords";
@@ -34,11 +35,14 @@ export function useTvExport(track: StoredTrack, profile: Profile): TvExport {
   const [shift, pickShift] = useState("0");
   const [file, setFile] = useState<TvFile | null>(null);
   const [outcome, setOutcome] = useState<TvExport["outcome"]>(null);
-  const { pack, isHard, frequency } = useHardWords(track.lang, profile.cefr);
+  const { pack, isHard, frequency, level } = useHardWords(
+    track.lang,
+    levelFor(profile, track.lang),
+  );
   const dictionary = useDictionary(track.lang);
   const words: WordTools | null =
     pack && frequency && dictionary.status === "ready"
-      ? { pack, dictionary: dictionary.dictionary, isHard, level: profile.cefr }
+      ? { pack, dictionary: dictionary.dictionary, isHard, level }
       : null;
   const glossLangOk = profile.nativeLang.split("-")[0]?.toLowerCase() === DICTIONARY_GLOSS_LANG;
   const block = exportBlock(track, kind, { glossLangOk, wordsReady: words !== null });

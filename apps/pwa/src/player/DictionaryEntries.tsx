@@ -38,6 +38,8 @@ function posLabel(pos: string, t: Translate): string {
       return t("dictionary.pos.det");
     case "intj":
       return t("dictionary.pos.intj");
+    case "word": // the dictionary does not say what it is
+      return "";
     case "phrase":
       return t("dictionary.pos.phrase");
     default:
@@ -90,7 +92,7 @@ export function DictionaryEntries({ line, lang, pack, from, to, nativeLang, t }:
           </ul>
         </article>
       ))}
-      <DictionaryCredit t={t} />
+      <DictionaryCredit lang={lang} t={t} />
     </div>
   );
 }

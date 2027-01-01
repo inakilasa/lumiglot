@@ -134,6 +134,8 @@ export function App() {
           ) : screen === "placement" ? (
             <PlacementScreen
               profile={profile}
+              lang={profile.targetLang}
+              locale={locale}
               onProfile={update}
               t={t}
               onDone={{ label: "placement.back", run: () => setScreen("settings") }}

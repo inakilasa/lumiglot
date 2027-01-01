@@ -1,6 +1,6 @@
 // Answers from the content script: dictionary entries for a clicked word, glosses of the hard
 // words in a line, saving a word. Everything it gets is untrusted and was validated by the caller.
-import { glossaryItems, isAboveLevelByLemma, lookupSelection } from "@lumiglot/nlp";
+import { glossaryItems, isAboveLevelByLemma, lookupSelection, studyLangOf } from "@lumiglot/nlp";
 import {
   type DataMessage,
   type GlossesReply,
@@ -9,14 +9,15 @@ import {
   MAX_SAVED_TEXT,
 } from "../shared/messages";
 import { saveWord } from "../shared/saved";
-import { readSettings } from "../shared/settings";
-import { isEnglish, loadEnglish } from "./data";
+import { levelIn, readSettings } from "../shared/settings";
+import { loadLanguage } from "./data";
 
 export async function lookup(message: Extract<DataMessage, { type: "lookup" }>) {
   const reply = async (): Promise<LookupReply> => {
-    if (!isEnglish(message.lang)) return { status: "unavailable", results: [] };
+    const lang = studyLangOf(message.lang);
+    if (lang === undefined) return { status: "unavailable", results: [] };
     try {
-      const { pack, dictionary } = await loadEnglish();
+      const { pack, dictionary } = await loadLanguage(lang);
       const found = lookupSelection(dictionary, pack, message.line, message.from, message.to);
       return {
         status: "ready",
@@ -38,11 +39,16 @@ export async function lookup(message: Extract<DataMessage, { type: "lookup" }>) 
 export async function glosses(
   message: Extract<DataMessage, { type: "glosses" }>,
 ): Promise<GlossesReply> {
-  if (!isEnglish(message.lang)) return { status: "unavailable", items: [] };
+  const lang = studyLangOf(message.lang);
+  if (lang === undefined) return { status: "unavailable", items: [] };
   try {
-    const [{ pack, dictionary }, settings] = await Promise.all([loadEnglish(), readSettings()]);
-    const isHard = (word: string) => isAboveLevelByLemma(word, pack, settings.level);
-    const found = glossaryItems(message.line, pack, dictionary, isHard, settings.level);
+    const [{ pack, dictionary }, settings] = await Promise.all([
+      loadLanguage(lang),
+      readSettings(),
+    ]);
+    const level = levelIn(settings, lang);
+    const isHard = (word: string) => isAboveLevelByLemma(word, pack, level);
+    const found = glossaryItems(message.line, pack, dictionary, isHard, level);
     const items = found.slice(0, MAX_GLOSSES).map(({ key, surface, gloss, kind }) => ({
       surface: surface.length <= MAX_SAVED_TEXT ? surface : key.slice(0, MAX_SAVED_TEXT),
       gloss,

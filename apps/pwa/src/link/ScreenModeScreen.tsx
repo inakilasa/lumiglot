@@ -2,6 +2,7 @@ import { formatClock, type Profile } from "@lumiglot/core";
 import { filmColour } from "@lumiglot/ui";
 import { useRef, useState } from "react";
 import { useFilmColour } from "../app/useFilmColour";
+import { changeLevel, levelFor } from "../data/level";
 import type { ProfilePatch } from "../data/profile";
 import type { Translate } from "../i18n/i18n";
 import { DisplayPrefs, displayWithDefaults, FONT_SCALE } from "../player/DisplayPrefs";
@@ -46,7 +47,10 @@ export default function ScreenModeScreen({ profile, onProfile, t, onLeave }: Pro
   const { cues, native, timeMs } = feed;
   const modeState = useSubtitleMode(profile, lang, native.size > 0, onProfile);
   const { layers, dictionary, notice } = modeState;
-  const { frequency, pack, isHard, marksIn, level, autoMode } = useHardWords(lang, profile.cefr);
+  const { frequency, pack, isHard, marksIn, level, autoMode } = useHardWords(
+    lang,
+    levelFor(profile, lang),
+  );
   const save = useScreenSave(snapshot);
   const title = snapshot?.film?.title;
   useFilmColour(title ? filmColour(title) : null);
@@ -142,7 +146,11 @@ export default function ScreenModeScreen({ profile, onProfile, t, onLeave }: Pro
           t={t}
         />
         {frequency && (display.highlight || layers.wordGlosses) && (
-          <LevelPicker level={profile.cefr} onChange={(cefr) => onProfile({ cefr })} t={t} />
+          <LevelPicker
+            level={levelFor(profile, lang)}
+            onChange={(level) => onProfile(changeLevel(profile, lang, level))}
+            t={t}
+          />
         )}
         <h3>{t("display.title")}</h3>
         <SizeControls

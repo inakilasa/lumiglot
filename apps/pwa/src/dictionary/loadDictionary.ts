@@ -1,22 +1,37 @@
-import { type Dictionary, MAX_DICTIONARY_CHARS, parseDictionary } from "@lumiglot/nlp";
+import {
+  type Dictionary,
+  MAX_DICTIONARY_CHARS,
+  parseDictionary,
+  type StudyLang,
+} from "@lumiglot/nlp";
 
-let english: Promise<Dictionary> | undefined;
+/** Into Spanish (CC BY-SA 4.0, see data/en-es/SOURCE.md and data/fr-es/SOURCE.md). */
+const FILES: Readonly<Record<StudyLang, () => Promise<{ default: string }>>> = {
+  en: () => import("../../../../data/en-es/dictionary.json?url"),
+  fr: () => import("../../../../data/fr-es/dictionary.json?url"),
+};
+
+const loading = new Map<StudyLang, Promise<Dictionary>>();
 
 /**
- * English→Spanish dictionary (CC BY-SA 4.0, see data/en-es/SOURCE.md). A separate asset fetched on
- * first use, never part of the JS bundle; the service worker precaches it for offline use.
+ * Dictionary of a language. A separate asset fetched on first use, never part of the JS bundle;
+ * the service worker precaches it for offline use.
  */
-export function loadEnEsDictionary(
+export function loadDictionary(
+  lang: StudyLang,
   fetchText: (url: string) => Promise<string> = fetchCapped,
 ): Promise<Dictionary> {
-  english ??= import("../../../../data/en-es/dictionary.json?url")
+  const started = loading.get(lang);
+  if (started) return started;
+  const dictionary = FILES[lang]()
     .then((module) => fetchText(module.default))
     .then(parseDictionary)
     .catch((error: unknown) => {
-      english = undefined; // let a later lookup retry, e.g. after coming back online
+      loading.delete(lang); // let a later lookup retry, e.g. after coming back online
       throw error;
     });
-  return english;
+  loading.set(lang, dictionary);
+  return dictionary;
 }
 
 /** Exported for tests. */
@@ -32,5 +47,5 @@ export async function fetchCapped(url: string): Promise<string> {
 
 /** For tests. */
 export function resetDictionaryCache(): void {
-  english = undefined;
+  loading.clear();
 }

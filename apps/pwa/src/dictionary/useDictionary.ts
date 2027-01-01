@@ -1,6 +1,6 @@
-import type { Dictionary } from "@lumiglot/nlp";
+import { type Dictionary, studyLangOf } from "@lumiglot/nlp";
 import { useEffect, useState } from "react";
-import { loadEnEsDictionary } from "./loadDictionary";
+import { loadDictionary } from "./loadDictionary";
 
 export type DictionaryState =
   | { status: "loading" }
@@ -9,20 +9,20 @@ export type DictionaryState =
   | { status: "failed" };
 
 /** Loads the dictionary for the subtitle language on first use (the asset is fetched lazily). A new `attempt` number tries again after a failure. */
-export function useDictionary(lang: string, attempt = 0): DictionaryState {
-  const supported = lang === "en" || lang.startsWith("en-");
+export function useDictionary(tag: string, attempt = 0): DictionaryState {
+  const lang = studyLangOf(tag);
   const [state, setState] = useState<DictionaryState>({ status: "loading" });
   // biome-ignore lint/correctness/useExhaustiveDependencies: `attempt` only forces a new load
   useEffect(() => {
     setState({ status: "loading" });
-    if (!supported) return;
+    if (lang === undefined) return;
     let live = true;
-    loadEnEsDictionary()
+    loadDictionary(lang)
       .then((dictionary) => live && setState({ status: "ready", dictionary }))
       .catch(() => live && setState({ status: "failed" }));
     return () => {
       live = false;
     };
-  }, [supported, attempt]);
-  return supported ? state : { status: "unavailable" };
+  }, [lang, attempt]);
+  return lang === undefined ? { status: "unavailable" } : state;
 }

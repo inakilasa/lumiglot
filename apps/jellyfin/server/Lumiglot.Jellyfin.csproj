@@ -11,7 +11,7 @@
     <Deterministic>true</Deterministic>
     <InvariantGlobalization>true</InvariantGlobalization>
     <EnableDynamicLoading>true</EnableDynamicLoading>
-    <PluginBase>0.4.0</PluginBase>
+    <PluginBase>0.5.0</PluginBase>
     <Version Condition="'$(TargetFramework)' == 'net9.0'">$(PluginBase).11</Version>
     <Version Condition="'$(TargetFramework)' == 'net10.0'">$(PluginBase).12</Version>
   </PropertyGroup>
@@ -30,5 +30,8 @@
     <EmbeddedResource Include="..\dist\**\*" LinkBase="web" LogicalName="web/%(RecursiveDir)%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\..\..\data\en\frequency-25k.txt" LogicalName="data/frequency-en.txt" />
     <EmbeddedResource Include="..\..\..\data\en-es\dictionary.json" LogicalName="data/dictionary-en-es.json" />
+    <EmbeddedResource Include="..\..\..\data\fr\frequency-25k.txt" LogicalName="data/frequency-fr.txt" />
+    <EmbeddedResource Include="..\..\..\data\fr\lemmas.txt" LogicalName="data/lemmas-fr.txt" />
+    <EmbeddedResource Include="..\..\..\data\fr-es\dictionary.json" LogicalName="data/dictionary-fr-es.json" />
   </ItemGroup>
 </Project>

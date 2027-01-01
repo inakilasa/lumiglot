@@ -7,6 +7,8 @@ import { enterBlack, go, openSheet, toFilm } from "./nav";
 
 const FR = "1\n00:00:00,000 --> 00:10:00,000\nIl faut se réveiller, Neo.\n";
 const FR_NATIVE = "1\n00:00:00,000 --> 00:10:00,000\nYou must wake up, Neo.\n";
+const DE = "1\n00:00:00,000 --> 00:10:00,000\nDu musst aufwachen, Neo.\n";
+const DE_NATIVE = FR_NATIVE;
 const EN_HARD = "1\n00:00:00,000 --> 00:10:00,000\nThe meticulous Neo will vanquish them.\n";
 
 // Screenshots for a human look (desktop and iPhone 13 size), only when SHOTS_DIR is set.
@@ -34,30 +36,30 @@ for (const size of [
 ]) {
   test(`modes with a native track, ${size.name}`, async ({ page }) => {
     await page.setViewportSize({ width: size.width, height: size.height });
-    await openPlayer(page, { lang: "fr", srt: FR, nativeSrt: FR_NATIVE });
+    await openPlayer(page, { lang: "de", srt: DE, nativeSrt: DE_NATIVE });
     await startPlaying(page);
     const native = page.locator(".native-line");
 
     // Mode 1: original only.
     await pick(page, /^Original/);
-    await expect(original(page)).toContainText("Il faut se réveiller");
+    await expect(original(page)).toContainText("Du musst aufwachen");
     await expect(native).toHaveCount(0);
     await shot(page, `${size.name}-1-original`);
 
     // Mode 2: the line in the learner's language at the same time; the original stays.
     await pick(page, /^\+ My language/);
-    await expect(original(page)).toContainText("Il faut se réveiller");
+    await expect(original(page)).toContainText("Du musst aufwachen");
     await expect(native).toContainText("You must wake up");
     await expect(native.locator(".blurred")).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Show translation" })).toHaveCount(0);
     await shot(page, `${size.name}-2-native`);
 
-    // Mode 3 has no dictionary for French: it says so and still shows the original.
+    // Mode 3 has no dictionary for German: it says so and still shows the original.
     await pick(page, /^\+ Hard words/);
     await expect(
       page.getByRole("status").filter({ hasText: "no offline dictionary" }),
     ).toBeVisible();
-    await expect(original(page)).toContainText("Il faut se réveiller");
+    await expect(original(page)).toContainText("Du musst aufwachen");
     await expect(native).toHaveCount(0);
     // The same words sit where the words would be, so the black view is honest too.
     await expect(page.locator(".glossary")).toContainText("no offline dictionary");

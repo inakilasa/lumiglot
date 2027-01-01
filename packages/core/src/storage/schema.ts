@@ -14,7 +14,13 @@ export const profileSchema = z.object({
   id,
   targetLang: lang,
   nativeLang: lang,
+  /** Level in `targetLang`. */
   cefr: z.enum(CEFR_LEVELS),
+  /** Level in other languages studied here; optional so older profiles and backups stay valid. */
+  levels: z
+    .partialRecord(lang, z.enum(CEFR_LEVELS))
+    .refine((levels) => Object.keys(levels).length <= 50)
+    .optional(),
   priorities: z.array(text(64)).max(50),
   display: z.object({
     bilingual: z.boolean(),

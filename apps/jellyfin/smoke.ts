@@ -18,6 +18,9 @@ const SRT = {
   es: "1\n00:00:01,000 --> 00:00:03,000\nEl farol polvoriento.\n",
 };
 
+const SRT_LINE = "The dusty lantern.";
+const FRENCH_SRT = "1\n00:00:01,000 --> 00:00:03,000\nJ'en ai marre de cette lanterne.\n";
+
 /** Written for a copy of the film with other times. */
 const EARLY_SRT = [1, 4, 6]
   .map((second, i) => `${i + 1}\n00:00:0${second},000 --> 00:00:0${second + 1},000\nLine ${i}.\n`)
@@ -188,6 +191,24 @@ async function checkWords(admin: Client, film: string, index: number): Promise<v
   await admin.ok("POST", plugin, settings);
 }
 
+/** Learning another language: its own words, expressions and dictionary. */
+async function checkFrench({ admin, film }: Lab): Promise<void> {
+  const plugin = `Plugins/${PLUGIN}/Configuration`;
+  const settings = await admin.ok("GET", plugin);
+  await admin.ok("POST", plugin, { ...settings, StudyLanguage: "fr" });
+  const base = `Lumiglot/Films/${film}/Subtitles`;
+  await admin.ok("POST", `${base}/File`, { role: "study", name: "film.fr.srt", text: FRENCH_SRT });
+  const [line] = (await admin.ok("GET", `Lumiglot/Films/${film}`)).lines;
+  assert.equal(line.text, "J'en ai marre de cette lanterne.");
+  assert.deepEqual(
+    line.words.map((word: { key: string }) => word.key),
+    ["en avoir marre", "lanterne"],
+  );
+  await admin.ok("POST", `${base}/Choice`, { role: "study", kind: "auto" });
+  await admin.ok("POST", plugin, settings);
+  assert.equal((await admin.ok("GET", `Lumiglot/Films/${film}`)).lines[0].text, SRT_LINE);
+}
+
 async function check(base: string): Promise<void> {
   const { admin, film, guest, viewer } = await setUp(base);
   assert.match(await admin.ok("GET", "web/"), /Lumiglot\/assets\/overlay\.js/);
@@ -220,6 +241,7 @@ async function check(base: string): Promise<void> {
   await checkWords(admin, film, tracks.words);
 
   await checkSubtitles({ admin, film, guest, viewer });
+  await checkFrench({ admin, film, guest, viewer });
 
   const word = { text: "lantern", meaning: "farol", sentence: "x", title: "t", timestampMs: 1 };
   await admin.ok("POST", "Lumiglot/Words", word);

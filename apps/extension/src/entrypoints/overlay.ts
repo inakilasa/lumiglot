@@ -128,6 +128,7 @@ function answerPopup(
     bareFullscreen: bareFullscreen(),
     own: built.wiring.status(),
     title: built.controller.title(),
+    lang: built.controller.language(),
   });
 }
 

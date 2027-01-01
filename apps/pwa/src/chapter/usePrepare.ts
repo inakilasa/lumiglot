@@ -1,12 +1,13 @@
 import type { Profile, StoredTrack } from "@lumiglot/core";
 import { useRef, useState } from "react";
 import { studyDb } from "../data/db";
+import { levelFor } from "../data/level";
 import { learnKeyWord, markKnown } from "./store";
 import { useKeyWords } from "./useKeyWords";
 
 /** The words of a film, the one on screen, and what was answered to those before it. */
 export function usePrepare(track: StoredTrack, profile: Profile) {
-  const state = useKeyWords(track, profile.cefr);
+  const state = useKeyWords(track, levelFor(profile, track.lang));
   const [answers, setAnswers] = useState<readonly boolean[]>([]);
   const [failed, setFailed] = useState(false);
   const answering = useRef(false);

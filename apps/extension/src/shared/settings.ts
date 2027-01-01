@@ -30,6 +30,8 @@ export const settingsSchema = z.object({
   /** What sits under the original line: nothing, the line in your language, or only the hard words. */
   mode: z.enum(SUBTITLE_MODES).catch("original"),
   level: z.enum(CEFR_LEVEL_LIST).catch("B1"),
+  /** Level in French; until it is chosen, the first one. */
+  levelFr: z.enum(CEFR_LEVEL_LIST).optional().catch(undefined),
   /** Language of the glosses and the second line. Only a language tag, never free text. */
   nativeLang: z
     .string()
@@ -47,6 +49,10 @@ export const DEFAULT_SETTINGS: Settings = {
   nativeLang: "es",
   pauseOnWord: true,
 };
+
+/** The level for the words of a film in `lang`. */
+export const levelIn = (settings: Pick<Settings, "level" | "levelFr">, lang: string) =>
+  lang === "fr" ? (settings.levelFr ?? "A1") : settings.level;
 
 /** Another site's frame the user allowed inside this page only (docs/adr/0014). Key = the frame's origin. */
 const frameStateSchema = z.object({ placement: placementSchema.optional().catch(undefined) });

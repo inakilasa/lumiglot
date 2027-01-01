@@ -3,12 +3,14 @@ import { filmColour } from "@lumiglot/ui";
 import { type ReactNode, useEffect, useState } from "react";
 import { PosterRow } from "../catalog/PosterRow";
 import { rowsFor } from "../catalog/rows";
+import { fill } from "../history/fill";
 import type { Translate } from "../i18n/i18n";
 import { LinkButton } from "../link/LinkButton";
 import { hasCatalogKey } from "../settings/access";
 import { Icon, type IconName } from "../ui/Icon";
 import { UpdateNotice } from "../update/UpdateNotice";
 import { HomeSearch } from "./HomeSearch";
+import { languageName } from "./language-name";
 
 interface Props {
   t: Translate;
@@ -19,6 +21,8 @@ interface Props {
   newcomer: boolean;
   /** What plays on Jellyfin, when connected. */
   sourcePanel: ReactNode;
+  /** Language of the example. */
+  sampleLang: string;
   /** One-time notices (advanced mode because of old data, linked film). */
   notices: ReactNode;
   busy: boolean;
@@ -67,7 +71,12 @@ function Way({
 }
 
 /** For a newcomer the first film is one tap away: the example, as the cover of the screen. */
-function SampleCover({ t, busy, onSample }: Pick<Props, "t" | "busy" | "onSample">) {
+function SampleCover({
+  t,
+  help,
+  busy,
+  onSample,
+}: Pick<Props, "t" | "busy" | "onSample"> & { help: string }) {
   return (
     <button
       type="button"
@@ -78,7 +87,7 @@ function SampleCover({ t, busy, onSample }: Pick<Props, "t" | "busy" | "onSample
     >
       <strong className="cover-title">{t("watchHome.sample")}</strong>
       <span className="cover-foot">
-        <span>{t("watchHome.sampleHelp")}</span>
+        <span>{help}</span>
         <span className="cover-play">
           <Icon name="play" />
         </span>
@@ -95,6 +104,7 @@ export function WatchHome({
   locale,
   history,
   newcomer,
+  sampleLang,
   sourcePanel,
   notices,
   busy,
@@ -106,6 +116,7 @@ export function WatchHome({
   onLink,
 }: Props) {
   const hasKey = useHasCatalogKey();
+  const sampleHelp = fill(t("watchHome.sampleHelp"), { lang: languageName(locale, sampleLang) });
   return (
     <section className="screen" aria-labelledby="watch-home-title">
       <div className="home-head">
@@ -119,7 +130,7 @@ export function WatchHome({
       {notices}
       {sourcePanel}
       {history}
-      {newcomer && <SampleCover t={t} busy={busy} onSample={onSample} />}
+      {newcomer && <SampleCover t={t} help={sampleHelp} busy={busy} onSample={onSample} />}
       {hasKey && TRENDING && (
         <PosterRow
           row={TRENDING}
@@ -150,7 +161,7 @@ export function WatchHome({
             <Way
               icon="sample"
               title={t("watchHome.sample")}
-              help={t("watchHome.sampleHelp")}
+              help={sampleHelp}
               onClick={onSample}
               disabled={busy}
             />

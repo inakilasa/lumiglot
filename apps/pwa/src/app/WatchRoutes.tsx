@@ -5,7 +5,7 @@ import type { Translate } from "../i18n/i18n";
 import { PlayerScreen, PrepareScreen, QuizScreen, WatchScreen } from "../lazy/lazy-screens";
 import type { PlayerClock } from "../player/useClock";
 import { FileStart } from "../watch/FileStart";
-import { loadSample } from "../watch/sample";
+import { loadSample, sampleLangFor } from "../watch/sample";
 import { TaskStatus } from "../watch/TaskStatus";
 import { useTask } from "../watch/useTask";
 import { WatchHome } from "../watch/WatchHome";
@@ -38,7 +38,9 @@ export function WatchRoutes(props: Props) {
   const [sampleTried, setSampleTried] = useState(false);
   const openSample = async () => {
     setSampleTried(true);
-    const track = await sample.run(() => loadSample(t("sample.title"), profile.nativeLang));
+    const track = await sample.run(() =>
+      loadSample(t("sample.title"), sampleLangFor(profile.targetLang), profile.nativeLang),
+    );
     if (!track) return;
     film.open(track, null, { play: true });
     routes.setScreen("player");
@@ -117,6 +119,7 @@ export function WatchRoutes(props: Props) {
         locale={locale}
         history={props.history}
         newcomer={props.newcomer}
+        sampleLang={sampleLangFor(profile.targetLang)}
         sourcePanel={props.sourcePanel}
         notices={props.notices}
         busy={sample.busy}

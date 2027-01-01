@@ -2,6 +2,7 @@ import type { Cue } from "@lumiglot/core";
 import { type Selection, trackDifficulty } from "@lumiglot/nlp";
 import { useEffect, useMemo, useState } from "react";
 import { studyDb } from "../data/db";
+import { levelFor } from "../data/level";
 import { LinkStatusLine } from "../link/LinkStatusLine";
 import { useLinkService, useLinkSnapshot } from "../link/useLinkService";
 import type { ListenPhase } from "../mic/mic-session";
@@ -31,7 +32,7 @@ export function PlayerScreen(props: PlayerProps) {
   const display = displayWithDefaults(profile.display);
   const nativeLines = useMemo(() => nativeByCue(track.native), [track.native]);
   const modeState = useSubtitleMode(profile, track.lang, nativeLines.size > 0, onProfile);
-  const hard = useHardWords(track.lang, profile.cefr);
+  const hard = useHardWords(track.lang, levelFor(profile, track.lang));
   const difficulty = useMemo(
     () => (hard.pack === null ? undefined : trackDifficulty(track.cues, hard.pack, hard.isHard)),
     [track.cues, hard.pack, hard.isHard],

@@ -54,6 +54,8 @@ export interface PageStatus {
   own: OwnStatus | null;
   /** The film's name as the page gives it: untrusted, shown as text. */
   title: string | null;
+  /** The language of the film's subtitles ("fr"). */
+  lang: string;
 }
 
 // ── Content script -> background: dictionary lookups and saving a word ─────────────────────────

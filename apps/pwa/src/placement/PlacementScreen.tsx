@@ -1,20 +1,24 @@
 import type { Profile } from "@lumiglot/core";
 import {
   buildPlacementItems,
-  englishPack,
   type PlacementItem,
   type PlacementResult,
   scorePlacement,
 } from "@lumiglot/nlp";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { studyDb } from "../data/db";
 import type { ProfilePatch } from "../data/profile";
+import { fill } from "../history/fill";
 import type { MessageKey, Translate } from "../i18n/i18n";
-import { useFrequencyList } from "../player/useFrequencyList";
+import { useLanguagePack } from "../player/useLanguagePack";
+import { languageName } from "../watch/language-name";
 import { savePlacementEvidence } from "./store";
 
 interface Props {
   profile: Profile;
+  /** The language tested: one with its own words (`hasLevelTest`). */
+  lang: string;
+  locale: string;
   onProfile: (patch: ProfilePatch) => void;
   t: Translate;
   /** Where to go after the test (first use: on to choosing a film; Settings: back). */
@@ -24,9 +28,8 @@ interface Props {
 type Phase = "intro" | "asking" | "done";
 
 /** ~3 minute yes/no vocabulary test; the result sets the CEFR level and seeds the known-word model. */
-export function PlacementScreen({ profile, onProfile, t, onDone }: Props) {
-  const list = useFrequencyList("en");
-  const pack = useMemo(() => (list === null ? null : englishPack(list)), [list]);
+export function PlacementScreen({ profile, lang, locale, onProfile, t, onDone }: Props) {
+  const words = useLanguagePack(lang);
   const [phase, setPhase] = useState<Phase>("intro");
   const [items, setItems] = useState<PlacementItem[]>([]);
   const [answers, setAnswers] = useState<boolean[]>([]);
@@ -36,8 +39,8 @@ export function PlacementScreen({ profile, onProfile, t, onDone }: Props) {
   useEffect(() => headingRef.current?.focus(), []);
 
   const start = () => {
-    if (list === null || pack === null) return;
-    setItems(buildPlacementItems(pack, [...list.keys()], Date.now()));
+    if (words === null) return;
+    setItems(buildPlacementItems(words.pack, [...words.frequency.keys()], Date.now()));
     setAnswers([]);
     setResult(null);
     setSaveFailed(false);
@@ -51,7 +54,7 @@ export function PlacementScreen({ profile, onProfile, t, onDone }: Props) {
     if (next.length < items.length) return;
     setResult(scorePlacement(items, next));
     setPhase("done");
-    savePlacementEvidence(studyDb(), "en", items, next).catch(() => setSaveFailed(true));
+    savePlacementEvidence(studyDb(), lang, items, next).catch(() => setSaveFailed(true));
   };
 
   const current = items[answers.length];
@@ -62,8 +65,8 @@ export function PlacementScreen({ profile, onProfile, t, onDone }: Props) {
       </h2>
       {phase === "intro" && (
         <>
-          <p>{t("placement.intro")}</p>
-          <button type="button" className="primary" disabled={pack === null} onClick={start}>
+          <p>{fill(t("placement.intro"), { lang: languageName(locale, lang) })}</p>
+          <button type="button" className="primary" disabled={words === null} onClick={start}>
             {t("placement.start")}
           </button>
         </>
@@ -73,7 +76,7 @@ export function PlacementScreen({ profile, onProfile, t, onDone }: Props) {
           <p className="status" aria-live="polite">
             {answers.length + 1} / {items.length}
           </p>
-          <p className="placement-word" lang="en">
+          <p className="placement-word" lang={lang}>
             {current.word}
           </p>
           <div className="placement-answers">
