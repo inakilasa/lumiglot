@@ -3,7 +3,7 @@ import { CEFR_LEVELS, parseBackup } from "@lumiglot/core";
 import { browser } from "wxt/browser";
 import { pickLanguage, translator } from "../../shared/i18n";
 import { buildBackup, clearSaved, readSaved, SAVED_KEY } from "../../shared/saved";
-import { patchSettings, readSettings, settingsSchema } from "../../shared/settings";
+import { levelIn, patchSettings, readSettings, settingsSchema } from "../../shared/settings";
 import { bindModePicker } from "../../ui/mode-picker";
 
 const t = translator();
@@ -24,6 +24,7 @@ function labelPage() {
   $("title").textContent = t("options.title");
   $("subtitles-title").textContent = t("options.subtitles");
   $("level-label").textContent = t("popup.level");
+  $("level-fr-label").textContent = t("options.levelFr");
   $("native-label").textContent = t("options.nativeLang");
   $("pause-label").textContent = t("options.pauseOnWord");
   $("saved-title").textContent = t("options.saved");
@@ -37,18 +38,31 @@ function labelPage() {
 async function bindSettings() {
   const showMode = bindModePicker($("mode"), t);
   const level = $<HTMLSelectElement>("level");
+  const levelFr = $<HTMLSelectElement>("level-fr");
   const native = $<HTMLSelectElement>("native");
   const pause = $<HTMLInputElement>("pause");
-  for (const value of CEFR_LEVELS) level.add(new Option(value, value));
+  for (const value of CEFR_LEVELS) {
+    level.add(new Option(value, value));
+    levelFr.add(new Option(value, value));
+  }
   for (const [value, name] of NATIVE_LANGS) native.add(new Option(name, value));
   const settings = await readSettings();
   showMode(settings.mode);
   level.value = settings.level;
+  levelFr.value = levelIn(settings, "fr");
   native.value = settings.nativeLang;
   pause.checked = settings.pauseOnWord;
+  const showFrench = async () => {
+    levelFr.value = levelIn(await readSettings(), "fr"); // the same one until it is chosen apart
+  };
   level.addEventListener(
     "change",
-    () => void patchSettings({ level: settingsSchema.shape.level.parse(level.value) }),
+    () =>
+      void patchSettings({ level: settingsSchema.shape.level.parse(level.value) }).then(showFrench),
+  );
+  levelFr.addEventListener(
+    "change",
+    () => void patchSettings({ levelFr: settingsSchema.shape.levelFr.parse(levelFr.value) }),
   );
   native.addEventListener(
     "change",

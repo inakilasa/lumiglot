@@ -1,6 +1,7 @@
 import type { Profile, StoredTrack } from "@lumiglot/core";
 import { useEffect, useState } from "react";
 import { studyDb } from "../data/db";
+import { levelFor } from "../data/level";
 import type { Translate } from "../i18n/i18n";
 import { DifficultyBadge } from "../player/DifficultyBadge";
 import { type CatalogTitle, storedTrackOf } from "./store";
@@ -35,6 +36,6 @@ export function TitleLevel({ providerId, catalogId, episode, profile, t }: Props
 }
 
 function TrackLevel({ track, profile, t }: { track: StoredTrack; profile: Profile; t: Translate }) {
-  const { difficulty } = useTrackLevel(track, profile.cefr);
+  const { difficulty } = useTrackLevel(track, levelFor(profile, track.lang));
   return difficulty ? <DifficultyBadge difficulty={difficulty} t={t} /> : null;
 }

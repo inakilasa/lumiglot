@@ -18,6 +18,8 @@ export { type IsKnownWord, lemmatizeEn } from "./en/lemma";
 export { normalizeEn } from "./en/normalize";
 export { englishPack } from "./en/pack";
 export { tokenizeEn } from "./en/tokenize";
+export { type LemmaTable, parseLemmaTable } from "./fr/lemma";
+export { frenchPack } from "./fr/pack";
 export {
   CEFR_RANK_CUTOFF,
   type CefrLevel,
@@ -49,6 +51,14 @@ export {
   type ReviewGrade,
   type WordEvidence,
 } from "./known-words";
+export {
+  buildPack,
+  isStudyLang,
+  STUDY_LANGS,
+  type StudyLang,
+  studyLangOf,
+  type WordLists,
+} from "./languages";
 export { isAboveLevelByLemma } from "./level";
 export { type AutoNativeMode, autoNativeMode, lineHasHardWords } from "./native-mode";
 export {

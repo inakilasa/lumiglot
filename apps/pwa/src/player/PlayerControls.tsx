@@ -139,6 +139,7 @@ export function PlayerControls(p: Props) {
           onProfile={onProfile}
           modeState={modeState}
           {...(p.focus ? {} : { onBlack: p.onToggleFocus })}
+          lang={track.lang}
           canHighlight={frequency}
           showLevel={frequency && (display.highlight || modeState.layers.wordGlosses)}
           hasNative={

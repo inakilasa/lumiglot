@@ -1,5 +1,5 @@
 // "Try an example" (redesign): a short scene written for Lumiglot (our own text, MIT like the
-// repo), in English with a Spanish line, so a newcomer sees the player without a film or a key.
+// repo), in English or French with a Spanish line, so a newcomer sees the player without a film or a key.
 import type { StoredTrack } from "@lumiglot/core";
 import { uploadTrack } from "./flow";
 import { uploadNativeTrack } from "./native";
@@ -43,24 +43,50 @@ const LINES: readonly (readonly [string, string])[] = [
   ],
 ];
 
+/** The same scene in French, line by line. */
+const FRENCH: readonly string[] = [
+  "Dépêche-toi, le dernier train part dans cinq minutes.",
+  "Je ne trouve pas mon billet. Je suis sûr de l'avoir glissé dans mon manteau.",
+  "Regarde encore dans tes poches. Ne baisse pas les bras si vite.",
+  "Ça y est ! Il était coincé entre les pages de mon livre.",
+  "Génial. Maintenant on court, ou on va finir par dormir ici.",
+  "Attends, je crois que le quai a changé.",
+  "Tu as raison. Ils l'ont annoncé il y a une minute.",
+  "Je préfère marcher plutôt que d'attendre un bus qui n'arrive jamais.",
+  "On n'aura pas besoin de bus si on attrape ce train.",
+  "Les portes se ferment. Saute !",
+  "On a réussi. J'ai du mal à respirer.",
+  "La prochaine fois, on part plus tôt de la maison. Ça marche ?",
+];
+
+/** Languages the scene is written in. */
+export type SampleLang = "en" | "es" | "fr";
+/** The scene in the language being learnt; English where there is no version of it. */
+export const sampleLangFor = (targetLang: string): "en" | "fr" =>
+  targetLang.split("-")[0] === "fr" ? "fr" : "en";
+
 const LINE_MS = 4000;
 const two = (n: number) => String(n).padStart(2, "0");
 const stamp = (ms: number) =>
   `00:00:${two(Math.floor(ms / 1000))},${String(ms % 1000).padStart(3, "0")}`;
 
 /** The example as SRT text: line `i` from 1 s + 4 s·i, shown for 3.5 s. */
-export function sampleSrt(which: 0 | 1): string {
-  return LINES.map((pair, i) => {
+export function sampleSrt(lang: SampleLang): string {
+  return LINES.map(([english, spanish], i) => {
+    const text = { en: english, es: spanish, fr: FRENCH[i] ?? "" }[lang];
     const start = 1000 + i * LINE_MS;
-    return `${i + 1}\n${stamp(start)} --> ${stamp(start + 3500)}\n${pair[which]}\n`;
+    return `${i + 1}\n${stamp(start)} --> ${stamp(start + 3500)}\n${text}\n`;
   }).join("\n");
 }
 
-/** Stores the example track (English) and, for Spanish speakers, its Spanish line. */
-export async function loadSample(title: string, nativeLang: string): Promise<StoredTrack> {
-  const english = new File([sampleSrt(0)], "lumiglot-example.en.srt", { type: "text/plain" });
-  const track = await uploadTrack(english, "en", title);
-  if (nativeLang !== "es") return track;
-  const spanish = new File([sampleSrt(1)], "lumiglot-example.es.srt", { type: "text/plain" });
-  return uploadNativeTrack(track, spanish, "es");
+/** Stores the example track and, for Spanish speakers, its Spanish line. */
+export async function loadSample(
+  title: string,
+  lang: "en" | "fr",
+  nativeLang: string,
+): Promise<StoredTrack> {
+  const file = (code: SampleLang) =>
+    new File([sampleSrt(code)], `lumiglot-example.${code}.srt`, { type: "text/plain" });
+  const track = await uploadTrack(file(lang), lang, title);
+  return nativeLang === "es" ? uploadNativeTrack(track, file("es"), "es") : track;
 }

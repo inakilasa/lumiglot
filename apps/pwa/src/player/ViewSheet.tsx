@@ -1,5 +1,5 @@
 import type { Profile } from "@lumiglot/core";
-import type { CefrLevel } from "@lumiglot/nlp";
+import { changeLevel, levelFor } from "../data/level";
 import type { ProfilePatch } from "../data/profile";
 import type { Translate } from "../i18n/i18n";
 import { useUiMode } from "../ui-mode/UiModeContext";
@@ -16,6 +16,8 @@ interface Props {
   modeState: ReturnType<typeof useSubtitleMode>;
   /** Enters the black view; absent when it is already on. */
   onBlack?: () => void;
+  /** Language of the film: its words have their own level. */
+  lang: string;
   /** Word frequency exists for this language (hard words, level). */
   canHighlight: boolean;
   /** The level picker matters only while words are marked or glossed by level. */
@@ -51,8 +53,8 @@ export function ViewContent(props: Props) {
       )}
       {props.showLevel && (
         <LevelPicker
-          level={profile.cefr as CefrLevel}
-          onChange={(cefr) => onProfile({ cefr })}
+          level={levelFor(profile, props.lang)}
+          onChange={(level) => onProfile(changeLevel(profile, props.lang, level))}
           t={t}
         />
       )}

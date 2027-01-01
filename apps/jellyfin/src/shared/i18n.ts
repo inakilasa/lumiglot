@@ -134,7 +134,7 @@ const es = {
   tvBehind: "La tele aún tiene los subtítulos de antes. Volverá a abrir la película por donde vas.",
   updateTv: "Actualizar la tele",
   dictionary:
-    "Diccionario: FreeDict inglés-español, de Wiktionary vía WikDict/DBnary, CC BY-SA 4.0, filtrado y con otro formato.",
+    "Diccionario: FreeDict inglés-español y francés-español, de Wiktionary vía WikDict/DBnary; formas francesas: Lexique 3.83. CC BY-SA 4.0, filtrado y con otro formato.",
 };
 
 type Texts = Record<keyof typeof es, string>;
@@ -270,7 +270,7 @@ const en: Texts = {
   tvBehind: "The TV still has the earlier subtitles. It will open the film again where you are.",
   updateTv: "Update the TV",
   dictionary:
-    "Dictionary: FreeDict English–Spanish, from Wiktionary via WikDict/DBnary, CC BY-SA 4.0, filtered and reformatted.",
+    "Dictionary: FreeDict English–Spanish and French–Spanish, from Wiktionary via WikDict/DBnary; French word forms: Lexique 3.83. CC BY-SA 4.0, filtered and reformatted.",
 };
 
 export const t: Texts = navigator.language.toLowerCase().startsWith("es") ? es : en;

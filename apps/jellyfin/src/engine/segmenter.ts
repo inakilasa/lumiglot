@@ -1,5 +1,6 @@
 // Word segmentation for the plugin's JavaScript engine (Jint), which has no Intl.Segmenter.
-// English subtitles only need words with inner apostrophes and numbers; the rest is separators.
+// Subtitles only need words with inner apostrophes and numbers (French is split further by
+// @lumiglot/nlp); the rest is separators.
 const WORD =
   /[\p{L}\p{M}\p{N}_]+(?:['’.:·][\p{L}\p{M}]+|[.,'’][\p{N}]+)*|\s|[^\p{L}\p{M}\p{N}_\s]/gu;
 const WORD_LIKE = /[\p{L}\p{N}]/u;

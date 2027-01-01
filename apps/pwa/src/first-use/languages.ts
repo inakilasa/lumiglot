@@ -1,6 +1,7 @@
 // What each language really gets today (redesign brief: offer only what works, and say its limits).
-// Facts from the code: only English has a word-frequency pack (hard words, level test), and the
-// offline dictionary translates English into Spanish only.
+// Facts from the code: some languages have words of their own (hard words, level test), and their
+// offline dictionaries translate into Spanish only.
+import { studyLangOf } from "@lumiglot/nlp";
 import type { MessageKey } from "../i18n/i18n";
 import { SUBTITLE_LANGS } from "../watch/study-lang";
 
@@ -10,10 +11,10 @@ export interface LanguageOffer {
   limit: MessageKey | null;
 }
 
-/** Languages to learn: English fully; the others only with subtitles and sync. */
+/** Languages to learn: those with words fully; the others only with subtitles and sync. */
 export const TARGET_OFFERS: readonly LanguageOffer[] = SUBTITLE_LANGS.map((code) => ({
   code,
-  limit: code === "en" ? null : "firstUse.target.limited",
+  limit: studyLangOf(code) ? null : "firstUse.target.limited",
 }));
 
 /** My language: Spanish gets the dictionary; the others only the line in their language. */
@@ -34,5 +35,5 @@ export function nativeAfterTarget(native: string, target: string, previousTarget
   return (offers.find((offer) => offer.code === previousTarget) ?? offers[0])?.code ?? native;
 }
 
-/** The level test only exists for English (it uses the English word list). */
-export const hasLevelTest = (target: string) => target === "en";
+/** The level test needs a word list of the language. */
+export const hasLevelTest = (target: string) => studyLangOf(target) !== undefined;

@@ -2,10 +2,11 @@
 // strings and gets JSON text back.
 import { CEFR_LEVELS } from "@lumiglot/core";
 import {
+  buildPack,
   DICTIONARY_GLOSS_LANG,
-  englishPack,
+  isStudyLang,
   parseDictionary,
-  parseFrequencyList,
+  type StudyLang,
 } from "@lumiglot/nlp";
 import { z } from "zod";
 import { inspect, sample } from "./inspect";
@@ -22,18 +23,22 @@ const inputSchema = z.object({
   level: z.enum(CEFR_LEVELS),
 });
 
-let english: WordTools | null = null;
+const loaded = new Map<StudyLang, WordTools>();
 
-/** Word hints exist for English explained in Spanish, the only dictionary shipped so far. */
+/** Word hints explain in Spanish, the only language of the dictionaries shipped so far. */
 const toolsFor = (studyLang: string, nativeLang: string) =>
-  studyLang === "en" && nativeLang === DICTIONARY_GLOSS_LANG ? english : null;
+  isStudyLang(studyLang) && nativeLang === DICTIONARY_GLOSS_LANG
+    ? (loaded.get(studyLang) ?? null)
+    : null;
 
 const api = {
-  load(frequency: string, dictionary: string): void {
-    english = {
-      pack: englishPack(parseFrequencyList(frequency)),
+  /** The word data of one language; `lemmas` is empty when it needs no table of forms. */
+  load(lang: string, frequency: string, lemmas: string, dictionary: string): void {
+    if (!isStudyLang(lang)) return;
+    loaded.set(lang, {
+      pack: buildPack(lang, { frequency, lemmas }).pack,
       dictionary: parseDictionary(dictionary),
-    };
+    });
   },
   prepare(json: string): string {
     const input = inputSchema.parse(JSON.parse(json));

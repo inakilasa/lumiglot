@@ -43,7 +43,7 @@ export function PrepareScreen({ track, profile, onDone, t }: Props) {
         {t("prepare.watch")}
       </button>
       {word && otherLanguage && <p className="hint">{t("dictionary.noNative")}</p>}
-      {word && <DictionaryCredit t={t} />}
+      {word && <DictionaryCredit lang={track.lang} t={t} />}
     </ChapterFrame>
   );
 }

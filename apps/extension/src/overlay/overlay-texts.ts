@@ -50,7 +50,10 @@ export function overlayTexts(t: ReturnType<typeof translator>): {
       saveFailed: t("panel.saveFailed"),
       close: t("panel.close"),
       attribution: t("panel.attribution"),
-      pos: (pos) => (POS_KEYS[pos] ? t(POS_KEYS[pos]) : pos),
+      pos: (pos) => {
+        if (pos === "word") return ""; // the dictionary does not say what it is
+        return POS_KEYS[pos] ? t(POS_KEYS[pos]) : pos;
+      },
     },
     labels: {
       label: t("box.label"),

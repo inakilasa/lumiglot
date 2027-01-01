@@ -71,6 +71,8 @@ export function FirstUse({ profile, locale, onLocale, onProfile, onFinish, t }: 
     return (
       <PlacementScreen
         profile={profile}
+        lang={target}
+        locale={locale}
         onProfile={onProfile}
         t={t}
         onDone={{ label: "firstUse.toFilm", run: () => finish(undefined) }}

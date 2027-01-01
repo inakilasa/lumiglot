@@ -31,6 +31,15 @@ describe("splitWords", () => {
     }
   });
 
+  it("gives French the same words as Intl.Segmenter", () => {
+    const real = new Intl.Segmenter("fr", { granularity: "word" });
+    const path = `${import.meta.dirname}/../../../../data/fr/frequency-25k.txt`;
+    const list = readFileSync(path, "utf8").split("\n").slice(0, 5_000);
+    for (const line of [...list, "Qu’est-ce que c’est ? « L'œuvre »… Va-t'en !"]) {
+      expect(words(splitWords(line))).toEqual(words(real.segment(line)));
+    }
+  });
+
   it("gives the line back when joined", () => {
     for (const line of LINES)
       expect(

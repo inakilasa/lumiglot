@@ -8,9 +8,11 @@ import {
 } from "./languages";
 
 describe("languages offered in the first use", () => {
-  it("offers English to learn without limits and says the others are limited", () => {
-    expect(TARGET_OFFERS.find((o) => o.code === "en")?.limit).toBeNull();
-    for (const offer of TARGET_OFFERS.filter((o) => o.code !== "en"))
+  it("offers English and French to learn without limits and says the others are limited", () => {
+    const full = ["en", "fr"];
+    for (const offer of TARGET_OFFERS.filter((o) => full.includes(o.code)))
+      expect(offer.limit).toBeNull();
+    for (const offer of TARGET_OFFERS.filter((o) => !full.includes(o.code)))
       expect(offer.limit).toBe("firstUse.target.limited");
   });
 
@@ -29,8 +31,9 @@ describe("languages offered in the first use", () => {
     expect(nativeAfterTarget("en", "en", "xx")).not.toBe("en");
   });
 
-  it("offers the level test only for English", () => {
+  it("offers the level test only for languages with words", () => {
     expect(hasLevelTest("en")).toBe(true);
-    expect(hasLevelTest("fr")).toBe(false);
+    expect(hasLevelTest("fr")).toBe(true);
+    expect(hasLevelTest("de")).toBe(false);
   });
 });

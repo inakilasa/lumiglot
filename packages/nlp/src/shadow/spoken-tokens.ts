@@ -74,13 +74,17 @@ function withNumber(spellings: string[], numbers: readonly string[] | undefined)
   return more;
 }
 
+/** French "peut-être" is one word, but transcripts may write its parts apart. */
+const splitJoined = (word: string, base: string): string[][] =>
+  (base === "fr" ? word.split("-") : [word]).filter((part) => part !== "").map((part) => [part]);
+
 const bare = (spelling: string) => spelling.replace(/'/g, "");
 
 /** The tokens one written word stands for ("don't" is two). */
 export function tokensOfWord(word: string, lang: string): SpokenToken[] {
   const base = (lang.split("-")[0] ?? "").toLowerCase();
   const folded = foldWord(word);
-  const parts = base === "en" ? expandEnglish(folded) : [[folded]];
+  const parts = base === "en" ? expandEnglish(folded) : splitJoined(folded, base);
   return parts.map((spellings) => {
     const all = withNumber(spellings.map(bare), NUMBERS[base]);
     return { spellings: [...new Set(all)], numeric: DIGIT.test(folded) };

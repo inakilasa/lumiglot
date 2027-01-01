@@ -13,6 +13,11 @@ This package also contains:
 - Figtree typeface: SIL Open Font License 1.1.
 - English word list: derived from hermitdave/FrequencyWords, CC BY-SA 4.0; see data/en/SOURCE.md
   in the source for the changes.
+- French word list: derived from hermitdave/FrequencyWords, CC BY-SA 4.0, and forms of the words
+  from Lexique 3.83 (Boris New, Christophe Pallier), CC BY-SA 4.0; see data/fr/SOURCE.md.
+- French-Spanish dictionary: FreeDict fra-spa, from Wiktionary via WikDict/DBnary, CC BY-SA 3.0,
+  adapted under CC BY-SA 4.0; changes: filtered, corrected by hand and reformatted; see
+  data/fr-es/SOURCE.md.
 - English-Spanish dictionary: FreeDict eng-spa, from Wiktionary via WikDict/DBnary,
   CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); changes: filtered and reformatted.
 

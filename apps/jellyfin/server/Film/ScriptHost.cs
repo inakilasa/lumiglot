@@ -4,7 +4,7 @@ using Jint.Runtime;
 namespace Lumiglot.Jellyfin.Film;
 
 /// <summary>
-/// One JavaScript engine with the word data loaded. One call at a time; it leaves memory after some
+/// One JavaScript engine; the word data of a language is loaded when a film needs it. One call at a time; it leaves memory after some
 /// minutes without use.
 /// </summary>
 internal sealed class ScriptHost : IDisposable
@@ -13,17 +13,20 @@ internal sealed class ScriptHost : IDisposable
     private static readonly TimeSpan CallLimit = TimeSpan.FromMinutes(2);
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly Timer _idle;
+    private readonly HashSet<string> _languages = [];
     private Engine? _engine;
 
     public ScriptHost() => _idle = new Timer(_ => Unload());
 
-    public async Task<string> CallAsync(string function, CancellationToken token, params object[] arguments)
+    /// <summary>Calls one function; <paramref name="language"/> is the one whose words it needs, if any.</summary>
+    /// <returns>The text it gives back.</returns>
+    public async Task<string> CallAsync(string function, string? language, CancellationToken token, params object[] arguments)
     {
         await _gate.WaitAsync(token).ConfigureAwait(false);
         try
         {
             // Interpreting a whole film takes seconds: off the request's thread.
-            return await Task.Run(() => Invoke(_engine ??= Load(), function, arguments), token).ConfigureAwait(false);
+            return await Task.Run(() => Invoke(Ready(language), function, arguments), token).ConfigureAwait(false);
         }
         catch (JintException)
         {
@@ -50,11 +53,28 @@ internal sealed class ScriptHost : IDisposable
         _gate.Dispose();
     }
 
-    private static Engine Load()
+    private Engine Ready(string? language)
+    {
+        var engine = _engine ??= Create();
+        if (language is not null && Resources.Exists($"data/frequency-{language}.txt") && _languages.Add(language))
+        {
+            var lemmas = $"data/lemmas-{language}.txt";
+            Invoke(
+                engine,
+                "load",
+                language,
+                Resources.ReadText($"data/frequency-{language}.txt"),
+                Resources.Exists(lemmas) ? Resources.ReadText(lemmas) : string.Empty,
+                Resources.ReadText($"data/dictionary-{language}-es.json"));
+        }
+
+        return engine;
+    }
+
+    private static Engine Create()
     {
         var engine = new Engine(options => options.TimeoutInterval(CallLimit).LimitRecursion(2_000));
         engine.Execute(Resources.ReadText("web/engine.js"), "engine.js");
-        Invoke(engine, "load", Resources.ReadText("data/frequency-en.txt"), Resources.ReadText("data/dictionary-en-es.json"));
         return engine;
     }
 
@@ -79,6 +99,7 @@ internal sealed class ScriptHost : IDisposable
     {
         _engine?.Dispose();
         _engine = null;
+        _languages.Clear();
     }
 }
 

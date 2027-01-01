@@ -1,0 +1,11 @@
+The files in this directory (data/en/) are licensed under the
+Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0).
+Full text: https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+Attribution: derived from "FrequencyWords" by Hermit Dave
+(https://github.com/hermitdave/FrequencyWords, CC BY-SA 4.0), itself built from the
+OpenSubtitles 2018 corpus (OPUS, https://opus.nlpl.eu/OpenSubtitles2018.php) of
+OpenSubtitles.org. Modified by the Lumiglot contributors: filtered, lowercased, truncated
+to 25,000 entries, counts removed. See SOURCE.md.
+
+This licence applies only to data/en/. The rest of the Lumiglot repository is MIT-licensed.

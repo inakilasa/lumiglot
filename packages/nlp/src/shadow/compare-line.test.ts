@@ -50,7 +50,7 @@ describe("compareSpokenLine", () => {
       heard: 3,
       total: 3,
     });
-    expect(compareSpokenLine("J’ai faim", "j'ai faim", "fr")).toMatchObject({ heard: 2 });
+    expect(compareSpokenLine("J’ai faim", "j'ai faim", "fr")).toMatchObject({ heard: 3 });
   });
 
   it("reads small numbers as digits or words", () => {
