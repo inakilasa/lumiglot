@@ -233,7 +233,7 @@ test("player: sync to a line, follow time, nudge and pause", async ({ page }) =>
   await page.getByLabel("Your level").selectOption("A2");
   await expect(hard).toHaveText(["rabbit"]);
   await go(page, "Settings");
-  await expect(page.getByText(/^English and French words by frequency/)).toBeVisible();
+  await expect(page.getByText(/^English, French and Italian words by frequency/)).toBeVisible();
   await toFilm(page);
   await openSheet(page, "Subtitles");
   await expect(page.getByLabel("Your level")).toHaveValue("A2");
