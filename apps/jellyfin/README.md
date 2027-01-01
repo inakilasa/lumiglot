@@ -1,7 +1,7 @@
 # Lumiglot for Jellyfin
 
 A plugin for a Jellyfin server (10.11 and 12). It gives a film learner subtitles on the TV and turns
-the phone into its remote. Design and limits: [ADR-0021](../../docs/adr/0021-jellyfin-plugin.md).
+the phone into its remote, which also chooses, finds and times the film's subtitles. Design and limits: [ADR-0021](../../docs/adr/0021-jellyfin-plugin.md).
 Installing and trying it (in Spanish): [guide](../../docs/prueba-complemento-jellyfin.md).
 
 | Part | Runs in | Source |

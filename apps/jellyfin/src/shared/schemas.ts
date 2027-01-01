@@ -1,7 +1,7 @@
 // What the plugin answers. Checked on arrival: the text comes from subtitle files.
 import { z } from "zod";
 
-export const MODES = ["off", "dual", "words"] as const;
+export const MODES = ["off", "original", "words", "dual"] as const;
 export type Mode = (typeof MODES)[number];
 
 const trackIndex = z.number().int().nullish();
@@ -25,8 +25,15 @@ export const screenSchema = z.object({
   word: z.string().nullish(),
   meaning: z.string().nullish(),
   subtitle: trackIndex,
+  originalTrack: trackIndex,
   dualTrack: trackIndex,
   wordsTrack: trackIndex,
+  /** Whether the tracks for the TV were made from the subtitles chosen now. */
+  tracksReady: z.boolean(),
+  /** Changes when other subtitles are chosen for the film. */
+  edition: z.string(),
+  /** How much later than written the lines are said. */
+  offsetMs: z.number(),
   /** Which of the film's audio tracks is on: first, second… */
   audioPlace: trackIndex,
 });
@@ -50,12 +57,14 @@ export const filmSchema = z.object({
   lines: z.array(lineSchema),
   keyWords: z.array(wordSchema.extend({ sentence: z.string(), startMs: z.number() })),
   difficulty: z.enum(["easy", "medium", "hard", "veryHard"]).nullable(),
+  originalSrt: z.string(),
   dualSrt: z.string().nullable(),
   wordsSrt: z.string().nullable(),
 });
 export type Film = z.infer<typeof filmSchema>;
 
 export const tracksSchema = z.object({
+  original: trackIndex,
   dual: trackIndex,
   words: trackIndex,
   audio: z.array(z.number().int()),
@@ -75,3 +84,54 @@ export type SavedWord = z.infer<typeof savedSchema>;
 
 export const wordListSchema = z.object({ saved: z.array(savedSchema), known: z.array(z.string()) });
 export type WordList = z.infer<typeof wordListSchema>;
+
+export const ROLES = ["study", "native"] as const;
+export type Role = (typeof ROLES)[number];
+
+const trackSchema = z.object({
+  key: z.string(),
+  language: z.string().nullish(),
+  title: z.string().nullish(),
+  codec: z.string().nullish(),
+  external: z.boolean(),
+  forced: z.boolean(),
+  hearingImpaired: z.boolean(),
+  /** false: pictures of text, which cannot be studied. */
+  readable: z.boolean(),
+});
+export type Track = z.infer<typeof trackSchema>;
+
+const sourceSchema = z.object({
+  kind: z.enum(["track", "file", "none"]),
+  key: z.string(),
+  name: z.string(),
+  automatic: z.boolean(),
+});
+export type Source = z.infer<typeof sourceSchema>;
+
+export const subtitlesSchema = z.object({
+  tracks: z.array(trackSchema),
+  study: sourceSchema.nullish(),
+  native: sourceSchema.nullish(),
+  studyLang: z.string(),
+  nativeLang: z.string(),
+  offsetMs: z.number(),
+  canManage: z.boolean(),
+  hasKey: z.boolean(),
+  signedIn: z.boolean(),
+  serverSearch: z.boolean(),
+});
+export type Subtitles = z.infer<typeof subtitlesSchema>;
+
+export const foundSchema = z.array(
+  z.object({
+    id: z.string(),
+    source: z.string(),
+    release: z.string(),
+    downloads: z.number().nullish(),
+    hearingImpaired: z.boolean(),
+  }),
+);
+export type Found = z.infer<typeof foundSchema>[number];
+
+export const sampleSchema = z.array(z.string());

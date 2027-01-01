@@ -31,8 +31,8 @@ public sealed class ViewStates
     }
 }
 
-/// <summary>Mode: off, dual or words. Word and meaning: what the phone is showing on the big screen.</summary>
+/// <summary>Mode: off, original, dual or words. Word and meaning: what the phone is showing on the big screen.</summary>
 public sealed record ViewState(string Mode, string? Word, string? Meaning)
 {
-    public static readonly string[] Modes = ["off", "dual", "words"];
+    public static readonly string[] Modes = ["off", "original", "dual", "words"];
 }

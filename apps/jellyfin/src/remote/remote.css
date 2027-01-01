@@ -253,7 +253,8 @@ button:disabled {
 }
 
 .modes > div {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 0.25rem;
   padding: 0.25rem;
   border-radius: 2rem;
@@ -261,8 +262,7 @@ button:disabled {
 }
 
 .modes > div button {
-  flex: 1 1 auto;
-  min-height: 2.75rem;
+  min-height: 2.5rem;
   padding: 0 0.6rem;
   background: transparent;
   font-size: min(0.9375rem, 3.9vw);
@@ -340,8 +340,9 @@ button:disabled {
 nav {
   position: sticky;
   bottom: 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
   border-top: 1px solid var(--c-rule);
   background: var(--c-ground);
 }
@@ -433,4 +434,104 @@ nav button[aria-current] {
   :root {
     transition: none;
   }
+}
+
+.list h3 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.list form,
+.timing {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.list label {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--c-ink-dim);
+}
+
+.list input:not([type="file"]) {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0 1rem;
+  border: 1px solid var(--c-edge);
+  border-radius: 1rem;
+  background: var(--c-raised);
+  color: var(--c-ink);
+  font: inherit;
+}
+
+.list button[aria-pressed="true"] {
+  background: var(--c-ink);
+  color: var(--c-ground);
+}
+
+.release,
+.sample {
+  overflow-wrap: anywhere;
+}
+
+.list .sample {
+  margin-top: 0.5rem;
+  color: var(--c-ink);
+  white-space: pre-line;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.back-action {
+  justify-self: start;
+  margin-inline-start: -1.1rem;
+}
+
+.list details {
+  margin-top: 1rem;
+}
+
+.list summary {
+  min-height: 2.75rem;
+  font-weight: 600;
+  line-height: 2.75rem;
+}
+
+.list .file-action {
+  position: relative;
+  place-content: center;
+  min-height: 3rem;
+  border-radius: 2rem;
+  background: var(--c-raised-2);
+  color: var(--c-ink);
+  font-weight: 600;
+}
+
+.file-action input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+
+.file-action:focus-within {
+  outline: 3px solid var(--c-yellow);
+  outline-offset: 2px;
+}
+
+.list .near-lines {
+  gap: 0.35rem;
+}
+
+.near-lines button {
+  justify-content: start;
+  width: 100%;
+  padding: 0.6rem 1rem;
+  border-radius: 1rem;
+  text-align: start;
+  white-space: pre-line;
 }

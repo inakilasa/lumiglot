@@ -8,6 +8,7 @@ import {
   parseFrequencyList,
 } from "@lumiglot/nlp";
 import { z } from "zod";
+import { inspect, sample } from "./inspect";
 import { lookupWord, prepare, type WordTools } from "./prepare";
 import { installSegmenter } from "./segmenter";
 
@@ -38,6 +39,10 @@ const api = {
     const input = inputSchema.parse(JSON.parse(json));
     return JSON.stringify(prepare(input, toolsFor(input.studyLang, input.nativeLang)));
   },
+  /** A few lines of a track, to recognise it. */
+  sample: (text: string): string => JSON.stringify(sample(text)),
+  /** Whether a text is a subtitle file, and how far it is from a track of the film ("" when none). */
+  inspect: (text: string, reference: string): string => JSON.stringify(inspect(text, reference)),
   lookup(line: string, index: number, studyLang: string, nativeLang: string): string {
     const tools = toolsFor(studyLang, nativeLang);
     return JSON.stringify(tools ? lookupWord(line, index, tools) : []);

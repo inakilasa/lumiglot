@@ -40,6 +40,10 @@ describe("prepare", () => {
     const dual = parseSubtitles(film.dualSrt ?? "").cues[0]?.text;
     expect(dual).toBe("The dusty lantern.\nEl farol polvoriento.");
     expect(film.wordsSrt).toContain("lantern = ");
+    expect(parseSubtitles(film.originalSrt).cues.map((cue) => cue.text)).toEqual([
+      "The dusty lantern.",
+      "Turn it off!",
+    ]);
   });
 
   it("works without a translation, or without word data for the language", () => {

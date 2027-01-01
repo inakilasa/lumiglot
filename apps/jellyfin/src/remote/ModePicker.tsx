@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { t } from "../shared/i18n";
 import { type Film, MODES, type Mode } from "../shared/schemas";
 import { type Server, ServerError } from "../shared/server";
-import { modeOf, needsRestart, setMode } from "./commands";
+import { isBehind, modeOf, needsRestart, setMode } from "./commands";
 import type { Playing } from "./useScreens";
 
 interface Props {
@@ -32,8 +32,7 @@ export function ModePicker({ server, playing, film }: Props) {
   const [asked, setAsked] = useState<Mode | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [current, setChosen] = useShownMode(screen);
-  const possible = (mode: Mode) =>
-    mode === "off" || (film !== null && (mode === "dual" ? film.dualSrt : film.wordsSrt) !== null);
+  const possible = (mode: Mode) => mode === "off" || (film !== null && film[`${mode}Srt`] !== null);
   const change = async (mode: Mode) => {
     setAsked(null);
     setBusy(true);
@@ -74,6 +73,14 @@ export function ModePicker({ server, playing, film }: Props) {
           {t.addTracks}{" "}
           <button type="button" className="inline-action" onClick={() => void change(asked)}>
             {t[asked]}
+          </button>
+        </p>
+      )}
+      {!asked && !busy && current && isBehind(screen) && (
+        <p role="status">
+          {t.tvBehind}{" "}
+          <button type="button" className="inline-action" onClick={() => void change(current)}>
+            {t.updateTv}
           </button>
         </p>
       )}

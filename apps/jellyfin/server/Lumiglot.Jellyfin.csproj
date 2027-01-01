@@ -11,7 +11,7 @@
     <Deterministic>true</Deterministic>
     <InvariantGlobalization>true</InvariantGlobalization>
     <EnableDynamicLoading>true</EnableDynamicLoading>
-    <PluginBase>0.1.0</PluginBase>
+    <PluginBase>0.2.0</PluginBase>
     <Version Condition="'$(TargetFramework)' == 'net9.0'">$(PluginBase).11</Version>
     <Version Condition="'$(TargetFramework)' == 'net10.0'">$(PluginBase).12</Version>
   </PropertyGroup>

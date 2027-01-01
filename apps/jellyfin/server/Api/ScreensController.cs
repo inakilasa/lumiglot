@@ -9,7 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Lumiglot.Jellyfin.Api;
 
 /// <summary>What this user is watching, where it is, and what is drawn over it. Only their own screens.</summary>
-public sealed class ScreensController(ISessionManager sessions, PlaybackClock clock, ViewStates views) : LumiglotControllerBase
+public sealed class ScreensController(ISessionManager sessions, PlaybackClock clock, ViewStates views, FilmChoices choices) : LumiglotControllerBase
 {
     [HttpGet("Screens")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -75,6 +75,7 @@ public sealed class ScreensController(ISessionManager sessions, PlaybackClock cl
         var view = views.Get(session.Id);
         // Another version of the film (4K, director's cut) is another item with its own subtitles.
         var itemId = Guid.TryParse(session.PlayState?.MediaSourceId, out var source) ? source : item.Id;
+        var choice = choices.Get(itemId);
         return new ScreenDto(
             session.Id,
             session.DeviceId,
@@ -93,8 +94,12 @@ public sealed class ScreensController(ISessionManager sessions, PlaybackClock cl
             view?.Word,
             view?.Meaning,
             session.PlayState?.SubtitleStreamIndex,
+            TrackWriter.IndexOf(item.MediaStreams, TrackWriter.OriginalKind),
             TrackWriter.IndexOf(item.MediaStreams, TrackWriter.DualKind),
             TrackWriter.IndexOf(item.MediaStreams, TrackWriter.WordsKind),
+            choice.Written == choice.State(),
+            choice.Edition(),
+            choice.OffsetMs,
             AudioPlace(item, session.PlayState?.AudioStreamIndex));
     }
 }

@@ -17,6 +17,11 @@ const SRT = {
   es: "1\n00:00:01,000 --> 00:00:03,000\nEl farol polvoriento.\n",
 };
 
+/** Written for a copy of the film with other times. */
+const EARLY_SRT = [1, 4, 6]
+  .map((second, i) => `${i + 1}\n00:00:0${second},000 --> 00:00:0${second + 1},000\nLine ${i}.\n`)
+  .join("\n");
+
 const docker = (...args: string[]) => execFileSync("docker", args, { encoding: "utf8" }).trim();
 
 function startServer(tag: string): string {
@@ -30,6 +35,10 @@ function startServer(tag: string): string {
     const quoted = text.replaceAll("\n", "\\n");
     return `printf '${quoted}' > "${dir}/${FILM}.${lang}.srt"`;
   });
+  // A track that does not say its language.
+  subtitles.push(
+    `printf '1\\n00:00:01,000 --> 00:00:03,000\\nAn unnamed track.\\n' > "${dir}/${FILM}.srt"`,
+  );
   const script = [
     `mkdir -p "${dir}" /config/plugins/Lumiglot`,
     ...subtitles,
@@ -108,7 +117,7 @@ async function setUp(base: string) {
       await admin.ok("POST", "Library/Refresh");
       await wait(3_000);
     }
-    return list.Items[0]?.MediaStreams.length >= 3 ? list.Items[0].Id : undefined;
+    return list.Items[0]?.MediaStreams.length >= 4 ? list.Items[0].Id : undefined;
   });
   const addUser = async (name: string, policy: object) => {
     const user = await admin.ok("POST", "Users/New", { Name: name, Password: name });
@@ -118,6 +127,46 @@ async function setUp(base: string) {
   const guest = await addUser("leo", { EnableAllFolders: false, EnabledFolders: [] });
   const viewer = await addUser("eva", { EnableSubtitleManagement: false });
   return { admin, film, guest, viewer };
+}
+
+type Lab = Awaited<ReturnType<typeof setUp>>;
+
+/** Choosing the film's subtitles: one of its tracks, a file, the time they are said. */
+async function checkSubtitles({ admin, film, guest, viewer }: Lab): Promise<void> {
+  const base = `Lumiglot/Films/${film}/Subtitles`;
+  const before = await admin.ok("GET", base);
+  assert.equal(before.study.automatic, true);
+  assert.equal(before.tracks.length, 3, JSON.stringify(before.tracks));
+  const unnamed = before.tracks.find((track: { language?: string }) => !track.language);
+  assert.deepEqual(await admin.ok("GET", `${base}/${unnamed.key}/Sample`), ["An unnamed track."]);
+
+  const choice = { role: "study", kind: "track", key: unnamed.key };
+  assert.equal((await guest.call("GET", base)).status, 404);
+  assert.equal((await guest.call("POST", `${base}/Choice`, choice)).status, 404);
+  assert.equal((await viewer.call("POST", `${base}/Choice`, choice)).status, 403);
+  assert.equal((await viewer.ok("GET", base)).canManage, false);
+  assert.equal((await admin.call("POST", `${base}/Choice`, { ...choice, key: "x" })).status, 400);
+  await admin.ok("POST", `${base}/Choice`, choice);
+  const firstLine = async () => (await admin.ok("GET", `Lumiglot/Films/${film}`)).lines[0].text;
+  assert.equal(await firstLine(), "An unnamed track.");
+
+  const file = { role: "study", name: "early.srt", text: EARLY_SRT };
+  await admin.ok("POST", `${base}/File`, file);
+  assert.equal(await firstLine(), "Line 0.");
+  const bad = await admin.call("POST", `${base}/File`, { ...file, text: "<html>" });
+  assert.deepEqual([bad.status, await bad.text()], [409, '"not-subtitles"']);
+  await admin.ok("POST", `${base}/Offset`, { offsetMs: 1_500 });
+  const tracks = await admin.ok("POST", `Lumiglot/Films/${film}/Tracks`, {});
+  const srt = await admin.ok(
+    "GET",
+    `Videos/${film}/${film}/Subtitles/${tracks.original}/0/Stream.srt`,
+  );
+  assert.match(srt, /00:00:02,500 --> [^\n]*\n(<[^>]*>)?Line 0\./);
+
+  const search = await admin.call("GET", `${base}/Search?role=study`);
+  assert.deepEqual([search.status, await search.text()], [409, '"missing-key"']);
+  await admin.ok("POST", `${base}/Choice`, { role: "study", kind: "auto" });
+  assert.equal(await firstLine(), "The dusty lantern.");
 }
 
 async function check(base: string): Promise<void> {
@@ -149,6 +198,8 @@ async function check(base: string): Promise<void> {
   );
   const srt = await admin.ok("GET", `Videos/${film}/${film}/Subtitles/${tracks.dual}/0/Stream.srt`);
   assert.match(srt, /The dusty lantern\.\r?\nEl farol polvoriento\./);
+
+  await checkSubtitles({ admin, film, guest, viewer });
 
   const word = { text: "lantern", meaning: "farol", sentence: "x", title: "t", timestampMs: 1 };
   await admin.ok("POST", "Lumiglot/Words", word);

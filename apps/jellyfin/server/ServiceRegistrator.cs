@@ -1,5 +1,7 @@
+using Lumiglot.Jellyfin.Api;
 using Lumiglot.Jellyfin.Film;
 using Lumiglot.Jellyfin.Playback;
+using Lumiglot.Jellyfin.Search;
 using Lumiglot.Jellyfin.Web;
 using Lumiglot.Jellyfin.Words;
 using MediaBrowser.Controller;
@@ -15,6 +17,12 @@ public sealed class ServiceRegistrator : IPluginServiceRegistrator
     {
         services.AddSingleton<WordEngine>();
         services.AddSingleton<SubtitlePicker>();
+        services.AddSingleton<FilmChoices>();
+        services.AddSingleton<FilmSources>();
+        services.AddSingleton<SubtitleKeeper>();
+        services.AddSingleton<OpenSubtitles>();
+        services.AddSingleton<SubtitleSearch>();
+        services.AddSingleton<FilmAccess>();
         services.AddSingleton<FilmPreparer>();
         services.AddSingleton<TrackWriter>();
         services.AddSingleton<ViewStates>();

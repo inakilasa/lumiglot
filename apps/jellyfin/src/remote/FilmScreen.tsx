@@ -4,12 +4,18 @@ import { t } from "../shared/i18n";
 import type { FilmProps } from "./film-props";
 import { KeyWords } from "./KeyWords";
 import { SavedList } from "./SavedList";
+import { Subtitles } from "./Subtitles";
 import { useFilm } from "./useFilm";
 import { Watch } from "./Watch";
 
-const TABS = ["watch", "before", "saved"] as const;
+const TABS = ["watch", "before", "saved", "subtitles"] as const;
 type Tab = (typeof TABS)[number];
-const NAMES: Record<Tab, string> = { watch: t.tabWatch, before: t.tabBefore, saved: t.tabSaved };
+const NAMES: Record<Tab, string> = {
+  watch: t.tabWatch,
+  before: t.tabBefore,
+  saved: t.tabSaved,
+  subtitles: t.tabSubtitles,
+};
 
 export function FilmScreen({
   offline,
@@ -18,7 +24,7 @@ export function FilmScreen({
 }: FilmProps & { offline: boolean; onOther: (() => void) | null }) {
   const { screen } = props.playing;
   const [tab, setTab] = useState<Tab>("watch");
-  const state = useFilm(props.server, screen.itemId);
+  const state = useFilm(props.server, screen);
   const [film, episode] = screen.title.split(/ · (.*)/);
   useLayoutEffect(() => {
     document.documentElement.dataset.film = filmColour(screen.title);
@@ -40,9 +46,12 @@ export function FilmScreen({
         )}
       </header>
       {offline && <p role="status">{t.offline}</p>}
-      {tab === "watch" && <Watch {...props} state={state} />}
+      {tab === "watch" && (
+        <Watch {...props} state={state} onSubtitles={() => setTab("subtitles")} />
+      )}
       {tab === "before" && <KeyWords {...props} film={state.film} />}
       {tab === "saved" && <SavedList {...props} />}
+      {tab === "subtitles" && <Subtitles {...props} film={state.film} />}
       <nav>
         {TABS.map((name) => (
           <button

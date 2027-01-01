@@ -1,6 +1,6 @@
 // Orders for the screen. They go through Jellyfin's own remote control, so any of its apps that
 // can be controlled works, and Jellyfin decides who may control what.
-import { type Mode, type Screen, tracksSchema } from "../shared/schemas";
+import { MODES, type Mode, type Screen, tracksSchema } from "../shared/schemas";
 import type { Server } from "../shared/server";
 
 const TICKS_PER_MS = 10_000;
@@ -36,7 +36,7 @@ export const setView = (
 async function restartWithTrack(server: Server, screen: Screen, mode: Mode, ms: () => number) {
   const path = `Lumiglot/Films/${screen.itemId}/Tracks`;
   const tracks = await server.post(path, {}, tracksSchema, PREPARE_MS);
-  const index = mode === "dual" ? tracks.dual : tracks.words;
+  const index = mode === "off" ? null : tracks[mode];
   if (index == null) return "noKind";
   const audio = tracks.audio[screen.audioPlace ?? -1];
   const query = new URLSearchParams({
@@ -50,11 +50,23 @@ async function restartWithTrack(server: Server, screen: Screen, mode: Mode, ms: 
   return "done";
 }
 
+const trackOf = (screen: Screen, mode: Mode) =>
+  ({
+    off: -1,
+    original: screen.originalTrack,
+    dual: screen.dualTrack,
+    words: screen.wordsTrack,
+  })[mode];
+
 /** Whether changing to this mode has to open the film again on the TV. */
 export const needsRestart = (screen: Screen, mode: Mode): boolean =>
-  !screen.hasLayer &&
-  mode !== "off" &&
-  (mode === "dual" ? screen.dualTrack : screen.wordsTrack) == null;
+  !screen.hasLayer && mode !== "off" && (trackOf(screen, mode) == null || !screen.tracksReady);
+
+/** Whether the TV still shows lines made from other subtitles, or at other times. */
+export const isBehind = (screen: Screen): boolean => {
+  const mode = modeOf(screen);
+  return mode !== null && needsRestart(screen, mode);
+};
 
 /** What the big screen shows: through the layer where there is one, else with subtitle tracks. */
 export async function setMode(
@@ -68,8 +80,7 @@ export async function setMode(
     return "done";
   }
   if (needsRestart(screen, mode)) return restartWithTrack(server, screen, mode, ms);
-  const track = { off: -1, dual: screen.dualTrack, words: screen.wordsTrack }[mode];
-  await setSubtitle(server, screen, track ?? -1);
+  await setSubtitle(server, screen, trackOf(screen, mode) ?? -1);
   return "done";
 }
 
@@ -77,6 +88,5 @@ export async function setMode(
 export function modeOf(screen: Screen): Mode | null {
   if (screen.hasLayer) return screen.mode ?? "off";
   if (screen.subtitle == null || screen.subtitle < 0) return "off";
-  if (screen.subtitle === screen.dualTrack) return "dual";
-  return screen.subtitle === screen.wordsTrack ? "words" : null;
+  return MODES.find((mode) => trackOf(screen, mode) === screen.subtitle) ?? null;
 }

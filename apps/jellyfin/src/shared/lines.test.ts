@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lineNow, lineParts, nextStart, previousStart, startedLine } from "./lines";
+import { lineNow, lineParts, moveFilm, nextStart, previousStart, startedLine } from "./lines";
 import type { Line } from "./schemas";
 
 const line = (startMs: number, endMs: number, text = "x"): Line => ({
@@ -10,6 +10,23 @@ const line = (startMs: number, endMs: number, text = "x"): Line => ({
   words: [],
 });
 const lines = [line(1_000, 2_000), line(5_000, 7_000), line(8_000, 9_000)];
+
+describe("moveFilm", () => {
+  it("puts every line and key word at the time it is said", () => {
+    const film = {
+      lines,
+      keyWords: [{ key: "x", surface: "x", gloss: "y", sentence: "x", startMs: 5_000 }],
+      difficulty: null,
+      originalSrt: "",
+      dualSrt: null,
+      wordsSrt: null,
+    };
+    const moved = moveFilm(film, -500);
+    expect(moved.lines[1]).toMatchObject({ startMs: 4_500, endMs: 6_500 });
+    expect(moved.keyWords[0]?.startMs).toBe(4_500);
+    expect(moveFilm(film, 0)).toBe(film);
+  });
+});
 
 describe("time", () => {
   it("finds the started line and the one being said", () => {
