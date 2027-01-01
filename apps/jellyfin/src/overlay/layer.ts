@@ -26,6 +26,12 @@ export function element<K extends keyof HTMLElementTagNameMap>(
   return node;
 }
 
+/** `replaceChildren`, which TV browsers before Chrome 86 do not have. */
+export function refill(node: HTMLElement, parts: readonly Node[]): void {
+  node.textContent = "";
+  node.append(...parts);
+}
+
 export class Layer {
   private readonly box = element("div", "lumiglot-layer");
   private readonly side = element("div", "lumiglot-side");
@@ -62,8 +68,11 @@ export class Layer {
     const parts: HTMLElement[] = [];
     if (view.word) parts.push(this.card(view.word, view.meaning ?? ""));
     if (view.line && view.mode !== "off") parts.push(...this.line(view.line, view));
-    this.box.replaceChildren(...parts);
-    this.side.replaceChildren(...view.cards.map((card) => this.sideWord(card)));
+    refill(this.box, parts);
+    refill(
+      this.side,
+      view.cards.map((card) => this.sideWord(card)),
+    );
     if (!this.box.isConnected) document.body.append(this.side, this.box);
   }
 

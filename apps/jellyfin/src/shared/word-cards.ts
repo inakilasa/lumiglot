@@ -48,6 +48,8 @@ export function wordCards(
       const same = shown.find((card) => card.key === word.key);
       if (same) {
         same.endMs = endMs;
+        // Said again: now it is the newest.
+        shown = [...shown.filter((card) => card !== same), same];
         continue;
       }
       if (shown.length === MAX_CARDS) {
@@ -65,6 +67,20 @@ export function wordCards(
   return cards;
 }
 
-/** Oldest first. */
+/** The words shown at each moment, for a whole film in one pass: ask for times in order. */
+export function cardsInOrder(cards: readonly WordCard[]): (ms: number) => WordCard[] {
+  let next = 0;
+  let active: WordCard[] = [];
+  return (ms) => {
+    for (let card = cards[next]; card && card.startMs <= ms; card = cards[next]) {
+      active.push(card);
+      next += 1;
+    }
+    active = active.filter((card) => ms < card.endMs);
+    return active;
+  };
+}
+
+/** The words shown at a moment, in the order they came. */
 export const cardsNow = (cards: readonly WordCard[], ms: number): WordCard[] =>
   cards.filter((card) => card.startMs <= ms && ms < card.endMs);

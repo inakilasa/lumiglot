@@ -37,6 +37,16 @@ describe("wordCards", () => {
     expect(keysAt(cards, 14_999)).toEqual(["dusty", "lantern"]);
   });
 
+  it("counts a word said again as the newest", () => {
+    const cards = wordCards([
+      line(0, "dusty"),
+      line(3_000, "lantern"),
+      line(5_000, "dusty"),
+      line(6_000, "strait"),
+    ]);
+    expect(keysAt(cards, 6_000)).toEqual(["dusty", "strait"]);
+  });
+
   it("leaves with a line that changes just before its time", () => {
     const cards = wordCards([line(0, "dusty"), line(9_400)]);
     expect(cards[0]?.endMs).toBe(9_400);

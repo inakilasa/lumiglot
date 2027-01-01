@@ -87,6 +87,32 @@ function nativeByCue(native: NativeTrack | null): Map<string, string> {
   return map;
 }
 
+type TvTracks = Pick<Prepared, "originalSrt" | "dualSrt" | "wordsSrt" | "dualAss" | "wordsAss">;
+
+function tvTracks(
+  cues: readonly Cue[],
+  lines: readonly PreparedLine[],
+  native: NativeTrack | null,
+  hasWords: boolean,
+): TvTracks {
+  const withText = (texts: readonly string[]) =>
+    cues.map((cue, i) => ({ ...cue, text: texts[i] ?? cue.text }));
+  const alone = (texts: readonly string[]) =>
+    buildTvCues({ kind: "originalPlusWords", groups: single(withText(texts)) });
+  const cards = wordCards(lines);
+  // With the translation below, every hard word can be marked; alone, only those explained.
+  const marked = withText(lines.map((line) => inCapitals(line.text, line.words)));
+  return {
+    originalSrt: serializeTvSrt(alone([])),
+    dualSrt: native
+      ? serializeTvSrt(buildTvCues({ kind: "dual", groups: dualGroups(marked, native) }))
+      : null,
+    wordsSrt: hasWords ? serializeTvSrt(addCards(alone(withCapitals(lines, cards)), cards)) : null,
+    dualAss: native ? serializeAss(lines, true) : null,
+    wordsAss: hasWords ? serializeAss(lines, false) : null,
+  };
+}
+
 export function prepare(input: PrepareInput, tools: WordTools | null): Prepared {
   const { cues } = parseSubtitles(input.study);
   const native = input.native
@@ -110,12 +136,6 @@ export function prepare(input: PrepareInput, tools: WordTools | null): Prepared 
     native: translations.get(cue.id) ?? "",
     words: glosses(cue.text),
   }));
-  const cards = wordCards(lines);
-  const withText = (text: (line: PreparedLine) => string) =>
-    cues.map((cue, i) => ({ ...cue, text: lines[i] ? text(lines[i]) : cue.text }));
-  // With the translation below, every hard word can be marked; alone, only those explained.
-  const marked = withText((line) => inCapitals(line.text, line.words));
-  const explained = withText((line) => withCapitals(line, cards));
   return {
     lines,
     keyWords: tools
@@ -126,17 +146,7 @@ export function prepare(input: PrepareInput, tools: WordTools | null): Prepared 
         }))
       : [],
     difficulty: tools ? (trackDifficulty(cues, tools.pack, isHard)?.label ?? null) : null,
-    originalSrt: serializeTvSrt(buildTvCues({ kind: "originalPlusWords", groups: single(cues) })),
-    dualSrt: native
-      ? serializeTvSrt(buildTvCues({ kind: "dual", groups: dualGroups(marked, native) }))
-      : null,
-    wordsSrt: tools
-      ? serializeTvSrt(
-          addCards(buildTvCues({ kind: "originalPlusWords", groups: single(explained) }), cards),
-        )
-      : null,
-    dualAss: native ? serializeAss(lines, true) : null,
-    wordsAss: tools ? serializeAss(lines, false) : null,
+    ...tvTracks(cues, lines, native, tools !== null),
   };
 }
 

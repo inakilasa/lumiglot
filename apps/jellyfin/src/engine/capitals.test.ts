@@ -18,7 +18,8 @@ const lines = [
   line(8_000, "A narrow strait.", word("strait", "estrecho")),
 ];
 const cards = wordCards(lines);
-const said = lines.map((l) => ({ ...l, text: withCapitals(l, cards) }));
+const texts = withCapitals(lines, cards);
+const said = lines.map((l, i) => ({ ...l, text: texts[i] ?? "" }));
 const at = (ms: number) =>
   addCards(said, cards).find((cue) => cue.startMs <= ms && ms < cue.endMs)?.text;
 
@@ -37,6 +38,15 @@ describe("plain subtitles with hard words", () => {
     expect(at(8_000)).toBe("A narrow STRAIT.\nLANTERN = farol\nSTRAIT = estrecho");
     expect(at(13_000)).toBe("STRAIT = estrecho");
     expect(at(18_000)).toBeUndefined();
+  });
+
+  it("keeps explaining new words while another is repeated in every line", () => {
+    const many = Array.from({ length: 30 }, (_, i) =>
+      line(i * 2_000, `dusty w${i}x`, word("dusty", "sucio"), word(`w${i}x`, "nuevo")),
+    );
+    const shown = addCards([], wordCards(many));
+    const late = shown.find((cue) => cue.startMs <= 40_000 && 40_000 < cue.endMs);
+    expect(late?.text).toContain("W20X = nuevo");
   });
 
   it("gives players subtitles in order that never overlap nor blink", () => {

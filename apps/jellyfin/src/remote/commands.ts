@@ -34,11 +34,14 @@ export const setView = (
 
 const LOOK_MS = 2_000;
 const LOOKS = 5;
+/** At first the server may still tell what the TV said before it opened the film again. */
+const STALE_LOOKS = 2;
 
 /** Some apps open the film but not the subtitles asked for: then they are asked again. */
 async function makeSure(server: Server, screen: Screen, mode: Mode, index: number): Promise<void> {
   for (let look = 0; look < LOOKS; look++) {
     await new Promise((resolve) => setTimeout(resolve, LOOK_MS));
+    if (look < STALE_LOOKS) continue;
     const screens = await server.get("Lumiglot/Screens", screensSchema).catch(() => []);
     const now = screens.find(({ id }) => id === screen.id);
     if (now && trackOf(now, mode) === index && now.subtitle === index) return;

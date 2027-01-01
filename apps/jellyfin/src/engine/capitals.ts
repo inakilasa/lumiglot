@@ -4,7 +4,7 @@ import type { Cue } from "@lumiglot/core";
 import { LINE_CHARS } from "@lumiglot/subtitles";
 import { lineParts } from "../shared/lines";
 import type { Line, Word } from "../shared/schemas";
-import { cardsNow, type WordCard } from "../shared/word-cards";
+import { cardsInOrder, type WordCard } from "../shared/word-cards";
 
 const KNOWN: ReadonlySet<string> = new Set();
 /** A shorter stretch of time would only be seen as a blink. */
@@ -16,13 +16,16 @@ export const inCapitals = (text: string, words: Word[]): string =>
     .map((part) => (part.hard ? part.text.toUpperCase() : part.text))
     .join("");
 
-/** The line with the words that are explained with it in capitals. */
-export function withCapitals(line: Line, cards: readonly WordCard[]): string {
-  const keys = new Set(cardsNow(cards, line.startMs).map((card) => card.key));
-  return inCapitals(
-    line.text,
-    line.words.filter((word) => keys.has(word.key)),
-  );
+/** The text of every line, with the words that are explained with it in capitals. */
+export function withCapitals(lines: readonly Line[], cards: readonly WordCard[]): string[] {
+  const shownAt = cardsInOrder(cards);
+  return lines.map(({ startMs, text, words }) => {
+    const shown = shownAt(startMs);
+    return inCapitals(
+      text,
+      words.filter((word) => shown.some((card) => card.key === word.key)),
+    );
+  });
 }
 
 /** One line of text: as many meanings as fit. */
@@ -44,15 +47,14 @@ export function addCards(cues: readonly Cue[], cards: readonly WordCard[]): Cue[
   const changes = [...new Set(times)].sort((a, b) => a - b);
   const out: Cue[] = [];
   let cueAt = 0;
-  let cardAt = 0;
+  const shownAt = cardsInOrder(cards);
   for (const [i, startMs] of changes.entries()) {
     const endMs = changes[i + 1];
     if (endMs === undefined) break;
     while ((cues[cueAt]?.endMs ?? Number.POSITIVE_INFINITY) <= startMs) cueAt += 1;
-    while ((cards[cardAt]?.endMs ?? Number.POSITIVE_INFINITY) <= startMs) cardAt += 1;
     const cue = cues[cueAt];
     const said = cue && cue.startMs <= startMs ? [cue.text] : [];
-    const meanings = cardsNow(cards.slice(cardAt, cardAt + 8), startMs).map(explain);
+    const meanings = shownAt(startMs).map(explain);
     const text = [...said, ...meanings].join("\n");
     const last = out.at(-1);
     const isNext = last !== undefined && last.endMs === startMs;
