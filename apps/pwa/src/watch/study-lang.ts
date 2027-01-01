@@ -1,11 +1,11 @@
 // Which language the subtitle search starts in (M7d-T1), and the last one the learner used.
+import { STUDY_LANGS } from "@lumiglot/nlp";
 import { z } from "zod";
 
-export const SUBTITLE_LANGS = ["en", "es", "fr", "de", "it", "pt"] as const;
 const STORAGE_KEY = "lumiglot.watch.lastLang";
 const DEFAULT_LANG = "en";
 
-const langSchema = z.enum(SUBTITLE_LANGS);
+const langSchema = z.enum(STUDY_LANGS);
 
 type Reader = Pick<Storage, "getItem">;
 type Writer = Pick<Storage, "setItem">;
@@ -37,6 +37,13 @@ export function rememberLang(lang: string, storage: Writer | undefined = safeSto
     // Quota or blocked: nothing to do.
   }
 }
+
+/**
+ * Languages to choose for a film: the ones to study, and the film's own when it is another one
+ * (kept from before, or named by its file), so that the choice never shows a wrong language.
+ */
+export const filmLangs = (current: string): readonly string[] =>
+  langSchema.safeParse(current).success ? STUDY_LANGS : [...STUDY_LANGS, current];
 
 /**
  * Start language: the learner's study language when they set one, else the last language used,

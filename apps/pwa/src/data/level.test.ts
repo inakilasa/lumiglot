@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changeLevel, levelFor, switchTarget } from "./level";
+import { changeLevel, levelFor, switchTarget, withStudyLang } from "./level";
 import { defaultProfile } from "./profile";
 
 const english = { ...defaultProfile("es"), cefr: "B2" as const };
@@ -19,6 +19,20 @@ describe("a level for each language", () => {
     expect(levelFor(english, "fr")).toBe("A1");
     expect(levelFor(english, "de")).toBe("B2");
     expect(levelFor({ ...english, targetLang: "de" }, "en")).toBe("B2");
+  });
+
+  it("moves a profile off a language that can no longer be learnt, keeping its level", () => {
+    const german = { ...english, targetLang: "de" };
+    expect(withStudyLang(german)).toMatchObject({
+      targetLang: "en",
+      nativeLang: "es",
+      cefr: "B2",
+      levels: { de: "B2" },
+    });
+    expect(withStudyLang({ ...german, levels: { en: "C1" } }).cefr).toBe("C1");
+    const spanish = { ...english, targetLang: "es", nativeLang: "en" };
+    expect(withStudyLang(spanish)).toMatchObject({ targetLang: "fr", nativeLang: "en" });
+    expect(withStudyLang(english)).toBe(english);
   });
 
   it("changes the level of the film's language, not of the one being learnt", () => {

@@ -44,8 +44,8 @@ export function LanguageChoices({
   value: string;
   locale: string;
   onPick: (code: string) => void;
-  /** What the languages without a limit get (the heading of the first group). */
-  fullNote: MessageKey;
+  /** What the languages without a limit get: the heading of the first group, when there are two. */
+  fullNote?: MessageKey;
   t: Translate;
 }) {
   const full = offers.filter((offer) => offer.limit === null);
@@ -53,7 +53,7 @@ export function LanguageChoices({
   const limit = limited[0]?.limit;
   return (
     <div className="choice-groups">
-      {limit && <p className="choice-note">{t(fullNote)}</p>}
+      {limit && fullNote && <p className="choice-note">{t(fullNote)}</p>}
       <ChoiceRows offers={full} value={value} locale={locale} onPick={onPick} />
       {limit && (
         <>

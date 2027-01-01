@@ -21,13 +21,13 @@ Everything below is built and covered by automated tests. **Honest caveat:** sev
 - **Subtitles at your level:** search a title, pick subtitles online or upload your own `.srt` / `.vtt`. Words above your level (English, French and Italian) are highlighted; tap a word to freeze the line and save a word or a phrase. Offline English→Spanish, French→Spanish and Italian→Spanish dictionaries, no key needed.
 - **Sync:** one tap on "I hear this line now", or listening through the microphone. Speech models (Moonshine tiny for English, Citrinet for French and Italian, Whisper tiny for the rest) run on your device; audio never leaves it.
 - **Your words:** Saved words, spaced review (FSRS), Anki export, a level placement test, and a Progress view (practice counts and streaks, stored only on your device).
-- **Blind listening:** hide the subtitles, listen, then check yourself.
-- **Practise aloud:** repeat a line and see which of its words the speech model heard. Words are compared on your device; nothing is sent or kept.
+- **Blind listening (beta):** hide the subtitles, listen, then check yourself.
+- **Practise aloud (beta):** repeat a line and see which of its words the speech model heard. Words are compared on your device; nothing is sent or kept.
 - **TV subtitles:** save a subtitle file for the TV, with two languages or only the hard words. Only for your own uploaded files for now.
 - **Linked devices:** an iPad or laptop as the screen and the phone as the remote, paired by QR or short code without accounts, through a small relay ([ADR-0009](docs/adr/0009-linked-devices-protocol.md)).
 - **Jellyfin plugin:** two-language subtitles or hard words explained on your TV, and your phone as the remote, also to choose or find the subtitles, also without https ([how to install it, in Spanish](docs/prueba-complemento-jellyfin.md)).
 - **Jellyfin:** follow what a Jellyfin session is playing, and pause or seek it from the phone.
-- **Browser extension (Chrome and Firefox):** a movable subtitle box over YouTube and over sites with an ordinary `<video>` you turn on one by one. It is **not on any store yet**: you load it from a build ([apps/extension/README.md](apps/extension/README.md)). It refuses Netflix, Prime Video, Disney+, Max/HBO Max and Filmin on purpose ([rules](docs/contributing/rules.md)).
+- **Browser extension (beta, Chrome and Firefox):** a movable subtitle box over YouTube and over sites with an ordinary `<video>` you turn on one by one. It is **not on any store yet**: you load it from a build ([apps/extension/README.md](apps/extension/README.md)). It refuses Netflix, Prime Video, Disney+, Max/HBO Max and Filmin on purpose ([rules](docs/contributing/rules.md)).
 - **Private by design:** no account, no telemetry. Your API keys stay on your device.
 
 Not built: the AI recap and explain features (planned for a later version, bring-your-own-model), a Kodi add-on (on hold), and any language other than English, French and Italian as the language you learn.

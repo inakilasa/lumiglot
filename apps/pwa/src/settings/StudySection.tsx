@@ -1,7 +1,7 @@
 import { CEFR_LEVELS, type Profile } from "@lumiglot/core";
 import { switchTarget } from "../data/level";
 import type { ProfilePatch } from "../data/profile";
-import { hasLevelTest, nativeOffersFor, TARGET_OFFERS } from "../first-use/languages";
+import { nativeOffersFor, TARGET_OFFERS } from "../first-use/languages";
 import type { Translate } from "../i18n/i18n";
 import { languageLabel } from "../watch/language-name";
 import { rememberLang } from "../watch/study-lang";
@@ -20,7 +20,6 @@ export function StudySection({
   onTest: () => void;
   t: Translate;
 }) {
-  const target = TARGET_OFFERS.find((offer) => offer.code === profile.targetLang);
   const natives = nativeOffersFor(profile.targetLang);
   const native = natives.find((offer) => offer.code === profile.nativeLang);
   return (
@@ -41,7 +40,6 @@ export function StudySection({
           </option>
         ))}
       </select>
-      {target?.limit && <p className="hint">{t(target.limit)}</p>}
       <label htmlFor="settings-native">{t("settings.native")}</label>
       <select
         id="settings-native"
@@ -68,11 +66,9 @@ export function StudySection({
           </option>
         ))}
       </select>
-      {hasLevelTest(profile.targetLang) && (
-        <button type="button" onClick={onTest}>
-          {t("settings.levelTest")}
-        </button>
-      )}
+      <button type="button" onClick={onTest}>
+        {t("settings.levelTest")}
+      </button>
     </section>
   );
 }

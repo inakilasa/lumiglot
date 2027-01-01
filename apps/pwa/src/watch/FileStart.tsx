@@ -6,7 +6,7 @@ import { Icon } from "../ui/Icon";
 import { uploadTrack } from "./flow";
 import { languageLabel } from "./language-name";
 import { uploadNativeTrack } from "./native";
-import { defaultStudyLang, readLastLang, rememberLang, SUBTITLE_LANGS } from "./study-lang";
+import { defaultStudyLang, filmLangs, readLastLang, rememberLang } from "./study-lang";
 import { TaskStatus } from "./TaskStatus";
 import { useTask } from "./useTask";
 
@@ -59,7 +59,7 @@ export function FileStart({ profile, locale, t, onOpen, onPrepare, onBack }: Pro
       <p className="hint">{t("file.help")}</p>
       <label htmlFor="file-lang">{t("watch.track.lang")}</label>
       <select id="file-lang" value={lang} disabled={busy} onChange={(e) => setLang(e.target.value)}>
-        {SUBTITLE_LANGS.map((code) => (
+        {filmLangs(lang).map((code) => (
           <option key={code} value={code}>
             {languageLabel(locale, code)}
           </option>

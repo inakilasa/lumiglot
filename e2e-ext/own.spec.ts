@@ -69,6 +69,9 @@ test("own file: shown on the video's clock, moved by hand, removed", async ({
   await expect(popup.locator("#own-none")).toBeVisible();
   await loadFile(context, popup, "match.srt");
   await expect(popup.locator("#own-name")).toContainText("match.srt");
+  // The beta notice recommends the button that is right below it, by its real name.
+  const byHand = (await popup.locator("#own-line-now").textContent()) ?? "";
+  await expect(popup.locator("#own-beta")).toContainText(`«${byHand}»`);
   await expect(popup.locator("#own-offset")).toHaveText("Desfase: 0,0 s");
   await expect(popup.locator("#status")).toHaveText(/Mostrando tu archivo/);
   // The first line of our file, from the page's own clock (no audio involved).
