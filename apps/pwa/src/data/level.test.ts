@@ -15,8 +15,10 @@ describe("a level for each language", () => {
     expect(levelFor(back, "fr")).toBe("A2");
   });
 
-  it("uses the only level known for a language never studied", () => {
-    expect(levelFor(english, "fr")).toBe("B2");
+  it("starts at the bottom in a film too, and keeps the only level where there are no words", () => {
+    expect(levelFor(english, "fr")).toBe("A1");
+    expect(levelFor(english, "de")).toBe("B2");
+    expect(levelFor({ ...english, targetLang: "de" }, "en")).toBe("B2");
   });
 
   it("changes the level of the film's language, not of the one being learnt", () => {

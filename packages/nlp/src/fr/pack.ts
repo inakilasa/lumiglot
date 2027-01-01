@@ -17,6 +17,26 @@ function rankByLemma(list: FrequencyList, table: LemmaTable): Map<string, number
   return ranks;
 }
 
+const BEFORE_NOUN = new Set(
+  `le la l' les un une des du au aux ce cet cette ces mon ton son ma ta sa mes tes ses
+   notre votre leur nos vos leurs en chaque`.split(/\s+/),
+);
+const CAPITALISED = /^\p{Lu}/u;
+
+/** "l'été" is the summer before it is "been"; "Paris" inside a line is a name, not bets. */
+function readingsFr(
+  tokens: readonly Token[],
+  index: number,
+  lemma: (token: Token) => string,
+): string[] {
+  const token = tokens[index];
+  if (token === undefined) return [];
+  if (index > 0 && token.afterPunctuation !== true && CAPITALISED.test(token.text))
+    return [token.normal];
+  const isNoun = BEFORE_NOUN.has(tokens[index - 1]?.normal ?? "");
+  return isNoun ? [token.normal, lemma(token)] : [lemma(token)];
+}
+
 /** French pack over a frequency list and a table of forms (`parseLemmaTable`). */
 export function frenchPack(list: FrequencyList, table: LemmaTable): LanguagePack {
   let lemmaRanks: Map<string, number> | undefined;
@@ -26,10 +46,12 @@ export function frenchPack(list: FrequencyList, table: LemmaTable): LanguagePack
     mweIndex ??= buildMweIndexFr((word) => lemmatizeFr(word, table));
     return findMwesFr(mweIndex, tokens, lemmasOf(tokens));
   };
+  const lemma = (token: Token) => lemmatizeFr(token.normal, table);
   return {
     iso: "fr",
     tokenize: tokenizeFr,
-    lemma: (token) => lemmatizeFr(token.normal, table),
+    lemma,
+    readings: (tokens, index) => readingsFr(tokens, index, lemma),
     findMwes,
     findPriorities: (tokens, nativeLang) =>
       findPrioritiesFr({ tokens, lemmas: lemmasOf(tokens) }, findMwes(tokens), nativeLang),

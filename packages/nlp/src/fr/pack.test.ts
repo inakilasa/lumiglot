@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { lookupSelection } from "../dictionary/entries";
 import { glossaryItems } from "../glossary";
 import { isAboveLevelByLemma } from "../level";
 import { checkPack } from "../pack-contract";
@@ -67,6 +68,38 @@ describe("French expressions", () => {
       return `${mwe.canonical}: ${mwe.parts.map((i) => tokens[i]?.text).join(" ")}`;
     });
     expect(found).toEqual(expected);
+  });
+
+  it.each([
+    "Je t'appelle demain.",
+    "Tu peux m'appeler demain ?",
+    "Je te passe le sel.",
+    "Tu me rappelles mon père.",
+    "Tu m'ennuies.",
+    "Elle veut te promener.",
+  ])("does not take another person for oneself: %s", (line) => {
+    expect(pack.findMwes(pack.tokenize(line))).toEqual([]);
+  });
+
+  it.each([
+    ["Je m'appelle Luc.", "s'appeler"],
+    ["Comment t'appelles-tu ?", "s'appeler"],
+    ["Je ne veux pas me lever.", "se lever"],
+    ["Arrête de te plaindre.", "se plaindre"],
+    ["Ne te fâche pas.", "se fâcher"],
+    ["Il faut te reposer.", "se reposer"],
+  ])("finds what one does to oneself: %s", (line, expected) => {
+    expect(pack.findMwes(pack.tokenize(line)).map((mwe) => mwe.canonical)).toContain(expected);
+  });
+
+  it("explains a noun by its own meaning, and leaves names alone", () => {
+    const look = (line: string, word: string) => {
+      const at = line.indexOf(word);
+      return lookupSelection(dictionary, pack, line, at, at).map((found) => found.term);
+    };
+    expect(look("L'été dernier.", "été")[0]).toBe("été");
+    expect(look("Il a été malade.", "été")).toEqual(["être"]);
+    expect(look("Je vis à Paris.", "Paris")).toEqual([]);
   });
 
   it("finds every expression of the list in its own words, with a Spanish meaning", () => {

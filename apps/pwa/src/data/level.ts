@@ -1,6 +1,6 @@
 // The learner's level in each language: `cefr` is the one of the language being learnt.
 import type { Profile } from "@lumiglot/core";
-import type { CefrLevel } from "@lumiglot/nlp";
+import { type CefrLevel, studyLangOf } from "@lumiglot/nlp";
 import { nativeAfterTarget } from "../first-use/languages";
 import type { ProfilePatch } from "./profile";
 
@@ -11,7 +11,9 @@ const FIRST_LEVEL: CefrLevel = "A1";
 /** Level for the words of a film in `lang`, which may not be the language being learnt now. */
 export function levelFor(profile: Profile, lang: string): CefrLevel {
   if (base(lang) === base(profile.targetLang)) return profile.cefr;
-  return profile.levels?.[base(lang)] ?? profile.cefr;
+  const own = profile.levels?.[base(lang)];
+  const isNew = studyLangOf(lang) !== undefined && studyLangOf(profile.targetLang) !== undefined;
+  return own ?? (isNew ? FIRST_LEVEL : profile.cefr);
 }
 
 /** Changing the language being learnt: each one keeps its own level. */

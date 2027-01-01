@@ -45,7 +45,9 @@ export function lookupSelection(
   }
   for (const index of selected) {
     const token = tokens[index];
-    if (token !== undefined) add({ term: pack.lemma(token), kind: "word" });
+    if (token === undefined) continue;
+    for (const term of pack.readings?.(tokens, index) ?? [pack.lemma(token)])
+      add({ term, kind: "word" });
   }
   return results;
 }

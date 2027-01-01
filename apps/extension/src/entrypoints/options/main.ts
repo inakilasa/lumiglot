@@ -52,13 +52,9 @@ async function bindSettings() {
   levelFr.value = levelIn(settings, "fr");
   native.value = settings.nativeLang;
   pause.checked = settings.pauseOnWord;
-  const showFrench = async () => {
-    levelFr.value = levelIn(await readSettings(), "fr"); // the same one until it is chosen apart
-  };
   level.addEventListener(
     "change",
-    () =>
-      void patchSettings({ level: settingsSchema.shape.level.parse(level.value) }).then(showFrench),
+    () => void patchSettings({ level: settingsSchema.shape.level.parse(level.value) }),
   );
   levelFr.addEventListener(
     "change",

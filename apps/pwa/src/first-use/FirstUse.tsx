@@ -73,7 +73,8 @@ export function FirstUse({ profile, locale, onLocale, onProfile, onFinish, t }: 
         profile={profile}
         lang={target}
         locale={locale}
-        onProfile={onProfile}
+        // With its language: a level saved here must not become that of another one.
+        onProfile={(patch) => onProfile({ ...languages, ...patch })}
         t={t}
         onDone={{ label: "firstUse.toFilm", run: () => finish(undefined) }}
       />

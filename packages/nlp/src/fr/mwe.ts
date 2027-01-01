@@ -27,6 +27,9 @@ const MAX_FILLERS = 3;
 const words = (list: string): ReadonlySet<string> => new Set(list.split(/\s+/));
 const REFLEXIVES = words("me te se nous vous m' t' s'");
 const JOINED_REFLEXIVES = words("toi t' vous nous");
+/** Who does what the words after it say; "il faut" has nobody. */
+const SUBJECTS = words("je j' tu il elle on nous vous ils elles ça ce c' moi");
+const CLAUSE_STARTS = words("que qu' qui si quand et mais ou");
 /** "trompez-vous" is mostly a question; these are mostly orders. */
 const ORDERS = words("dépêcher calmer taire asseoir lever réveiller détendre débrouiller aller");
 const FILLERS = words(
@@ -88,12 +91,28 @@ function isWordAt(el: Extract<Element, { kind: "word" }>, line: Line, i: number)
   return isFormOfErVerb(normal, el.lemma);
 }
 
-/** "nous" and "vous" are reflexive only when doubled ("nous nous sommes"); others always. */
+/** The subject pronoun of the clause the pronoun at `i` is in: the last one before it, or "t'appelles-tu". */
+function subjectOf(line: Line, i: number): string | undefined {
+  if (line.tokens.slice(i + 1, i + 3).some((token) => token.normal === "tu")) return "tu";
+  for (let at = i; at > 0 && line.tokens[at]?.afterPunctuation !== true; at--) {
+    const normal = line.tokens[at - 1]?.normal ?? "";
+    if (CLAUSE_STARTS.has(normal)) return normal === "qui" ? "qui" : undefined;
+    if (normal === "il" && line.lemmas[at] === "falloir") return undefined;
+    if (SUBJECTS.has(normal)) return normal === "j'" ? "je" : normal;
+  }
+  return undefined;
+}
+
+/** Whether the pronoun at `i` is its verb's own subject: "je me lève", not "tu me lèves". */
 function isReflexiveAt(line: Line, i: number): boolean {
   const normal = line.tokens[i]?.normal ?? "";
   if (!REFLEXIVES.has(normal)) return false;
-  if (normal !== "nous" && normal !== "vous") return true;
-  return line.tokens[i - 1]?.normal === normal;
+  if (normal === "se" || normal === "s'") return true;
+  if (normal === "nous" || normal === "vous") return line.tokens[i - 1]?.normal === normal;
+  const subject = subjectOf(line, i);
+  if (normal === "me" || normal === "m'") return subject === "je";
+  // Without a subject it is an order or an infinitive: "ne te fâche pas", "arrête de te plaindre".
+  return subject === undefined || subject === "tu";
 }
 
 function matches(el: Element, line: Line, i: number): boolean {

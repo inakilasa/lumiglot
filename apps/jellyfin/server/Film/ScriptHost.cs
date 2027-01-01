@@ -56,7 +56,7 @@ internal sealed class ScriptHost : IDisposable
     private Engine Ready(string? language)
     {
         var engine = _engine ??= Create();
-        if (language is not null && Resources.Exists($"data/frequency-{language}.txt") && _languages.Add(language))
+        if (language is not null && Resources.Exists($"data/frequency-{language}.txt") && !_languages.Contains(language))
         {
             var lemmas = $"data/lemmas-{language}.txt";
             Invoke(
@@ -66,6 +66,7 @@ internal sealed class ScriptHost : IDisposable
                 Resources.ReadText($"data/frequency-{language}.txt"),
                 Resources.Exists(lemmas) ? Resources.ReadText(lemmas) : string.Empty,
                 Resources.ReadText($"data/dictionary-{language}-es.json"));
+            _languages.Add(language);
         }
 
         return engine;

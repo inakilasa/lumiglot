@@ -75,7 +75,7 @@ test("a French film: its own level, meanings and expressions", async ({
   const popup = await turnOn(context, worker, extensionId, page);
   await pickMode(popup, "hardWords");
   await expect(popup.locator("#level-label")).toHaveText("Mi nivel en las películas en francés");
-  await expect(popup.locator("#level")).toHaveValue("C2"); // the same one until chosen apart
+  await expect(popup.locator("#level")).toHaveValue("A1"); // not the one in English
   await popup.locator("#level").selectOption("B1");
   const gloss = page.locator("lumiglot-overlay .line.gloss");
   await expect(gloss).toContainText("lanterne = ");
