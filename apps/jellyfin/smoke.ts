@@ -21,6 +21,7 @@ const SRT = {
 
 const SRT_LINE = "The dusty lantern.";
 const ITALIAN_SRT = "1\n00:00:01,000 --> 00:00:03,000\nNon ce la faccio più con questa zanzara.\n";
+const SPANISH_SRT = "1\n00:00:01,000 --> 00:00:03,000\nEl murciélago metió la pata.\n";
 const FRENCH_SRT = "1\n00:00:01,000 --> 00:00:03,000\nJ'en ai marre de cette lanterne.\n";
 
 /** Written for a copy of the film with other times. */
@@ -155,10 +156,11 @@ async function checkLanguage(
   lang: string,
   srt: string,
   keys: readonly string[],
+  native = "es",
 ): Promise<void> {
   const plugin = `Plugins/${PLUGIN}/Configuration`;
   const settings = await admin.ok("GET", plugin);
-  await admin.ok("POST", plugin, { ...settings, StudyLanguage: lang });
+  await admin.ok("POST", plugin, { ...settings, StudyLanguage: lang, NativeLanguage: native });
   const base = `Lumiglot/Films/${film}/Subtitles`;
   await admin.ok("POST", `${base}/File`, { role: "study", name: `film.${lang}.srt`, text: srt });
   const [line] = (await admin.ok("GET", `Lumiglot/Films/${film}`)).lines;
@@ -210,6 +212,7 @@ async function check(base: string): Promise<void> {
   const lab = { admin, film, guest, viewer };
   await checkLanguage(lab, "fr", FRENCH_SRT, ["en avoir marre", "lanterne"]);
   await checkLanguage(lab, "it", ITALIAN_SRT, ["farcela", "zanzara"]);
+  await checkLanguage(lab, "es", SPANISH_SRT, ["murciélago", "meter la pata"], "en");
 
   await checkTv(admin, film);
 

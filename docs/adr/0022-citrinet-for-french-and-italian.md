@@ -87,3 +87,10 @@ with Moonshine.
 ## How to reproduce
 Model files: `node scripts/fetch-asr-model.mjs <dir>`. The app run: `e2e-asr/README.md`. Bench: ADR-0006 steps, with the
 FLEURS recordings in place of LibriSpeech and `LUMIGLOT_TEXT_COST='{"baseMs":130,"perSecondMs":55}'`.
+
+## Addendum: Spanish (2027-01-01)
+Spanish can be studied now, so it gets its own model, by the same decision and the same build: `citrinet-es-int8w`, from
+`neongeckocom/stt_es_citrinet_512_gamma_0_25` (BSD-3-Clause by its model card, from the same NVIDIA checkpoint), 143 MB as published, 42 MB here.
+Measured with FLEURS `es_419` dev (Latin American speakers): 11.9 % of words wrong in 40 clean sentences, as made smaller. In the app (same
+test as above, nine minutes of sentences as the film): found after 4 s. Not repeated for Spanish: noise, music, the
+2-hour bench and the memory run (same network and size). Not tried with speakers from Spain, a film or an iPhone.

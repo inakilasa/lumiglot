@@ -105,6 +105,7 @@ export function createPresenter(
         hasNativeTrack: nativeTrack.length > 0,
         dictionary: entry === null ? "ready" : entry === "pending" ? "loading" : entry.status,
         learnerLang: settings.nativeLang,
+        studyLang: session.language(),
       });
       const content: BoxContent = {
         original,

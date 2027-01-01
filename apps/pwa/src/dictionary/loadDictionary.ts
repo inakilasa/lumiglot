@@ -5,11 +5,12 @@ import {
   type StudyLang,
 } from "@lumiglot/nlp";
 
-/** Into Spanish (CC BY-SA 4.0, see SOURCE.md in data/en-es, data/fr-es and data/it-es). */
+/** Into the language `glossLangOf` says (CC BY-SA 4.0, see the SOURCE.md next to each file). */
 const FILES: Readonly<Record<StudyLang, () => Promise<{ default: string }>>> = {
   en: () => import("../../../../data/en-es/dictionary.json?url"),
   fr: () => import("../../../../data/fr-es/dictionary.json?url"),
   it: () => import("../../../../data/it-es/dictionary.json?url"),
+  es: () => import("../../../../data/es-en/dictionary.json?url"),
 };
 
 const loading = new Map<StudyLang, Promise<Dictionary>>();

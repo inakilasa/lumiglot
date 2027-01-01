@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   ASR_MODEL_IDS,
   type AsrManifestJson,
+  CITRINET_ES,
   CITRINET_FR,
   CITRINET_IT,
   MOONSHINE_TINY,
@@ -28,6 +29,7 @@ const moon = (over: Partial<ModelJson> = {}) =>
 const citrinets = [
   model({ id: CITRINET_FR, family: "citrinet", languages: ["fr"], dir: "models/fr" }),
   model({ id: CITRINET_IT, family: "citrinet", languages: ["it"], dir: "models/it" }),
+  model({ id: CITRINET_ES, family: "citrinet", languages: ["es"], dir: "models/es" }),
 ];
 const parse = (models: ModelJson[]) =>
   parseAsrManifest({
@@ -42,7 +44,7 @@ describe("parseAsrManifest", () => {
   });
 
   it("accepts a well-formed pair", () => {
-    expect(parse([model(), moon()]).models).toHaveLength(4);
+    expect(parse([model(), moon()]).models).toHaveLength(5);
   });
 
   it("rejects duplicate, missing and unknown ids", () => {

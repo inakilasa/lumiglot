@@ -1,7 +1,7 @@
 // What each language really gets today (redesign brief: offer only what works, and say its limits).
 // Only languages with words of their own (hard words, level test) can be learnt; the offline
-// dictionaries translate into Spanish only.
-import { STUDY_LANGS } from "@lumiglot/nlp";
+// dictionaries explain Spanish in English, and the rest in Spanish.
+import { readsGlosses, STUDY_LANGS } from "@lumiglot/nlp";
 import type { MessageKey } from "../i18n/i18n";
 
 export interface LanguageOffer {
@@ -18,15 +18,15 @@ export const TARGET_OFFERS: readonly LanguageOffer[] = STUDY_LANGS.map((code) =>
 
 const NATIVE_LANGS = ["en", "es", "fr", "de", "it", "pt"] as const;
 
-/** My language: Spanish gets the dictionary; the others only the line in their language. */
-export const NATIVE_OFFERS: readonly LanguageOffer[] = NATIVE_LANGS.map((code) => ({
-  code,
-  limit: code === "es" ? null : "firstUse.native.limited",
-}));
-
-/** Native choices for a target: never the same language. */
+/**
+ * My language, for what is being learnt: never the same one. The one the dictionary explains in
+ * gets everything; the others, only the line in their language.
+ */
 export function nativeOffersFor(target: string): readonly LanguageOffer[] {
-  return NATIVE_OFFERS.filter((offer) => offer.code !== target);
+  return NATIVE_LANGS.filter((code) => code !== target).map((code) => ({
+    code,
+    limit: readsGlosses(code, target) ? null : "firstUse.native.limited",
+  }));
 }
 
 /** My language once the one I learn changes: kept, or (now the same one) swapped with the old one. */

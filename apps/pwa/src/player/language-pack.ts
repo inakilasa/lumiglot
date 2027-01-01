@@ -3,7 +3,7 @@ import { buildPack, type StudyLang, type WordLists } from "@lumiglot/nlp";
 
 export type LoadedPack = ReturnType<typeof buildPack>;
 
-// CC BY-SA, see SOURCE.md in data/en, data/fr and data/it.
+// CC BY-SA, see SOURCE.md in data/en, data/fr, data/it and data/es.
 const LISTS: Readonly<Record<StudyLang, () => Promise<WordLists>>> = {
   en: async () => {
     const frequency = await import("../../../../data/en/frequency-25k.txt?raw");
@@ -20,6 +20,13 @@ const LISTS: Readonly<Record<StudyLang, () => Promise<WordLists>>> = {
     const [frequency, lemmas] = await Promise.all([
       import("../../../../data/it/frequency-25k.txt?raw"),
       import("../../../../data/it/lemmas.txt?raw"),
+    ]);
+    return { frequency: frequency.default, lemmas: lemmas.default };
+  },
+  es: async () => {
+    const [frequency, lemmas] = await Promise.all([
+      import("../../../../data/es/frequency-25k.txt?raw"),
+      import("../../../../data/es/lemmas.txt?raw"),
     ]);
     return { frequency: frequency.default, lemmas: lemmas.default };
   },

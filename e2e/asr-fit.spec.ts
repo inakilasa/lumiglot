@@ -106,6 +106,7 @@ test.describe("on an iPhone", () => {
   for (const [lang, name, size] of [
     ["fr", "French Citrinet", "57 MB"],
     ["it", "Italian Citrinet", "56 MB"],
+    ["es", "Spanish Citrinet", "56 MB"],
   ] as const) {
     test(`${lang} film: its own light model offered, downloaded and used`, async ({ page }) => {
       await seed(page, {});
@@ -124,11 +125,11 @@ test.describe("on an iPhone", () => {
     });
   }
 
-  test("Spanish film: no model, said plainly; choosing Whisper by hand warns first", async ({
+  test("Portuguese film: no model, said plainly; choosing Whisper by hand warns first", async ({
     page,
   }) => {
     await seed(page, {});
-    await openPlayer(page, { lang: "es" });
+    await openPlayer(page, { lang: "pt" });
     await openSheet(page, "Sync"); // the listening tools live in «Sync»
     const panel = page.locator(".asr-model");
     await expect(panel).toContainText(

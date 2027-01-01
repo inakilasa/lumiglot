@@ -1,9 +1,9 @@
 import type { Cue } from "@lumiglot/core";
 import {
   type CefrLevel,
-  DICTIONARY_GLOSS_LANG,
   type GlossaryItem,
   glossaryItems,
+  glossLangOf,
   type LanguagePack,
   type ModeNotice,
   pushGlossary,
@@ -27,8 +27,6 @@ interface Props {
   level: CefrLevel;
   t: Translate;
 }
-
-const GLOSS_LANG = DICTIONARY_GLOSS_LANG;
 
 /**
  * Fixed area under the subtitles with the last two highlighted words and their offline gloss.
@@ -79,7 +77,7 @@ export function GlossaryStrip({
                 {item.surface}
               </span>
               {" — "}
-              <span lang={GLOSS_LANG}>{item.gloss}</span>
+              <span lang={glossLangOf(lang)}>{item.gloss}</span>
             </li>
           ))}
         </ul>

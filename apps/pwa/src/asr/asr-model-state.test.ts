@@ -38,8 +38,8 @@ describe("look", () => {
     expect(found.others).toEqual([]);
   });
 
-  it("only Moonshine installed, Spanish film: offers Whisper, Moonshine stays deletable", async () => {
-    const found = await look(service([MOONSHINE_TINY]), "es", desktop);
+  it("only Moonshine installed, Portuguese film: offers Whisper, Moonshine stays deletable", async () => {
+    const found = await look(service([MOONSHINE_TINY]), "pt", desktop);
     expect(found.use).toBeUndefined();
     expect(found.offer?.id).toBe(WHISPER_TINY);
     expect(found.others).toEqual([MOONSHINE_TINY]);

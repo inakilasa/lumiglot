@@ -1,0 +1,20 @@
+The files in this directory (data/es/) are licensed under the
+Creative Commons Attribution-ShareAlike 4.0 International License (CC BY-SA 4.0).
+Full text: https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+Attribution:
+- frequency-25k.txt: derived from "FrequencyWords" by Hermit Dave
+  (https://github.com/hermitdave/FrequencyWords, CC BY-SA 4.0), itself built from the
+  OpenSubtitles 2018 corpus (OPUS, https://opus.nlpl.eu/OpenSubtitles2018.php) of
+  OpenSubtitles.org.
+- lemmas.txt, and which words frequency-25k.txt keeps: derived from the English Wiktionary
+  (https://en.wiktionary.org/, Wiktionary contributors, CC BY-SA 4.0) by way of wiktextract /
+  kaikki.org (Tatu Ylonen) and "wiktionary-lemmas" by Sean Reed
+  (https://huggingface.co/datasets/sean-reed/wiktionary-lemmas, CC BY-SA 4.0), whose readings are
+  ordered with wordfreq (Robyn Speer, CC BY-SA 4.0).
+Modified by the Lumiglot contributors: filtered, lowercased, truncated to 25,000 entries,
+counts removed, at most two lemmas kept per form, some added or corrected by hand, words alike
+in English listed, reformatted.
+See SOURCE.md.
+
+This licence applies only to data/es/. The rest of the Lumiglot repository is MIT-licensed.

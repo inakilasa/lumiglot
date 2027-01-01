@@ -1,57 +1,11 @@
 // Italian lemmatizer: a table of forms built from Morph-it! (data/it/lemmas.txt), with the reading
 // most heard in films first, and rules for what a table cannot list: joined pronouns and cut verbs.
+import { type FormTable, parseFormTable } from "../form-table";
 import { splitJoined } from "./clitics";
-import { type ExpressionIt, parseExpressionsIt } from "./mwe-list";
 import { normalizeIt } from "./normalize";
 
-export interface LemmaTableIt {
-  /** Form → dictionary form. */
-  first: ReadonlyMap<string, string>;
-  /** Form → its other usual reading: "porta" is a door, and also "portare". */
-  second: ReadonlyMap<string, string>;
-  /** Lemmas a Spanish speaker reads without help: "famiglia", "importante". */
-  transparent: ReadonlySet<string>;
-  lemmas: ReadonlySet<string>;
-  expressions: readonly ExpressionIt[];
-}
-
-const MAX_FORMS = 200_000;
-const MAX_EXPRESSIONS = 10_000;
-const MAX_WORD_LENGTH = 64;
-
-/**
- * One lemma per line, then its forms. "+" starts second readings; "=", a list of transparent lemmas;
- * "*", the expressions of a level.
- */
-export function parseLemmaTableIt(text: string): LemmaTableIt {
-  const first = new Map<string, string>();
-  const second = new Map<string, string>();
-  const transparent = new Set<string>();
-  const expressions: ExpressionIt[] = [];
-  for (const line of text.split("\n")) {
-    if (line.startsWith("* ")) {
-      expressions.push(
-        ...parseExpressionsIt(line.slice(2)).slice(0, MAX_EXPRESSIONS - expressions.length),
-      );
-      continue;
-    }
-    const words = line
-      .trim()
-      .split(" ")
-      .filter((word) => word.length <= MAX_WORD_LENGTH);
-    const mark = words[0] === "+" || words[0] === "=" ? words.shift() : undefined;
-    if (mark === "=") {
-      for (const word of words) if (transparent.size < MAX_FORMS) transparent.add(word);
-      continue;
-    }
-    const [lemma, ...forms] = words;
-    const table = mark === "+" ? second : first;
-    if (!lemma) continue;
-    for (const form of forms)
-      if (!table.has(form) && table.size < MAX_FORMS) table.set(form, lemma);
-  }
-  return { first, second, transparent, lemmas: new Set(first.values()), expressions };
-}
+export type LemmaTableIt = FormTable;
+export const parseLemmaTableIt = parseFormTable;
 
 const INFINITIVE = /(?:are|ere|ire|rre)$/;
 export const isInfinitive = (word: string) => INFINITIVE.test(word);

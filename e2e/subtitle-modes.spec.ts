@@ -100,7 +100,7 @@ test("mode 3 translates only the words above the level", async ({ page }) => {
   await expect(original(page)).toContainText("The meticulous Neo will vanquish them.");
   // The English-speaking test browser has no Spanish glosses to match: it says so.
   await expect(
-    page.getByRole("status").filter({ hasText: "only translates into Spanish" }),
+    page.getByRole("status").filter({ hasText: "does not translate into your language yet" }),
   ).toBeVisible();
   await shot(page, "iphone13-3-hard-words");
 

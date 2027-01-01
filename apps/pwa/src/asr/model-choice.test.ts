@@ -1,5 +1,6 @@
 import {
   type AsrModelId,
+  CITRINET_ES,
   CITRINET_FR,
   CITRINET_IT,
   MOONSHINE_TINY,
@@ -16,6 +17,7 @@ const missing = {
   [WHISPER_TINY]: 80 * MB,
   [CITRINET_FR]: 57 * MB,
   [CITRINET_IT]: 57 * MB,
+  [CITRINET_ES]: 57 * MB,
 };
 /** iPhone 13: Safari gives no memory hint; 6 cores; a CPU timing close to the reference (assumed). */
 const iphone13: DeviceFacts = {
@@ -60,8 +62,8 @@ describe("chooseAsrModel: what fits this device (ADR-0008)", () => {
     expect(skips({ device: iphone13 })[WHISPER_TINY]).toBe("apple-whisper");
   });
 
-  it("iPhone, Spanish or any other language: no model, said plainly (no Whisper by default)", () => {
-    for (const language of ["es", "pt-PT", "ja"]) {
+  it("iPhone, Portuguese or any other language: no model, said plainly (no Whisper by default)", () => {
+    for (const language of ["pt", "pt-PT", "ja"]) {
       const choice = chooseAsrModel(inputs({ device: iphone13, language }));
       expect(choice).toMatchObject({ reason: "none-fits", others: [] });
       expect(choice.pick).toBeUndefined();
@@ -70,10 +72,11 @@ describe("chooseAsrModel: what fits this device (ADR-0008)", () => {
     }
   });
 
-  it("iPhone, French or Italian film: that language's own model offered (ADR-0022)", () => {
+  it("iPhone, French, Italian or Spanish film: that language's own model offered (ADR-0022)", () => {
     for (const [language, id] of [
       ["fr-FR", CITRINET_FR],
       ["it", CITRINET_IT],
+      ["es-MX", CITRINET_ES],
     ] as const) {
       const choice = chooseAsrModel(inputs({ device: iphone13, language }));
       expect(choice).toMatchObject({ pick: id, offer: id, reason: "best" });
@@ -107,13 +110,13 @@ describe("chooseAsrModel: what fits this device (ADR-0008)", () => {
     expect(chooseAsrModel(inputs({ device: ipad, language: "de" })).pick).toBeUndefined();
   });
 
-  it("low-memory Android (2 GB): Moonshine may be tight, Whisper too big; Spanish gets none", () => {
+  it("low-memory Android (2 GB): Moonshine may be tight, Whisper too big; Portuguese gets none", () => {
     const en = chooseAsrModel(inputs({ device: lowAndroid }));
     expect(en).toMatchObject({ pick: MOONSHINE_TINY, reason: "best" });
     expect(en.candidates.map((c) => c.memory)).toEqual(["tight", "too-big"]);
-    const es = chooseAsrModel(inputs({ device: lowAndroid, language: "es" }));
-    expect(es).toMatchObject({ reason: "none-fits" });
-    expect(es.candidates[0]?.skip).toBe("too-big");
+    const pt = chooseAsrModel(inputs({ device: lowAndroid, language: "pt" }));
+    expect(pt).toMatchObject({ reason: "none-fits" });
+    expect(pt.candidates[0]?.skip).toBe("too-big");
   });
 
   it("1 GB Android: nothing fits, even for English", () => {
@@ -175,7 +178,7 @@ describe("chooseAsrModel: what fits this device (ADR-0008)", () => {
 
   it("too slow here (measured): skipped by itself, the next one is proposed", () => {
     const history = { [WHISPER_TINY]: { slow: 1.4 } };
-    expect(skips({ history, language: "es" })).toEqual({ [WHISPER_TINY]: "slow-here" });
+    expect(skips({ history, language: "pt" })).toEqual({ [WHISPER_TINY]: "slow-here" });
     expect(chooseAsrModel(inputs({ history: { [MOONSHINE_TINY]: { slow: 1.2 } } }))).toMatchObject({
       pick: WHISPER_TINY,
       reason: "next-best",
@@ -192,7 +195,7 @@ describe("chooseAsrModel: what fits this device (ADR-0008)", () => {
         installed: [WHISPER_TINY],
         manual: WHISPER_TINY,
         history: { [WHISPER_TINY]: { crashed: "session" } },
-        language: "es",
+        language: "pt",
       }),
     );
     expect(crashed.use).toBeUndefined();
@@ -207,7 +210,7 @@ describe("chooseAsrModel: what fits this device (ADR-0008)", () => {
   });
 
   it("a manual model that does not transcribe the film's language is ignored", () => {
-    expect(chooseAsrModel(inputs({ language: "es", manual: MOONSHINE_TINY })).pick).toBe(
+    expect(chooseAsrModel(inputs({ language: "pt", manual: MOONSHINE_TINY })).pick).toBe(
       WHISPER_TINY,
     );
   });

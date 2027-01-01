@@ -5,9 +5,9 @@ import { expect, test } from "../e2e/fixtures";
 import { openPlayer } from "../e2e/helpers";
 import { openSheet } from "../e2e/nav";
 
-// ADR-0022: the French and Italian models for real. Production build, real model and runtime, a
+// ADR-0022: the French, Italian and Spanish models for real. Production build, real model and runtime, a
 // fake microphone playing speech in that language: download it, listen, find the place.
-// ASR_LANG=fr|it. ASR_LANG_DIR holds `<fr|it>/film-clean.wav` and `<fr|it>/film.srt` (e2e-asr/README.md).
+// ASR_LANG=fr|it|es. ASR_LANG_DIR holds `<lang>/film-clean.wav` and `<lang>/film.srt` (e2e-asr/README.md).
 const dir = process.env.ASR_LANG_DIR ?? "";
 const IPHONE_UA =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1";
@@ -17,8 +17,10 @@ async function report(page: Page): Promise<string> {
   return page.evaluate(() => navigator.clipboard.readText());
 }
 
-const lang = process.env.ASR_LANG === "it" ? "it" : "fr";
-const name = lang === "it" ? "Italian Citrinet" : "French Citrinet";
+const NAMES = { fr: "French Citrinet", it: "Italian Citrinet", es: "Spanish Citrinet" } as const;
+const asked = process.env.ASR_LANG;
+const lang = asked === "it" || asked === "es" ? asked : "fr";
+const name = NAMES[lang];
 const wav = join(dir, lang, "film-clean.wav");
 const srt = join(dir, lang, "film.srt");
 

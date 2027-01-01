@@ -1,5 +1,6 @@
 import {
   type AsrModelId,
+  CITRINET_ES,
   CITRINET_FR,
   CITRINET_IT,
   MOONSHINE_TINY,
@@ -34,6 +35,7 @@ export const MODEL_COST: Readonly<Record<AsrModelId, ModelCost>> = {
   [MOONSHINE_TINY]: { peakMb: 700, windowMs: 192, windowSeconds: 3 },
   [CITRINET_FR]: CITRINET_COST,
   [CITRINET_IT]: CITRINET_COST,
+  [CITRINET_ES]: CITRINET_COST,
   // In-app runs +880 MB (ADR-0007) to +1,468 MB (ADR-0004 spike): the larger one is used.
   [WHISPER_TINY]: { peakMb: 1470, windowMs: 2163, windowSeconds: 5 },
 };
@@ -41,6 +43,7 @@ export const MODEL_COST: Readonly<Record<AsrModelId, ModelCost>> = {
 /** Preference when several fit: the one-language models are faster and more accurate (ADR-0007, 0022). */
 export const PREFERENCE: readonly AsrModelId[] = [
   MOONSHINE_TINY,
+  CITRINET_ES,
   CITRINET_FR,
   CITRINET_IT,
   WHISPER_TINY,

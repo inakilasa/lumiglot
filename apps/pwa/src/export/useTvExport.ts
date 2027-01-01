@@ -1,5 +1,5 @@
 import type { Profile, StoredTrack } from "@lumiglot/core";
-import { DICTIONARY_GLOSS_LANG } from "@lumiglot/nlp";
+import { readsGlosses } from "@lumiglot/nlp";
 import type { TvTrackKind } from "@lumiglot/subtitles";
 import { useState } from "react";
 import { levelFor } from "../data/level";
@@ -44,7 +44,7 @@ export function useTvExport(track: StoredTrack, profile: Profile): TvExport {
     pack && frequency && dictionary.status === "ready"
       ? { pack, dictionary: dictionary.dictionary, isHard, level }
       : null;
-  const glossLangOk = profile.nativeLang.split("-")[0]?.toLowerCase() === DICTIONARY_GLOSS_LANG;
+  const glossLangOk = readsGlosses(profile.nativeLang, track.lang);
   const block = exportBlock(track, kind, { glossLangOk, wordsReady: words !== null });
   const reset = () => {
     setFile(null);

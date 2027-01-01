@@ -70,7 +70,8 @@ export async function openPlayer(
     .click();
   await page.getByRole("button", { name: "Find subtitles", exact: true }).click();
   // Other languages are not offered: the name of the file says them.
-  if (["fr", "it"].includes(lang)) await page.getByLabel("Subtitle language").selectOption(lang);
+  if (["fr", "it", "es"].includes(lang))
+    await page.getByLabel("Subtitle language").selectOption(lang);
   await page.getByLabel("Or upload a .srt / .vtt file from this device").setInputFiles({
     name: `matrix.${lang}.srt`,
     mimeType: "text/plain",

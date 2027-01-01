@@ -49,6 +49,15 @@ describe("splitWords", () => {
     }
   });
 
+  it("gives Spanish the same words as Intl.Segmenter", () => {
+    const real = new Intl.Segmenter("es", { granularity: "word" });
+    const path = `${import.meta.dirname}/../../../../data/es/frequency-25k.txt`;
+    const list = readFileSync(path, "utf8").split("\n").slice(0, 5_000);
+    for (const line of [...list, "¿Qué pasó? ¡Dímelo… pa' que lo sepa, «güey»!"]) {
+      expect(words(splitWords(line))).toEqual(words(real.segment(line)));
+    }
+  });
+
   it("gives the line back when joined", () => {
     for (const line of LINES)
       expect(

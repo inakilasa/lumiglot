@@ -69,6 +69,7 @@ test("settings: learning my own language swaps the two", async ({ page }) => {
     "English",
     "French",
     "Italian",
+    "Spanish",
   ]);
   await page.getByLabel("Language I am learning").selectOption("fr");
   await expect(page.getByLabel("My language", { exact: true })).toHaveValue("en");
@@ -238,7 +239,9 @@ test("player: sync to a line, follow time, nudge and pause", async ({ page }) =>
   await page.getByLabel("Your level").selectOption("A2");
   await expect(hard).toHaveText(["rabbit"]);
   await go(page, "Settings");
-  await expect(page.getByText(/^English, French and Italian words by frequency/)).toBeVisible();
+  await expect(
+    page.getByText(/^English, French, Italian and Spanish words by frequency/),
+  ).toBeVisible();
   await toFilm(page);
   await openSheet(page, "Subtitles");
   await expect(page.getByLabel("Your level")).toHaveValue("A2");

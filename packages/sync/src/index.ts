@@ -26,6 +26,7 @@ export {
   type AsrModel,
   type AsrModelId,
   asrModel,
+  CITRINET_ES,
   CITRINET_FR,
   CITRINET_IT,
   MOONSHINE_TINY,

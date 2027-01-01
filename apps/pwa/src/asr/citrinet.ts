@@ -29,7 +29,7 @@ const MIN_SAMPLES = MOONSHINE_MIN_AUDIO_MS * 16;
 const primary = (tag: string): string => (tag.split("-")[0] ?? "").toLowerCase();
 
 /**
- * Citrinet (ADR-0022): one light model per language (French, Italian), on WASM only. A plain
+ * Citrinet (ADR-0022): one light model per language (French, Italian, Spanish), on WASM only. A plain
  * convolutional network whose cost and memory follow the window's length; its text cannot run
  * longer than the audio. A film in another language abstains, as does a window under 1 s.
  */

@@ -45,10 +45,15 @@ export function effectiveMode(
   return layers.wordGlosses ? "hardWords" : "original";
 }
 
-/** Language the offline dictionary translates into. */
-export const DICTIONARY_GLOSS_LANG = "es";
-
 const baseLang = (lang: string) => lang.split("-")[0]?.toLowerCase() ?? "";
+
+/** Language the offline dictionary of `studyLang` explains in: Spanish itself is explained in English. */
+export const glossLangOf = (studyLang: string): string =>
+  baseLang(studyLang) === "es" ? "en" : "es";
+
+/** Whether the learner reads the language that dictionary explains in. */
+export const readsGlosses = (learnerLang: string, studyLang: string): boolean =>
+  baseLang(learnerLang) === glossLangOf(studyLang);
 
 export type DictionaryStatus = "loading" | "ready" | "unavailable" | "failed";
 
@@ -56,6 +61,8 @@ export interface ModeContext {
   hasNativeTrack: boolean;
   dictionary: DictionaryStatus;
   learnerLang: string;
+  /** Language of the film. */
+  studyLang: string;
 }
 
 /** Why a mode cannot do what it says, so the surface can say it. `null` = nothing missing. */
@@ -74,6 +81,6 @@ export function modeNotice(layers: ModeLayers, context: ModeContext): ModeNotice
   if (context.dictionary === "unavailable") return "noDictionary";
   if (context.dictionary === "failed") return "dictionaryFailed";
   if (context.dictionary === "loading") return "dictionaryLoading";
-  if (baseLang(context.learnerLang) !== DICTIONARY_GLOSS_LANG) return "glossLangDiffers";
+  if (!readsGlosses(context.learnerLang, context.studyLang)) return "glossLangDiffers";
   return null;
 }

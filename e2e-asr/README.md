@@ -24,6 +24,6 @@ page, open player, first load + window, session, stop) plus the worker's JS heap
 CDP. `ASR_SESSION_MS` (default 5 min), `ASR_OPEN_WAIT_MS` (30 s), `ASR_JS_FLAGS` (V8 flags), `ASR_MODEL` (`moonshine`, the default for English films since ADR-0007, or `whisper`: installed from a Spanish film first, then used on the English one). Not iOS
 Safari: compare versions with it, not budgets.
 
-`languages.spec.ts` (ADR-0022) checks the French and Italian models for real: offered with an iPhone's user agent,
-downloaded, and the film found by its words. `ASR_LANG=fr` or `it`; `ASR_LANG_DIR` holds `<fr|it>/film-clean.wav`
-and `<fr|it>/film.srt`, made like the English test film from recordings in that language (Google FLEURS was used).
+`languages.spec.ts` (ADR-0022) checks the French, Italian and Spanish models for real: offered with an iPhone's user agent,
+downloaded, and the film found by its words. `ASR_LANG=fr`, `it` or `es`; `ASR_LANG_DIR` holds `<lang>/film-clean.wav`
+and `<lang>/film.srt`, made like the English test film from recordings in that language (Google FLEURS was used).

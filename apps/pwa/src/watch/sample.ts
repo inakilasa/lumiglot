@@ -1,7 +1,7 @@
 // "Try an example" (redesign): a short scene written for Lumiglot (our own text, MIT like the
-// repo), in English, French or Italian with a Spanish line, so a newcomer sees the player without a film or a key.
+// repo), in every language to study, with its line in the language of the dictionary, so a newcomer sees the player without a film or a key.
 import type { StoredTrack } from "@lumiglot/core";
-import { type StudyLang, studyLangOf } from "@lumiglot/nlp";
+import { glossLangOf, readsGlosses, type StudyLang, studyLangOf } from "@lumiglot/nlp";
 import { uploadTrack } from "./flow";
 import { uploadNativeTrack } from "./native";
 
@@ -75,8 +75,6 @@ const ITALIAN: readonly string[] = [
   "La prossima volta usciamo di casa prima. Ci stai?",
 ];
 
-/** Languages the scene is written in. */
-export type SampleLang = StudyLang | "es";
 /** The scene in the language being learnt; English where there is no version of it. */
 export const sampleLangFor = (targetLang: string): StudyLang => studyLangOf(targetLang) ?? "en";
 
@@ -86,7 +84,7 @@ const stamp = (ms: number) =>
   `00:00:${two(Math.floor(ms / 1000))},${String(ms % 1000).padStart(3, "0")}`;
 
 /** The example as SRT text: line `i` from 1 s + 4 s·i, shown for 3.5 s. */
-export function sampleSrt(lang: SampleLang): string {
+export function sampleSrt(lang: StudyLang): string {
   return LINES.map(([english, spanish], i) => {
     const text = { en: english, es: spanish, fr: FRENCH[i] ?? "", it: ITALIAN[i] ?? "" }[lang];
     const start = 1000 + i * LINE_MS;
@@ -94,14 +92,15 @@ export function sampleSrt(lang: SampleLang): string {
   }).join("\n");
 }
 
-/** Stores the example track and, for Spanish speakers, its Spanish line. */
+/** Stores the example track and, for who reads it, its line in the language of the dictionary. */
 export async function loadSample(
   title: string,
   lang: StudyLang,
   nativeLang: string,
 ): Promise<StoredTrack> {
-  const file = (code: SampleLang) =>
+  const file = (code: StudyLang) =>
     new File([sampleSrt(code)], `lumiglot-example.${code}.srt`, { type: "text/plain" });
   const track = await uploadTrack(file(lang), lang, title);
-  return nativeLang === "es" ? uploadNativeTrack(track, file("es"), "es") : track;
+  const gloss = studyLangOf(glossLangOf(lang)) ?? "es";
+  return readsGlosses(nativeLang, lang) ? uploadNativeTrack(track, file(gloss), gloss) : track;
 }

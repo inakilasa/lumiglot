@@ -1,5 +1,6 @@
 import {
   type AsrModelId,
+  CITRINET_ES,
   CITRINET_FR,
   CITRINET_IT,
   MOONSHINE_TINY,
@@ -16,6 +17,7 @@ const NAMES = {
   [MOONSHINE_TINY]: "asr.name.moonshine",
   [CITRINET_FR]: "asr.name.citrinet.fr",
   [CITRINET_IT]: "asr.name.citrinet.it",
+  [CITRINET_ES]: "asr.name.citrinet.es",
 } as const satisfies Record<AsrModelId, string>;
 
 export const modelName = (t: Translate, id: AsrModelId): string => t(NAMES[id]);

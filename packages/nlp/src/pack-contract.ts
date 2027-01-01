@@ -1,6 +1,8 @@
 // A quick check a new language pack runs on its own sample lines: it lists what is wrong, in plain words.
 // Used in each pack's test: `expect(checkPack(pack, lines)).toEqual([])`.
+
 import { type LanguagePack, PRIORITY_CATEGORIES } from "./pack";
+import { glossLangOf } from "./subtitle-modes";
 
 /** Problems found in `pack` over `lines` (empty = none). Not a replacement for tests of the pack's own rules. */
 export function checkPack(pack: LanguagePack, lines: readonly string[]): string[] {
@@ -32,7 +34,7 @@ export function checkPack(pack: LanguagePack, lines: readonly string[]): string[
         );
       }
     }
-    for (const span of pack.findPriorities(tokens, "es")) {
+    for (const span of pack.findPriorities(tokens, glossLangOf(pack.iso))) {
       if (!(span.start >= 0 && span.start < span.end && span.end <= tokens.length)) {
         problems.push(`priority span ${span.start}-${span.end} lies outside "${line}"`);
       }
