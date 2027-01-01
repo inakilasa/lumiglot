@@ -77,7 +77,7 @@ class Client {
     const response = await this.call(method, path, body);
     const text = await response.text();
     assert.ok(response.ok, `${method} ${path}: ${response.status} ${text.slice(0, 200)}`);
-    return text.startsWith("{") || text.startsWith("[") ? JSON.parse(text) : text;
+    return /^[{[](?!Script Info)/.test(text) ? JSON.parse(text) : text;
   }
 
   async signIn(name: string): Promise<this> {
@@ -178,7 +178,7 @@ async function checkWords(admin: Client, film: string, index: number): Promise<v
   // The meanings stay after the line, which ends at second 3.
   assert.match(
     await read(index, "srt"),
-    /The DUSTY LANTERN\.\r?\nDUSTY = .*\r?\nLANTERN = .*[^]*00:00:03,000 --> 00:00:11,000\r?\n(<[^>]*>)?DUSTY = /,
+    /The DUSTY LANTERN\.\r?\nDUSTY = .*\r?\nLANTERN = .*[\s\S]*00:00:03,000 --> 00:00:11,000\r?\n(<[^>]*>)?DUSTY = /,
   );
   const plugin = `Plugins/${PLUGIN}/Configuration`;
   const settings = await admin.ok("GET", plugin);
