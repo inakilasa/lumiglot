@@ -59,14 +59,23 @@ function unsized(word, explained) {
   const plain = word.replace(/ísim/, "isim");
   const stem = /^(.{2,}?)(?:c?it|ecit|ill|isim|az|ot|on|ón)[oa]s?$/.exec(plain)?.[1];
   const ends = word.replace(/s$/, "").at(-1) === "a" ? ["a", "o", "e", ""] : ["o", "a", "e", ""];
-  const stems = stem === undefined ? [] : [stem, stem.replace(/qu$/, "c"), stem.replace(/gu$/, "g")];
+  const stems =
+    stem === undefined ? [] : [stem, stem.replace(/qu$/, "c"), stem.replace(/gu$/, "g")];
   return stems.flatMap((s) => ends.map((e) => s + e)).find((w) => w.length > 3 && explained.has(w));
 }
 
 const masculine = (form) => form.replace(/as$/, "o").replace(/os$/, "o").replace(/a$/, "o");
 
 /** First and second lemma of every form worth listing. */
-export function chooseLemmas({ ranked, listed, explained, adjectives, counts, readJoined, aliases }) {
+export function chooseLemmas({
+  ranked,
+  listed,
+  explained,
+  adjectives,
+  counts,
+  readJoined,
+  aliases,
+}) {
   const first = new Map();
   const second = new Map();
   const choose = (form) => {
@@ -84,10 +93,7 @@ export function chooseLemmas({ ranked, listed, explained, adjectives, counts, re
       options.some(([lemma]) => lemma === single) &&
       (counts.get(single) ?? 0) > (counts.get(base) ?? 0);
     const isAdjective =
-      base !== form &&
-      !isOwn &&
-      adjectives.has(base) &&
-      options.some(([lemma]) => lemma === base);
+      base !== form && !isOwn && adjectives.has(base) && options.some(([lemma]) => lemma === base);
     if (isAdjective && ranked.has(base)) {
       const [lemma] = choose(base);
       best = options.find((o) => o[0] === lemma) ?? options.find((o) => o[0] === base);
@@ -98,7 +104,9 @@ export function chooseLemmas({ ranked, listed, explained, adjectives, counts, re
     if (other) second.set(form, other[0]);
   }
   for (const word of listed) {
-    if (ranked.has(word) || explained.has(word)) continue;
+    // "arreglárselas" has an entry of its own, but it is "arreglar" with its pronouns.
+    const isOwn = explained.has(word) && !/[aeiáéí]r\p{L}+$/u.test(word);
+    if (ranked.has(word) || isOwn) continue;
     const lemma = readJoined(word) ?? unsized(word, explained);
     if (lemma !== undefined && lemma !== word) first.set(word, lemma);
   }
@@ -110,7 +118,6 @@ export function chooseLemmas({ ranked, listed, explained, adjectives, counts, re
       if (second.get(form) === lemma || !second.has(form)) second.delete(form);
     }
   for (const [form, lemma] of SECOND) second.set(form, lemma);
-  for (const [form, lemma] of second)
-    if ((first.get(form) ?? form) === lemma) second.delete(form);
+  for (const [form, lemma] of second) if ((first.get(form) ?? form) === lemma) second.delete(form);
   return { first, second };
 }

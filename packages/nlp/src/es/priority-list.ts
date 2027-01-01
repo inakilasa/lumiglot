@@ -135,7 +135,7 @@ recordar = to remember, remind (not “to record”) | red = net, network (not �
 reflexión = thought, reflection (not in a mirror)
 registrar = to search, record (not only “to register”)
 relación = relationship, connection (not a “relation”, relative)
-remover = to stir, move (not “to remove”) | rendir = to perform, pay off (not “to render”)
+remover = to stir, move (not “to remove”)
 restar = to subtract, remain (not “to rest”) | resumir = to sum up (not “to resume”)
 resumen = summary (not a CV, “résumé”) | reunión = meeting, gathering (not only “reunion”)
 revolver = to stir, go through (not “to revolve”) | robar = to steal, rob (not only “to rob”)

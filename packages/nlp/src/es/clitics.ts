@@ -18,7 +18,8 @@ const SINGLE = /^(.+?)(me|te|se|nos|os|lo|la|los|las|le|les)$/;
 const INFINITIVE = /[aeiáéí]r$/;
 const GERUND = /(?:[áa]|[iy][ée])ndo$/;
 /** What an order can end in: "habla", "come", "hablen", "hablad", "hablemos", and the short ones. */
-const ORDER = /(?:[aeiáéí]n?|[aeií]d|mos|^(?:haz|pon|ten|ven|sal|deten|supon|propon|mantén|manten))$/;
+const ORDER =
+  /(?:[aeiáéí]n?|[aeií]d|mos|^(?:haz|pon|ten|ven|sal|deten|supon|propon|mantén|manten))$/;
 /** "los dados", "perdidos": participles, not "dad" + "os". */
 const PARTICIPLE = /[ai]dos$/;
 const ACUTE: Readonly<Record<string, string>> = { a: "á", e: "é", i: "í" };

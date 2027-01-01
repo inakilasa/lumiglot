@@ -53,9 +53,22 @@ export const PSEUDO_WORDS_IT: readonly string[] = [
   "mugliastro",
 ];
 
+/** The same for Spanish. */
+export const PSEUDO_WORDS_ES: readonly string[] = [
+  "brandiflo",
+  "golpinar",
+  "trumelar",
+  "plandorra",
+  "cherovio",
+  "mustrefar",
+  "lanquijo",
+  "sorbeduna",
+];
+
 const PSEUDO_WORDS_BY_LANG: Readonly<Record<string, readonly string[]>> = {
   fr: PSEUDO_WORDS_FR,
   it: PSEUDO_WORDS_IT,
+  es: PSEUDO_WORDS_ES,
 };
 
 export const PLACEMENT_REAL_WORDS = 32;
@@ -92,7 +105,7 @@ function bandCandidates(pack: LanguagePack, words: readonly string[], from: numb
     if (!BASE_FORM.test(word)) return false;
     const token = pack.tokenize(word)[0];
     if (token === undefined || pack.lemma(token) !== word) return false;
-    // A word that reads the same in Spanish says nothing about how much was learnt.
+    // A word that reads the same in the learner's language says nothing about how much was learnt.
     if (pack.ownLevel?.(word) === "A1") return false;
     const rank = pack.frequencyRank(word);
     return rank !== undefined && rank >= from && rank <= to;

@@ -29,9 +29,11 @@ const MAX_EXPRESSIONS = 10_000;
 const MAX_WORD_LENGTH = 64;
 const MAX_PATTERN_LENGTH = 80;
 
-/** "no … nunca" is how grammars name it; elsewhere the gap is only ours. */
+/** "no … nunca" is how grammars name it; elsewhere the gap is only ours. "seguir ~ndo" wants a gerund. */
 export const canonicalOf = (pattern: string) =>
-  (/^non? …/.test(pattern) ? pattern : pattern.replace(" … ", " ")).replace(/ ~$/, "");
+  (/^non? …/.test(pattern) ? pattern : pattern.replace(" … ", " "))
+    .replace(/ ~ndo$/, " + gerundio")
+    .replace(/ ~$/, "");
 
 /** "B1 idiom|meter la pata|…": none if the level or the kind is unknown. */
 export function parseListedExpressions(line: string): ListedExpression[] {

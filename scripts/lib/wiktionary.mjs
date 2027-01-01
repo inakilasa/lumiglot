@@ -63,7 +63,13 @@ function glossesOf(definition, isVerb) {
   const glosses = text
     .split(/\s*[,;]\s*/)
     .map((gloss) => (isVerb ? gloss.replace(/^to /, "") : gloss))
-    .filter((g) => /\p{L}/u.test(g) && g.length <= MAX_GLOSS && !PROSE.test(g) && !/^(?:etc|or|and|e\.g)\b/.test(g));
+    .filter(
+      (g) =>
+        /\p{L}/u.test(g) &&
+        g.length <= MAX_GLOSS &&
+        !PROSE.test(g) &&
+        !/^(?:etc|or|and|e\.g)\b/.test(g),
+    );
   const weight = (RARE.test(labels) ? 2 : 0) + (places.length > 0 ? 1 : 0);
   const where = places.length > 0 && places.length <= 2 ? ` (${places.join(", ")})` : "";
   const isLocal = places.length > 0;
@@ -127,10 +133,7 @@ export function readDictionary(path, normalize) {
   }
   db.close();
   for (const [term, senses] of byTerm)
-    byTerm.set(
-      term,
-      senses.sort((a, b) => order(a, b, weights)).slice(0, MAX_SENSES),
-    );
+    byTerm.set(term, senses.sort((a, b) => order(a, b, weights)).slice(0, MAX_SENSES));
   return { senses: byTerm, genders };
 }
 
@@ -141,7 +144,8 @@ function verbShare(form, lemma) {
   if (/ndo$/.test(form)) return 0.03;
   if (/(?:[aií]d|ch|[srp]t|est|ert|us)[oa]s?$/.test(form) && !form.endsWith(`${stem}o`))
     return form.endsWith("o") ? 0.14 : form.endsWith("a") ? 0.03 : 0.015;
-  if (/(?:me|te|se|nos|lo|la|le|los|las|les)$/.test(form) && form.length > lemma.length) return 0.005;
+  if (/(?:me|te|se|nos|lo|la|le|los|las|les)$/.test(form) && form.length > lemma.length)
+    return 0.005;
   if (form === `${stem}a` || form === `${stem}e`) return 0.14;
   if (/(?:as|es)$/.test(form)) return 0.07;
   if (/[^ií]o$/.test(form)) return 0.08;

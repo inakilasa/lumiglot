@@ -16,7 +16,12 @@ import {
 } from "./lib/data-build.mjs";
 import { rankReadings, readCounts, writeLemmas } from "./lib/morph-it.mjs";
 import { NOT_LEMMAS } from "./lib/spanish-fixed.mjs";
-import { chooseLemmas, frequencyWords, joinUnaccented, usefulReadings } from "./lib/spanish-words.mjs";
+import {
+  chooseLemmas,
+  frequencyWords,
+  joinUnaccented,
+  usefulReadings,
+} from "./lib/spanish-words.mjs";
 import { readDictionary, readForms } from "./lib/wiktionary.mjs";
 
 const HF = "https://huggingface.co/datasets/sean-reed";
@@ -99,8 +104,14 @@ function report(dir, { words, ranked, entries, tables, rankedReadings, transpare
       .map(([p, g]) => `${p}:${g.join(",")}`)
       .join(" | ")}`;
   const missing = lemmas.filter(([l]) => !entries.has(l));
-  save("no-meaning.txt", missing.map(([l, r]) => `${r} ${l}`));
-  save("transparent.txt", transparent.map((l) => `${l} = ${entries.get(l)[0][1][0]}`));
+  save(
+    "no-meaning.txt",
+    missing.map(([l, r]) => `${r} ${l}`),
+  );
+  save(
+    "transparent.txt",
+    transparent.map((l) => `${l} = ${entries.get(l)[0][1][0]}`),
+  );
   save("meanings.txt", lemmas.filter(([l]) => entries.has(l)).map(meaning));
   save(
     "readings.txt",
