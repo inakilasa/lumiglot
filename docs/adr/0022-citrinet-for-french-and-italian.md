@@ -30,7 +30,8 @@ before: audio never leaves the device, permissive licence, nothing downloaded wi
    was 6 to 9 times slower in the browser and used the same memory.
 3. **onnxruntime-web directly** (`citrinet.ts`), at the exact version transformers.js already brings: no new
    code downloaded, 71 KB instead of transformers.js' 581 KB. Same worker, same verified files, same
-   one-thread settings. The package is now a direct dependency (MIT) because pnpm hides indirect ones.
+   one-thread settings. The package is now a direct dependency (MIT) because pnpm hides indirect ones. A test keeps
+   its version equal to the mirrored WASM's. It also ran on the WebGPU-capable (`asyncify`) build, by hand.
 4. **Our own input and output**: `log-mel.ts` (the features NeMo computes, checked against a numpy
    reference) and `ctc-text.ts` (best piece per step). The network cannot write more than the audio
    holds, so Moonshine's guards against loops are not needed. Under 1 s, or for another language, it abstains.
