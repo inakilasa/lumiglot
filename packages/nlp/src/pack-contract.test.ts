@@ -17,7 +17,9 @@ describe("checkPack", () => {
       iso: "EN",
       lemma: () => "",
       frequencyRank: () => 0,
-      findMwes: () => [{ start: 2, end: 99, canonical: "x y", category: "idiom" as const }],
+      findMwes: () => [
+        { start: 2, end: 99, canonical: "x y", parts: [2], category: "idiom" as const },
+      ],
       tokenize: () => [{ text: "zzz", normal: "zzz", index: 0 }],
     };
     const problems = checkPack(broken, ["Turn it off."]);

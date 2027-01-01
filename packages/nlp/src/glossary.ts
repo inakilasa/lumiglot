@@ -1,6 +1,8 @@
 // Glossary strip (M7b-T1): the few most recent above-level words (or expressions) of the film,
 // each with a short dictionary gloss. Pure: the UI only feeds lines in and renders the result.
 import { type Dictionary, type DictionarySense, lookupDictionary } from "./dictionary/format";
+import { expressionText, isExpressionToLearn } from "./expressions";
+import type { CefrLevel } from "./frequency";
 import type { LanguagePack } from "./pack";
 
 export interface GlossaryItem {
@@ -11,6 +13,8 @@ export interface GlossaryItem {
   /** Short gloss ("correr, huir"); never empty. */
   gloss: string;
   kind: "word" | "expression";
+  /** Of an expression that has one. */
+  level?: CefrLevel;
 }
 
 /** How many items the strip keeps. */
@@ -47,19 +51,22 @@ function verbFirst(
 
 /**
  * Items a line adds to the strip, in reading order. A word enters when `isHard` says so and the
- * dictionary has a gloss for its lemma; a hard word inside a known expression that has a gloss
- * counts as that expression once. Words without a gloss are skipped; repeats collapse.
+ * dictionary has a gloss for its lemma; a hard word of a known expression that has a gloss
+ * counts as that expression once. With `level`, so does every expression to learn at it, however
+ * easy its words. Words without a gloss are skipped; repeats collapse.
  */
 export function glossaryItems(
   line: string,
   pack: LanguagePack,
   dictionary: Dictionary,
   isHard: (word: string) => boolean,
+  level?: CefrLevel,
 ): GlossaryItem[] {
   const tokens = pack.tokenize(line);
   const mwes = pack.findMwes(tokens).flatMap((mwe) => {
     const senses = lookupDictionary(dictionary, mwe.canonical);
-    return senses === undefined ? [] : [{ mwe, senses }];
+    const toLearn = level !== undefined && isExpressionToLearn(mwe, level);
+    return senses === undefined ? [] : [{ mwe, senses, toLearn }];
   });
   const items: GlossaryItem[] = [];
   const seen = new Set<string>();
@@ -69,19 +76,17 @@ export function glossaryItems(
     items.push(item);
   };
   tokens.forEach((token, index) => {
-    if (!isHard(token.text)) return;
-    const phrase = mwes.find(({ mwe }) => index >= mwe.start && index < mwe.end);
+    const phrase = mwes.find(({ mwe }) => mwe.parts.includes(index));
+    if (!phrase?.toLearn && !isHard(token.text)) return;
     if (phrase !== undefined) {
       const { mwe, senses } = phrase;
-      const surface = tokens
-        .slice(mwe.start, mwe.end)
-        .map((t) => t.text)
-        .join(" ");
+      const surface = expressionText(line, tokens, mwe);
       add({
         key: mwe.canonical,
         surface,
         gloss: shortGloss(senses, [mwe.canonical, surface]),
         kind: "expression",
+        ...(mwe.level === undefined ? {} : { level: mwe.level }),
       });
       return;
     }

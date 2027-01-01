@@ -15,7 +15,7 @@ interface Props {
   lang: string;
   timeMs: number;
   t: Translate;
-  isHard?: ((word: string) => boolean) | undefined;
+  marksIn?: ((line: string) => ReadonlySet<number>) | undefined;
   pack: LanguagePack | null;
   learnerLang: string;
   /** Saves with the cue the word was picked from (not the one on screen now). */
@@ -36,7 +36,7 @@ export function RecentLines({
   lang,
   timeMs,
   t,
-  isHard,
+  marksIn,
   pack,
   learnerLang,
   onSave,
@@ -94,7 +94,7 @@ export function RecentLines({
                     className={index === live ? "recent-line recent-now" : "recent-line"}
                     text={cue.text}
                     lang={lang}
-                    isHard={isHard}
+                    marksIn={marksIn}
                     selected={
                       frozen?.cueIndex === index ? { from: frozen.anchor, to: frozen.focus } : null
                     }

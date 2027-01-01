@@ -46,7 +46,7 @@ export default function ScreenModeScreen({ profile, onProfile, t, onLeave }: Pro
   const { cues, native, timeMs } = feed;
   const modeState = useSubtitleMode(profile, lang, native.size > 0, onProfile);
   const { layers, dictionary, notice } = modeState;
-  const { frequency, pack, isHard, autoMode } = useHardWords(lang, profile.cefr);
+  const { frequency, pack, isHard, marksIn, level, autoMode } = useHardWords(lang, profile.cefr);
   const save = useScreenSave(snapshot);
   const title = snapshot?.film?.title;
   useFilmColour(title ? filmColour(title) : null);
@@ -87,7 +87,7 @@ export default function ScreenModeScreen({ profile, onProfile, t, onLeave }: Pro
                   lang={lang}
                   timeMs={timeMs}
                   t={t}
-                  isHard={frequency && display.highlight ? isHard : undefined}
+                  marksIn={frequency && display.highlight ? marksIn : undefined}
                   showPrevious={display.previousLine}
                   fontScale={1}
                   native={native}
@@ -108,6 +108,7 @@ export default function ScreenModeScreen({ profile, onProfile, t, onLeave }: Pro
                   dictionary={dictionary}
                   notice={notice}
                   isHard={frequency ? isHard : undefined}
+                  level={level}
                   t={t}
                 />
               )}

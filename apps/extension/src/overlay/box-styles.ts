@@ -102,7 +102,8 @@ export const PANEL_CSS = `
 .panel button { min-height: 44px; border-radius: 22px; font-size: 16px; }
 .panel .round { flex: none; width: 44px; padding: 0; }
 .panel .round svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; }
-.panel-actions { margin: 12px 0 14px; }
+.panel-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 14px; }
+.panel-actions button[hidden] { display: none; }
 .panel-actions button { padding: 6px 24px; background: var(--c-accent); color: var(--c-ground); }
 .panel-actions button:disabled { opacity: 0.75; cursor: default; }
 .panel h3 { margin: 12px 0 2px; font-size: 18px; line-height: 1.2; letter-spacing: -0.02em; }

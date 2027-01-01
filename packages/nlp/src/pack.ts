@@ -1,4 +1,5 @@
 // What the app needs from a language: words, lemmas, expressions, frequency and categories.
+import type { CefrLevel } from "./frequency";
 import type { Token } from "./token";
 
 /** Things a learner can choose to prioritise (roadmap M4-T3). */
@@ -13,8 +14,8 @@ export const PRIORITY_CATEGORIES = [
 
 export type PriorityCategory = (typeof PRIORITY_CATEGORIES)[number];
 
-/** Kinds of multi-word expression. Collocations are not a priority category of their own. */
-export type MweCategory = "phrasal-verb" | "idiom" | "collocation";
+/** Kinds of multi-word expression. Structures ("had better") and collocations are no priority category. */
+export type MweCategory = "phrasal-verb" | "idiom" | "structure" | "collocation";
 
 /** A multi-word expression found in a token list ("turn it off" → "turn off"). */
 export interface Mwe {
@@ -22,6 +23,10 @@ export interface Mwe {
   start: number;
   /** Index after the last token (exclusive). */
   end: number;
+  /** Its own tokens, in order: "turn" and "off" in "turn the lights off", not the object. */
+  parts: readonly number[];
+  /** Level it is usually learnt at. Without one it is understood word by word: not proposed. */
+  level?: CefrLevel;
   /** Dictionary form ("turn off"). */
   canonical: string;
   category: MweCategory;

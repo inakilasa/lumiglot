@@ -127,7 +127,7 @@ export function prepare(input: PrepareInput, tools: WordTools | null): Prepared 
   const isHard = (word: string) =>
     tools !== null && isAboveLevelByLemma(word, tools.pack, input.level);
   const glosses = (line: string) =>
-    tools ? glossaryItems(line, tools.pack, tools.dictionary, isHard).map(toWord) : [];
+    tools ? glossaryItems(line, tools.pack, tools.dictionary, isHard, input.level).map(toWord) : [];
   const learner = { level: input.level, lexemes: new Map(), saved: new Set<string>() };
   const lines = cues.map((cue) => ({
     startMs: cue.startMs,
@@ -153,7 +153,6 @@ export function prepare(input: PrepareInput, tools: WordTools | null): Prepared 
 /** Meanings of the word at `index` of a line: the expression it is part of first, then the word. */
 export function lookupWord(line: string, index: number, tools: WordTools): PreparedWord[] {
   return lookupSelection(tools.dictionary, tools.pack, line, index, index)
-    .sort((a, b) => Number(b.kind === "expression") - Number(a.kind === "expression"))
     .map(({ term, senses }) => ({ key: term, surface: term, gloss: shortGloss(senses, [term]) }))
     .filter((word) => word.gloss !== "");
 }

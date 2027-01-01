@@ -5,7 +5,7 @@ Hazlo desde un ordenador o desde el navegador del móvil, con tu usuario **admin
 Necesitas Jellyfin 10.11 o 12. La versión sale en **Panel de control**, arriba. La película puede tener subtítulos o no: los eliges o los buscas desde el móvil.
 
 ## Si ya lo tenías instalado: actualizar
-1. En **Panel de control › Complementos**, abre **Lumiglot** e instala la versión que empieza por **0.3.0**.
+1. En **Panel de control › Complementos**, abre **Lumiglot** e instala la versión que empieza por **0.4.0**.
 2. Reinicia Jellyfin y vuelve a abrir la página del móvil.
 
 ## 1. Añadir el catálogo de Lumiglot

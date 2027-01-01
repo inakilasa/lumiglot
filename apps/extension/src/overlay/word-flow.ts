@@ -4,7 +4,7 @@ import type { AdapterSession } from "../services/adapter";
 import type { Settings } from "../shared/settings";
 import type { ClickedWord } from "./box";
 import type { DataClient } from "./data-client";
-import type { PanelView } from "./word-panel";
+import { type PanelView, phraseOf } from "./word-panel";
 
 export interface WordFlowDeps {
   session: AdapterSession;
@@ -22,6 +22,8 @@ export interface WordFlowDeps {
 export interface WordFlow {
   open(word: ClickedWord, cueText: string, timeMs: number | null): void;
   save(): void;
+  /** The expression the word is part of, when there is one. */
+  savePhrase(): void;
   close(): void;
 }
 
@@ -29,6 +31,7 @@ interface Current {
   word: ClickedWord;
   cueText: string;
   timeMs: number | null;
+  phrase?: string | undefined;
 }
 
 export function createWordFlow(deps: WordFlowDeps): WordFlow {
@@ -57,20 +60,22 @@ export function createWordFlow(deps: WordFlowDeps): WordFlow {
     const from = word.index;
     void data.lookup(session.language(), word.line, from, from).then((reply) => {
       if (mine !== sequence) return; // another word was clicked meanwhile
+      if (current) current.phrase = phraseOf(reply);
       panel.showEntries(reply, deps.glossHint(settings));
       deps.changed();
     });
   };
 
-  const save: WordFlow["save"] = () => {
-    if (!current) return;
-    const { word, cueText, timeMs } = current;
+  const saveText = (text: string | undefined, kind: "word" | "phrase") => {
+    if (!current || text === undefined) return;
+    const { cueText, timeMs } = current;
     const mine = sequence;
     panel.setSaveState("saving");
     void data
       .save({
         lang: session.language(),
-        text: word.text,
+        kind,
+        text,
         sentence: cueText,
         title: session.title(),
         timestampMs: timeMs,
@@ -95,5 +100,10 @@ export function createWordFlow(deps: WordFlowDeps): WordFlow {
     else deps.fallbackFocus();
   };
 
-  return { open, save, close };
+  return {
+    open,
+    save: () => saveText(current?.word.text, "word"),
+    savePhrase: () => saveText(current?.phrase, "phrase"),
+    close,
+  };
 }

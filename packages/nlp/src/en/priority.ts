@@ -124,10 +124,10 @@ function wordSpans(tokens: readonly Token[], nativeLang: string): PrioritySpan[]
   return spans;
 }
 
-/** Expressions from the MWE finder that belong to a priority category (collocations do not). */
+/** Expressions from the MWE finder that belong to a priority category (collocations and structures do not). */
 function expressionSpans(mwes: readonly Mwe[]): PrioritySpan[] {
   return mwes.flatMap((m) =>
-    m.category === "collocation"
+    m.category === "collocation" || m.category === "structure"
       ? []
       : [{ start: m.start, end: m.end, category: m.category, note: m.canonical }],
   );

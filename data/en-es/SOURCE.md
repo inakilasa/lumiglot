@@ -14,15 +14,16 @@
   - Dropped proper names (`pn`), prefixes, suffixes, symbols and pronunciations.
   - Per part of speech: at most 4 Spanish glosses (duplicates removed, source order) and at most 1 English definition (the first, cut at 120 characters); at most 4 parts of speech per headword.
   - Reformatted as JSON: `{ "format": 1, "entries": { lemma: [[pos, [glosses], [definition]]] } }`.
-- **Script:** `scripts/build-en-es-dictionary.mjs` (downloads, verifies the hashes, filters, deletes the download). Run `node scripts/build-en-es-dictionary.mjs` to reproduce the file byte for byte.
+  - Replaced the entry of every expression with a meaning written by hand for Lumiglot (`expressions.txt`, general knowledge, not copied from any list).
+- **Script:** `scripts/build-en-es-dictionary.mjs` (downloads, verifies the hashes, filters, deletes the download). Run `node scripts/build-en-es-dictionary.mjs` to reproduce the file byte for byte, or with `--expressions` to put only a changed `expressions.txt` into it, without the download.
 - **Licence of this directory:** CC BY-SA 4.0 (see `LICENSE`). The rest of Lumiglot stays MIT; this data is aggregated, not relicensed.
 
 ## Attribution text (shown wherever an entry is displayed, see ADR-0005)
 
-> Dictionary: FreeDict English–Spanish, from Wiktionary via WikDict/DBnary, CC BY-SA 4.0 (changes: filtered and reformatted)
+> Dictionary: FreeDict English–Spanish, from Wiktionary via WikDict/DBnary, CC BY-SA 4.0 (changes: filtered, reformatted, expressions added)
 
 Links: https://creativecommons.org/licenses/by-sa/4.0/ · https://freedict.org/ · https://en.wiktionary.org/
 
-## Coverage (2026-12-21)
+## Coverage (2027-01-01)
 
-11,766 headwords. Lemmas with a Spanish gloss: top 5k 85 %, top 10k 77 %, top 25k 63 %; expressions 65 % (266 of 407). Lower than the ADR-0005 estimate because names (`pn`) are dropped here.
+12,905 headwords, among them the 1,405 expressions, all with a meaning. Lemmas with a Spanish gloss: top 5k 85 %, top 10k 77 %, top 25k 63 %. Lower than the ADR-0005 estimate because names (`pn`) are dropped here.
