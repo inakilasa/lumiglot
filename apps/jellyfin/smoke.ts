@@ -19,6 +19,7 @@ const SRT = {
 };
 
 const SRT_LINE = "The dusty lantern.";
+const ITALIAN_SRT = "1\n00:00:01,000 --> 00:00:03,000\nNon ce la faccio più con questa scimmia.\n";
 const FRENCH_SRT = "1\n00:00:01,000 --> 00:00:03,000\nJ'en ai marre de cette lanterne.\n";
 
 /** Written for a copy of the film with other times. */
@@ -192,17 +193,22 @@ async function checkWords(admin: Client, film: string, index: number): Promise<v
 }
 
 /** Learning another language: its own words, expressions and dictionary. */
-async function checkFrench({ admin, film }: Lab): Promise<void> {
+async function checkLanguage(
+  { admin, film }: Lab,
+  lang: string,
+  srt: string,
+  keys: readonly string[],
+): Promise<void> {
   const plugin = `Plugins/${PLUGIN}/Configuration`;
   const settings = await admin.ok("GET", plugin);
-  await admin.ok("POST", plugin, { ...settings, StudyLanguage: "fr" });
+  await admin.ok("POST", plugin, { ...settings, StudyLanguage: lang });
   const base = `Lumiglot/Films/${film}/Subtitles`;
-  await admin.ok("POST", `${base}/File`, { role: "study", name: "film.fr.srt", text: FRENCH_SRT });
+  await admin.ok("POST", `${base}/File`, { role: "study", name: `film.${lang}.srt`, text: srt });
   const [line] = (await admin.ok("GET", `Lumiglot/Films/${film}`)).lines;
-  assert.equal(line.text, "J'en ai marre de cette lanterne.");
+  assert.equal(line.text, srt.trim().split("\n").at(-1));
   assert.deepEqual(
     line.words.map((word: { key: string }) => word.key),
-    ["en avoir marre", "lanterne"],
+    keys,
   );
   await admin.ok("POST", `${base}/Choice`, { role: "study", kind: "auto" });
   await admin.ok("POST", plugin, settings);
@@ -241,7 +247,9 @@ async function check(base: string): Promise<void> {
   await checkWords(admin, film, tracks.words);
 
   await checkSubtitles({ admin, film, guest, viewer });
-  await checkFrench({ admin, film, guest, viewer });
+  const lab = { admin, film, guest, viewer };
+  await checkLanguage(lab, "fr", FRENCH_SRT, ["en avoir marre", "lanterne"]);
+  await checkLanguage(lab, "it", ITALIAN_SRT, ["farcela", "scimmia"]);
 
   const word = { text: "lantern", meaning: "farol", sentence: "x", title: "t", timestampMs: 1 };
   await admin.ok("POST", "Lumiglot/Words", word);

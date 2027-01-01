@@ -98,6 +98,11 @@ export interface LanguagePack {
   findPriorities(tokens: readonly Token[], nativeLang: string): PrioritySpan[];
   /** Best frequency rank among the lemma's forms (1 = most frequent); undefined if unlisted. */
   frequencyRank(lemma: string): number | undefined;
+  /**
+   * Level a word is learnt at when its frequency misleads a Spanish speaker, the one our meanings are
+   * for: "A1" for a word that reads the same, higher for a common one that means something else.
+   */
+  ownLevel?(lemma: string): CefrLevel | undefined;
   /** Categories this pack offers for prioritising, in display order. */
   categories: readonly PriorityCategory[];
 }

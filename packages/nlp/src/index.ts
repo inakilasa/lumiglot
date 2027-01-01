@@ -36,6 +36,8 @@ export {
   pushGlossary,
   shortGloss,
 } from "./glossary";
+export { type LemmaTableIt, parseLemmaTableIt } from "./it/lemma";
+export { italianPack } from "./it/pack";
 export { KEY_WORDS, type KeyWord, type KeyWordLearner, keyWords } from "./key-words";
 export {
   applyEvidence,

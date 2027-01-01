@@ -3,7 +3,14 @@ import { CEFR_LEVELS, parseBackup } from "@lumiglot/core";
 import { browser } from "wxt/browser";
 import { pickLanguage, translator } from "../../shared/i18n";
 import { buildBackup, clearSaved, readSaved, SAVED_KEY } from "../../shared/saved";
-import { levelIn, patchSettings, readSettings, settingsSchema } from "../../shared/settings";
+import {
+  levelIn,
+  levelKeyOf,
+  patchSettings,
+  readSettings,
+  type Settings,
+  settingsSchema,
+} from "../../shared/settings";
 import { bindModePicker } from "../../ui/mode-picker";
 
 const t = translator();
@@ -25,6 +32,7 @@ function labelPage() {
   $("subtitles-title").textContent = t("options.subtitles");
   $("level-label").textContent = t("popup.level");
   $("level-fr-label").textContent = t("options.levelFr");
+  $("level-it-label").textContent = t("options.levelIt");
   $("native-label").textContent = t("options.nativeLang");
   $("pause-label").textContent = t("options.pauseOnWord");
   $("saved-title").textContent = t("options.saved");
@@ -35,31 +43,32 @@ function labelPage() {
   $("confirm-no").textContent = t("options.deleteNo");
 }
 
+/** One level for each language Lumiglot explains. */
+const LEVELS: ReadonlyArray<[id: string, lang: string]> = [
+  ["level", "en"],
+  ["level-fr", "fr"],
+  ["level-it", "it"],
+];
+function bindLevel(id: string, lang: string, settings: Settings) {
+  const select = $<HTMLSelectElement>(id);
+  for (const value of CEFR_LEVELS) select.add(new Option(value, value));
+  select.value = levelIn(settings, lang);
+  select.addEventListener("change", () => {
+    const level = settingsSchema.shape.level.parse(select.value);
+    void patchSettings({ [levelKeyOf(lang)]: level });
+  });
+}
+
 async function bindSettings() {
   const showMode = bindModePicker($("mode"), t);
-  const level = $<HTMLSelectElement>("level");
-  const levelFr = $<HTMLSelectElement>("level-fr");
   const native = $<HTMLSelectElement>("native");
   const pause = $<HTMLInputElement>("pause");
-  for (const value of CEFR_LEVELS) {
-    level.add(new Option(value, value));
-    levelFr.add(new Option(value, value));
-  }
   for (const [value, name] of NATIVE_LANGS) native.add(new Option(name, value));
   const settings = await readSettings();
   showMode(settings.mode);
-  level.value = settings.level;
-  levelFr.value = levelIn(settings, "fr");
+  for (const [id, lang] of LEVELS) bindLevel(id, lang, settings);
   native.value = settings.nativeLang;
   pause.checked = settings.pauseOnWord;
-  level.addEventListener(
-    "change",
-    () => void patchSettings({ level: settingsSchema.shape.level.parse(level.value) }),
-  );
-  levelFr.addEventListener(
-    "change",
-    () => void patchSettings({ levelFr: settingsSchema.shape.levelFr.parse(levelFr.value) }),
-  );
   native.addEventListener(
     "change",
     () => void patchSettings({ nativeLang: settingsSchema.shape.nativeLang.parse(native.value) }),

@@ -18,6 +18,12 @@ This package also contains:
 - French-Spanish dictionary: FreeDict fra-spa, from Wiktionary via WikDict/DBnary, CC BY-SA 3.0,
   adapted under CC BY-SA 4.0; changes: filtered, corrected by hand and reformatted; see
   data/fr-es/SOURCE.md.
+- Italian word list: derived from hermitdave/FrequencyWords, CC BY-SA 4.0, and forms of the words
+  from Morph-it! 0.4.8 (Marco Baroni, Eros Zanchetta), CC BY-SA 2.0, adapted under CC BY-SA 4.0;
+  see data/it/SOURCE.md.
+- Italian-Spanish dictionary: FreeDict ita-spa, from Wiktionary via WikDict/DBnary, CC BY-SA 3.0,
+  adapted under CC BY-SA 4.0; changes: filtered, corrected by hand and reformatted; see
+  data/it-es/SOURCE.md.
 - English-Spanish dictionary: FreeDict eng-spa, from Wiktionary via WikDict/DBnary,
   CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); changes: filtered and reformatted.
 

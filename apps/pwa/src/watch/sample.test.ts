@@ -8,9 +8,11 @@ describe("the built-in example", () => {
     const es = parseSubtitles(sampleSrt("es")).cues;
     expect(en).toHaveLength(12);
     expect(es.map((c) => c.startMs)).toEqual(en.map((c) => c.startMs));
-    const fr = parseSubtitles(sampleSrt("fr")).cues;
-    expect(fr.map((c) => c.startMs)).toEqual(en.map((c) => c.startMs));
-    expect(fr.every((c) => c.text !== "")).toBe(true);
+    for (const lang of ["fr", "it"] as const) {
+      const cues = parseSubtitles(sampleSrt(lang)).cues;
+      expect(cues.map((c) => c.startMs)).toEqual(en.map((c) => c.startMs));
+      expect(cues.every((c) => c.text !== "")).toBe(true);
+    }
     expect(en[7]?.text).toBe("I'd rather walk than wait for a bus that never shows up.");
   });
 });

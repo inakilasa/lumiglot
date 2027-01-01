@@ -2,11 +2,16 @@
 // and optional hostile styles (?hostile) and a bright or dark picture (?scene=bright|dark).
 const video = document.getElementById("video");
 const params = new URLSearchParams(location.search);
-// ?lang=fr: the same film in French.
+// ?lang=fr, ?lang=it: the same film in French or Italian.
 if (params.get("lang") === "fr") {
   document.documentElement.lang = "fr";
   document.getElementById("lumiglot-vtt").textContent =
     "WEBVTT\n\n00:00:00.000 --> 00:00:40.000\nJ'en ai marre de cette lanterne.\n";
+}
+if (params.get("lang") === "it") {
+  document.documentElement.lang = "it";
+  document.getElementById("lumiglot-vtt").textContent =
+    "WEBVTT\n\n00:00:00.000 --> 00:00:40.000\nNon ce la faccio più con questa scimmia.\n";
 }
 const scene = params.get("scene");
 // ?nonative: a film with no second-language track.

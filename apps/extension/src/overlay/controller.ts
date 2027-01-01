@@ -174,6 +174,7 @@ export function createController(deps: ControllerDeps): Controller {
       if (
         next.level !== settings.level ||
         next.levelFr !== settings.levelFr ||
+        next.levelIt !== settings.levelIt ||
         next.nativeLang !== settings.nativeLang
       )
         presenter.reset();

@@ -5,7 +5,7 @@ Hazlo desde un ordenador o desde el navegador del móvil, con tu usuario **admin
 Necesitas Jellyfin 10.11 o 12. La versión sale en **Panel de control**, arriba. La película puede tener subtítulos o no: los eliges o los buscas desde el móvil.
 
 ## Si ya lo tenías instalado: actualizar
-1. En **Panel de control › Complementos**, abre **Lumiglot** e instala la versión que empieza por **0.5.0**.
+1. En **Panel de control › Complementos**, abre **Lumiglot** e instala la versión que empieza por **0.6.0**.
 2. Reinicia Jellyfin y vuelve a abrir la página del móvil.
 
 ## 1. Añadir el catálogo de Lumiglot
@@ -58,7 +58,7 @@ En Fire TV y Android TV, la app 0.20 o posterior puede dibujarlo ella misma: est
 - **No sale la película en el móvil:** usa el mismo usuario en la tele y en el móvil.
 - **No deja elegir subtítulos:** tu usuario no tiene permiso para gestionarlos. Entra con el administrador.
 - **OpenSubtitles no acepta la clave o has llegado al límite:** revisa la clave, o entra también con tu usuario.
-- **No hay «Palabras difíciles»:** solo funcionan de inglés o francés a español y con subtítulos de texto, no de imagen.
+- **No hay «Palabras difíciles»:** solo funcionan de inglés, francés o italiano a español y con subtítulos de texto, no de imagen.
 
 ## Dime
 - Qué tele y qué app de Jellyfin usas.

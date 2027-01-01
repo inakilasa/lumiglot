@@ -25,5 +25,8 @@ export function isAboveLevelByLemma(word: string, pack: LanguagePack, level: Cef
   const token = pack.tokenize(word)[0];
   if (token === undefined) return false;
   const rank = lemmaRank(token, pack);
+  const own = pack.ownLevel?.(pack.lemma(token));
+  if (own === "A1") return false;
+  if (own !== undefined && CEFR_RANK_CUTOFF[own] > CEFR_RANK_CUTOFF[level]) return true;
   return rank === undefined || rank > CEFR_RANK_CUTOFF[level];
 }
