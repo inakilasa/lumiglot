@@ -32,6 +32,8 @@ export const ownEn = {
   "own.nextLineLabel": "A later line",
   "own.lineNow": "This line is being said now",
   "own.remove": "Remove my file",
+  "own.beta":
+    "Beta: a speech model that listens in the browser itself, as on the phone, will be tried later. For now, if the subtitles are not in time, we recommend matching them by hand: pick the line below and press “This line is being said now” when you hear it.",
   "own.listen": "Find the offset by listening",
   "own.listenNote":
     "Only needed if the file does not match this video. Lumiglot listens to this tab on your device for up to 2½ minutes, the sound keeps playing, and nothing is recorded or sent.",
@@ -96,6 +98,8 @@ export const ownEs: Record<OwnMessageKey, string> = {
   "own.nextLineLabel": "Una frase posterior",
   "own.lineNow": "Esta frase se está diciendo ahora",
   "own.remove": "Quitar mi archivo",
+  "own.beta":
+    "Beta: más adelante se probará un modelo de voz que escuche en el propio navegador, como en el móvil. De momento, si los subtítulos no van a la par, te recomendamos ajustarlos a mano: elige la frase aquí abajo y pulsa «Esta frase se está diciendo ahora» cuando la oigas.",
   "own.listen": "Encontrar el desfase escuchando",
   "own.listenNote":
     "Solo hace falta si el archivo no encaja con este vídeo. Lumiglot escucha esta pestaña en tu dispositivo hasta 2 minutos y medio, el sonido sigue oyéndose y no se graba ni se envía nada.",

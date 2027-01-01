@@ -1,5 +1,6 @@
 import { fill } from "../history/fill";
 import type { Translate } from "../i18n/i18n";
+import { BetaTag } from "../ui/BetaTag";
 
 /** What the subtitle view needs to run blind (M9-T2). */
 export interface BlindView {
@@ -51,7 +52,9 @@ export function BlindSwitch({ on, onChange, counts, linked, view, t }: SwitchPro
     <div className="blind-switch">
       <label className="listen-saver">
         <input type="checkbox" checked={on} onChange={(event) => onChange(event.target.checked)} />
-        <span>{t("blind.switch")}</span>
+        <span>
+          {t("blind.switch")} <BetaTag t={t} />
+        </span>
       </label>
       <p className="hint">{t("blind.hint")}</p>
       {on && (

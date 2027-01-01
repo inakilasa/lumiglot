@@ -147,3 +147,15 @@ input[type="file"]::file-selector-button {
     outline: 2px solid;
   }
 }
+
+.beta-tag {
+  display: inline-block;
+  padding: 0.1em 0.5em;
+  border: 1px solid currentColor;
+  border-radius: 1em;
+  font-size: max(0.8125rem, 0.4em);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.3;
+  vertical-align: middle;
+}

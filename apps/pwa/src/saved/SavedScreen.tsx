@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { studyDb } from "../data/db";
 import type { Translate } from "../i18n/i18n";
 import { ShadowPractice } from "../shadow/ShadowPractice";
+import { BetaTag } from "../ui/BetaTag";
 import { useUiMode } from "../ui-mode/UiModeContext";
 import { ImportWords } from "./ImportWords";
 import { listSaved, removeSaved } from "./store";
@@ -110,10 +111,11 @@ export function SavedScreen({ t }: { t: Translate }) {
                 <button
                   type="button"
                   className="quiet"
-                  aria-label={`${t("shadow.open")}: ${item.text}`}
+                  aria-label={`${t("shadow.open")}: ${item.text} (${t("beta.tag")})`}
                   onClick={() => setPractising(item.id)}
                 >
                   {t("shadow.open")}
+                  <BetaTag t={t} />
                 </button>
               )}
               <button

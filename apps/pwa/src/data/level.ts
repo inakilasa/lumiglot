@@ -1,8 +1,8 @@
 // The learner's level in each language: `cefr` is the one of the language being learnt.
 import type { Profile } from "@lumiglot/core";
-import { type CefrLevel, studyLangOf } from "@lumiglot/nlp";
+import { type CefrLevel, STUDY_LANGS, studyLangOf } from "@lumiglot/nlp";
 import { nativeAfterTarget } from "../first-use/languages";
-import type { ProfilePatch } from "./profile";
+import type { ProfilePatch } from "./profile-patch";
 
 const base = (lang: string) => lang.split("-")[0] ?? lang;
 /** A language never studied here starts from the bottom; the level and its test are right below. */
@@ -24,6 +24,22 @@ export function switchTarget(profile: Profile, code: string): ProfilePatch {
     nativeLang: nativeAfterTarget(profile.nativeLang, code, profile.targetLang),
     cefr: levels[base(code)] ?? FIRST_LEVEL,
     levels,
+  };
+}
+
+/**
+ * A profile from when languages without words could be learnt: it goes on with the first one that
+ * can and is not the person's own, at the level they already saw in its films. Nothing is lost:
+ * the level of the old language stays in `levels`.
+ */
+export function withStudyLang(profile: Profile): Profile {
+  if (studyLangOf(profile.targetLang)) return profile;
+  const next = STUDY_LANGS.find((lang) => lang !== base(profile.nativeLang)) ?? STUDY_LANGS[0];
+  return {
+    ...profile,
+    targetLang: next,
+    cefr: levelFor(profile, next),
+    levels: { ...profile.levels, [base(profile.targetLang)]: profile.cefr },
   };
 }
 

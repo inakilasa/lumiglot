@@ -146,3 +146,15 @@
   color: var(--c-ink);
   font-weight: 600;
 }
+
+.beta-tag {
+  display: inline-block;
+  padding: 0.1em 0.5em;
+  border: 1px solid currentColor;
+  border-radius: 1em;
+  font-size: max(0.8125rem, 0.4em);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0;
+  vertical-align: middle;
+}

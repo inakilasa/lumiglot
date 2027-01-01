@@ -6,7 +6,7 @@ import type { Locale, Translate } from "../i18n/i18n";
 import { LanguageSwitcher } from "../LanguageSwitcher";
 import { PlacementScreen } from "../placement/PlacementScreen";
 import { LanguageChoices } from "./ChoiceList";
-import { hasLevelTest, nativeOffersFor, TARGET_OFFERS } from "./languages";
+import { nativeOffersFor, TARGET_OFFERS } from "./languages";
 
 interface Props {
   profile: Profile;
@@ -102,7 +102,6 @@ export function FirstUse({ profile, locale, onLocale, onProfile, onFinish, t }: 
               setPicked(true);
               setTarget(code);
             }}
-            fullNote="firstUse.target.full"
             t={t}
           />
           <LanguageSwitcher locale={locale} onChange={changeLocale} t={t} />
@@ -141,11 +140,9 @@ export function FirstUse({ profile, locale, onLocale, onProfile, onFinish, t }: 
               </li>
             ))}
           </ul>
-          {hasLevelTest(target) && (
-            <button type="button" onClick={() => setStep("test")}>
-              {t("firstUse.level.test")}
-            </button>
-          )}
+          <button type="button" onClick={() => setStep("test")}>
+            {t("firstUse.level.test")}
+          </button>
         </>
       )}
       <div className="first-use-nav">

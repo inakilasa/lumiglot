@@ -100,7 +100,8 @@ details.block {
   gap: var(--s-3);
 }
 
-.by-hand,
+#own-audio,
+#own-audio-absent,
 .frame-site + .frame-site {
   padding-top: var(--s-3);
   border-top: 1px solid var(--c-rule);

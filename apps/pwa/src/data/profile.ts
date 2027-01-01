@@ -2,10 +2,12 @@
 import { type LumiglotDb, type Profile, profileSchema } from "@lumiglot/core";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { studyDb } from "./db";
+import { withStudyLang } from "./level";
+import type { ProfilePatch } from "./profile-patch";
 
 const PROFILE_ID = "me";
 
-export type ProfilePatch = Partial<Omit<Profile, "id">>;
+export type { ProfilePatch };
 /** A patch, or one worked out from the profile as it is right now (not as last rendered). */
 export type ProfileChange = ProfilePatch | ((current: Profile) => ProfilePatch);
 
@@ -30,7 +32,7 @@ export async function loadStoredProfile(db: LumiglotDb, nativeLang: string) {
   const row = await db.profiles.get(PROFILE_ID);
   const parsed = profileSchema.safeParse(row);
   return {
-    profile: parsed.success ? parsed.data : defaultProfile(nativeLang),
+    profile: parsed.success ? withStudyLang(parsed.data) : defaultProfile(nativeLang),
     stored: row !== undefined,
   };
 }
