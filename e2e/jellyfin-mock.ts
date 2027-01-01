@@ -79,6 +79,7 @@ function answer(mock: MockJellyfin, req: IncomingMessage, res: ServerResponse) {
   if (!authed) return res.writeHead(401, CORS).end();
   if (route === "GET /Sessions") return json([session(mock.state)]);
   if (route === "POST /Sessions/Logout") return res.writeHead(204, CORS).end();
+  if (route === "POST /Lumiglot/Screens/session1/View") return res.writeHead(204, CORS).end();
   const playing = /^POST \/Sessions\/session1\/Playing\/(\w+)$/.exec(route);
   if (playing?.[1]) {
     command(mock.state, playing[1]);

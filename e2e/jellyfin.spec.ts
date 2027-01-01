@@ -48,6 +48,9 @@ test("connects with Quick Connect, follows the TV's time, pauses it and disconne
   await expect(page.getByText(/Subtitles ready: \d+ lines/)).toBeVisible();
   await page.getByRole("button", { name: "Start watching" }).click();
   await expect(page.getByText("The time comes from Jellyfin · Salón")).toBeVisible();
+  // The TV shows the subtitles in the mode of this phone, and is told only once.
+  const told = () => mock.calls.filter((call) => call === "POST /Lumiglot/Screens/session1/View");
+  await expect.poll(told).toHaveLength(1);
   await openSheet(page, "Sync");
   // The line to sync by hand follows the TV's time (it moves on while the sheet opens).
   await expect(page.locator("#sheet-sync blockquote")).toHaveText(/^Wake up \d+$/);
@@ -64,6 +67,7 @@ test("connects with Quick Connect, follows the TV's time, pauses it and disconne
   await page.getByRole("button", { name: "Pause", exact: true }).click();
   await expect(page.getByText(/Salón · paused/)).toBeVisible({ timeout: 6000 });
   expect(mock.calls).toContain("POST /Sessions/session1/Playing/Pause");
+  expect(told()).toHaveLength(1);
   expect(mock.authHeaders.every((h) => h.startsWith('MediaBrowser Client="Lumiglot"'))).toBe(true);
 
   // A TV that ignores commands: said plainly, and the button is not offered as working.

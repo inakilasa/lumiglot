@@ -80,6 +80,19 @@ describe("bridge frame requests", () => {
     expect(await handleRequest({ op: "sessions" }, fetcher, false)).toBeNull();
   });
 
+  it("tells the server's Lumiglot plugin which subtitles the TV shows", async () => {
+    const { calls, fetcher } = recorder("", 204);
+    const request = { id: 1, op: "screenMode", base, auth, sessionId: "abc", mode: "words" };
+    expect(await handleRequest(request, fetcher, false)).toMatchObject({ ok: true, status: 204 });
+    expect(calls[0]?.url).toBe(`${base}/Lumiglot/Screens/abc/View`);
+    expect(calls[0]?.init.body).toBe('{"mode":"words","follow":true}');
+    for (const bad of [{ mode: "off" }, { mode: "x" }, { sessionId: "../a" }, { word: "x" }]) {
+      const reply = await handleRequest({ ...request, ...bad }, fetcher, false);
+      expect(reply).toMatchObject({ error: "bad-request" });
+    }
+    expect(calls).toHaveLength(1);
+  });
+
   it("refuses token calls without a token and large or broken bodies", async () => {
     const noToken = { ...auth, token: undefined };
     expect(

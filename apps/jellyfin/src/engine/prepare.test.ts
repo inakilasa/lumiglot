@@ -37,8 +37,7 @@ describe("prepare", () => {
 
   it("makes subtitle files a player can read", () => {
     const film = prepare(input, tools);
-    const dual = parseSubtitles(film.dualSrt ?? "").cues[0]?.text;
-    expect(dual).toBe("The DUSTY LANTERN.\nEl farol polvoriento.");
+    expect(film.dualSrt).toContain("The DUSTY LANTERN.\n\u00a0\n– El farol polvoriento.\n");
     expect(film.wordsSrt).toContain("\nLANTERN = ");
     expect(parseSubtitles(film.originalSrt).cues.map((cue) => cue.text)).toEqual([
       "The dusty lantern.",

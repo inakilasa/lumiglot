@@ -9,6 +9,7 @@ export const MAX_CARDS = 2;
 /** Leaves together with a line that changes this close to its time: one change instead of two. */
 const SNAP_MS = 1_000;
 
+export type Timed = Pick<Line, "startMs" | "endMs">;
 type TimedLine = Pick<Line, "startMs" | "endMs" | "words">;
 
 export interface WordCard extends Word {
@@ -18,9 +19,8 @@ export interface WordCard extends Word {
   place: number;
 }
 
-/** When a word said at `startMs` leaves: at ten seconds, or with the line that changes just before. */
-function leaveAt(lines: readonly TimedLine[], from: number, startMs: number): number {
-  const limit = startMs + STAY_MS;
+/** When a card leaves: at its limit, or with the line that changes just before. */
+export function leaveAt(lines: readonly Timed[], from: number, limit: number): number {
   let end = limit;
   for (let i = from; i < lines.length; i++) {
     const line = lines[i];
@@ -44,7 +44,7 @@ export function wordCards(
     shown = shown.filter((card) => card.endMs > startMs);
     const keys = new Set(wanted.map((word) => word.key));
     for (const word of wanted) {
-      const endMs = leaveAt(lines, index, startMs);
+      const endMs = leaveAt(lines, index, startMs + STAY_MS);
       const same = shown.find((card) => card.key === word.key);
       if (same) {
         same.endMs = endMs;
@@ -67,10 +67,10 @@ export function wordCards(
   return cards;
 }
 
-/** The words shown at each moment, for a whole film in one pass: ask for times in order. */
-export function cardsInOrder(cards: readonly WordCard[]): (ms: number) => WordCard[] {
+/** The cards shown at each moment, for a whole film in one pass: ask for times in order. */
+export function shownInOrder<Card extends Timed>(cards: readonly Card[]): (ms: number) => Card[] {
   let next = 0;
-  let active: WordCard[] = [];
+  let active: Card[] = [];
   return (ms) => {
     for (let card = cards[next]; card && card.startMs <= ms; card = cards[next]) {
       active.push(card);
@@ -81,6 +81,6 @@ export function cardsInOrder(cards: readonly WordCard[]): (ms: number) => WordCa
   };
 }
 
-/** The words shown at a moment, in the order they came. */
-export const cardsNow = (cards: readonly WordCard[], ms: number): WordCard[] =>
+/** The cards shown at a moment, in the order they came. */
+export const cardsNow = <Card extends Timed>(cards: readonly Card[], ms: number): Card[] =>
   cards.filter((card) => card.startMs <= ms && ms < card.endMs);

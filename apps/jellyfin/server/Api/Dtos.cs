@@ -36,7 +36,8 @@ public sealed record TracksDto(int? Original, int? Dual, int? Words, IReadOnlyLi
 public sealed record ViewRequest(
     [Required, StringLength(10)] string Mode,
     [StringLength(200)] string? Word,
-    [StringLength(400)] string? Meaning);
+    [StringLength(400)] string? Meaning,
+    bool Follow = false);
 
 public sealed record LookupRequest([Required, StringLength(1_000)] string Line, [Range(0, 1_000)] int Index);
 

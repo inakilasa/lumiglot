@@ -56,7 +56,7 @@ export function App() {
   const jellyfin = useJellyfinWatch({
     clock: film.clock,
     track: film.track,
-    targetLang: profile.targetLang,
+    profile,
     t,
     onSearch: routes.startSearch,
     onPrefill: routes.prefillSearch,

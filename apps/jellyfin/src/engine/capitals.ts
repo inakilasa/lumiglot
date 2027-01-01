@@ -4,11 +4,10 @@ import type { Cue } from "@lumiglot/core";
 import { LINE_CHARS } from "@lumiglot/subtitles";
 import { lineParts } from "../shared/lines";
 import type { Line, Word } from "../shared/schemas";
-import { cardsInOrder, type WordCard } from "../shared/word-cards";
+import { shownInOrder, type WordCard } from "../shared/word-cards";
+import { layOut } from "./lay-out";
 
 const KNOWN: ReadonlySet<string> = new Set();
-/** A shorter stretch of time would only be seen as a blink. */
-const MIN_PIECE_MS = 200;
 
 /** The line with these words in capitals. */
 export const inCapitals = (text: string, words: Word[]): string =>
@@ -18,7 +17,7 @@ export const inCapitals = (text: string, words: Word[]): string =>
 
 /** The text of every line, with the words that are explained with it in capitals. */
 export function withCapitals(lines: readonly Line[], cards: readonly WordCard[]): string[] {
-  const shownAt = cardsInOrder(cards);
+  const shownAt = shownInOrder(cards);
   return lines.map(({ startMs, text, words }) => {
     const shown = shownAt(startMs);
     return inCapitals(
@@ -41,25 +40,8 @@ function explain({ surface, gloss }: WordCard): string {
   return text;
 }
 
-/** Cuts the film's time where a line or a meaning changes: players show one subtitle at a time. */
-export function addCards(cues: readonly Cue[], cards: readonly WordCard[]): Cue[] {
-  const times = [...cues, ...cards].flatMap(({ startMs, endMs }) => [startMs, endMs]);
-  const changes = [...new Set(times)].sort((a, b) => a - b);
-  const out: Cue[] = [];
-  let cueAt = 0;
-  const shownAt = cardsInOrder(cards);
-  for (const [i, startMs] of changes.entries()) {
-    const endMs = changes[i + 1];
-    if (endMs === undefined) break;
-    while ((cues[cueAt]?.endMs ?? Number.POSITIVE_INFINITY) <= startMs) cueAt += 1;
-    const cue = cues[cueAt];
-    const said = cue && cue.startMs <= startMs ? [cue.text] : [];
-    const meanings = shownAt(startMs).map(explain);
-    const text = [...said, ...meanings].join("\n");
-    const last = out.at(-1);
-    const isNext = last !== undefined && last.endMs === startMs;
-    if (isNext && (last.text === text || endMs - startMs < MIN_PIECE_MS)) last.endMs = endMs;
-    else if (text !== "") out.push({ id: String(out.length + 1), startMs, endMs, text });
-  }
-  return out;
-}
+/** The lines with the meanings of their hard words below, which stay longer. */
+export const addCards = (cues: readonly Cue[], cards: readonly WordCard[]): Cue[] =>
+  layOut(cues, cards, (cue, shown) =>
+    [...(cue ? [cue.text] : []), ...shown.map(explain)].join("\n"),
+  );

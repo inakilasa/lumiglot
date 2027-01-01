@@ -21,6 +21,17 @@ export interface SubtitleModeState {
   retry: () => void;
 }
 
+const legacyOf = (display: ReturnType<typeof displayWithDefaults>) => ({
+  nativeLineOff: display.nativeMode === "off",
+  highlight: display.highlight,
+});
+
+/** The mode the picker shows as chosen. */
+export function chosenMode(profile: Profile, hasNative: boolean): SubtitleMode {
+  const display = displayWithDefaults(profile.display);
+  return effectiveMode(display.subtitleMode, legacyOf(display), hasNative);
+}
+
 /** The learner's subtitle mode, what it needs, and what is missing for it (M7c-T1). */
 export function useSubtitleMode(
   profile: Profile,
@@ -31,7 +42,7 @@ export function useSubtitleMode(
   const display = displayWithDefaults(profile.display);
   const [attempt, setAttempt] = useState(0);
   const dictionary = useDictionary(lang, attempt);
-  const legacy = { nativeLineOff: display.nativeMode === "off", highlight: display.highlight };
+  const legacy = legacyOf(display);
   const layers = modeLayers(display.subtitleMode, legacy);
   // Users who never picked a mode keep what they had, so nothing is reported as missing for them.
   const notice =
@@ -52,7 +63,7 @@ export function useSubtitleMode(
   };
   return {
     layers,
-    mode: effectiveMode(display.subtitleMode, legacy, hasNative),
+    mode: chosenMode(profile, hasNative),
     notice,
     dictionary,
     pick,

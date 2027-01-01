@@ -2,7 +2,10 @@
 // have. Apps that cannot draw it get it from Jellyfin already painted on the picture.
 import { lineParts } from "../shared/lines";
 import type { Line } from "../shared/schemas";
+import type { Translation } from "../shared/translation-cards";
 import { type WordCard, wordCards } from "../shared/word-cards";
+import { layOut } from "./lay-out";
+import { shownRows, tvTranslations } from "./translations";
 
 const KNOWN: ReadonlySet<string> = new Set();
 /** ASS writes colours as blue-green-red. */
@@ -70,14 +73,25 @@ function card(word: WordCard): string {
   return event("Word", word, `{\\q2\\pos(${LEFT},${y})\\fad(150,400)}${text}`);
 }
 
-/** The whole file; with the translation under each line when asked. */
+const isLine = (item: Line | Translation): item is Line => "native" in item;
+
+/** Lines may overlap: all of those said at one moment go together, over their translations. */
+function withTranslations(lines: readonly Line[]) {
+  const all = [...lines, ...tvTranslations(lines)].sort((a, b) => a.startMs - b.startMs);
+  return layOut([], all, (_, shown) => {
+    const now = shown.flatMap((item) => (isLine(item) ? [original(item)] : []));
+    const rows = shownRows(shown.filter((item) => !isLine(item))).map(plain);
+    const below = rows.length > 0 ? `{\\fs48\\b0}${rows.join("\\N")}` : "";
+    const gap = now.length > 0 && below ? "\\N{\\fs24}\\h\\N" : "";
+    return `${now.join("\\N")}${gap}${below}`;
+  });
+}
+
+/** The whole file; with the translations under the lines when asked. */
 export function serializeAss(lines: readonly Line[], withNative: boolean): string {
-  const said = lines
-    .filter((line) => line.text.trim() !== "")
-    .map((line) => {
-      const native =
-        withNative && line.native !== "" ? `\\N{\\fs48\\b0}${plain(line.native.trim())}` : "";
-      return event("Line", line, original(line) + native);
-    });
+  const spoken = lines.filter((line) => line.text.trim() !== "");
+  const said = withNative
+    ? withTranslations(spoken).map((piece) => event("Line", piece, piece.text))
+    : spoken.map((line) => event("Line", line, original(line)));
   return `${HEADER}${[...said, ...wordCards(lines).map(card)].join("\n")}\n`;
 }

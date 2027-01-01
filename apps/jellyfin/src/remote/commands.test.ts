@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Screen } from "../shared/schemas";
 import type { Server } from "../shared/server";
 import { isBehind, modeOf, needsRestart, setMode } from "./commands";
@@ -23,17 +23,13 @@ const screen: Screen = {
   offsetMs: 0,
 };
 
-function fakeServer(tracks: object, screens: Screen[] = []) {
+function fakeServer(tracks: object) {
   const send = vi.fn(async (_path: string, _body?: unknown) => undefined);
   const post = vi.fn(async () => tracks);
-  const get = vi.fn(async () => screens);
-  return { send, server: { send, post, get } as unknown as Server };
+  return { send, server: { send, post } as unknown as Server };
 }
 
 describe("setMode", () => {
-  beforeEach(() => void vi.useFakeTimers());
-  afterEach(() => void vi.useRealTimers());
-
   it("draws on the layer where there is one", async () => {
     const { send, server } = fakeServer({});
     await setMode(server, { ...screen, hasLayer: true }, "dual", () => 0);
@@ -45,17 +41,12 @@ describe("setMode", () => {
     const ready = { ...screen, dualTrack: 4 };
     expect(needsRestart(ready, "dual")).toBe(false);
     await setMode(server, ready, "dual", () => 0);
-    expect(send.mock.calls[0]?.[1]).toEqual({
-      Name: "SetSubtitleStreamIndex",
-      Arguments: { Index: "4" },
-    });
+    expect(send.mock.calls).toEqual([["Lumiglot/Screens/s1/View", { mode: "dual" }]]);
   });
 
   it("opens the film again where it was, with the same audio, when the track is new", async () => {
     const { send, server } = fakeServer({ dual: 0, words: 1, audio: [3, 5] });
-    const change = setMode(server, screen, "words", () => 61_000);
-    await vi.runAllTimersAsync();
-    expect(await change).toBe("done");
+    expect(await setMode(server, screen, "words", () => 61_000)).toBe("done");
     const url = new URL(send.mock.calls[0]?.[0] ?? "", "http://x");
     expect(url.pathname).toBe("/Sessions/s1/Playing");
     expect(Object.fromEntries(url.searchParams)).toEqual({
@@ -66,19 +57,8 @@ describe("setMode", () => {
       subtitleStreamIndex: "1",
       audioStreamIndex: "5",
     });
-  });
-
-  it("asks for the subtitles again only when the TV opened the film without them", async () => {
-    const orders = async (subtitle: number) => {
-      const opened = { ...screen, wordsTrack: 1, subtitle };
-      const { send, server } = fakeServer({ words: 1, audio: [] }, [opened]);
-      const change = setMode(server, screen, "words", () => 0);
-      await vi.runAllTimersAsync();
-      await change;
-      return send.mock.calls.slice(1).map(([path]) => path);
-    };
-    expect(await orders(1)).toEqual([]);
-    expect(await orders(-1)).toEqual(["Sessions/s1/Command"]);
+    // Some apps open it with other subtitles: the server keeps telling them.
+    expect(send.mock.calls[1]).toEqual(["Lumiglot/Screens/s1/View", { mode: "words" }]);
   });
 
   it("leaves the film alone when that kind cannot be made", async () => {

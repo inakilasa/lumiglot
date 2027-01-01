@@ -62,7 +62,19 @@ servers with two browsers: what follows. **Not tried: a real TV, an iPhone, a re
    draws ASS itself only from version 0.20, with an experimental setting. The phone says when the
    server is painting. The layer in the web client keeps its colour and follows the same times.
 14. Opening the film again must name its media source: without it Jellyfin ignores the subtitles asked
-   for. The phone then checks what the TV reports and asks once more if it is not ours.
+   for.
+15. **The TV obeys the chosen mode** (2027-01-01, seen by the maintainer on his TV). Jellyfin's app for
+   Android TV / Fire TV ignores the subtitles asked for when a film is opened and takes the first ones in
+   the language used last: of ours, "2 idiomas". So the server remembers the mode per person and screen
+   (`screens.json`), and after each start tells the TV (`SetSubtitleStreamIndex`, four times at most, one
+   minute at most) until it reports the right track. From then on the TV's own remote has the last word,
+   and another track of ours chosen there is what is remembered ("nothing" is never carried to the next film). `smoke-tv.ts` imitates that app.
+   The Lumiglot app following a session (ADR-0017) sends its mode too, marked `follow`: that only
+   changes one track of ours for another, and never turns subtitles on.
+16. **Two languages** (2027-01-01, maintainer request): the line, an empty row, and the translation, which
+   stays four seconds after its line; two at once, a third takes the oldest away. Columns were dropped:
+   plain text is centred and its letters differ in width. The empty row holds a no-break space, because a
+   truly empty one ends a subtitle; both servers and the parser of Android TV keep it.
 
 ## Downloaded files (relation to ADR-0016)
 ADR-0016 does not offer *saving* a downloaded track from the app, because the current OpenSubtitles

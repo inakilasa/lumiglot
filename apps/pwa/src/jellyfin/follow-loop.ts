@@ -10,6 +10,8 @@ import {
   SessionFollower,
   type TimeSample,
 } from "./film-time";
+import { ModeOnTv } from "./mode-on-tv";
+import type { ScreenMode } from "./protocol";
 import { type PlayingSession, playingSessions } from "./sessions";
 
 export type CommandKind = "play" | "pause" | "seek";
@@ -63,6 +65,7 @@ export class FollowLoop {
     pending: null,
   };
   readonly #follower: SessionFollower;
+  readonly #modeOnTv: ModeOnTv;
   #offset: ServerOffset | null = null;
   #offsetAt = -Infinity;
   #failures = 0;
@@ -81,6 +84,7 @@ export class FollowLoop {
     private readonly deps: LoopDeps,
   ) {
     this.#follower = new SessionFollower(sessionId);
+    this.#modeOnTv = new ModeOnTv(api, sessionId);
   }
 
   get view(): FollowView {
@@ -103,6 +107,11 @@ export class FollowLoop {
     if (this.#view.status === "ended" || this.#view.status === "signed-out")
       this.#update({ status: "starting" });
     this.#schedule(0);
+  }
+
+  /** The subtitle mode chosen on this phone, for the TV too. Null: this phone shows no film. */
+  setMode(mode: ScreenMode | null): void {
+    this.#modeOnTv.choose(mode);
   }
 
   async command(kind: CommandKind, positionMs?: number): Promise<boolean> {
@@ -178,8 +187,10 @@ export class FollowLoop {
       this.#update({ status: "ended", session: null, pending: null });
       return;
     }
-    const session = sessions.find((s) => s.id === this.#follower.sessionId) ?? this.#view.session;
+    const playing = sessions.find((s) => s.id === this.#follower.sessionId);
+    const session = playing ?? this.#view.session;
     this.#update({ status: "following", session, anchor: this.#follower.anchor });
+    if (playing) void this.#modeOnTv.playing();
     this.#checkPending(receivedAt);
   }
 
