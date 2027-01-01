@@ -19,7 +19,7 @@ const SRT = {
 };
 
 const SRT_LINE = "The dusty lantern.";
-const ITALIAN_SRT = "1\n00:00:01,000 --> 00:00:03,000\nNon ce la faccio più con questa scimmia.\n";
+const ITALIAN_SRT = "1\n00:00:01,000 --> 00:00:03,000\nNon ce la faccio più con questa zanzara.\n";
 const FRENCH_SRT = "1\n00:00:01,000 --> 00:00:03,000\nJ'en ai marre de cette lanterne.\n";
 
 /** Written for a copy of the film with other times. */
@@ -249,7 +249,7 @@ async function check(base: string): Promise<void> {
   await checkSubtitles({ admin, film, guest, viewer });
   const lab = { admin, film, guest, viewer };
   await checkLanguage(lab, "fr", FRENCH_SRT, ["en avoir marre", "lanterne"]);
-  await checkLanguage(lab, "it", ITALIAN_SRT, ["farcela", "scimmia"]);
+  await checkLanguage(lab, "it", ITALIAN_SRT, ["farcela", "zanzara"]);
 
   const word = { text: "lantern", meaning: "farol", sentence: "x", title: "t", timestampMs: 1 };
   await admin.ok("POST", "Lumiglot/Words", word);
