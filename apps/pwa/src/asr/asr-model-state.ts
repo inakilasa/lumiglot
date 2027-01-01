@@ -1,4 +1,10 @@
-import { ASR_MODEL_IDS, type AsrModelId, asrModel, ModelStoreError } from "@lumiglot/sync";
+import {
+  ASR_MODEL_IDS,
+  type AsrFamily,
+  type AsrModelId,
+  asrModel,
+  ModelStoreError,
+} from "@lumiglot/sync";
 import type { AsrService } from "./asr-types";
 import type { DeviceFacts } from "./fit/estimate";
 import { chooseAsrModel, type ModelChoice } from "./model-choice";
@@ -15,7 +21,7 @@ export type AsrState =
 /** The model offered for this film, with what its download still costs on this device. */
 export interface AsrOffer {
   readonly id: AsrModelId;
-  readonly family: "whisper" | "moonshine";
+  readonly family: AsrFamily;
   readonly bytes: number;
 }
 

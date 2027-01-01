@@ -103,6 +103,27 @@ test.describe("on an iPhone", () => {
     await expect(manual).toContainText("Memory: probably too much for this device.");
   });
 
+  for (const [lang, name, size] of [
+    ["fr", "French Citrinet", "57 MB"],
+    ["it", "Italian Citrinet", "56 MB"],
+  ] as const) {
+    test(`${lang} film: its own light model offered, downloaded and used`, async ({ page }) => {
+      await seed(page, {});
+      await openPlayer(page, { lang });
+      await openSheet(page, "Sync");
+      const offer = page.locator(".asr-offer");
+      await expect(offer).toContainText(name);
+      await expect(offer).toContainText("Memory: should fit.");
+      await expect(offer).toContainText("the lightest and most accurate model for films in this");
+      await page.getByRole("button", { name: `Download speech model (${size})` }).click();
+      await expect(page.locator(".asr-model")).toContainText(`In use: ${name}`);
+      await page.getByRole("button", { name: "Let the phone listen" }).click();
+      await expect
+        .poll(() => page.evaluate(() => sessionStorage.getItem("fake-asr-model")))
+        .toBe(`citrinet-${lang}-int8w`);
+    });
+  }
+
   test("Spanish film: no model, said plainly; choosing Whisper by hand warns first", async ({
     page,
   }) => {

@@ -1,11 +1,22 @@
-import { type AsrModelId, MOONSHINE_TINY, WHISPER_TINY } from "@lumiglot/sync";
+import {
+  type AsrModelId,
+  CITRINET_FR,
+  CITRINET_IT,
+  MOONSHINE_TINY,
+  WHISPER_TINY,
+} from "@lumiglot/sync";
 import { describe, expect, it } from "vitest";
 import type { DeviceFacts } from "./fit/estimate";
 import { REFERENCE_SLICE_MS as REF } from "./fit/fit-table";
 import { type ChooserInputs, chooseAsrModel } from "./model-choice";
 
 const MB = 1_000_000;
-const missing = { [MOONSHINE_TINY]: 69 * MB, [WHISPER_TINY]: 80 * MB };
+const missing = {
+  [MOONSHINE_TINY]: 69 * MB,
+  [WHISPER_TINY]: 80 * MB,
+  [CITRINET_FR]: 57 * MB,
+  [CITRINET_IT]: 57 * MB,
+};
 /** iPhone 13: Safari gives no memory hint; 6 cores; a CPU timing close to the reference (assumed). */
 const iphone13: DeviceFacts = {
   platform: "apple-mobile",
@@ -50,13 +61,30 @@ describe("chooseAsrModel: what fits this device (ADR-0008)", () => {
   });
 
   it("iPhone, Spanish or any other language: no model, said plainly (no Whisper by default)", () => {
-    for (const language of ["es", "fr-FR", "ja"]) {
+    for (const language of ["es", "pt-PT", "ja"]) {
       const choice = chooseAsrModel(inputs({ device: iphone13, language }));
       expect(choice).toMatchObject({ reason: "none-fits", others: [] });
       expect(choice.pick).toBeUndefined();
       expect(choice.offer).toBeUndefined();
       expect(choice.candidates.map((c) => c.skip)).toEqual(["apple-whisper"]);
     }
+  });
+
+  it("iPhone, French or Italian film: that language's own model offered (ADR-0022)", () => {
+    for (const [language, id] of [
+      ["fr-FR", CITRINET_FR],
+      ["it", CITRINET_IT],
+    ] as const) {
+      const choice = chooseAsrModel(inputs({ device: iphone13, language }));
+      expect(choice).toMatchObject({ pick: id, offer: id, reason: "best" });
+      expect(choice.candidates[0]).toMatchObject({ memory: "fits", speed: "fast" });
+      expect(choice.candidates.map((c) => c.id)).toEqual([id, WHISPER_TINY]);
+    }
+  });
+
+  it("an installed Whisper keeps working on a French film while the better model is offered", () => {
+    const choice = chooseAsrModel(inputs({ language: "fr", installed: [WHISPER_TINY] }));
+    expect(choice).toMatchObject({ use: WHISPER_TINY, offer: CITRINET_FR });
   });
 
   it("iPhone with Whisper still installed: not used by itself, Moonshine offered, Whisper deletable", () => {
@@ -98,7 +126,7 @@ describe("chooseAsrModel: what fits this device (ADR-0008)", () => {
 
   it("8 GB Android with a slow CPU: Whisper fits in memory but cannot keep up", () => {
     const slowCpu = { ...lowAndroid, memoryGb: 8, sliceMs: REF * 4 };
-    expect(skips({ device: slowCpu, language: "it" })).toEqual({ [WHISPER_TINY]: "too-slow" });
+    expect(skips({ device: slowCpu, language: "pt" })).toEqual({ [WHISPER_TINY]: "too-slow" });
     expect(chooseAsrModel(inputs({ device: slowCpu })).pick).toBe(MOONSHINE_TINY);
   });
 

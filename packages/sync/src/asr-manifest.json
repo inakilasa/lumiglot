@@ -106,6 +106,64 @@
           "bytes": 20243286
         }
       ]
+    },
+    {
+      "id": "citrinet-fr-int8w",
+      "family": "citrinet",
+      "languages": ["fr"],
+      "dir": "models/citrinet-fr",
+      "licence": "BSD-3-Clause; fine-tuned from an NVIDIA checkpoint under CC-BY-4.0",
+      "repo": "neongeckocom/stt_fr_citrinet_512_gamma_0_25",
+      "revision": "c7017ad1eee026b3d8d72c2401d95c5f4134a63c",
+      "files": [
+        {
+          "path": "model.onnx",
+          "url": "https://huggingface.co/neongeckocom/stt_fr_citrinet_512_gamma_0_25/resolve/c7017ad1eee026b3d8d72c2401d95c5f4134a63c/onnx/model.onnx",
+          "build": "shrink-onnx",
+          "sourceSha256": "2e26983cc0a21cd220ec80dff5367ba07dc3e6409d818e15cc44e92236878923",
+          "sourceBytes": 145198227,
+          "sha256": "ca36f47789b780480729055f7c2fa58c1747a26e1374f1a6877b7dd67a335862",
+          "bytes": 42822193
+        },
+        {
+          "path": "pieces.txt",
+          "url": "https://huggingface.co/neongeckocom/stt_fr_citrinet_512_gamma_0_25/resolve/c7017ad1eee026b3d8d72c2401d95c5f4134a63c/onnx/tokenizer.spm",
+          "build": "sentence-pieces",
+          "sourceSha256": "e5786b199276081a2e8b9e7d076da51ef3fa55375b842f966c222aecfba2243c",
+          "sourceBytes": 252017,
+          "sha256": "148cbc6382a75d6c5a2d6f546852a5ea483347de7178c9679ffe6ea7d166235b",
+          "bytes": 6090
+        }
+      ]
+    },
+    {
+      "id": "citrinet-it-int8w",
+      "family": "citrinet",
+      "languages": ["it"],
+      "dir": "models/citrinet-it",
+      "licence": "BSD-3-Clause; fine-tuned from an NVIDIA checkpoint under CC-BY-4.0",
+      "repo": "neongeckocom/stt_it_citrinet_512_gamma_0_25",
+      "revision": "ceaafce0587a3ecb150ff3675515973635288d5d",
+      "files": [
+        {
+          "path": "model.onnx",
+          "url": "https://huggingface.co/neongeckocom/stt_it_citrinet_512_gamma_0_25/resolve/ceaafce0587a3ecb150ff3675515973635288d5d/onnx/model.onnx",
+          "build": "shrink-onnx",
+          "sourceSha256": "674e5d696885cde08d86a75461425967a1781469a3f96a5dbea1afef64a7d8f0",
+          "sourceBytes": 143229073,
+          "sha256": "f5dcd54f2673944877bfcb1d86b3c8716282f20201c96e3331f21314c5874de6",
+          "bytes": 42323761
+        },
+        {
+          "path": "pieces.txt",
+          "url": "https://huggingface.co/neongeckocom/stt_it_citrinet_512_gamma_0_25/resolve/ceaafce0587a3ecb150ff3675515973635288d5d/onnx/tokenizer.spm",
+          "build": "sentence-pieces",
+          "sourceSha256": "7348c164cf7163a30f3739e6a79bb707580e6af0c9201b26e9b880e68b83a51f",
+          "sourceBytes": 240899,
+          "sha256": "575d5ed892129b60c812c6403aaba49d981a559cfa5b2f370141e5bc69cdb0f4",
+          "bytes": 1117
+        }
+      ]
     }
   ],
   "runtime": {
@@ -185,6 +243,24 @@
       "url": "https://huggingface.co/onnx-community/moonshine-tiny-ONNX/raw/a6da1241cd305dcd64eab1edbd615f2bb9aabb95/README.md",
       "sha256": "a335c967aac0a7933b210011590b89e5040b30a53e1930e1d801224df78cf153",
       "bytes": 904
+    },
+    {
+      "path": "citrinet-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/NeonGeckoCom/neon-stt-plugin-nemo/c40dd20378ca4a0edaf573b74c754f70235c15e8/LICENSE.md",
+      "sha256": "a437a4c2c023a4850abf5c56e45bc6298dc4f897d647f7de04deb0f54fbefaa7",
+      "bytes": 1634
+    },
+    {
+      "path": "citrinet-fr-README.md",
+      "url": "https://huggingface.co/neongeckocom/stt_fr_citrinet_512_gamma_0_25/raw/c7017ad1eee026b3d8d72c2401d95c5f4134a63c/README.md",
+      "sha256": "3f69d9d25357c39cd589a320b79a9d55653e5ba1d0d67ac00174aa902559dc59",
+      "bytes": 1232
+    },
+    {
+      "path": "citrinet-it-README.md",
+      "url": "https://huggingface.co/neongeckocom/stt_it_citrinet_512_gamma_0_25/raw/ceaafce0587a3ecb150ff3675515973635288d5d/README.md",
+      "sha256": "e377df793e60736a2ce3e3ad7f313fd52aec64e91e735e757c048a2b01dd46db",
+      "bytes": 1232
     }
   ]
 }

@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   ASR_MODEL_IDS,
   type AsrManifestJson,
+  CITRINET_FR,
+  CITRINET_IT,
   MOONSHINE_TINY,
   type ModelJson,
   parseAsrManifest,
@@ -22,8 +24,16 @@ const model = (over: Partial<ModelJson> = {}): ModelJson => ({
 });
 const moon = (over: Partial<ModelJson> = {}) =>
   model({ id: MOONSHINE_TINY, family: "moonshine", languages: ["en"], dir: "models/m", ...over });
+/** The one-language models every manifest must hold too. */
+const citrinets = [
+  model({ id: CITRINET_FR, family: "citrinet", languages: ["fr"], dir: "models/fr" }),
+  model({ id: CITRINET_IT, family: "citrinet", languages: ["it"], dir: "models/it" }),
+];
 const parse = (models: ModelJson[]) =>
-  parseAsrManifest({ models, runtime: { files: [file] } } satisfies AsrManifestJson);
+  parseAsrManifest({
+    models: [...models, ...citrinets],
+    runtime: { files: [file] },
+  } satisfies AsrManifestJson);
 
 describe("parseAsrManifest", () => {
   it("parses the bundled manifest: every known model once", () => {
@@ -32,7 +42,7 @@ describe("parseAsrManifest", () => {
   });
 
   it("accepts a well-formed pair", () => {
-    expect(parse([model(), moon()]).models).toHaveLength(2);
+    expect(parse([model(), moon()]).models).toHaveLength(4);
   });
 
   it("rejects duplicate, missing and unknown ids", () => {

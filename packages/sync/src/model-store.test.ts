@@ -221,7 +221,9 @@ describe("ASR_MANIFEST", () => {
       const paths = model.files.map((f) => f.path);
       expect(new Set(paths).size).toBe(paths.length);
       expect(model.revision).toMatch(/^[0-9a-f]{40}$/);
-      expect(paths).toContain("onnx/encoder_model.onnx");
+      expect(paths).toContain(
+        model.family === "citrinet" ? "model.onnx" : "onnx/encoder_model.onnx",
+      );
     }
     expect(ASR_MANIFEST.runtimeFiles.length).toBe(4);
   });
@@ -238,6 +240,18 @@ describe("ASR_MANIFEST", () => {
     expect(moonshine.dir).toBe("models/moonshine-tiny");
     expect(totalBytes(moonshine.files)).toBeGreaterThan(55_000_000);
     expect(totalBytes(moonshine.files)).toBeLessThan(56_000_000);
+  });
+
+  it("pins the French and Italian Citrinet (~42 MB each, one language)", () => {
+    for (const [id, language] of [
+      ["citrinet-fr-int8w", "fr"],
+      ["citrinet-it-int8w", "it"],
+    ] as const) {
+      const model = asrModel(id);
+      expect(model).toMatchObject({ family: "citrinet", languages: [language] });
+      expect(totalBytes(model.files)).toBeGreaterThan(42_000_000);
+      expect(totalBytes(model.files)).toBeLessThan(43_000_000);
+    }
   });
 
   it("gives every model its own folder", () => {

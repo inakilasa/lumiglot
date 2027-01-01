@@ -1,6 +1,6 @@
 {
   "extends": "./tsconfig.base.json",
-  "compilerOptions": { "types": ["node"] },
+  "compilerOptions": { "allowImportingTsExtensions": true, "types": ["node"] },
   "include": ["packages/*/src", "apps/*/src", "tests", "*.config.ts"],
   "exclude": [
     "tests/fixtures",

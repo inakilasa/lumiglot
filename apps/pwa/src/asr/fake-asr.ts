@@ -1,18 +1,28 @@
-import { type AsrModelId, MOONSHINE_TINY, WHISPER_TINY } from "@lumiglot/sync";
+import {
+  type AsrModelId,
+  CITRINET_FR,
+  CITRINET_IT,
+  MOONSHINE_TINY,
+  WHISPER_TINY,
+} from "@lumiglot/sync";
 import type { AsrService } from "./asr-types";
 import { browserCrashGuard } from "./crash-guard";
 import { fitHistoryOnce } from "./fit/settle";
 
-/** Installed flags: `lumiglot.fake-asr` is Whisper (as before ADR-0007), the other Moonshine. */
+/** Installed flags: `lumiglot.fake-asr` is Whisper (as before ADR-0007). */
 const KEYS: Record<AsrModelId, string> = {
   [WHISPER_TINY]: "lumiglot.fake-asr",
   [MOONSHINE_TINY]: "lumiglot.fake-asr-moonshine",
+  [CITRINET_FR]: "lumiglot.fake-asr-fr",
+  [CITRINET_IT]: "lumiglot.fake-asr-it",
 };
 /** Fake download sizes: model + runtime (the runtime is not counted again for a second model). */
 const RUNTIME = 14_000_000;
 const MODEL: Record<AsrModelId, number> = {
   [WHISPER_TINY]: 66_000_000,
   [MOONSHINE_TINY]: 55_000_000,
+  [CITRINET_FR]: 43_000_000,
+  [CITRINET_IT]: 42_000_000,
 };
 /** "offer": the fake device has a WebGPU adapter and the CPU-only runtime. */
 const GPU = "lumiglot.fake-asr-gpu";

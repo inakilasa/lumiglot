@@ -7,7 +7,7 @@ import type { ModelTranscriber } from "./whisper";
 
 /**
  * What the UI needs from on-device speech recognition; `fake-asr.ts` stands in for e2e tests.
- * Every model call names the model (ADR-0007: Whisper tiny, Moonshine tiny for English films).
+ * Every model call names the model (ADR-0007, ADR-0022).
  */
 export interface AsrService {
   /** Download size of `id` (model files + the runtime if this device has none yet). */
@@ -36,7 +36,7 @@ export interface AsrService {
   /**
    * For Whisper on a device that may use WebGPU (adapter, not an iPhone/iPad) and has not asked
    * for it: the bytes still to download for it (0 if the WebGPU runtime is already there), else
-   * null (always null for Moonshine, which runs on WASM only).
+   * null (always null for the others, which run on WASM only).
    */
   gpuUpgrade(id: AsrModelId): Promise<{ bytes: number } | null>;
   /**

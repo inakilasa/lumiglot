@@ -26,12 +26,15 @@ export {
   type AsrModel,
   type AsrModelId,
   asrModel,
+  CITRINET_FR,
+  CITRINET_IT,
   MOONSHINE_TINY,
   totalBytes,
   WHISPER_TINY,
 } from "./asr-manifest";
 export { ChunkQueue } from "./chunk-queue";
 export { correlateAtLags } from "./correlate";
+export { ctcText, parsePieces } from "./ctc-text";
 export { cueActivity, downsample } from "./cue-activity";
 export {
   type AsrLogEntry,
@@ -106,6 +109,7 @@ export {
   type LockPolicyOptions,
   nextCheckpointMs,
 } from "./lock-policy";
+export { type LogMel, logMel, MEL_BANDS } from "./log-mel";
 export { MediaClock } from "./media-clock";
 export {
   type DownloadProgress,
