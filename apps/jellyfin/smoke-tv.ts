@@ -1,10 +1,12 @@
 // A TV app that behaves like Jellyfin's for Android TV and Fire TV: asked to open a film, it picks
 // the subtitles itself (the first ones in the language used last) and ignores the ones asked for.
 import assert from "node:assert/strict";
+import { setTimeout as wait } from "node:timers/promises";
 import { Client, until } from "./smoke-client.ts";
 
 const REPORT_MS = 1_000;
 const TICKS_PER_SECOND = 10_000_000;
+const reports = (count: number) => wait(count * REPORT_MS);
 
 interface Message {
   MessageType: string;
@@ -18,6 +20,8 @@ interface Stream {
 
 class FakeTv {
   subtitle = -1;
+  /** Hears the orders and does nothing. */
+  deaf = false;
   /** Indexes of the subtitles this app was told to show. */
   readonly orders: number[] = [];
   #second = 0;
@@ -76,8 +80,9 @@ class FakeTv {
       await this.start();
     }
     if (MessageType === "GeneralCommand" && Data?.Name === "SetSubtitleStreamIndex") {
-      this.subtitle = Number(Data.Arguments?.Index);
-      this.orders.push(this.subtitle);
+      const index = Number(Data.Arguments?.Index);
+      this.orders.push(index);
+      if (!this.deaf) this.subtitle = index;
     }
   }
 
@@ -126,11 +131,33 @@ export async function checkTv(admin: Client, film: string): Promise<void> {
     await shows("hard words when opened again", tracks.words);
 
     // Chosen with the TV's own remote: it stays, and it is what the next film starts with.
-    const orders = tv.orders.length;
     await told(tracks.words);
+    await reports(4);
+    const orders = tv.orders.length;
     tv.subtitle = tracks.original;
-    await new Promise((resolve) => setTimeout(resolve, 4 * REPORT_MS));
+    await reports(4);
     assert.deepEqual([tv.subtitle, tv.orders.length], [tracks.original, orders]);
+
+    // Two choices in a row: the last one counts.
+    await choose("dual");
+    await choose("words");
+    await shows("the last choice", tracks.words);
+    await reports(4);
+    assert.equal(tv.subtitle, tracks.words);
+
+    // A TV that does not obey is left alone in the end, and the choice is not lost.
+    tv.deaf = true;
+    tv.subtitle = tracks.dual;
+    await told(tracks.dual);
+    const before = tv.orders.length;
+    await choose("words");
+    await reports(24);
+    assert.equal(tv.orders.length - before, 4);
+    tv.deaf = false;
+    await tv.stop();
+    await reports(3);
+    await tv.start();
+    await shows("hard words in the next film", tracks.words);
 
     // The app follows a TV: it changes our subtitles for others of ours, and never turns them on.
     await choose("words", true);
@@ -139,7 +166,7 @@ export async function checkTv(admin: Client, film: string): Promise<void> {
     await shows("nothing", -1);
     await told(-1);
     await choose("dual", true);
-    await new Promise((resolve) => setTimeout(resolve, 4 * REPORT_MS));
+    await reports(4);
     assert.equal(tv.subtitle, -1);
     await tv.stop();
   } finally {

@@ -68,7 +68,7 @@ servers with two browsers: what follows. **Not tried: a real TV, an iPhone, a re
    the language used last: of ours, "2 idiomas". So the server remembers the mode per person and screen
    (`screens.json`), and after each start tells the TV (`SetSubtitleStreamIndex`, four times at most, one
    minute at most) until it reports the right track. From then on the TV's own remote has the last word,
-   and another track of ours chosen there is what is remembered. `smoke-tv.ts` imitates that app.
+   and another track of ours chosen there is what is remembered ("nothing" is never carried to the next film). `smoke-tv.ts` imitates that app.
    The Lumiglot app following a session (ADR-0017) sends its mode too, marked `follow`: that only
    changes one track of ours for another, and never turns subtitles on.
 16. **Two languages** (2027-01-01, maintainer request): the line, an empty row, and the translation, which

@@ -189,7 +189,7 @@ export class FollowLoop {
     }
     const session = sessions.find((s) => s.id === this.#follower.sessionId) ?? this.#view.session;
     this.#update({ status: "following", session, anchor: this.#follower.anchor });
-    if (session) void this.#modeOnTv.playing(session.item.id);
+    if (session) void this.#modeOnTv.playing();
     this.#checkPending(receivedAt);
   }
 

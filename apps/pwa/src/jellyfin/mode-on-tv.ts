@@ -3,14 +3,14 @@
 import type { JellyfinApi } from "./api";
 import type { ScreenMode } from "./protocol";
 
-/** For each film and choice: without the plugin the server refuses them all. */
+/** Without the plugin the server refuses them all. */
 const MOST_TRIES = 3;
 
 export class ModeOnTv {
   #mode: ScreenMode | null = null;
-  #item: string | null = null;
-  #wanted = "";
-  /** Told only once, so a choice made later on the TV itself is respected. */
+  #wanted: ScreenMode | null = null;
+  #playing = false;
+  /** Told only once: the server remembers it, and a later choice on the TV itself is respected. */
   #told = false;
   #tries = 0;
 
@@ -25,15 +25,15 @@ export class ModeOnTv {
     void this.#tell();
   }
 
-  /** The film the session plays, at every look. */
-  async playing(itemId: string): Promise<void> {
-    this.#item = itemId;
+  /** At every look that finds the session playing something. */
+  async playing(): Promise<void> {
+    this.#playing = true;
     await this.#tell();
   }
 
   async #tell(): Promise<void> {
-    if (!this.#mode || !this.#item) return;
-    const wanted = `${this.#item} ${this.#mode}`;
+    const wanted = this.#mode;
+    if (!wanted || !this.#playing) return;
     if (wanted !== this.#wanted) {
       this.#wanted = wanted;
       this.#told = false;
@@ -43,7 +43,7 @@ export class ModeOnTv {
     this.#told = true;
     this.#tries += 1;
     try {
-      await this.api.screenMode(this.sessionId, this.#mode);
+      await this.api.screenMode(this.sessionId, wanted);
     } catch {
       // Again at the next look, unless something else was chosen meanwhile.
       if (this.#wanted === wanted) this.#told = false;

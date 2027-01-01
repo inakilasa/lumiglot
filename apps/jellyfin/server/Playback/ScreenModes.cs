@@ -7,30 +7,26 @@ namespace Lumiglot.Jellyfin.Playback;
 /// <summary>The mode last chosen for each person's TV, kept for the next film in one small file.</summary>
 public sealed class ScreenModes(ILogger<ScreenModes> logger)
 {
-    private const int MostScreens = 500;
+    private const int MostScreens = 50;
     private readonly Lock _gate = new();
     private readonly Lazy<ConcurrentDictionary<string, ScreenMode>> _modes = new(Read);
 
     private static string Location => Path.Combine(
         Plugin.Instance?.DataFolder ?? throw new InvalidOperationException("Plugin not loaded"), "screens.json");
 
-    public ScreenMode? Get(string screen) => _modes.Value.GetValueOrDefault(screen);
+    public ScreenMode? Get(Guid user, string screen) => _modes.Value.GetValueOrDefault($"{user:N}{screen}");
 
-    public void Set(string screen, ScreenMode mode)
+    /// <summary>Keeps a mode, or forgets it when there is none.</summary>
+    public void Set(Guid user, string screen, ScreenMode? mode)
     {
         lock (_gate)
         {
-            if (Get(screen) == mode)
+            if (Get(user, screen) == mode)
             {
                 return;
             }
 
-            if (_modes.Value.Count >= MostScreens)
-            {
-                _modes.Value.Clear();
-            }
-
-            _modes.Value[screen] = mode;
+            Put($"{user:N}", screen, mode);
             try
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(Location)!);
@@ -44,13 +40,34 @@ public sealed class ScreenModes(ILogger<ScreenModes> logger)
         }
     }
 
+    private void Put(string user, string screen, ScreenMode? mode)
+    {
+        var modes = _modes.Value;
+        if (mode is null)
+        {
+            modes.TryRemove(user + screen, out _);
+            return;
+        }
+
+        var mine = modes.Keys.Where(key => key.StartsWith(user, StringComparison.Ordinal)).ToList();
+        if (mine.Count >= MostScreens && !modes.ContainsKey(user + screen))
+        {
+            mine.ForEach(key => modes.TryRemove(key, out _));
+        }
+
+        modes[user + screen] = mode;
+    }
+
     private static ConcurrentDictionary<string, ScreenMode> Read()
     {
         try
         {
-            return File.Exists(Location)
-                ? JsonSerializer.Deserialize<ConcurrentDictionary<string, ScreenMode>>(File.ReadAllText(Location), JsonSerializerOptions.Web) ?? new()
-                : new();
+            var kept = File.Exists(Location)
+                ? JsonSerializer.Deserialize<Dictionary<string, ScreenMode?>>(File.ReadAllText(Location), JsonSerializerOptions.Web)
+                : null;
+            return new(from entry in kept ?? []
+                       where entry.Value is { Mode: not ViewState.Off } mode && ViewState.Modes.Contains(mode.Mode)
+                       select KeyValuePair.Create(entry.Key, entry.Value!));
         }
         catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException)
         {
@@ -59,5 +76,5 @@ public sealed class ScreenModes(ILogger<ScreenModes> logger)
     }
 }
 
-/// <summary>Mode: off, original, dual or words. OnlyOurs: never turn subtitles on, only change ours for others of ours.</summary>
+/// <summary>Mode: off (never kept), original, dual or words. OnlyOurs: never turn subtitles on, only change ours for others of ours.</summary>
 public sealed record ScreenMode(string Mode, bool OnlyOurs);

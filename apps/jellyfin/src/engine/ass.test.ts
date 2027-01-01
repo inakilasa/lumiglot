@@ -25,6 +25,11 @@ describe("serializeAss", () => {
     expect(card).toMatch(/^Dialogue: 0,1:01:01\.23,1:01:11\.23,Word,.*dusty.*polvoriento$/);
   });
 
+  it("loses no line when two are said at once", () => {
+    const over = { ...line, startMs: line.startMs + 500, endMs: line.startMs + 900, text: "Oi!" };
+    for (const both of [true, false]) expect(serializeAss([line, over], both)).toContain("Oi!");
+  });
+
   it("leaves the translation out in the mode with one language", () => {
     expect(serializeAss([line], false)).not.toContain("farol");
   });

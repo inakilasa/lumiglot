@@ -43,13 +43,12 @@ public sealed class TrackKeeper(ISessionManager sessions, ViewStates views, Scre
             return;
         }
 
-        modes.Set(KeyOf(session), mode);
-        var watch = new TrackWatch(FilmOf(session), chosen: true);
+        // "Nothing" is for this film: the next one may have subtitles the person wants.
+        modes.Set(session.UserId, session.Id, mode.Mode == ViewState.Off ? null : mode);
+        var watch = new TrackWatch(FilmOf(session), mode, chosen: true);
         _watches[session.Id] = watch;
         Follow(session, watch);
     }
-
-    private static string KeyOf(SessionInfo session) => $"{session.UserId:N}{session.Id}";
 
     private static Guid FilmOf(SessionInfo session) => session.NowPlayingItem?.Id ?? Guid.Empty;
 
@@ -59,6 +58,9 @@ public sealed class TrackKeeper(ISessionManager sessions, ViewStates views, Scre
     private static int? IndexOf(SessionInfo session, string mode) =>
         mode == ViewState.Off ? -1 : TrackWriter.IndexOf(session.NowPlayingItem?.MediaStreams, mode);
 
+    private TrackWatch Started(SessionInfo session) =>
+        new(FilmOf(session), modes.Get(session.UserId, session.Id), chosen: false);
+
     private void OnStart(object? sender, PlaybackProgressEventArgs e)
     {
         if (e.Session is not { } session || views.HadLayer(session.Id))
@@ -66,10 +68,9 @@ public sealed class TrackKeeper(ISessionManager sessions, ViewStates views, Scre
             return;
         }
 
-        var film = FilmOf(session);
-        if (!_watches.TryGetValue(session.Id, out var before) || !before.GoesOn(film))
+        if (!_watches.TryGetValue(session.Id, out var before) || !before.GoesOn(FilmOf(session)))
         {
-            _watches[session.Id] = new TrackWatch(film, chosen: false);
+            _watches[session.Id] = Started(session);
         }
     }
 
@@ -81,11 +82,10 @@ public sealed class TrackKeeper(ISessionManager sessions, ViewStates views, Scre
             return;
         }
 
-        var film = FilmOf(session);
-        var watch = _watches.GetOrAdd(session.Id, _ => new TrackWatch(film, chosen: false));
-        if (watch.Film != film)
+        var watch = _watches.GetOrAdd(session.Id, _ => Started(session));
+        if (watch.Film != FilmOf(session))
         {
-            watch = _watches[session.Id] = new TrackWatch(film, chosen: false);
+            watch = _watches[session.Id] = Started(session);
         }
 
         Follow(session, watch);
@@ -109,7 +109,7 @@ public sealed class TrackKeeper(ISessionManager sessions, ViewStates views, Scre
 
     private void Follow(SessionInfo session, TrackWatch watch)
     {
-        if (modes.Get(KeyOf(session)) is not { } wanted)
+        if (watch.Wanted is not { } wanted)
         {
             return;
         }
@@ -121,11 +121,18 @@ public sealed class TrackKeeper(ISessionManager sessions, ViewStates views, Scre
             case TrackStep.Order:
                 _ = OrderAsync(session.Id, IndexOf(session, wanted.Mode) ?? -1);
                 break;
-            case TrackStep.ChosenOnTv when ours is not null && ours != wanted.Mode:
-                modes.Set(KeyOf(session), wanted with { Mode = ours });
+            case TrackStep.ChosenOnTv when ours is not null && IsCurrent(session, watch):
+                modes.Set(session.UserId, session.Id, wanted with { Mode = ours });
+                break;
+            case TrackStep.TurnedOffOnTv when IsCurrent(session, watch):
+                modes.Set(session.UserId, session.Id, null);
                 break;
         }
     }
+
+    /// <summary>A report may still be at work on the film before, or on a choice that has changed.</summary>
+    private bool IsCurrent(SessionInfo session, TrackWatch watch) =>
+        _watches.TryGetValue(session.Id, out var current) && ReferenceEquals(current, watch);
 
     private async Task OrderAsync(string session, int index)
     {
