@@ -111,6 +111,12 @@ export function chooseLemmas({
     if (lemma !== undefined && lemma !== word) first.set(word, lemma);
   }
   for (const [word, right] of aliases) first.set(word, first.get(right) ?? right);
+  applyFixed(first, second);
+  return { first, second };
+}
+
+/** What is written by hand wins over the counts. */
+function applyFixed(first, second) {
   for (const [lemma, ...forms] of FIXED)
     for (const form of [lemma, ...forms]) {
       first.delete(form);
@@ -119,5 +125,4 @@ export function chooseLemmas({
     }
   for (const [form, lemma] of SECOND) second.set(form, lemma);
   for (const [form, lemma] of second) if ((first.get(form) ?? form) === lemma) second.delete(form);
-  return { first, second };
 }

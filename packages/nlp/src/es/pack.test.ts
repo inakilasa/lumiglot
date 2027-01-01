@@ -168,6 +168,12 @@ describe("Spanish priorities", () => {
     "Espera aquí.",
     "La puerta está cerrada.",
     "Va a casa.",
+    "Siéntese.",
+    "Cállese.",
+    "Póngase cómodo.",
+    "Dese prisa.",
+    "La casa que compré.",
+    "Cuando llegué, no estaba.",
   ])("does not take an order or a state for a tense: %s", (line) => {
     expect(spans(line).filter((s) => s.startsWith("tense-pattern"))).toEqual([]);
   });
@@ -178,6 +184,7 @@ describe("Spanish priorities", () => {
     ["quisiera", "querer", "imperfecto de subjuntivo"],
     ["quiera", "querer", "presente de subjuntivo"],
     ["pase", "pasar", "presente de subjuntivo"],
+    ["esté", "estar", "presente de subjuntivo"],
     ["pasase", "pasar", "imperfecto de subjuntivo"],
     ["fuéramos", "ir", "imperfecto de subjuntivo"],
     ["eran", "ser", undefined],

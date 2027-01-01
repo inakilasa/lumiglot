@@ -6,6 +6,8 @@ import type { PanelLabels } from "./word-panel";
 
 const POS_KEYS: Record<string, MessageKey | undefined> = {
   n: "pos.n",
+  nm: "pos.nm",
+  nf: "pos.nf",
   v: "pos.v",
   adj: "pos.adj",
   adv: "pos.adv",

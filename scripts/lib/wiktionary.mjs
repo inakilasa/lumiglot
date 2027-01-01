@@ -110,6 +110,18 @@ function order(a, b, weights) {
   return ORDER.indexOf(a[0]) - ORDER.indexOf(b[0]);
 }
 
+/** The JSON of a row; stops the build if its shape is not the one this script was written for. */
+function readEntry(json) {
+  const entry = JSON.parse(json);
+  const isText = (value) => typeof value === "string";
+  const isSense = (sense) => isText(sense?.definition);
+  const isGender =
+    entry?.genders === undefined || entry.genders === null || Array.isArray(entry.genders);
+  if (!Array.isArray(entry?.senses) || !entry.senses.every(isSense) || !isGender)
+    throw new Error(`Unexpected dictionary entry: ${json.slice(0, 120)}`);
+  return entry;
+}
+
 /** Headword → senses by part of speech, and the gender of the nouns that have only one. */
 export function readDictionary(path, normalize) {
   const db = new DatabaseSync(path, { readOnly: true });
@@ -119,7 +131,7 @@ export function readDictionary(path, normalize) {
   for (const row of db.prepare("SELECT headword, part_of_speech, entry FROM entries").all()) {
     const { headword, part_of_speech: part, entry } = row;
     if (!(part in POS) || /^\p{Lu}/u.test(headword)) continue;
-    const { senses, genders: gender } = JSON.parse(entry);
+    const { senses, genders: gender } = readEntry(entry);
     const sense = toSense(part, senses);
     const term = normalize(headword);
     if (part === "noun") genders.set(term, [...(genders.get(term) ?? []), ...(gender ?? [])]);

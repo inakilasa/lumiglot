@@ -11,7 +11,7 @@ const MAX_TEXT = 200;
 
 const text = z.string().min(1).max(MAX_TEXT);
 
-/** `[part of speech, Spanish glosses, English definition (0 or 1)]`. */
+/** `[part of speech, glosses, English definition (0 or 1)]`. */
 export type DictionarySense = readonly [
   pos: string,
   glosses: readonly string[],
