@@ -1,7 +1,7 @@
 // Typed Jellyfin calls over the bridge (ADR-0017). Every body is validated again here.
 import type { Bridge, CallResult } from "./bridge-client";
 import type { TimeSample } from "./film-time";
-import type { BridgeAuth, BridgeCommand } from "./protocol";
+import type { BridgeAuth, BridgeCommand, ScreenMode } from "./protocol";
 import {
   authResultSchema,
   legacyTimeSchema,
@@ -102,6 +102,9 @@ export function jellyfinApi(bridge: Bridge, base: string, auth: BridgeAuth) {
           ...(ticks === undefined ? {} : { ticks }),
         }),
       );
+    },
+    async screenMode(sessionId: string, mode: ScreenMode): Promise<void> {
+      await bodyOf(bridge.call({ op: "screenMode", base, auth, sessionId, mode }));
     },
     async logout(): Promise<void> {
       await bodyOf(bridge.call({ op: "logout", base, auth }));

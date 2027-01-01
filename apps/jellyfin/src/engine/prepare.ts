@@ -24,6 +24,7 @@ import {
 import { wordCards } from "../shared/word-cards";
 import { serializeAss } from "./ass";
 import { addCards, inCapitals, withCapitals } from "./capitals";
+import { addTranslations, tvTranslations } from "./translations";
 
 export interface WordTools {
   pack: LanguagePack;
@@ -67,14 +68,6 @@ export interface PrepareInput {
 
 const toWord = ({ key, surface, gloss }: GlossaryItem): PreparedWord => ({ key, surface, gloss });
 
-function dualGroups(cues: readonly Cue[], native: NativeTrack): TvGroup[] {
-  const byId = new Map(cues.map((cue) => [cue.id, cue]));
-  return native.lines.flatMap((line) => {
-    const group = line.primaryIds.flatMap((id) => byId.get(id) ?? []);
-    return group.length > 0 ? [{ cues: group, native: line.native }] : [];
-  });
-}
-
 const single = (cues: readonly Cue[]): TvGroup[] =>
   cues.map((cue) => ({ cues: [cue], native: [] }));
 
@@ -101,12 +94,10 @@ function tvTracks(
     buildTvCues({ kind: "originalPlusWords", groups: single(withText(texts)) });
   const cards = wordCards(lines);
   // With the translation below, every hard word can be marked; alone, only those explained.
-  const marked = withText(lines.map((line) => inCapitals(line.text, line.words)));
+  const marked = lines.map((line) => inCapitals(line.text, line.words));
   return {
     originalSrt: serializeTvSrt(alone([])),
-    dualSrt: native
-      ? serializeTvSrt(buildTvCues({ kind: "dual", groups: dualGroups(marked, native) }))
-      : null,
+    dualSrt: native ? serializeTvSrt(addTranslations(alone(marked), tvTranslations(lines))) : null,
     wordsSrt: hasWords ? serializeTvSrt(addCards(alone(withCapitals(lines, cards)), cards)) : null,
     dualAss: native ? serializeAss(lines, true) : null,
     wordsAss: hasWords ? serializeAss(lines, false) : null,

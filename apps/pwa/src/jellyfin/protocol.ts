@@ -38,6 +38,9 @@ const secret = z.string().regex(/^[A-Za-z0-9]{16,128}$/);
 export const sessionIdSchema = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
 export const commandSchema = z.enum(["Pause", "Unpause", "Seek"]);
 export type BridgeCommand = z.infer<typeof commandSchema>;
+/** What the Lumiglot plugin of the server, when there is one, makes the TV show. */
+export const screenModeSchema = z.enum(["original", "dual", "words"]);
+export type ScreenMode = z.infer<typeof screenModeSchema>;
 /** 100 ns ticks; at most a 1000-hour film. */
 const ticks = z.number().int().nonnegative().max(36_000_000_000_000_000);
 
@@ -57,6 +60,14 @@ export const requestSchema = z.discriminatedUnion("op", [
     sessionId: sessionIdSchema,
     command: commandSchema,
     ticks: ticks.optional(),
+  }),
+  z.strictObject({
+    id,
+    op: z.literal("screenMode"),
+    base,
+    auth: authSchema,
+    sessionId: sessionIdSchema,
+    mode: screenModeSchema,
   }),
   z.strictObject({ id, op: z.literal("logout"), base, auth: authSchema }),
 ]);

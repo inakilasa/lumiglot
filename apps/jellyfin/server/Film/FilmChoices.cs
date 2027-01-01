@@ -79,9 +79,9 @@ public sealed record FilmChoice(SourceChoice? Study, SourceChoice? Native, int O
         return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)))[..12];
     }
 
-    /// <summary>Gets what the tracks for the TV depend on.</summary>
+    /// <summary>Gets what the tracks for the TV depend on. The number goes up when they are written in another way.</summary>
     /// <returns>The text to compare with <see cref="Written"/>.</returns>
-    public string State() => string.Create(CultureInfo.InvariantCulture, $"{Edition()}|{OffsetMs}{(Plugin.Settings.StyledTracks ? "|colour" : "|capitals")}");
+    public string State() => string.Create(CultureInfo.InvariantCulture, $"{Edition()}|{OffsetMs}{(Plugin.Settings.StyledTracks ? "|colour 2" : "|plain 2")}");
 
     public SourceChoice? For(string role) => role == Roles.Study ? Study : Native;
 

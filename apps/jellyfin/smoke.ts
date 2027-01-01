@@ -5,13 +5,14 @@ import { execFileSync } from "node:child_process";
 import { readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
+import { Client, until } from "./smoke-client.ts";
+import { checkTv } from "./smoke-tv.ts";
 
 const [folder, ...tags] = process.argv.slice(2);
 if (!folder) throw new Error("Usage: smoke.ts <folder with the zips> [image tag…]");
 const zips = readdirSync(folder).filter((name) => name.endsWith(".zip"));
 const TAGS = tags.length > 0 ? tags : ["10.11.11", "12.4"];
 const PLUGIN = "6d1f0c3a-52f4-4d0e-9a43-0f7b8f2c61aa";
-const START_MS = 60_000;
 const FILM = "Harbour Lights (2024)";
 const SRT = {
   en: "1\n00:00:01,000 --> 00:00:03,000\nThe dusty lantern.\n",
@@ -55,50 +56,6 @@ function startServer(tag: string): string {
   docker("cp", `/tmp/${id}/.`, `${id}:/config/plugins/Lumiglot/`);
   docker("restart", "-t", "5", id);
   return id;
-}
-
-class Client {
-  token = "";
-  readonly base: string;
-  constructor(base: string) {
-    this.base = base;
-  }
-
-  async call(method: string, path: string, body?: unknown): Promise<Response> {
-    const device = `Client="smoke", Device="smoke", DeviceId="smoke", Version="1"`;
-    return fetch(`${this.base}/${path}`, {
-      method,
-      redirect: "manual",
-      headers: {
-        Authorization: `MediaBrowser ${device}${this.token && `, Token="${this.token}"`}`,
-        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
-      },
-      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
-    });
-  }
-
-  async ok(method: string, path: string, body?: unknown) {
-    const response = await this.call(method, path, body);
-    const text = await response.text();
-    assert.ok(response.ok, `${method} ${path}: ${response.status} ${text.slice(0, 200)}`);
-    return /^[{[](?!Script Info)/.test(text) ? JSON.parse(text) : text;
-  }
-
-  async signIn(name: string): Promise<this> {
-    const answer = await this.ok("POST", "Users/AuthenticateByName", { Username: name, Pw: name });
-    this.token = answer.AccessToken;
-    return this;
-  }
-}
-
-async function until<T>(what: string, look: () => Promise<T | undefined>): Promise<T> {
-  const end = Date.now() + START_MS;
-  while (Date.now() < end) {
-    const found = await look().catch(() => undefined);
-    if (found !== undefined) return found;
-    await wait(500);
-  }
-  throw new Error(`Timed out: ${what}`);
 }
 
 async function setUp(base: string) {
@@ -243,13 +200,18 @@ async function check(base: string): Promise<void> {
     JSON.stringify(tracks),
   );
   const srt = await admin.ok("GET", `Videos/${film}/${film}/Subtitles/${tracks.dual}/0/Stream.srt`);
-  assert.match(srt, /The DUSTY LANTERN\.\r?\nEl farol polvoriento\./);
+  assert.match(
+    srt,
+    /The DUSTY LANTERN\.\r?\n\u00a0\r?\n– El farol polvoriento\.(<[^>]*>)?\r?\n\r?\n/,
+  );
   await checkWords(admin, film, tracks.words);
 
   await checkSubtitles({ admin, film, guest, viewer });
   const lab = { admin, film, guest, viewer };
   await checkLanguage(lab, "fr", FRENCH_SRT, ["en avoir marre", "lanterne"]);
   await checkLanguage(lab, "it", ITALIAN_SRT, ["farcela", "zanzara"]);
+
+  await checkTv(admin, film);
 
   const word = { text: "lantern", meaning: "farol", sentence: "x", title: "t", timestampMs: 1 };
   await admin.ok("POST", "Lumiglot/Words", word);

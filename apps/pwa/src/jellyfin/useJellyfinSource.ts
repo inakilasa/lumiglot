@@ -6,6 +6,7 @@ import type { Connection } from "./connection";
 import { type Anchor, filmTimeAt, needsCorrection } from "./film-time";
 import { type CommandKind, commandCaps, FollowLoop, type FollowView } from "./follow-loop";
 import { apiFor, dropRevokedConnection } from "./jellyfin-state";
+import type { ScreenMode } from "./protocol";
 
 const MAX_OFFSET_MS = 10 * 60_000;
 const NO_CAPS = { play: false, pause: false, seek: false };
@@ -21,11 +22,17 @@ const SIGNED_OUT: FollowView = {
 };
 const TROUBLE: FollowView = { ...SIGNED_OUT, status: "trouble" };
 
-function useFollowLoop(connection: Connection | null | undefined, sessionId: string | null) {
+function useFollowLoop(
+  connection: Connection | null | undefined,
+  sessionId: string | null,
+  mode: ScreenMode | null,
+) {
   const [view, setView] = useState<FollowView | null>(null);
   // Bumped by "Look again" when no loop could be made (the bridge did not load).
   const [attempt, setAttempt] = useState(0);
   const loopRef = useRef<FollowLoop | null>(null);
+  const modeRef = useRef(mode);
+  modeRef.current = mode;
   // biome-ignore lint/correctness/useExhaustiveDependencies: `attempt` only restarts the loop
   useEffect(() => {
     // Signed out (token revoked, or disconnected) while following: say so, do not vanish.
@@ -46,6 +53,7 @@ function useFollowLoop(connection: Connection | null | undefined, sessionId: str
           },
         });
         loopRef.current = loop;
+        loop.setMode(modeRef.current);
         loop.start();
       },
       () => {
@@ -63,6 +71,7 @@ function useFollowLoop(connection: Connection | null | undefined, sessionId: str
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [connection, sessionId, attempt]);
+  useEffect(() => loopRef.current?.setMode(mode), [mode]);
   const wake = useCallback(() => {
     if (loopRef.current) loopRef.current.wake();
     else setAttempt((n) => n + 1);
@@ -117,8 +126,9 @@ export function useJellyfinSource(
   sessionId: string | null,
   clock: PlayerClock,
   trackId: string | null,
+  mode: ScreenMode | null,
 ) {
-  const { view, loopRef, wake } = useFollowLoop(connection, sessionId);
+  const { view, loopRef, wake } = useFollowLoop(connection, sessionId, mode);
   const anchor = view?.status === "following" ? view.anchor : null;
   const { offset, shift } = useClockFollower(
     clock,

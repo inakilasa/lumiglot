@@ -5,8 +5,9 @@ Hazlo desde un ordenador o desde el navegador del móvil, con tu usuario **admin
 Necesitas Jellyfin 10.11 o 12. La versión sale en **Panel de control**, arriba. La película puede tener subtítulos o no: los eliges o los buscas desde el móvil.
 
 ## Si ya lo tenías instalado: actualizar
-1. En **Panel de control › Complementos**, abre **Lumiglot** e instala la versión que empieza por **0.6.0**.
+1. En **Panel de control › Complementos**, abre **Lumiglot** e instala la versión que empieza por **0.6.1**.
 2. Reinicia Jellyfin y vuelve a abrir la página del móvil.
+3. En cada película que ya tenía subtítulos de Lumiglot, toca **«Actualizar la tele»** una vez para que salgan con los cambios nuevos.
 
 ## 1. Añadir el catálogo de Lumiglot
 1. Abre Jellyfin en el navegador y entra en **Panel de control**, dentro del menú.
@@ -48,6 +49,9 @@ La elección se queda guardada para esa película y vale para toda la casa. Hace
 - **Jellyfin en un navegador:** las palabras difíciles salen marcadas en color sobre la película.
 - **App propia de la tele** (Fire TV, Android TV y otras): la palabra difícil sale en MAYÚSCULAS dentro de la frase y su traducción en una línea aparte, debajo. La primera vez, la película se vuelve a abrir por donde ibas.
 - **Cuánto se queda la traducción:** hasta 10 segundos, aunque cambie la frase o haya silencio. Hay dos a la vez como mucho; si llega una tercera, se quita la más antigua.
+
+- **Dos idiomas:** la frase original arriba, una línea en blanco y la traducción debajo, con un guion. La traducción se queda unos 4 segundos más. Si el diálogo sigue, ves la anterior y la actual; al llegar una tercera se quita la más antigua.
+- **El modo que eliges en el móvil** se pone solo en la tele, también en la siguiente película. Puede tardar unos segundos. Si luego cambias los subtítulos con el mando de la tele, se respeta. También funciona con la app de Lumiglot cuando sigue a Jellyfin, si la tele ya tiene puestos unos subtítulos de Lumiglot.
 
 ### Si quieres color en la app de la tele
 En **Panel de control › Complementos › Lumiglot**, marca «Color y palabras a un lado en las apps de la tele» y guarda. Después, en el móvil, toca «Actualizar la tele». Si la app no sabe dibujar el color, el servidor lo pinta sobre la imagen y trabaja bastante más. Si va a tirones, desmárcalo.

@@ -29,6 +29,9 @@ public sealed class ServiceRegistrator : IPluginServiceRegistrator
         services.AddSingleton<SavedWords>();
         services.AddSingleton<PlaybackClock>();
         services.AddHostedService(provider => provider.GetRequiredService<PlaybackClock>());
+        services.AddSingleton<ScreenModes>();
+        services.AddSingleton<TrackKeeper>();
+        services.AddHostedService(provider => provider.GetRequiredService<TrackKeeper>());
         services.AddSingleton<IStartupFilter, OverlayStartupFilter>();
     }
 }

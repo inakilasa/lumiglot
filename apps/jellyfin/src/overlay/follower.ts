@@ -11,6 +11,12 @@ import {
   wordListSchema,
 } from "../shared/schemas";
 import type { Server } from "../shared/server";
+import {
+  speakers,
+  type Translation,
+  translationCards,
+  translationsOf,
+} from "../shared/translation-cards";
 import { cardsNow, type WordCard, wordCards } from "../shared/word-cards";
 import type { Layer } from "./layer";
 
@@ -40,6 +46,7 @@ export class FilmFollower {
   private loaded: Film | null = null;
   private wantedFilm = "";
   private cards: readonly WordCard[] = [];
+  private translations: readonly Translation[] = [];
   private cardsFor: [Film | null, ReadonlySet<string>] = [null, new Set()];
   private placed: Film | null = null;
   private placedAt = 0;
@@ -158,8 +165,13 @@ export class FilmFollower {
     if (this.cardsFor[0] !== film || this.cardsFor[1] !== this.known) {
       this.cardsFor = [film, this.known];
       this.cards = wordCards(film.lines, this.known);
+      this.translations = translationCards(film.lines, translationsOf(film.lines));
     }
     return cardsNow(this.cards, ms);
+  }
+
+  private translationsAt(ms: number): string[] {
+    return cardsNow(this.translations, ms).map((card) => speakers(card.text).join("\n"));
   }
 
   private draw(): void {
@@ -170,6 +182,8 @@ export class FilmFollower {
       mode: film ? mode : "off",
       line: film && mode !== "off" ? lineNow(film.lines, ms) : null,
       cards: film && (mode === "dual" || mode === "words") ? this.cardsAt(film, ms) : [],
+      // After the cards, which work them out for this film.
+      translations: film && mode === "dual" ? this.translationsAt(ms) : [],
       known: this.known,
       word: screen?.word ?? null,
       meaning: screen?.meaning ?? null,

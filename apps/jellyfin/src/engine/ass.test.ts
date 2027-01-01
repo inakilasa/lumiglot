@@ -12,10 +12,14 @@ const events = (text: string) => text.split("\n").filter((row) => row.startsWith
 
 describe("serializeAss", () => {
   it("puts both languages together and the hard word in colour", () => {
-    const [said, card] = events(serializeAss([line], true));
+    const [said, after, card] = events(serializeAss([line], true));
     expect(said).toBe(
       "Dialogue: 0,1:01:01.23,1:01:03.00,Line,,0,0,0,," +
-        "The {\\c&H5CD3FF&}dusty{\\c&HFFFFFF&}\\Nlantern.\\N{\\fs48\\b0}El farol\\Npolvoriento.",
+        "The {\\c&H5CD3FF&}dusty{\\c&HFFFFFF&}\\Nlantern.\\N{\\fs24}\\h\\N{\\fs48\\b0}– El farol polvoriento.",
+    );
+    // The translation stays four seconds more.
+    expect(after).toBe(
+      "Dialogue: 0,1:01:03.00,1:01:07.00,Line,,0,0,0,,{\\fs48\\b0}– El farol polvoriento.",
     );
     // Ten seconds, longer than its line.
     expect(card).toMatch(/^Dialogue: 0,1:01:01\.23,1:01:11\.23,Word,.*dusty.*polvoriento$/);
@@ -33,7 +37,7 @@ describe("serializeAss", () => {
       words: [{ key: "a", surface: "{\\an8}a", gloss: "b\nDialogue: 1" }],
     };
     const rows = events(serializeAss([bad], true));
-    expect(rows).toHaveLength(2);
+    expect(rows).toHaveLength(3);
     expect(rows.join("")).not.toMatch(/\{\\(p1|fs900|an8)/);
   });
 });

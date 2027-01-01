@@ -21,6 +21,10 @@ public sealed class ViewStates
     public bool HasLayer(string session) =>
         _layers.TryGetValue(session, out var at) && Environment.TickCount64 - at < SeenMs;
 
+    /// <summary>A browser that drew the layer once, even if it has been quiet since.</summary>
+    /// <returns>Whether the layer was seen.</returns>
+    public bool HadLayer(string session) => _layers.ContainsKey(session);
+
     public void Forget(string? session)
     {
         if (session is not null)
@@ -34,5 +38,6 @@ public sealed class ViewStates
 /// <summary>Mode: off, original, dual or words. Word and meaning: what the phone is showing on the big screen.</summary>
 public sealed record ViewState(string Mode, string? Word, string? Meaning)
 {
-    public static readonly string[] Modes = ["off", "original", "dual", "words"];
+    public const string Off = "off";
+    public static readonly string[] Modes = [Off, "original", "dual", "words"];
 }

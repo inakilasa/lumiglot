@@ -9,6 +9,8 @@ export interface View {
   line: Line | null;
   /** Hard words on the screen now, also those of the lines just gone. */
   cards: readonly WordCard[];
+  /** In the mode with two languages: the one of this line and those that are still read. */
+  translations: readonly string[];
   known: ReadonlySet<string>;
   /** A word the phone is showing on the big screen. */
   word: string | null;
@@ -58,6 +60,7 @@ export class Layer {
     const state = JSON.stringify([
       view.mode,
       view.line,
+      view.translations,
       view.cards.map((card) => [card.key, card.place]),
       view.word,
       view.meaning,
@@ -67,7 +70,8 @@ export class Layer {
     this.drawn = state;
     const parts: HTMLElement[] = [];
     if (view.word) parts.push(this.card(view.word, view.meaning ?? ""));
-    if (view.line && view.mode !== "off") parts.push(...this.line(view.line, view));
+    if (view.line && view.mode !== "off") parts.push(this.line(view.line, view));
+    parts.push(...view.translations.map((text) => element("p", "lumiglot-native", text)));
     refill(this.box, parts);
     refill(
       this.side,
@@ -96,14 +100,12 @@ export class Layer {
     return item;
   }
 
-  private line(line: Line, { mode, known }: View): HTMLElement[] {
-    if (mode === "original") return [element("p", "lumiglot-original", line.text)];
+  private line(line: Line, { mode, known }: View): HTMLElement {
+    if (mode === "original") return element("p", "lumiglot-original", line.text);
     const original = element("p", "lumiglot-original");
     for (const part of lineParts(line, known)) {
       original.append(part.hard ? element("mark", "", part.text) : part.text);
     }
-    return mode === "dual" && line.native
-      ? [original, element("p", "lumiglot-native", line.native)]
-      : [original];
+    return original;
   }
 }

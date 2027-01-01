@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Lumiglot.Jellyfin.Api;
 
 /// <summary>What this user is watching, where it is, and what is drawn over it. Only their own screens.</summary>
-public sealed class ScreensController(ISessionManager sessions, PlaybackClock clock, ViewStates views, FilmChoices choices) : LumiglotControllerBase
+public sealed class ScreensController(ISessionManager sessions, PlaybackClock clock, ViewStates views, FilmChoices choices, TrackKeeper keeper) : LumiglotControllerBase
 {
     [HttpGet("Screens")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -35,9 +35,20 @@ public sealed class ScreensController(ISessionManager sessions, PlaybackClock cl
             return BadRequest();
         }
 
-        if (Mine().All(s => s.Id != id))
+        if (Mine().FirstOrDefault(s => s.Id == id) is not { } session)
         {
             return NotFound();
+        }
+
+        // The app only follows a screen: it never turns on subtitles that are off there.
+        if (request.Follow && views.HadLayer(id) && (views.Get(id)?.Mode ?? ViewState.Off) == ViewState.Off)
+        {
+            return NoContent();
+        }
+
+        if (request.Word is null)
+        {
+            keeper.Choose(session, new ScreenMode(request.Mode, request.Follow));
         }
 
         views.Set(id, new ViewState(request.Mode, request.Word, request.Meaning));

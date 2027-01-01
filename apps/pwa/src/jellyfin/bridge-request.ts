@@ -70,7 +70,7 @@ export function planCall(request: BridgeRequest, allowLocalHttp: boolean): Plann
 }
 
 function planTokenCall(
-  request: Extract<BridgeRequest, { op: "sessions" | "command" | "logout" }>,
+  request: Extract<BridgeRequest, { op: "sessions" | "command" | "screenMode" | "logout" }>,
   at: (path: string) => string,
 ): PlannedCall | null {
   if (!request.auth.token) return null;
@@ -85,6 +85,15 @@ function planTokenCall(
       };
     case "logout":
       return { url: at("/Sessions/Logout"), method: "POST", auth, maxBytes: SMALL };
+    case "screenMode":
+      // Of the Lumiglot plugin (ADR-0021). `follow`: it never turns on subtitles that are off.
+      return {
+        url: at(`/Lumiglot/Screens/${encodeURIComponent(request.sessionId)}/View`),
+        method: "POST",
+        auth,
+        json: { mode: request.mode, follow: true },
+        maxBytes: SMALL,
+      };
     case "command": {
       if ((request.command === "Seek") !== (request.ticks !== undefined)) return null;
       const query = request.ticks === undefined ? "" : `?seekPositionTicks=${request.ticks}`;

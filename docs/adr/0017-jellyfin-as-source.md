@@ -150,6 +150,8 @@ preflight) to check headers.
   offered for that session. When nothing can be commanded, the phone's play/pause button still pauses
   its own subtitles. When the session ends, the phone's clock pauses. Linked remotes (ADR-0009) get the same
   capabilities through the existing room; their commands go through the same path.
+- Since 2027-01-01 the bridge has one more fixed call, `POST /Lumiglot/Screens/{id}/View` with the subtitle
+  mode of the phone, once per film and choice (three tries). It exists only with our plugin (ADR-0021 §15).
 
 ### 7. Fit with the rest
 - This phone becomes the link source (ADR-0009 unchanged): screens and remotes follow it as when it
