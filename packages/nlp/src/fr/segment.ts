@@ -1,5 +1,5 @@
 // French words inside a written run: "l'homme" is two words, "donne-le-moi" three, "peut-être" one.
-import type { Segment } from "../segment";
+import type { Segment } from "../token";
 
 /** One word in spite of its apostrophe or its last part. */
 const WHOLE = new Set(

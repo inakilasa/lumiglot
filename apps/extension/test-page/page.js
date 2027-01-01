@@ -2,6 +2,12 @@
 // and optional hostile styles (?hostile) and a bright or dark picture (?scene=bright|dark).
 const video = document.getElementById("video");
 const params = new URLSearchParams(location.search);
+// ?lang=fr: the same film in French.
+if (params.get("lang") === "fr") {
+  document.documentElement.lang = "fr";
+  document.getElementById("lumiglot-vtt").textContent =
+    "WEBVTT\n\n00:00:00.000 --> 00:00:40.000\nJ'en ai marre de cette lanterne.\n";
+}
 const scene = params.get("scene");
 // ?nonative: a film with no second-language track.
 if (params.has("nonative")) document.getElementById("lumiglot-vtt-native")?.remove();

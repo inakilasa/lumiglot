@@ -43,6 +43,8 @@ export interface Controller {
   bareFullscreen(): boolean;
   /** The film's name, as the page gives it. */
   title(): string | null;
+  /** The language of its subtitles. */
+  language(): string;
   /** The listening line above the subtitles; null removes it. */
   setBanner(text: string | null, stoppable: boolean): void;
   dispose(options?: { discardPendingPlacement?: boolean }): void;
@@ -193,6 +195,7 @@ export function createController(deps: ControllerDeps): Controller {
     isAdjusting: () => adjusting,
     bareFullscreen: () => layer.bareFullscreen(),
     title,
+    language: () => session.language(),
     setBanner(text, stoppable) {
       if (disposed) return;
       view.setBanner(text, stoppable);

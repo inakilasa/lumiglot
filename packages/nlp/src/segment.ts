@@ -1,13 +1,8 @@
 // Splits a subtitle line into tappable words and the text between them (spaces, punctuation).
 import { segmentFrench } from "./fr/segment";
+import type { Segment } from "./token";
 
-export interface Segment {
-  text: string;
-  /** True for words a learner can tap (letters/numbers), false for spaces and punctuation. */
-  isWord: boolean;
-  /** Offset in the original line (UTF-16 units). */
-  index: number;
-}
+export type { Segment };
 
 const segmenters = new Map<string, Intl.Segmenter>();
 

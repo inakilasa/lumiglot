@@ -1,21 +1,15 @@
-import { CEFR_LEVELS } from "@lumiglot/core";
 import { filmColour } from "@lumiglot/ui";
 import { browser } from "wxt/browser";
 import { ownStatusSchema } from "../../shared/audio-messages";
 import { pickLanguage, translator } from "../../shared/i18n";
 import type { BackgroundMessage, PageMessage, PageStatus } from "../../shared/messages";
-import {
-  patchSettings,
-  patchSite,
-  readSettings,
-  readSite,
-  settingsSchema,
-} from "../../shared/settings";
+import { patchSettings, patchSite, readSettings, readSite } from "../../shared/settings";
 import { isRefusedSite, originPattern, pendingKey, siteOrigin } from "../../shared/sites";
 import { z } from "../../shared/zod";
 import { bindModePicker } from "../../ui/mode-picker";
 import { askBox } from "./ask-box";
 import { askFrames, createFramesSection } from "./frames-section";
+import { bindLevelSelect } from "./level-select";
 import { createLinkSection } from "./link-section";
 import { createOwnSection } from "./own-section";
 
@@ -28,6 +22,7 @@ const statusSchema = z.object({
   bareFullscreen: z.boolean(),
   own: ownStatusSchema.nullable(),
   title: z.string().max(200).nullable().catch(null),
+  lang: z.string().max(20).catch("en"),
 });
 const STATUS_EVERY_MS = 1_000;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -80,9 +75,12 @@ function setText(id: string, text: string) {
   if ($(id).textContent !== text) $(id).textContent = text;
 }
 
+const level = bindLevelSelect($("level"), $("level-label"), t);
+
 function showStatus(on: boolean, status: PageStatus | null) {
   setText("status", statusText(on, status));
   showFilm(on && status?.own?.hasVideo ? status.title : null);
+  if (status) level.setLanguage(status.lang);
   for (const id of ["settings", "look"]) $(id).hidden = !on;
   if (!on) $("frames").hidden = true;
   $("bare").hidden = !(on && status?.bareFullscreen);
@@ -94,7 +92,6 @@ function labelPopup() {
   $("opacity-label").textContent = t("popup.opacity");
   $("denied").textContent = t("popup.denied");
   $("mode-label").textContent = t("popup.mode");
-  $("level-label").textContent = t("popup.level");
   $("bare").textContent = t("popup.bareFullscreen");
   $("options").textContent = t("popup.options");
   $("look-label").textContent = t("popup.look");
@@ -145,12 +142,6 @@ function bindSettings(tab: Tab) {
   const opacity = $<HTMLInputElement>("opacity");
   const adjust = $<HTMLButtonElement>("adjust");
   const showMode = bindModePicker($("mode"), t);
-  const level = $<HTMLSelectElement>("level");
-  for (const value of CEFR_LEVELS) level.add(new Option(value, value));
-  level.addEventListener(
-    "change",
-    () => void patchSettings({ level: settingsSchema.shape.level.parse(level.value) }),
-  );
   let adjusting = false;
   const label = () => {
     adjust.textContent = adjusting ? t("popup.adjustDone") : t("popup.adjust");
@@ -160,7 +151,6 @@ function bindSettings(tab: Tab) {
     size.value = String(settings.textScale);
     opacity.value = String(settings.backgroundOpacity);
     showMode(settings.mode);
-    level.value = settings.level;
   });
   // Sliders write only their own settings: the mode and level are changed from the same page.
   const save = () =>
