@@ -37,7 +37,7 @@ export function PlayerStage({
   setSlot,
   t,
 }: Props) {
-  const { frequency, pack, isHard, autoMode } = hard;
+  const { frequency, pack, isHard, marksIn, level, autoMode } = hard;
   const { layers, dictionary, notice } = modeState;
   const revealed = blind.view.revealed === null ? undefined : track.cues[blind.view.revealed];
   return (
@@ -50,7 +50,7 @@ export function PlayerStage({
           lang={track.lang}
           timeMs={timeMs}
           t={t}
-          isHard={frequency && display.highlight ? isHard : undefined}
+          marksIn={frequency && display.highlight ? marksIn : undefined}
           showPrevious={display.previousLine}
           fontScale={display.fontScale}
           native={nativeLines}
@@ -72,6 +72,7 @@ export function PlayerStage({
             dictionary={dictionary}
             notice={notice}
             isHard={frequency ? isHard : undefined}
+            level={level}
             t={t}
           />
         )}
@@ -83,6 +84,7 @@ export function PlayerStage({
             pack={pack}
             notice={notice}
             isHard={isHard}
+            level={level}
             t={t}
           />
         )}

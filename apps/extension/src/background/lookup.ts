@@ -1,7 +1,12 @@
 // Answers from the content script: dictionary entries for a clicked word, glosses of the hard
 // words in a line, saving a word. Everything it gets is untrusted and was validated by the caller.
 import { glossaryItems, isAboveLevelByLemma, lookupSelection, studyLangOf } from "@lumiglot/nlp";
-import type { DataMessage, GlossesReply, LookupReply } from "../shared/messages";
+import {
+  type DataMessage,
+  type GlossesReply,
+  type LookupReply,
+  MAX_GLOSSES,
+} from "../shared/messages";
 import { saveWord } from "../shared/saved";
 import { levelIn, readSettings } from "../shared/settings";
 import { loadLanguage } from "./data";
@@ -18,6 +23,7 @@ export async function lookup(message: Extract<DataMessage, { type: "lookup" }>) 
         results: found.map((entry) => ({
           term: entry.term,
           kind: entry.kind,
+          text: entry.text,
           senses: entry.senses.map(([pos, glosses, defs]) => [pos, [...glosses], [...defs]]),
         })),
       };
@@ -40,11 +46,10 @@ export async function glosses(
     ]);
     const level = levelIn(settings, lang);
     const isHard = (word: string) => isAboveLevelByLemma(word, pack, level);
-    const items = glossaryItems(message.line, pack, dictionary, isHard).map((item) => ({
-      surface: item.surface,
-      gloss: item.gloss,
-      kind: item.kind,
-    }));
+    const found = glossaryItems(message.line, pack, dictionary, isHard, level);
+    const items = found
+      .slice(0, MAX_GLOSSES)
+      .map(({ surface, gloss, kind }) => ({ surface, gloss, kind }));
     return { status: "ready", items };
   } catch {
     return { status: "failed", items: [] };
@@ -55,7 +60,7 @@ export async function save(message: Extract<DataMessage, { type: "save-word" }>)
   try {
     await saveWord({
       lang: message.lang,
-      kind: "word",
+      kind: message.kind,
       text: message.text,
       sentence: message.sentence,
       title: message.title,

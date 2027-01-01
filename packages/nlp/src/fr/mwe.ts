@@ -22,12 +22,6 @@ interface Line {
   lemmas: readonly string[];
 }
 
-/** An expression and the tokens that are its own, without what is said in between. */
-export interface MweFr extends Mwe {
-  level: ExpressionFr["level"];
-  parts: number[];
-}
-
 const MAX_GAP = 3;
 const MAX_FILLERS = 3;
 const words = (list: string): ReadonlySet<string> => new Set(list.split(/\s+/));
@@ -161,7 +155,7 @@ function crossesPunctuation(line: Line, start: number, end: number): boolean {
   return line.tokens.slice(start + 1, end).some((t) => t.afterPunctuation === true);
 }
 
-type Candidate = MweFr & { weight: number };
+type Candidate = Mwe & { weight: number };
 
 function candidatesAt(index: MweIndexFr, line: Line, start: number): Candidate[] {
   const normal = line.tokens[start]?.normal ?? "";
@@ -175,8 +169,7 @@ function candidatesAt(index: MweIndexFr, line: Line, start: number): Candidate[]
     const end = (parts?.at(-1) ?? start) + 1;
     if (parts === undefined || crossesPunctuation(line, start, end)) return [];
     if (isQuestionAboutPlace(line, parts)) return [];
-    const { canonical, level, kind } = expression;
-    const category = kind === "idiom" ? "idiom" : "collocation";
+    const { canonical, level, kind: category } = expression;
     return [{ start, end, canonical, category, level, parts, weight }];
   });
 }
@@ -186,12 +179,12 @@ export function findMwesFr(
   index: MweIndexFr,
   tokens: readonly Token[],
   lemmas: readonly string[],
-): MweFr[] {
+): Mwe[] {
   const line = { tokens, lemmas };
   const ranked = tokens
     .flatMap((_, start) => candidatesAt(index, line, start))
     .sort((a, b) => b.weight - a.weight || a.start - b.start || a.end - b.end);
-  const taken: MweFr[] = [];
+  const taken: Mwe[] = [];
   for (const { weight: _weight, ...mwe } of ranked) {
     if (taken.every((t) => mwe.end <= t.start || mwe.start >= t.end)) taken.push(mwe);
   }

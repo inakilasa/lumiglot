@@ -73,6 +73,9 @@ function handWritten(path) {
     });
 }
 
+const handWrittenWords = () =>
+  handWritten("data/fr-es/words.txt").map(([term]) => term.split(":")[1]);
+
 function addHandWritten(entries) {
   for (const [term, glosses] of handWritten("data/fr-es/expressions.txt"))
     entries.set(term.toLowerCase(), [["phrase", glosses, []]]);
@@ -88,8 +91,6 @@ function addHandWritten(entries) {
 const dir = mkdtempSync(join(tmpdir(), "lumiglot-fr-"));
 try {
   const list = await download(SOURCES.frequency, dir, "fr_50k.txt");
-  const words = frequencyWords(readFileSync(list, "utf8"), normalizeFr, tokenizeFr);
-  write("data/fr/frequency-25k.txt", `${words.join("\n")}\n`);
 
   const wheel = await download(SOURCES.lexique, dir, "lexique.whl");
   execFileSync("unzip", ["-q", wheel, LEXIQUE_FILE, "-d", dir]);
@@ -105,6 +106,10 @@ try {
     normalizeFr,
   );
 
+  const french = new Set([...rows.map((row) => row.form), ...all.keys(), ...handWrittenWords()]);
+  const isFrench = (word) => word.endsWith("'") || french.has(word);
+  const words = frequencyWords(readFileSync(list, "utf8"), normalizeFr, tokenizeFr, isFrench);
+  write("data/fr/frequency-25k.txt", `${words.join("\n")}\n`);
   const lemmas = lemmaTable(rows, new Set(words), new Set(all.keys()));
   write("data/fr/lemmas.txt", lemmas.text);
   const ranked = new Map();

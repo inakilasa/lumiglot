@@ -40,6 +40,8 @@ function posLabel(pos: string, t: Translate): string {
       return t("dictionary.pos.intj");
     case "word": // the dictionary does not say what it is
       return "";
+    case "phrase":
+      return t("dictionary.pos.phrase");
     default:
       return pos;
   }

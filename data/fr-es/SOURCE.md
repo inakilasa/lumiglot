@@ -15,4 +15,4 @@ The rest of Lumiglot stays MIT; this data is aggregated, not relicensed.
 
 ## Coverage (2027-01-01)
 
-Lemmas with a meaning: top 5k 83 %, top 10k 74 %, top 25k 55 %; the misses are mostly names and English words. Every expression has one (a test checks it).
+Lemmas with a meaning: top 5k 94 %, top 10k 90 %, top 25k 75 %. Every expression has one (a test checks it).

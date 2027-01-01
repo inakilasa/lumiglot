@@ -64,8 +64,7 @@ describe("French expressions", () => {
   it.each(EXPRESSIONS)("%s", (line, expected) => {
     const tokens = pack.tokenize(line);
     const found = pack.findMwes(tokens).map((mwe) => {
-      const parts = "parts" in mwe ? (mwe.parts as number[]) : [];
-      return `${mwe.canonical}: ${parts.map((i) => tokens[i]?.text).join(" ")}`;
+      return `${mwe.canonical}: ${mwe.parts.map((i) => tokens[i]?.text).join(" ")}`;
     });
     expect(found).toEqual(expected);
   });

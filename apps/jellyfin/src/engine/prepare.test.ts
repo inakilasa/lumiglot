@@ -46,6 +46,15 @@ describe("prepare", () => {
     ]);
   });
 
+  it("treats an expression of easy words like a hard word", () => {
+    const study = srt(["So far, so good.", "Don't give up, ok?", "He came home."]);
+    const film = prepare({ ...input, study }, tools);
+    expect(film.keyWords.map((word) => word.key)).toEqual(["so far so good", "give up"]);
+    expect(film.wordsSrt).toContain("SO FAR, SO GOOD.\nSO FAR, SO GOOD = hasta ahora todo bien");
+    expect(film.wordsSrt).toContain("Don't GIVE UP, ok?\n");
+    expect(film.wordsSrt).toContain("GIVE UP = rendirse, dejar de");
+  });
+
   it("works without a translation, or without word data for the language", () => {
     expect(prepare({ ...input, native: null }, tools).dualSrt).toBeNull();
     const other = prepare(input, null);
@@ -65,11 +74,11 @@ describe("a French film", () => {
   };
 
   it("marks and explains the hard words", () => {
-    const study = srt(["Il a effacé les empreintes.", "Je m'en vais."]);
+    const study = srt(["Il a trouvé une lanterne.", "Je m'en vais."]);
     const film = prepare({ ...input, study, native: null, studyLang: "fr", level: "A2" }, french);
-    expect(film.wordsSrt).toContain("EMPREINTES");
-    expect(film.wordsSrt).toContain("huella");
-    expect(film.keyWords.map((word) => word.key)).toContain("empreinte");
+    expect(film.wordsSrt).toContain("LANTERNE");
+    expect(film.wordsSrt).toContain("farol");
+    expect(film.keyWords.map((word) => word.key)).toContain("lanterne");
   });
 
   it("looks up a word inside a contraction, its expression first", () => {

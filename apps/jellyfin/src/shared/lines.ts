@@ -58,6 +58,8 @@ export interface LinePart {
 const PARTS = /[^\s.,;:!?¡¿…"“”«»()[\]{}<>♪*/—–]+|[\s.,;:!?¡¿…"“”«»()[\]{}<>♪*/—–]+/g;
 const SEPARATOR = /^[\s.,;:!?¡¿…"“”«»()[\]{}<>♪*/—–]/;
 
+const SURFACE_BREAK = /[\s.,;:!?¡¿…"“”—–-]+/;
+
 const bare = (text: string) =>
   text
     .toLowerCase()
@@ -65,7 +67,10 @@ const bare = (text: string) =>
     .replace(/^[-']+|[-']+$/g, "");
 
 function markWord(parts: LinePart[], word: Word): void {
-  const wanted = word.surface.split(/[\s-]+/).map(bare);
+  const wanted = word.surface
+    .split(SURFACE_BREAK)
+    .map(bare)
+    .filter((text) => text !== "");
   const words = parts.filter((part) => part.isWord);
   const start = words.findIndex((_, at) =>
     wanted.every((text, offset) => {

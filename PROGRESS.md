@@ -7,6 +7,8 @@
 - Herramientas fuera del repo (~/lumiglot-rediseno): `e2e-iso.sh` (e2e en Docker sin ocupar los puertos del equipo), `tools/shot.sh recorrido2.ts` y `lleno.ts` (recorrido de capturas).
 
 ## Current
+- M11-T7 done (branch `claude/project-thread-wvzr6v`, on top of M11-T6, PR open): French as a second study language. One registry, `packages/nlp/src/languages.ts`; data rebuilt with `node scripts/build-fr-data.mjs`. Profile has an optional `levels` by language. Plugin 0.5.0. HUMAN: M11-T8.
+- M11-T6 done (branch `claude/project-thread-q6eh2w`, PR open): expressions proposed by their own level (`packages/nlp/src/expressions.ts`), meanings in `data/en-es/expressions.txt`. French is being added on another branch with the same `Mwe` contract. HUMAN: M11-T5.
 - M12-T1, T4 and T5 done (T5, words in capitals that stay, on branch `claude/project-thread-pibq9s`, PR open): Jellyfin plugin with the phone as remote; subtitles of a film chosen, searched and timed from the phone (ADR-0021, `apps/jellyfin`). OpenSubtitles not tried with a real key. Next: M12-T2 (HUMAN).
 - Catalog with posters (ADR-0020), merged. Follow-up on `claude/project-thread-bm1xdc`: search field on Watch, poster on the continue-watching cover (titles saved without one look it up). Each person uses their own TMDB key (maintainer's choice; a project key on the relay was turned down).
 - Linking at hand (branch `claude/project-thread-t0dtg4`, PR open): first in Settings, link icon on Watch, panel over the film (`player/LinkSheet.tsx`); linked devices now belong to the simple mode too. HUMAN: try it on the iPhone + iPad (camera scan over a film while the phone listens is untested on iOS).

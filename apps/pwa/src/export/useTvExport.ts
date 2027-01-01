@@ -35,11 +35,14 @@ export function useTvExport(track: StoredTrack, profile: Profile): TvExport {
   const [shift, pickShift] = useState("0");
   const [file, setFile] = useState<TvFile | null>(null);
   const [outcome, setOutcome] = useState<TvExport["outcome"]>(null);
-  const { pack, isHard, frequency } = useHardWords(track.lang, levelFor(profile, track.lang));
+  const { pack, isHard, frequency, level } = useHardWords(
+    track.lang,
+    levelFor(profile, track.lang),
+  );
   const dictionary = useDictionary(track.lang);
   const words: WordTools | null =
     pack && frequency && dictionary.status === "ready"
-      ? { pack, dictionary: dictionary.dictionary, isHard }
+      ? { pack, dictionary: dictionary.dictionary, isHard, level }
       : null;
   const glossLangOk = profile.nativeLang.split("-")[0]?.toLowerCase() === DICTIONARY_GLOSS_LANG;
   const block = exportBlock(track, kind, { glossLangOk, wordsReady: words !== null });

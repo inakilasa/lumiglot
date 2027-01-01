@@ -69,7 +69,7 @@ export function PlayerControls(p: Props) {
       lang={track.lang}
       timeMs={clock.timeMs}
       t={t}
-      isHard={frequency && display.highlight ? p.hard.isHard : undefined}
+      marksIn={frequency && display.highlight ? p.hard.marksIn : undefined}
       pack={p.hard.pack}
       learnerLang={props.profile.nativeLang}
       onSave={p.save}

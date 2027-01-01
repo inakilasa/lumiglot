@@ -75,6 +75,7 @@ export const dataMessageSchema = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("save-word"),
     lang: langSchema,
+    kind: z.enum(["word", "phrase"]),
     text: z.string().min(1).max(100),
     sentence: lineSchema,
     title: z.string().max(200).optional(),
@@ -100,12 +101,17 @@ export const lookupReplySchema = z.object({
       z.object({
         term: z.string().max(200),
         kind: z.enum(["word", "expression"]),
+        /** An expression as the line says it. */
+        text: z.string().max(200).optional(),
         senses: z.array(senseSchema).max(30),
       }),
     )
     .max(20),
 });
 export type LookupReply = z.infer<typeof lookupReplySchema>;
+
+/** Of one line. */
+export const MAX_GLOSSES = 10;
 
 export const glossesReplySchema = z.object({
   status: dataStatusSchema,
@@ -117,7 +123,7 @@ export const glossesReplySchema = z.object({
         kind: z.enum(["word", "expression"]),
       }),
     )
-    .max(10),
+    .max(MAX_GLOSSES),
 });
 export type GlossesReply = z.infer<typeof glossesReplySchema>;
 

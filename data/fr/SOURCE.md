@@ -11,7 +11,7 @@
 
 ## Changes made by Lumiglot
 
-- Word list: lowercased, one spelling per word ("coeur" → "cœur"), only what our tokenizer reads as one word, no fragments ("aujourd"), top 25,000, counts dropped.
+- Word list: lowercased, one spelling per word ("coeur" → "cœur"), only what our tokenizer reads as one word, no fragments ("aujourd"), no names or foreign words (only what Lexique or the French dictionary knows), top 25,000, counts dropped.
 - Forms: one lemma per form, the reading most heard in films; function words and some adjectives set by hand (`FIXED` in `scripts/lib/lexique.mjs`); forms with no listed word and no meaning in the dictionary left out; everything else in Lexique (sounds, syllables, counts) left out.
 
 Rebuild with `node scripts/build-fr-data.mjs`.

@@ -19,7 +19,7 @@ Lumiglot puts a subtitle box over the video you are watching, so you can learn f
 What it does
 • A transparent subtitle box that you can drag and resize. It stays where you put it, per site.
 • Three modes: original subtitles, original + your language, or original + only the hard words for your level.
-• Click a word: an offline dictionary (English to Spanish) shows its meaning and the expression it is part of. Save it for later.
+• Click a word: an offline dictionary (English or French to Spanish) shows its meaning and the expression it is part of. Save it for later.
 • Your saved words stay on your device. Export them to a file and add them to the Lumiglot phone app to review them.
 • Your own subtitle file (.srt or .vtt): load it, and fix the timing with ±0.5 s buttons or "this line is being said now". In Chrome you can also let Lumiglot listen to the tab for a minute or two to find the offset by itself.
 • Optional: link your phone (Chrome): the phone shows the same subtitles and looks up words, end to end encrypted.
@@ -36,7 +36,7 @@ Good to know (honest limits)
 • It works where the page has a standard HTML5 video with subtitle tracks, or draws its subtitle text as page text it can read. Pictures of subtitles (PGS/VobSub) cannot be read. It may not work on some sites.
 • Some services are blocked on purpose because their terms do not clearly allow add-ons over their player; the popup says so.
 • It never touches copy protection (DRM) and never downloads video or subtitles from a site.
-• Listening to a tab and linking a phone are Chrome only for now. The dictionary today is English to Spanish.
+• Listening to a tab and linking a phone are Chrome only for now. The dictionaries today are English to Spanish and French to Spanish.
 • Free and open source (MIT): https://github.com/inakilasa/lumiglot
 
 ## Single purpose statement (Chrome "Single purpose description")

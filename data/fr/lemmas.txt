@@ -45,6 +45,7 @@ aborder aborda abordai abordaient abordais abordait abordant aborde abordent abo
 aborigène aborigènes
 abortif abortive abortives
 aboucher abouchaient abouchais abouchait abouchant abouché abouchée abouchés
+abouler aboule
 aboulique abouliques
 aboutir abouti aboutira aboutirai aboutiraient aboutirais aboutirait aboutiras aboutirent aboutirons aboutiront aboutis aboutissaient aboutissait aboutissant aboutisse aboutissent aboutissez aboutissiez aboutissions aboutit aboutîmes
 aboyer aboie aboient aboiera aboierait aboieront aboies aboya aboyaient aboyait aboyant aboyons aboyèrent aboyé
@@ -65,6 +66,7 @@ abrégé abrégée abrégés
 abréviation abréviations
 absence absences
 absent absente absentes absents
+absenter absenté
 abside absides
 absolu absolue absolues absolus
 absorber absorba absorbai absorbaient absorbais absorbait absorbe absorbent absorbera absorberai absorberaient absorberait absorbez absorbions absorbons absorbèrent absorbé absorbée absorbées absorbés
@@ -161,6 +163,8 @@ accélérer accélère accélèrent accélères accéléra accélérai accélér
 accéléré accélérés
 acerbe acerbes
 acharnement acharnements
+acharner acharne
+acharné acharnée
 achat achats
 ache aches
 acheminer achemina acheminai acheminaient acheminait acheminant achemine acheminent achemineront acheminons acheminâmes acheminèrent acheminé acheminée acheminées acheminés
@@ -706,6 +710,7 @@ anglophone anglophones
 angoissant angoissante angoissantes angoissants
 angoisse angoisses
 angoisser angoissa angoissaient angoissais angoissait angoissent angoisserait angoissez angoissiez angoissé
+angoissé angoissée
 angora angoras
 anguille anguilles
 angulaire angulaires
@@ -766,6 +771,7 @@ anthropométrique anthropométriques
 anthropophage anthropophages
 anthropophagique anthropophagiques
 anthropoïde anthropoïdes
+anti-douleur anti-douleurs
 antiaméricain antiaméricaine antiaméricaines
 antiaérien antiaérienne antiaériennes antiaériens
 antibiotique antibiotiques
@@ -875,6 +881,7 @@ apparenter apparentaient apparentait apparentant apparentent apparenté apparent
 apparier appariait appariant apparie apparié appariée appariées appariés
 appariteur appariteurs
 apparition apparitions
+appart apparts
 appartement appartements
 appartenir appartenaient appartenais appartenait appartenant appartenez apparteniez appartenions appartenons appartenu appartenues appartiendra appartiendrai appartiendraient appartiendrais appartiendrait appartiendras appartiendrons appartiendront appartienne appartiennent appartiens appartient appartins appartinssent appartint appartînt
 appauvrir appauvri appauvrie appauvries appauvris appauvrissaient appauvrissait appauvrissez appauvrissions appauvrissons appauvrit
@@ -992,6 +999,7 @@ archéologique archéologiques
 archéologue archéologues
 archétype archétypes
 arctique arctiques
+ardent ardente ardents
 arder ardais ardait ardant arde ardé
 ardeur ardeurs
 ardillon ardillons
@@ -1057,6 +1065,7 @@ arranger arrange arrangea arrangeai arrangeaient arrangeais arrangeait arrangean
 arrestation arrestations
 arrimer arrima arrimais arrimait arrimant arrime arriment arrimez arrimé arrimée arrimées arrimés
 arrivage arrivages
+arrivant arrivants
 arriver arriva arrivai arrivaient arrivais arrivait arrivant arrivas arrivassent arrive arrivent arrivera arriverai arriveraient arriverais arriverait arriveras arriverez arriveriez arriverions arriverons arriveront arrives arrivez arriviez arrivions arrivons arrivâmes arrivât arrivâtes arrivèrent arrivé arrivées arrivés
 arriviste arrivistes
 arrière arrières
@@ -1183,7 +1192,7 @@ associer associa associai associaient associais associait associant associassent
 associé associée associés
 assoiffer assoiffent assoiffez assoiffé assoiffée assoiffées assoiffés
 assombrir assombri assombrie assombries assombrira assombrirent assombris assombrissaient assombrissait assombrissant assombrissent assombrit assombrît
-assommer assomme assommé
+assommer assomme assommé assommée
 assomption assomptions
 assonance assonances
 assonant assonants
@@ -1252,6 +1261,7 @@ attaquant attaquante attaquants
 attaque attaques
 attaquer attaqua attaquai attaquaient attaquais attaquait attaquant attaquent attaquera attaquerai attaqueraient attaquerais attaquerait attaqueras attaquerez attaqueriez attaquerions attaquerons attaqueront attaquez attaquiez attaquons attaquâmes attaquât attaquèrent attaqué attaquée attaquées attaqués
 attarder attarda attardai attardaient attardais attardait attardant attarde attardent attardera attarderai attarderaient attarderait attarderont attardez attardions attardons attardâmes attardât attardèrent attardée
+attardé attardés
 atteindre atteignaient atteignais atteignait atteignant atteigne atteignent atteignes atteignez atteignions atteignirent atteignis atteignissent atteignit atteignons atteignîmes atteignît atteindra atteindrai atteindraient atteindrais atteindrait atteindras atteindrez atteindrons atteindront atteins atteint atteinte atteintes atteints
 attelage attelages
 atteler attela attelai attelaient attelais attelait attelant attelez attelions attellent attellera attellerais attelons attelâmes attelèrent attelé attelée attelées attelés
@@ -1281,7 +1291,7 @@ attitude attitudes
 attractif attractifs attractive
 attraction attractions
 attrait attraits
-attraper attrape attrapent attrapera attrapes attrapez attrapé attrapée attrapés
+attraper attrape attrapent attrapera attraperai attraperez attrapes attrapez attrapons attrapé attrapée attrapés
 attrayant attrayante attrayantes attrayants
 attribuer attribua attribuai attribuaient attribuais attribuait attribuant attribue attribuent attribuera attribueraient attribuerais attribuerait attribueront attribues attribuez attribuions attribuons attribuâmes attribuât attribuèrent attribué attribuée attribuées attribués
 attribut attributs
@@ -1308,6 +1318,7 @@ audiovisuel audio-visuelle audiovisuelle audiovisuelles
 auditeur auditeurs auditrice auditrices
 auditif auditifs auditive auditives
 audition auditions
+auditionner auditionne auditionné
 auditoire auditoires
 auditorium auditoriums
 auge auges
@@ -1498,6 +1509,7 @@ badge badges
 badigeonner badigeonna badigeonnaient badigeonnait badigeonnant badigeonne badigeonnerai badigeonnerez badigeonnions badigeonnèrent badigeonné badigeonnée badigeonnées badigeonnés
 badinage badinages
 badiner badina badinaient badinais badinait badine badines badinez badiné
+baffe baffes
 bafouer bafouais bafouait bafouant bafoue bafouent bafoues bafouez bafoué bafouée bafouées bafoués
 bafouiller bafouilla bafouillai bafouillaient bafouillais bafouillait bafouille bafouillent bafouilles bafouillez bafouillèrent bafouillé
 bagage bagages
@@ -1525,7 +1537,7 @@ baisser baissa baissai baissaient baissais baissait baissant baisse baissent bai
 bakchich bakchichs
 baklava baklavas
 bal bals
-balader baladent balades
+balader baladais baladent balades
 baladin baladins
 balafon balafons
 balafre balafres
@@ -1547,6 +1559,7 @@ balcon balcons
 baldaquin baldaquins
 baleine baleines
 baleinier baleiniers baleinière baleinières
+balise balises
 baliser balisaient balisait balisant balisent baliseraient balisé balisée balisées balisés
 baliste balistes
 balistique balistiques
@@ -1655,6 +1668,7 @@ barre barres
 barreau barreaux
 barrer barra barrai barraient barrais barrait barrant barrent barrera barrerai barrerais barreront barrez barrons barrèrent barré barrée barrées
 barrette barrettes
+barricade barricades
 barrir barri barris barrissait barrissant barrissent barrit
 barrissement barrissements
 barrière barrières
@@ -1669,7 +1683,7 @@ bas-relief bas-reliefs
 basalte basaltes
 basane basanes
 basané basanée basanées basanés
-basculer bascule
+basculer bascule basculé
 base bases
 baser basa basaient basait basant basent basera baseront basez basons basé basée basées basés
 basilique basiliques
@@ -1760,6 +1774,7 @@ besant besants
 besoin besoins
 best-seller best-sellers
 bestialité bestialités
+bestiau bestiaux
 bestiole bestioles
 bette bettes
 betterave betteraves
@@ -1771,6 +1786,7 @@ beuverie beuveries
 biais biaises
 bibelot bibelots
 biberon biberons
+bible bibles
 bibliographie bibliographies
 bibliographique bibliographiques
 bibliophile bibliophiles
@@ -1799,6 +1815,7 @@ bienfait bienfaits
 bienfaiteur bienfaiteurs bienfaitrice bienfaitrices
 bienséance bienséances
 bienveillance bienveillances
+bienveillant bienveillante
 bienvenu bienvenus
 bienvenue bienvenues
 biffer biffa biffaient biffais biffant biffé
@@ -1859,6 +1876,8 @@ bitumineux bitumineuse
 bivalve bivalves
 bivouac bivouacs
 bizarre bizarres
+bizarrerie bizarreries
+bizut bizuts
 bizutage bizutages
 bière bières
 blablater blablatait blablatez blablaté
@@ -1867,6 +1886,7 @@ blafard blafarde blafardes blafards
 blague blagues
 blaguer blagua blaguaient blaguais blaguait blaguant blaguent blaguerais blaguez blaguons blagué
 blaireau blaireaux
+blairer blaire
 blanc blanche blanches blancs
 blanc-bec blancs-becs
 blancheur blancheurs
@@ -1894,7 +1914,7 @@ bleusaille bleusailles
 bleuâtre bleuâtres
 blindage blindages
 blinder blindant blindent blindera blindez
-blindé blindée blindés
+blindé blindée blindées blindés
 bloc blocs
 blocage blocages
 blond blonde blondes blonds
@@ -1905,7 +1925,7 @@ blouse blouses
 blouson blousons
 bluet bluets
 bluff bluffs
-bluffer bluffe
+bluffer bluffe bluffes bluffez bluffé
 blâme blâmes
 blâmer blâma blâmaient blâmais blâmait blâmant blâme blâment blâmera blâmerais blâmerait blâmeras blâmerions blâmeront blâmez blâmons blâmé blâmée blâmées blâmés
 blé blés
@@ -1920,6 +1940,7 @@ boche boches
 bogue bogues
 bohème bohèmes
 boire boira boirai boiraient boirais boirait boiras boirez boiriez boirions boirons boiront boit boive boivent boives bu burent busse buvaient buvais buvait buvant buvez buviez buvions buvons bûmes bût
+boiser boise
 boiserie boiseries
 boisseau boisseaux
 boisson boissons
@@ -1941,6 +1962,7 @@ bonasse bonasses
 bonbon bonbons
 bonbonne bonbonnes
 bonbonnière bonbonnières
+bond bonds
 bonder bondait bondé bondée bondées bondés
 bondir bondi bondira bondirais bondirait bondirent bondis bondissaient bondissais bondissait bondissant bondisse bondissent bondissez bondissons bondit bondît
 bongo bongos
@@ -1954,6 +1976,7 @@ bonnir bonnie
 bonsaï bonsaïs
 bonsoir bonsoirs
 bonté bontés
+book books
 booster boosters
 borborygme borborygmes
 bord bords
@@ -1974,6 +1997,7 @@ botanique botaniques
 botaniste botanistes
 botte bottes
 botter botta bottai bottaient bottait bottant bottent bottera botterai botterais botterait botteras botterons botteront bottez bottiez bottons botté bottées
+boubouler bouboule
 bouc boucs
 boucaner boucanait boucané boucanée boucanées boucanés
 boucanier boucaniers
@@ -2048,6 +2072,7 @@ bourdon bourdons
 bourdonnement bourdonnements
 bourdonner bourdonna bourdonnaient bourdonnais bourdonnait bourdonnant bourdonne bourdonnent bourdonné
 bourg bourgs
+bourge bourges
 bourgeois bourgeoise bourgeoises
 bourgeoisie bourgeoisies
 bourgeon bourgeons
@@ -2100,7 +2125,7 @@ braise braises
 bramer brama bramaient bramait bramant brament brames bramé bramées
 branchage branchages
 branche branches
-brancher branché branchée
+brancher branchez branché branchée
 branchie branchies
 branchu branchue branchus
 branché branchés
@@ -2131,10 +2156,13 @@ bretzel bretzels
 breuvage breuvages
 brevet brevets
 breveter brevetée brevetés
+bribe bribes
 bricolage bricolages
 bricole bricoles
+bricoler bricole
 bride brides
 bridge bridges
+briefer briefé
 brigade brigades
 brigand brigands
 briguer briguaient briguait briguant brigue briguerait briguèrent brigué
@@ -2177,6 +2205,7 @@ brouillon brouillonne brouillonnes brouillons
 brouillé brouillés
 broussailleux broussailleuse broussailleuses
 brouter brouta broutaient broutait broutant broute broutent brouterai brouteraient broutes broutez broutèrent brouté broutée broutés
+broutille broutilles
 broyer broie broient broiera broierai broieras broies broya broyaient broyais broyait broyant broyez broyèrent broyé broyés
 bru brus
 bruant bruants
@@ -2258,6 +2287,7 @@ bâton bâtons
 bâtonner bâtonnant bâtonnée
 bâtonnet bâtonnets
 bègue bègues
+bé bée
 béat béate béates béats
 béatification béatifications
 béatifier béatifié béatifiée béatifiés
@@ -2322,6 +2352,7 @@ cacher cacha cachai cachaient cachais cachait cachant cache cachent cachera cach
 cachet cachets
 cachette cachettes
 cachot cachots
+cachotterie cachotteries
 cachou cachous
 cacique caciques
 cacophonie cacophonies
@@ -2354,6 +2385,7 @@ caguer caguait cague
 cahier cahiers
 caille cailles
 cailler cailla caillaient caillais caillait caillant caillent caillerait caillerez caillée caillées
+caillot caillots
 caillou cailloux
 cairote cairotes
 caisse caisses
@@ -2373,7 +2405,7 @@ calculette calculettes
 cale cales
 calembour calembours
 calendrier calendriers
-caler calé
+caler calais calé
 caleçon caleçons
 calfater calfatait calfatant calfate calfaté calfatée calfatés
 calfeutrer calfeutra calfeutrai calfeutraient calfeutrais calfeutrait calfeutrant calfeutre calfeutres calfeutré calfeutrée calfeutrées calfeutrés
@@ -2402,11 +2434,11 @@ camarade camarades
 cambodgien cambodgienne cambodgiennes cambodgiens
 cambrien cambrienne
 cambriolage cambriolages
-cambrioler cambriolé
+cambrioler cambriolé cambriolée
 cambrioleur cambrioleurs cambrioleuse
 came cames
 camembert camemberts
-camer camera
+camer camera cameras
 camion camions
 camion-citerne camions-citernes
 camionnette camionnettes
@@ -2422,6 +2454,7 @@ campanile campaniles
 campanule campanules
 campement campements
 camper campa campaient campais campait campant campe campent campera camperai camperait camperons campes campez campions campons campâmes campèrent campé campée campées campés
+campeur campeurs
 camping-car camping-cars
 camé camés
 camélia camélias
@@ -2443,6 +2476,7 @@ cancer cancers
 cancéreux cancéreuse cancéreuses
 cancérigène cancérigènes
 candidat candidate candidates candidats
+candidature candidatures
 caner cana canas caneras cané canés
 caneton canetons
 canette canettes
@@ -2487,6 +2521,7 @@ capitaine capitaines
 capital capitaux
 capitale capitales
 capitaliser capitalise capitalisons capitalisé capitalisés
+capitaliste capitalistes
 capitalistique capitalistiques
 capitulation capitulations
 capituler capitula capitulaient capitulais capitulait capitulant capitule capitulent capitulera capitulerait capitulerez capitulerons capituleront capitules capituliez capitulions capitulons capitulèrent capitulé
@@ -2495,6 +2530,7 @@ capote capotes
 capoter capota capotaient capoté capotée
 cappuccino cappuccinos
 caprice caprices
+capricieux capricieuse
 capricorne capricornes
 caprin caprine
 capsule capsules
@@ -2522,10 +2558,12 @@ caramel caramels
 caraméliser caramélisait caramélise caramélisé
 carapace carapaces
 carat carats
+caravane caravanes
 caravelle caravelles
 caraïbe caraïbes
 carbone carbones
 carbonique carboniques
+carboniser carbonisé
 carburant carburants
 carburateur carburateurs
 carburer carburaient carburais carburait carbure carburent carburez carburé
@@ -2590,6 +2628,7 @@ cartographier cartographient cartographié cartographiés
 cartographique cartographiques
 cartomancien cartomancienne cartomanciennes
 carton cartons
+cartonner cartonné
 cartouche cartouches
 cartésien cartésienne cartésiennes cartésiens
 carène carènes
@@ -2629,6 +2668,7 @@ catalyseur catalyseurs
 catapulte catapultes
 cataracte cataractes
 catastrophe catastrophes
+catastrophique catastrophiques
 catatonique catatoniques
 catgut catguts
 cathodique cathodiques
@@ -2709,6 +2749,7 @@ certitude certitudes
 cerveau cerveaux
 cervelet cervelets
 cervelle cervelles
+cervical cervicales
 cesser cessa cessai cessaient cessais cessait cessant cessasse cessent cessera cesserai cesseraient cesserais cesserait cesseras cesserez cesseriez cesserons cesseront cesses cessez cessiez cessions cessons cessâmes cessât cessèrent cessé cessée
 chacal chacals
 chacun chacune
@@ -2798,14 +2839,17 @@ charlatan charlatans
 charlotte charlottes
 charmant charmante charmantes charmants
 charme charmes
+charmer charmé
 charnel charnelle charnelles charnels
 charnier charniers
 charnière charnières
 charnu charnue charnues charnus
+charognard charognards
 charogne charognes
 charpentier charpentiers charpentière
 charpie charpies
 charrette charrettes
+charrier charrie
 charron charrons
 charrue charrues
 charter charters
@@ -2895,6 +2939,7 @@ chicot chicote chicots
 chien chienne chiennes chiens
 chienchien chienchiens
 chier chia chiaient chiais chiait chie chient chiera chierai chierais chieras chierez chieront chies chiez chié chiées chiés
+chieur chieuse
 chiffon chiffons
 chiffonner chiffonna chiffonnaient chiffonnait chiffonnant chiffonne
 chiffonnier chiffonniers chiffonnière chiffonnières
@@ -2928,6 +2973,7 @@ chochotte chochottes
 chocolat chocolats
 chocolaterie chocolateries
 chocolatier chocolatière
+chocolaté chocolatée
 choir choiras chois choit chu chue chues chus
 choisir choisi choisie choisies choisira choisirai choisiraient choisirais choisirait choisiras choisirent choisirez choisiriez choisirions choisirons choisiront choisis choisissaient choisissais choisissait choisissant choisisse choisissent choisisses choisissez choisissiez choisissions choisissons choisit choisîmes choisît
 choléra choléras
@@ -3126,6 +3172,7 @@ clope clopes
 cloporte cloportes
 cloque cloques
 clore clora clos close closent clôt
+clos closes
 clou clous
 clouer cloua clouai clouaient clouait clouant cloue clouent clouera clouerai cloueraient clouerait cloueras clouerez clouez clouions clouons clouèrent cloué clouée clouées cloués
 clown clowns
@@ -3164,6 +3211,7 @@ code codes
 coder codait codées
 codicille codicilles
 codifier codifia codifiait codifiant codifièrent codifié codifiée codifiées
+codé codés
 coefficient coefficients
 coercitif coercitive
 coffre coffres
@@ -3198,9 +3246,11 @@ collage collages
 collant collante collantes collants
 collation collations
 collatéral collatéraux
+collecter collecté
 collectif collectifs collective collectives
 collection collections
 collectionner collectionna collectionnaient collectionnais collectionnait collectionnant collectionne collectionnent collectionnes collectionnez collectionnions collectionnons collectionné collectionnées collectionnés
+collectionneur collectionneurs
 collectiviser collectivisé collectivisée collectivisés
 collectivité collectivités
 coller colla collai collaient collais collait collas colle collent collera collerai collerais collerait colleras collerez colleront colles collez colliez collions collons collèrent collé collée collées collés
@@ -3216,7 +3266,7 @@ collégial collégiale collégiales collégiaux
 colo colos
 colocataire colocataires
 colombe colombes
-colombien colombiens
+colombien colombienne colombiens
 colombin colombine colombines colombins
 colon colons
 colonel colonelle colonels
@@ -3256,11 +3306,13 @@ combustion combustions
 comestible comestibles
 comique comiques
 comite comites
+comité comités
 commandant commandante commandants
 commande commandes
 commandement commandements
 commander commanda commandai commandaient commandais commandait commande commandent commandera commanderai commanderait commanderas commanderez commanderons commanderont commandez commandiez commandions commandons commandât commandèrent commandé commandée commandées commandés
 commandeur commandeurs
+commanditer commandité
 commando commandos
 commencement commencements
 commencer commence commencent commencera commencerai commenceraient commencerais commencerait commenceras commencerez commenceriez commencerions commencerons commenceront commences commencez commenciez commencions commencèrent commencé commencée commencées commencés commença commençai commençaient commençais commençait commençant commenças commençons commençâmes commençât
@@ -3371,7 +3423,7 @@ concentrer concentre concentres concentrez concentré concentrée concentrés
 concept concepts
 conception conceptions
 conceptuel conceptuelle conceptuelles conceptuels
-concerner concernait concerne concernent concerné concernée concernés
+concerner concernait concerne concernent concerné concernée concernées concernés
 concert concerts
 concession concessions
 concevable concevables
@@ -3386,16 +3438,18 @@ concis concise
 concitoyen concitoyenne concitoyennes concitoyens
 conclure conclu concluaient concluais concluait conclue concluent conclues concluez concluions concluons conclura conclurai conclurais conclurait conclurent conclurez conclurions conclurons concluront conclus conclut conclûmes conclût
 conclusion conclusions
+concocter concocté
 concombre concombres
 concomitant concomitante concomitantes
 concorder concordaient concordait concordant concorde concordent concordez
 concourir concouraient concourait concoure concourent concourez concourrai concourrait concourront concourt concouru concourût
+concret concrète concrètes
 concrétion concrétions
 concubin concubine
 concubinage concubinages
 concupiscence concupiscences
 concurrence concurrences
-concurrent concurrents
+concurrent concurrente concurrents
 concéder concède concèdes concéda concédai concédaient concédais concédait concéderait concédez concédons concédât concédé concédée concédés
 condamnation condamnations
 condamner condamna condamnai condamnaient condamnais condamnait condamnant condamne condamnent condamnera condamnerai condamneraient condamnerais condamnerait condamneras condamnerons condamneront condamnes condamnez condamniez condamnions condamnons condamnât condamnèrent condamné condamnée condamnées
@@ -3443,15 +3497,17 @@ confondre confond confondaient confondais confondait confondant confonde confond
 confort conforts
 confortable confortables
 confrontation confrontations
-confronter confronté confrontés
+confronter confronté confrontée confrontés
 confrère confrères
 confrérie confréries
 confus confuse confuses
 confusion confusions
+confédéré confédérés
 conférence conférences
 conférer confère confèrent conféra conféraient conférais conférait conférant conférera conféreraient conférerait conférerez conféreront conférez conférât conférèrent conféré conférée conférées conférés
 conga congas
 congeler congela congelait congelant congelez congelons congelée congèle congèlera congèlerais
+congelé congelés
 congestionner congestionnaient congestionnait congestionne congestionnent congestionné
 conglomérat conglomérats
 congratuler congratula congratulaient congratulait congratulant congratule congratulent congratulions congratulâmes congratulèrent congratulé congratulés
@@ -3498,6 +3554,7 @@ conscient consciente conscientes conscients
 conseil conseils
 conseiller conseilla conseillai conseillaient conseillais conseillait conseillant conseille conseillent conseillera conseillerai conseillerais conseillerait conseillerez conseilleriez conseillers conseilles conseillez conseillons conseillère conseillèrent conseillères conseillé conseillée conseillées conseillés
 conseilleur conseilleurs
+consentant consentante
 consentement consentements
 consentir consens consent consentaient consentais consentait consente consentent consentes consentez consenti consentie consenties consentiez consentions consentira consentirai consentiraient consentirais consentirait consentiras consentirent consentirez consentiriez consentirions consentiront consentis consentisse consentissent consentit consentons consentît
 conservateur conservateurs conservatrice conservatrices
@@ -3521,6 +3578,7 @@ consommer consomma consommai consommaient consommait consommant consomme consomm
 consonne consonnes
 consort consorts
 consortium consortiums
+conspirateur conspirateurs
 conspiration conspirations
 conspirer conspiraient conspirait conspirant conspire conspirent conspirez conspiré
 conspuer conspuaient conspuant conspue conspuèrent conspué conspués
@@ -3543,7 +3601,7 @@ constructeur constructeurs
 construction constructions
 construire construira construirai construiraient construirais construirait construiras construirez construiriez construirons construiront construis construisaient construisais construisait construisant construise construisent construisez construisiez construisions construisirent construisis construisit construisons construisît construit construite construites construits
 consulat consulats
-consultant consultants
+consultant consultante consultants
 consultation consultations
 consulter consulta consultai consultaient consultais consultait consulte consultent consultera consulterai consulteraient consulterais consulteras consulterons consulteront consultes consultez consultions consultons consultâmes consultèrent consulté consultée consultées consultés
 consumer consuma consumai consumaient consumais consumait consumant consume consument consumera consumerait consumeront consumes consumez consumât consumèrent consumé consumée consumées consumés
@@ -3553,6 +3611,7 @@ conséquent conséquente conséquentes conséquents
 contact contacts
 contacter contacta contactais contactait contactant contacte contactent contactera contacterai contacteraient contacterais contacterait contacteras contacterez contacterons contacteront contactez contactiez contactions contactons contacté contactée contactées contactés
 contagieux contagieuse
+container containers
 contamination contaminations
 contaminer contaminaient contaminait contamine contaminera contamineras contamines contaminons contaminât contaminé contaminée contaminées contaminés
 conte contes
@@ -3580,10 +3639,12 @@ continuer continua continuai continuaient continuais continuait continuant conti
 contondant contondante contondants
 contour contours
 contournement contournements
+contourner contourne
 contraceptif contraceptifs contraceptive contraceptives
 contracter contracta contractai contractaient contractais contractait contracte contractent contracterait contractez contractons contractèrent contracté contractée contractées contractés
 contraction contractions
 contracture contractures
+contradiction contradictions
 contradictoire contradictoires
 contraignant contraignante contraignantes
 contraindre contraignaient contraignais contraignait contraigne contraignent contraignit contraignît contraindra contraindrai contraindraient contraindrais contraindrait contrains contraint contraints
@@ -3645,7 +3706,7 @@ convive convives
 convoi convois
 convoiter convoita convoitaient convoitais convoitait convoitant convoite convoitent convoiteras convoiteront convoitez convoité convoitée convoitées convoités
 convoitise convoitises
-convoquer convoque convoqué convoquée
+convoquer convoque convoqué convoquée convoqués
 convoyer convoie convoya convoyaient convoyait convoyant convoyé convoyée convoyés
 convulsion convulsions
 cookie cookies
@@ -3684,6 +3745,7 @@ cordialité cordialités
 cordon cordons
 cordonner cordonnées
 cordonnier cordonniers cordonnière
+coriace coriaces
 cormoran cormorans
 cornaline cornalines
 corne cornes
@@ -3700,7 +3762,7 @@ cornue cornues
 corollaire corollaires
 coronille coronilles
 corporation corporations
-corporel corporelle
+corporel corporelle corporelles corporels
 corpulent corpulente corpulentes corpulents
 correct correcte correctes corrects
 correction corrections
@@ -3721,12 +3783,14 @@ corruption corruptions
 corrélatif corrélative
 corsage corsages
 corse corses
+corser corsé
 corset corsets
 cortège cortèges
 coruscant coruscante coruscants
 corvette corvettes
 corvée corvées
 coréen coréenne coréennes coréens
+cosaque cosaques
 cosmique cosmiques
 cosmogonie cosmogonies
 cosmologique cosmologiques
@@ -3805,6 +3869,7 @@ course courses
 court courte courtes courts
 court-circuit courts-circuits
 court-circuiter court-circuitait court-circuitant court-circuite court-circuité court-circuitée court-circuitées
+courtier courtiers
 courtisan courtisane courtisanes courtisans
 courtiser courtisa courtisaient courtisais courtisait courtisant courtise courtisent courtiserai courtiseras courtisez courtisiez courtisé courtisée courtisées
 courtois courtoise courtoises
@@ -3903,7 +3968,7 @@ crocodile crocodiles
 croire croie croient croies croira croirai croiraient croirais croirait croiras croirez croiriez croirions croirons croiront crois croit croyaient croyais croyait croyez croyiez croyions croyons cru crue crurent crus crusse crussent crusses crut crûmes crût
 croisade croisades
 croisement croisements
-croiser croise croisent croisez croisé croisée
+croiser croise croisent croises croisez croisons croisé croisée croisées
 croiseur croiseurs
 croisière croisières
 croissance croissances
@@ -3929,7 +3994,7 @@ croûton croûtons
 cru crues
 cruauté cruautés
 cruche cruches
-crucial cruciale
+crucial cruciale cruciales
 crucifier crucifia crucifiaient crucifiait crucifie crucifient crucifierez crucifieront crucifiez crucifié crucifiée crucifiées
 crucifixion crucifixions
 cruciforme cruciformes
@@ -3946,12 +4011,13 @@ crèche crèches
 crème crèmes
 créance créances
 créancier créanciers
-créateur créateurs
+créateur créateurs créatrice
 créatif créatifs créative
 création créations
 créature créatures
 crécelle crécelles
 crédence crédences
+crédible crédibles
 crédit crédits
 créditeur créditeurs créditrice
 crédulité crédulités
@@ -4035,7 +4101,7 @@ cyrillique cyrilliques
 cytise cytises
 cytologique cytologiques
 câble câbles
-câlin câlins
+câlin câline câlins
 câpre câpres
 cèdre cèdres
 cèpe cèpes
@@ -4082,7 +4148,7 @@ damasquin damasquins
 dame-jeanne dames-jeannes
 damier damiers
 damner damné
-damné damnés
+damné damnée damnés
 damoiseau demoiselle demoiselles
 dandiner dandina dandinaient dandinais dandinait dandinant dandine dandinent dandinez dandinée dandinés
 danger dangers
@@ -4153,6 +4219,7 @@ destinataire destinataires
 destination destinations
 destiner destina destinaient destinais destinait destinant destine destinent destines destinez destiniez destiné destinées destinés
 destroyer destroyers
+destructeur destructrice
 destruction destructions
 dette dettes
 deuil deuils
@@ -4239,6 +4306,7 @@ diminuer diminua diminuaient diminuais diminuait diminuant diminue diminuent dim
 diminutif diminutifs
 diminution diminutions
 dinamitero dinamiteros
+dinar dinars
 dinde dindes
 dindon dindons
 dindonneau dindonneaux
@@ -4357,7 +4425,7 @@ divinité divinités
 diviser divisa divisaient divisais divisait divisant divise divisent divisera diviserais diviserait divises divisez divisons divisèrent divisé divisée divisées divisés
 division divisions
 divorce divorces
-divorcer divorcé divorcée divorcés
+divorcer divorcent divorcé divorcée divorcés
 divorcé divorcées
 divulguer divulguait divulguant divulgue divulguera divulguez divulguons divulgué divulguée divulguées divulgués
 dixième dixièmes
@@ -4397,6 +4465,7 @@ domestique domestiques
 domestiquer domestiqua domestiquait domestiquez domestiqué domestiquée domestiquées domestiqués
 domicilier domiciliée
 dominant dominante
+dominateur dominatrice
 domination dominations
 dominer domina dominaient dominais dominait domine dominent dominera dominerai domineraient dominerais dominerait domineras domineriez dominerions dominerons domineront domines dominez dominiez dominions dominons dominât dominèrent dominé dominée dominées dominés
 dominicain dominicaine dominicaines dominicains
@@ -4416,6 +4485,7 @@ dorer dora doraient dorais dorait dorant dore dorent dorera doreront
 dorique doriques
 dorloter dorlotait dorlotant dorlote dorlotent dorloterai dorloterons dorlotez dorloté dorlotée dorlotées dorlotés
 dormir dormaient dormais dormait dormant dorme dorment dormes dormez dormi dormiez dormions dormira dormirai dormiraient dormirais dormirait dormiras dormirent dormirez dormiriez dormirions dormirons dormiront dormis dormit dormons dormîmes dormît dors dort
+dorsal dorsale
 dortoir dortoirs
 doryphore doryphores
 doré dorée dorées dorés
@@ -4423,7 +4493,7 @@ dose doses
 dossard dossards
 dossier dossiers
 dot dots
-doter doté
+doter doté dotée
 douane douanes
 douanier douaniers douanière douanières
 doublage doublages
@@ -4485,6 +4555,7 @@ ducal ducale ducales ducaux
 ducat ducats
 dune dunes
 duodécimal duodécimale
+dupe dupes
 duper dupait dupant dupent dupera duperas dupez dupons dupé dupée dupés
 duperie duperies
 dupliquer dupliqué dupliqués
@@ -4504,6 +4575,7 @@ dysenterie dysenteries
 dysfonctionnement dysfonctionnements
 dé dés
 déambulatoire déambulatoires
+déballer déballe déballé
 débander débanda débandaient débandais débandait débande débandent débandera débanderaient débandez débandèrent débandé débandées débandés
 débarcadère débarcadères
 débarder débardaient débardée
@@ -4523,10 +4595,13 @@ déblayer déblaie déblaient déblaierez déblaya déblayaient déblayait débl
 débloquer débloque débloques
 déboire déboires
 déboiser déboisé déboisée déboisées
+débordant débordante
 déborder déborde débordé débordée débordés
 déboucher déboucha débouchai débouchaient débouchais débouchait débouchant débouche débouchent débouchera déboucherai déboucheraient déboucherait déboucherez débouchez débouchions débouchons débouchâmes débouchèrent débouché débouchée débouchées
 débouchoir débouchoirs
+débouler déboulé
 débourser débourse déboursera débourseront déboursé déboursées
+déboussoler déboussolé
 débouter déboutait débouté déboutée
 débraillé débraillée débraillées débraillés
 débrancher débranche débranché
@@ -4590,8 +4665,9 @@ déclarer déclara déclarai déclaraient déclarais déclarait déclarant décl
 déclencher déclencha déclenchai déclenchaient déclenchait déclenchant déclenche déclenchent déclenchera déclencherai déclencheraient déclencherais déclencherait déclencherez déclencherons déclencheront déclenchez déclenchions déclenchons déclenchât déclenchèrent déclenché déclenchée déclenchées déclenchés
 déclin déclins
 déclinaison déclinaisons
-décliner décline
+décliner décline décliné
 décocher décocha décochai décochaient décochais décochait décochant décoche décochent décochera décochez décoché décochée décochées
+décoder décodé
 décodeur décodeurs décodeuse
 décollage décollages
 décoller décolla décollai décollaient décollais décollait décollant décollassions décolle décollent décollera décollerai décollerait décolleras décollerons décolleront décolles décollez décollons décollèrent décollé décollée décollées décollés
@@ -4610,6 +4686,7 @@ déconseiller déconseilla déconseillai déconseillait déconseillant déconsei
 déconsidérer déconsidèrent déconsidéraient déconsidérait déconsidérant déconsidéré déconsidérée déconsidérés
 décontenancer décontenancés décontenança décontenançaient décontenançait
 décontracter décontracté
+décontracté décontractée
 décor décors
 décorateur décorateurs décoratrice décoratrices
 décoratif décoratifs décorative décoratives
@@ -4678,7 +4755,8 @@ déflorer déflorait déflorerons défloré déflorée déflorés
 défoncer défonce défoncé défoncée
 défoncé défoncés
 déformation déformations
-déformer déformé
+déformer déforme déformé
+déformé déformée
 défouler défoulaient défoulais défoulait défoule défoulent défoulera défoulerait défoules défouliez défoulons défoulés
 défricher défricha défrichait défriche défriché défrichée défrichées défrichés
 défriser défrisaient défrisait défrise défriserait défrises défrisé
@@ -4735,6 +4813,7 @@ délier délia déliaient déliait déliant délie délient délieraient délier
 délinquant délinquante délinquantes délinquants
 délirant délirante délirantes délirants
 délire délires
+délirer délirez
 délit délits
 déliter délitaient délite délitent déliteront délité délitée délitées
 délivrance délivrances
@@ -4757,6 +4836,8 @@ démarrer démarra démarrai démarraient démarrais démarrait démarrant déma
 démasquer démasqua démasquaient démasquais démasquait démasquant démasque démasquent démasquera démasquerai démasquerait démasqueriez démasquerons démasqueront démasquons démasqué démasquée démasquées démasqués
 démembrement démembrements
 démembrer démembrant démembre démembrez démembré démembrée démembrées démembrés
+démener démène
+dément démente
 démenti démentie démentis
 démentiel démentielle démentielles démentiels
 démettre démet démets démette démettez démettrait démis démit
@@ -4782,6 +4863,7 @@ démoralisateur démoralisateurs
 démoraliser démoralisa démoralisait démoralise démoralisent démoraliseraient démoraliserais démoralisé démoralisée démoralisés
 démouler démoule démoules démoulé démoulées
 démultiplier démultipliaient démultipliait démultipliant démultiplie démultiplient démultiplié démultipliée démultipliées démultipliés
+démuni démunis
 démunir démuni démunissant
 démystifier démystifié
 démâter démâtait démâté démâtée démâtés
@@ -4833,12 +4915,15 @@ dépistage dépistages
 dépiter dépita dépitait dépitée
 déplacement déplacements
 déplacer déplace déplacent déplacera déplacerai déplaceraient déplacerait déplaceras déplacerez déplacerons déplaceront déplaces déplacez déplaciez déplacions déplacèrent déplacé déplacée déplacés déplaça déplaçai déplaçaient déplaçais déplaçait déplaçant déplaçons déplaçât
-déplaire déplaît
+déplacé déplacées
+déplaire déplaît déplu
+déplaisant déplaisante
 dépliant dépliante dépliants
 déplier déplia dépliai dépliaient dépliais dépliait déplie déplient déplies déplions dépliâmes déplièrent déplié dépliée dépliées dépliés
 déplisser déplissa déplissaient déplissait déplisse déplissent
 déplorable déplorables
-déployer déploie déployé
+déplorer déplore
+déployer déploie déployez déployé
 déposer déposa déposai déposaient déposais déposait déposant dépose déposent déposera déposerai déposeraient déposerais déposerait déposeras déposerez déposerions déposerons déposeront déposes déposez déposiez déposions déposons déposâmes déposât déposèrent déposé déposée déposées déposés
 dépositaire dépositaires
 déposition dépositions
@@ -4860,7 +4945,7 @@ dépêcher dépêcha dépêchai dépêchaient dépêchais dépêchait dépêchan
 dépêtrer dépêtré dépêtrée dépêtrés
 dépôt dépôts
 déraillement déraillements
-dérailler déraille
+dérailler déraille déraillé
 déraison déraisons
 déraisonnable déraisonnables
 déranger dérange dérangea dérangeaient dérangeais dérangeait dérangeassent dérangent dérangeons dérangera dérangerai dérangeraient dérangerais dérangerait dérangeras dérangerez dérangerons déranges dérangez dérangeât dérangiez dérangions dérangé dérangée dérangées dérangés
@@ -4880,9 +4965,10 @@ dérèglement dérèglements
 désabuser désabusée
 désaccord désaccords
 désaccorder désaccorda désaccordaient désaccordent désaccordé désaccordée désaccordées désaccordés
-désactiver désactivé
+désactiver désactive désactivez désactivé désactivée
 désagréable désagréables
 désagréger désagrège désagrègent désagrégeait désagrégeant désagrégèrent désagrégé désagrégée désagrégés
+désagrément désagréments
 désajuster désajustés
 désaltérer désaltère désaltéra désaltéraient désaltérait désaltérant désaltérât désaltéré désaltérés
 désamorcer désamorce désamorcent désamorcera désamorcerez désamorcerons désamorcez désamorcé désamorcée désamorcées désamorcés désamorçait désamorçant
@@ -4920,6 +5006,7 @@ désherber désherbait désherbe désherbé désherbée
 déshonorer déshonoraient déshonorait déshonore déshonorent déshonorera déshonorerai déshonorerais déshonorerait déshonores déshonorez déshonoré déshonorée déshonorées déshonorés
 déshumaniser déshumanisant déshumanise déshumanisent déshumanisé déshumanisée déshumanisées
 déshydrater déshydratais déshydratant déshydrate déshydraté déshydratées
+déshydraté déshydratée
 déshériter déshérita déshéritais déshérite déshéritera déshériterai déshériterais déshériterait déshérité
 désignation désignations
 désigner désigna désignai désignaient désignais désignait désignant désignassent désigne désignent désignera désignerai désignerait désigneras désignerez désigneriez désignerons désigneront désignez désignions désignât désignèrent désigné désignée désignées désignés
@@ -4946,9 +5033,11 @@ désolé désolée désolées désolés
 désordonné désordonnée désordonnées
 désordre désordres
 désorienter désorienta désorientaient désorientait désorientant désoriente désorientent désorienterait
+désorienté désorientée
 désosser désossait désosse désossé désossée désossées désossés
 déstabiliser déstabilisaient déstabilise déstabilisent déstabilisera déstabiliserait déstabilisez déstabilisé déstabilisée déstabilisés
 déséquilibre déséquilibres
+déséquilibrer déséquilibré
 détachement détachements
 détacher détacha détachai détachaient détachais détachait détache détachent détacherai détacheraient détacherais détacherait détacherons détacheront détaches détachez détachions détachons détachât détachèrent détaché détachée détachés
 détaché détachées
@@ -4956,7 +5045,7 @@ détail détails
 détaillant détaillante détaillants
 détailler détailla détaillai détaillaient détaillais détaillait détaillant détaille détaillera détaillerai détaillez détaillions détaillons détaillât détaillèrent détaillée
 détaler détala détalai détalaient détalait détalant détale détalent détaleraient détaleront détales détalions détalât détalèrent détalé
-détecter détecte détecté détectée
+détecter détecte détecté détectée détectés
 détecteur détecteurs
 détection détections
 détective détectives
@@ -4995,8 +5084,10 @@ dévaloriser dévalorisaient dévalorisait dévalorise dévalorisent dévalorise
 dévaster dévasta dévastaient dévastait dévastant dévaste dévastent dévastera dévasterait dévasteront dévastèrent dévasté dévastée
 développement développements
 développer développa développai développaient développais développait développant développe développent développera développerai développeraient développerais développerait développerez développeront développez développons développât développèrent développé développée développées
+développé développés
 dévergondé dévergondée dévergondées dévergondés
 déverrouiller déverrouilla déverrouillait déverrouille déverrouillent déverrouillez déverrouillé déverrouillée déverrouillées
+déverser déverse
 dévider dévida dévidais dévidait dévidant dévide dévident déviderait dévidions dévidé dévidée
 dévidoir dévidoirs
 dévier dévia déviai déviaient déviait dévie dévient déviera dévierait déviez dévions dévié déviée déviés
@@ -5168,7 +5259,7 @@ enceindre enceint enceints
 enceinte enceintes
 encenser encensaient encensait encensant encense encensé encensés
 encensoir encensoirs
-encercler encerclé encerclés
+encercler encerclent encerclé encerclés
 enchanter enchanta enchantaient enchantais enchantait enchantant enchante enchantent enchantera enchanteraient enchanterait enchanteront enchantes enchantez enchantions enchantèrent
 enchanteur enchanteresse enchanteresses enchanteurs
 enchanté enchantée enchantées enchantés
@@ -5224,6 +5315,7 @@ endémique endémiques
 enfance enfances
 enfant enfants
 enfanter enfanta enfantaient enfantait enfante enfantent enfantera enfanterai enfantons enfanté enfantée enfantées enfantés
+enfantillage enfantillages
 enfantin enfantine enfantines enfantins
 enfariner enfarinait enfarine enfariné
 enfer enfers
@@ -5287,6 +5379,7 @@ ennemi ennemie ennemies ennemis
 ennoblir ennobli ennoblie ennoblis ennoblit
 ennuager ennuagent ennuagé
 ennui ennuis
+ennuyant ennuyante
 ennuyer ennuie ennuient ennuiera ennuierai ennuieraient ennuierais ennuierait ennuieras ennuierez ennuieriez ennuierions ennuierons ennuieront ennuies ennuya ennuyai ennuyaient ennuyais ennuyait ennuyez ennuyiez ennuyions ennuyons ennuyât ennuyèrent ennuyé ennuyée ennuyées ennuyés
 ennuyeux ennuyeuse ennuyeuses
 enorgueillir enorgueilli enorgueillirent enorgueillis enorgueillissais enorgueillissait enorgueillissant enorgueillisse enorgueillissent enorgueillit enorgueillît
@@ -5322,6 +5415,7 @@ ensoleiller ensoleilla ensoleillèrent
 ensoleillé ensoleillée ensoleillées ensoleillés
 ensorceler ensorcelaient ensorcelez ensorcelle ensorcellent ensorcelles ensorcelé ensorcelée ensorcelés
 entacher entachait entache entachent entacherait entaché entachée entachées entachés
+entaille entailles
 entailler entailla entaillait entaillent entaillerai entaillé entaillée
 entamer entama entamai entamaient entamais entamait entamant entame entament entamera entamerai entameraient entamerais entamerait entamerez entamerons entames entamez entamons entamât entamèrent entamé entamée entamées entamés
 entasser entassa entassaient entassait entassant entasse entassent entassera entasseraient entasserait entasseront entassez entassions entassons entassâmes entassèrent entassé entassée entassées entassés
@@ -5480,6 +5574,7 @@ essuyer essuie essuient essuiera essuierais essuieras essuierez essuierions essu
 estampe estampes
 estamper estampé estampée
 estampiller estampilla estampillaient estampillé estampillés
+esthéticien esthéticienne
 esthétique esthétiques
 estimation estimations
 estimer estima estimai estimaient estimais estimait estimant estime estiment estimera estimerai estimerais estimerait estimeras estimerez estimes estimez estimiez estimions estimons estimât estimèrent estimé estimée estimées estimés
@@ -5511,6 +5606,7 @@ ex-petit ex-petite
 exact exacte exactes exacts
 exagération exagérations
 exagérer exagère exagèrent exagères exagéra exagérai exagéraient exagérais exagérait exagérant exagérerais exagérerait exagérerons exagérez exagérions exagérons exagérèrent exagéré exagérés
+exagéré exagérée
 exalter exalta exaltai exaltaient exaltais exaltait exalte exaltent exalterait exaltes exaltons exaltèrent
 exam exams
 examen examens
@@ -5525,15 +5621,15 @@ exceller excella excellaient excellais excellait excellant excelle excelleraient
 excentrique excentriques
 excepter exceptais exceptait exceptant excepte exceptes
 exception exceptions
-exceptionnel exceptionnelle exceptionnels
+exceptionnel exceptionnelle exceptionnelles exceptionnels
 excepté exceptée exceptées exceptés
 excessif excessifs excessive excessives
-excitant excitante
+excitant excitante excitantes
 exciter excita excitaient excitais excitait excite excitent excitera exciterait exciterez exciteriez exciteront excites excitez excitions excitons excitèrent excité excitée
 excité excités
 exclamer exclama exclamai exclamaient exclamais exclamait exclamant exclame exclament exclameraient exclamerait exclamâmes exclamèrent exclamé exclamée
 exclure exclu excluaient excluais excluait excluant exclue excluent exclues excluez excluions excluons exclura exclurais exclus exclut exclût
-exclusif exclusive
+exclusif exclusifs exclusive
 exclusion exclusions
 excommunication excommunications
 excorier excoriée excoriées
@@ -5614,6 +5710,7 @@ expéditeur expéditeurs expéditrice
 expédition expéditions
 expérience expériences
 expérimental expérimentale expérimentales expérimentaux
+expérimenté expérimentée expérimentés
 exquis exquise exquises
 exsangue exsangues
 extase extases
@@ -5667,6 +5764,7 @@ facile faciles
 faciliter facilita facilitaient facilitait facilitant facilite facilitent facilitera faciliterai faciliteraient faciliterais faciliterait faciliteront facilitez facilitons facilitée facilitées
 facilité facilités
 facteur facteurs factrice
+faction factions
 factoriel factorielle factorielles
 facture factures
 facturer facturent facturera facturerait facturez facturons facturé facturée facturées facturés
@@ -5676,8 +5774,9 @@ fade fades
 fagot fagots
 faible faibles
 faiblesse faiblesses
+faiblir faiblit
 faille failles
-faillir failli
+faillir failli faillit
 faillite faillites
 faim faims
 fainéant fainéante fainéantes fainéants
@@ -5762,6 +5861,7 @@ faveur faveurs
 favorable favorables
 favori favoris favorite favorites
 favoriser favorisa favorisaient favorisait favorisant favorise favorisent favorisera favoriserai favoriseraient favoriserait favorisez favorisât favorisèrent favorisé favorisée favorisées favorisés
+faxer faxé
 fayot fayots
 façade façades
 façon façons
@@ -5817,6 +5917,7 @@ ficelle ficelles
 ficher ficha fichaient fichais fichait fichant fiche fichent fichera ficherai ficheraient ficherais ficherait ficheras ficherons ficheront fiches fichez fichiez fichions fichons fichât fiché fichée fichées fichés
 fichier fichiers
 fichu fichue fichues fichus
+fictif fictifs fictive
 fiduciaire fiduciaires
 fidèle fidèles
 fidéliser fidéliseras
@@ -5832,6 +5933,7 @@ figurant figurante figurantes figurants
 figure figures
 figurer figura figurai figuraient figurais figurait figurent figurera figureraient figurerait figurez figuriez figurions figurât figurèrent figurées figurés
 figurine figurines
+filant filante
 filer fila filai filaient filais filait filant file filent filera filerai fileraient filerais filerait fileras filerez fileriez filerons fileront files filez filiez filions filâmes filât filèrent filé filée filées filés
 filet filets
 fileur fileuse
@@ -5875,6 +5977,7 @@ fjord fjords
 flacon flacons
 flagellation flagellations
 flageller flagella flagellaient flagellait flagellant flagelle flagellent flagellerez flagelleront flagellée flagellées flagellés
+flagrant flagrante
 flairer flaira flairaient flairais flairait flairant flaire flairent flairera flairerait flaires flairez flairé flairée flairés
 flamand flamande flamandes flamands
 flamant flamants
@@ -5884,7 +5987,9 @@ flamenco flamencos
 flamme flammes
 flan flans
 flanc flancs
+flancher flanche
 flanelle flanelles
+flanquer flanqué
 flaque flaques
 flash flashs
 flasher flashé
@@ -5913,7 +6018,9 @@ floral florale florales floraux
 flore flores
 florentin florentine florentines florentins
 florin florins
+florissant florissante
 flot flots
+flottant flottante
 flotter flotta flottaient flottais flottait flottent flottera flotteraient flotterait flotteras flotterez flotteront flottes flottez flottiez flottions flottât flottèrent flotté flottée flottées flottés
 flottille flottilles
 flou floue floues flous
@@ -5993,6 +6100,7 @@ forteresse forteresses
 fortifier fortifia fortifiaient fortifiais fortifiait fortifie fortifient fortifiera fortifierait fortifiez fortifions fortifiât fortifièrent fortifié fortifiées fortifiés
 fortuit fortuite fortuites fortuits
 fortune fortunes
+fortuné fortunés
 forum forums
 forêt forêts
 fosse fosses
@@ -6005,12 +6113,13 @@ fou fol folle folles
 foudre foudres
 foudroyer foudroie foudroient foudroiera foudroieraient foudroierait foudroya foudroyaient foudroyait foudroyions foudroyèrent foudroyé foudroyée foudroyées foudroyés
 fouet fouets
-fouetter fouetté fouettée
+fouetter fouette fouetté fouettée
 fougue fougues
 fougère fougères
 fouille fouilles
 fouiller fouilla fouillai fouillaient fouillais fouillait fouillant fouillasse fouille fouillent fouillera fouillerai fouillerais fouillerait fouilleras fouillerons fouilleront fouillez fouilliez fouillons fouillèrent fouillé fouillée fouillées fouillés
 fouine fouines
+fouiner fouiné
 foule foules
 fouler foula foulaient foulais foulait foulant foulent foulera fouleraient foulerait foulerez foulions foulons foulèrent foulé foulés
 foulque foulques
@@ -6135,6 +6244,7 @@ frondaison frondaisons
 fronde frondes
 frondeur frondeurs frondeuse
 front fronts
+frontal frontale
 frontispice frontispices
 frontière frontières
 fronton frontons
@@ -6197,10 +6307,12 @@ fusionner fusionnaient fusionnant fusionne fusionnent fusionneraient fusionnerai
 fustiger fustige fustigea fustigeaient fustigeais fustigeait fustigeant fustigez fustigé fustigée fustigés
 fusée fusées
 futaie futaies
+futile futiles
 futilité futilités
 futur future futures futurs
 futé futée futées futés
 fâcher fâcha fâchai fâchaient fâchais fâchait fâche fâchent fâchera fâcherai fâcherais fâcherait fâcheras fâcheront fâches fâchez fâchiez fâchions fâchons fâchèrent fâché fâchée fâchées fâchés
+fâcheux fâcheuse
 fève fèves
 fécal fécale fécales fécaux
 fécond féconde féconds
@@ -6230,6 +6342,7 @@ fêlé fêlés
 fêtard fêtards
 fête fêtes
 fêter fêta fêtaient fêtait fêtant fêtent fêtera fêterait fêterons fêtez fêtions fêtons fêtâmes fêtèrent fêté fêtée fêtés
+fût fûts
 gaber gabe
 gabier gabiers
 gabonais gabonaise
@@ -6253,10 +6366,12 @@ gale gales
 galerie galeries
 galerne galernes
 galet galets
+galette galettes
 galicien galiciennes galiciens
 galion galions
 galipette galipettes
 galle galles
+galler gallant
 gallican gallicanes
 gallo gallos
 gallois galloise galloises
@@ -6287,6 +6402,7 @@ garce garces
 garde gardes
 garde-champêtre gardes-champêtres
 garde-côte garde-côtes
+garde-côtes gardes-côtes
 garde-voie gardes-voies
 garder garda gardai gardaient gardais gardait gardant garde gardent gardera garderai garderaient garderais garderait garderas garderez garderiez garderions garderons garderont gardez gardiez gardions gardons gardâmes gardât gardèrent gardé gardée gardées gardés
 garderie garderies
@@ -6297,6 +6413,7 @@ garer gara garaient garais garait garent garerai garerais garerait gareront gare
 gargariser gargarisa gargarisaient gargarisait gargarisant gargarise gargarisent gargarisé
 gargarisme gargarismes
 gargote gargotes
+gargouiller gargouille
 gargoulette gargoulettes
 garnir garnie garnies garnirent garniront garnissaient garnissais garnissait garnissant garnissent garnissez garnit
 garnison garnisons
@@ -6435,6 +6552,8 @@ gnou gnous
 gobelet gobelets
 gobelin gobelins
 gober goba gobaient gobais gobait gobant gobe gobent gobera goberaient goberait goberont gobes gobez gobions gobèrent gobé gobée gobées gobés
+godasse godasses
+goder gode
 gogo gogos
 gogol gogols
 goguenard goguenarde goguenardes goguenards
@@ -6500,6 +6619,7 @@ gradient gradients
 gradin gradins
 graduation graduations
 graduer gradué graduée graduées
+gradé gradés
 graffiti graffitis
 grain grains
 graine graines
@@ -6565,10 +6685,12 @@ grenier greniers
 grenouille grenouilles
 grenouillère grenouillères
 gribouiller gribouilla gribouillais gribouillait gribouillant gribouille gribouillent gribouilles gribouillez gribouillé gribouillée gribouillées gribouillés
+grief griefs
 griffe griffes
 griffer griffa griffai griffaient griffais griffait griffant griffent griffera grifferait griffé griffée griffés
 griffon griffons
 griffonner griffonna griffonnai griffonnaient griffonnais griffonnait griffonnant griffonne griffonnent griffonnes griffonnez griffonné griffonnée griffonnées griffonnés
+griffure griffures
 grignoter grignota grignotaient grignotais grignotait grignotant grignote grignotent grignotera grignoterai grignoteraient grignoterons grignoteront grignotions grignotons grignotèrent grignoté grignotée grignotées grignotés
 gril grils
 grillade grillades
@@ -6576,7 +6698,7 @@ grillage grillages
 grille grilles
 griller grilla grillaient grillais grillait grillant grillent grillera grillerai grilleraient grillerais grillerait grilleras grillerez grillerions grilleront grillez grilliez grillé
 grillon grillons
-grillé grillée grillés
+grillé grillée grillées grillés
 grimace grimaces
 grime grimes
 grimoire grimoires
@@ -6614,6 +6736,7 @@ grotte grottes
 grouiller grouillaient grouillais grouillait grouillant grouille grouillent grouillera grouillerait grouilleront grouilles grouillez grouillons grouillèrent grouillé grouillées
 groupe groupes
 grouper groupa groupaient groupais groupait groupant groupent grouperaient grouperont groupez groupons groupât groupèrent groupé groupée groupées groupés
+groupie groupies
 groupuscule groupuscules
 grue grues
 grumeau grumeaux
@@ -6680,6 +6803,7 @@ gâté gâtée gâtées gâtés
 gène gènes
 géant géante géantes géants
 gélule gélules
+gémeau gémeaux
 gémellaire gémellaires
 gémir gémi gémie gémira gémirai gémiraient gémirais gémirait gémirent gémis gémissaient gémissais gémissait gémissant gémisse gémissent gémissez gémissiez gémit
 gémissement gémissements
@@ -6718,7 +6842,7 @@ gérant gérante gérants
 gérer gère gèrent gères géra gérais gérait gérera gérerai gérerais gérerez géreriez gérez gérons géré gérée gérées gérés
 gésier gésiers
 gésir gis gisaient gisais gisait gisant gisent gisions gît
-gênant gênante
+gênant gênante gênantes
 gêner gêna gênaient gênais gênait gêne gênent gênera gênerai gêneraient gênerais gênerait gênerons gêneront gênes gênez gêniez gênons gênât gêné gênée gênées gênés
 gîte gîtes
 habile habiles
@@ -6862,6 +6986,7 @@ hippie hippies
 hippocampe hippocampes
 hippodrome hippodromes
 hippopotame hippopotames
+hirondeau hirondelle
 hirondelle hirondelles
 hirsute hirsutes
 hispanique hispaniques
@@ -6883,11 +7008,13 @@ hiératique hiératiques
 hiéroglyphe hiéroglyphes
 hiéroglyphique hiéroglyphiques
 hiéronymite hiéronymites
+hobby hobbies
 hobereau hobereaux
 hochet hochets
 hocheur hocheurs
 hollandais hollandaise hollandaises
 holocauste holocaustes
+hologramme hologrammes
 holoèdre holoèdres
 homard homards
 homicide homicides
@@ -6912,6 +7039,7 @@ honte hontes
 honteux honteuse honteuses
 hoquet hoquets
 horaire horaires
+horde hordes
 horizon horizons
 horizontal horizontaux
 horloge horloges
@@ -6925,7 +7053,7 @@ hortensia hortensias
 horticulteur horticulteurs
 hosanna hosannas
 hospitalier hospitaliers hospitalière hospitalières
-hospitaliser hospitalisé
+hospitaliser hospitalisé hospitalisée
 hostie hosties
 hostile hostiles
 hostilité hostilités
@@ -6956,8 +7084,10 @@ humanitaire humanitaires
 humanité humanités
 humanoïde humanoïdes
 humble humbles
+humer hume
 humeur humeurs
 humide humides
+humiliation humiliations
 humilier humilia humiliaient humiliais humiliait humiliassent humilie humilient humiliera humilierai humilieraient humilierais humilierait humilies humiliez humilié humiliée humiliés
 humilité humilités
 humoriste humoristes
@@ -7006,6 +7136,7 @@ hypothéquer hypothèquent hypothéquait hypothéquant hypothéqueraient hypoth�
 hypothétique hypothétiques
 hysope hysopes
 hystérie hystéries
+hystérique hystériques
 hyène hyènes
 hâbleur hâbleurs
 hâter hâta hâtai hâtaient hâtais hâtait hâtant hâtent hâtera hâteraient hâterait hâtes hâtez hâtions hâtons hâtâmes hâtât hâtèrent hâté hâtée hâtés
@@ -7078,12 +7209,15 @@ if ifs
 igloo igloos
 igname ignames
 ignare ignares
+ignoble ignobles
 ignominie ignominies
-ignorant ignorants
+ignorant ignorante ignorants
 ignorer ignora ignorai ignoraient ignorais ignorait ignorassent ignore ignorent ignorera ignorerai ignoreraient ignorerais ignorerait ignoreras ignoreriez ignorerons ignoreront ignores ignorez ignoriez ignorions ignorons ignorât ignorèrent ignoré ignorée ignorées ignorés
 igné ignée
 iguane iguanes
 ile iles
+illicite illicites
+illimité illimitée
 illogique illogiques
 illumination illuminations
 illuminer illumina illuminaient illuminait illuminant illumine illuminent illuminera illuminerai illuminerait illumineront illuminez illuminèrent illuminé illuminée
@@ -7148,6 +7282,7 @@ impatience impatiences
 impatient impatiente impatients
 impavide impavides
 impayé impayée impayées impayés
+impeccable impeccables
 imperceptible imperceptibles
 imperfection imperfections
 imperméabiliser imperméabilisé
@@ -7176,7 +7311,7 @@ impotent impotente impotentes impotents
 imprenable imprenables
 impression impressions
 impressionnant impressionnante impressionnantes impressionnants
-impressionner impressionne impressionné impressionnée impressionnés
+impressionner impressionne impressionnes impressionné impressionnée impressionnés
 impressionniste impressionnistes
 imprimer imprima imprimaient imprimais imprimait imprimant imprime impriment imprimera imprimerai imprimerait imprimeras imprimerons imprimez imprimèrent imprimé imprimée imprimées imprimés
 imprimerie imprimeries
@@ -7189,6 +7324,7 @@ imprudent imprudente imprudentes imprudents
 imprégner imprègne imprègnent imprégna imprégnaient imprégnais imprégnait imprégnant imprégnez imprégnèrent imprégné imprégnée imprégnées imprégnés
 imprésario imprésarios
 imprévisible imprévisibles
+imprévu imprévus
 impubère impubères
 impudence impudences
 impudique impudiques
@@ -7208,12 +7344,14 @@ impérieux impérieuse impérieuses
 impétueux impétueuse impétueuses
 impôt impôts
 inaccessible inaccessibles
+inachevé inachevée
 inadmissible inadmissibles
 inadvertance inadvertances
 inaliénable inaliénables
 inaltérable inaltérables
 inamical inamicale inamicaux
 inanimé inanimée inanimées inanimés
+inaperçu inaperçue
 inapproprié inappropriée
 inattendu inattendue
 inaugurer inaugura inaugurai inaugurais inaugurait inaugurant inaugure inaugurera inaugurions inaugurons inaugurèrent inauguré inaugurée inaugurés
@@ -7222,6 +7360,7 @@ incapable incapables
 incapacité incapacités
 incarcérer incarcère incarcérez incarcéré incarcérée incarcérées incarcérés
 incarner incarna incarnai incarnaient incarnais incarnait incarnant incarne incarnent incarnera incarneraient incarnerais incarnerait incarnerez incarnes incarnez incarniez incarnions incarnât
+incarné incarnée
 incendiaire incendiaires
 incendie incendies
 incendier incendia incendiaient incendiait incendiant incendient incendieras incendiez incendièrent incendié incendiée incendiés
@@ -7245,11 +7384,15 @@ inclus incluse incluses
 inclusif inclusive
 incohérence incohérences
 incolore incolores
+incomber incombe
 incommode incommodes
 incommodité incommodités
+incompatible incompatibles
+incomplet incomplète
 incompréhensible incompréhensibles
 incompréhension incompréhensions
 incompétence incompétences
+incompétent incompétents
 inconcevable inconcevables
 inconfortable inconfortables
 incongru incongrue incongrues incongrus
@@ -7259,6 +7402,7 @@ inconsidéré inconsidérée inconsidérées inconsidérés
 inconsolable inconsolables
 inconséquence inconséquences
 inconséquent inconséquente inconséquents
+incontrôlable incontrôlables
 inconvenant inconvenante inconvenantes inconvenants
 inconvénient inconvénients
 incorporation incorporations
@@ -7277,6 +7421,7 @@ indemnisation indemnisations
 indemnité indemnités
 indestructible indestructibles
 indic indics
+indicateur indicateurs
 indicatif indicatifs
 indication indications
 indice indices
@@ -7286,6 +7431,7 @@ indifférence indifférences
 indifférent indifférente indifférentes indifférents
 indigestion indigestions
 indignation indignations
+indigne indignes
 indigner indigna indignai indignaient indignais indignait indignant indignassent indignent indignera indignèrent indigné indignée indignées
 indigné indignés
 indigène indigènes
@@ -7307,6 +7453,7 @@ inducteur inductrice
 induction inductions
 induire induiraient induirait induis induisaient induisait induisant induisez induisit induit induite induits
 indulgence indulgences
+indulgent indulgente
 industrialiser industrialisé
 industrie industries
 industriel industrielle industrielles industriels
@@ -7322,6 +7469,7 @@ indépendantiste indépendantistes
 indésirable indésirables
 indéterminé indéterminée indéterminées indéterminés
 ineffaçable ineffaçables
+ineptie inepties
 inerte inertes
 inertie inerties
 inexistant inexistante inexistantes inexistants
@@ -7337,6 +7485,7 @@ infect infecte infectes infects
 infecter infectaient infectait infectant infectassent infectent infectera infectez infecté infectée infectés
 infectieux infectieuse infectieuses
 infection infections
+infecté infectées
 infernal infernale infernales infernaux
 infester infestaient infestait infestant infeste infestent infesteront infestât infestèrent infesté infestée infestées infestés
 infidèle infidèles
@@ -7367,9 +7516,11 @@ informel informelle informelles informels
 informer informa informai informaient informais informait informant informe informent informera informerai informerais informeras informerez informerons informeront informez informiez informions informons informèrent informé informée informées informés
 infraction infractions
 infrarouge infrarouges
+infrastructure infrastructures
 infréquentable infréquentables
 infus infuse infuses
 infusion infusions
+infâme infâmes
 inféoder inféode inféodée
 inférer inférai inféré
 inférieur inférieure inférieures inférieurs
@@ -7383,14 +7534,16 @@ ingénuité ingénuités
 ingérence ingérences
 ingérer ingère ingèrent ingérant ingérons ingéré ingérée ingérées ingérés
 inhabitable inhabitables
-inhabituel inhabituelle
+inhabituel inhabituelle inhabituelles inhabituels
 inhalateur inhalateurs
+inhaler inhalé
 inhiber inhibait inhibant inhibe inhibent inhibât
 inhibiteur inhibiteurs inhibitrice
 inhibition inhibitions
 inhumain inhumains
 inhumation inhumations
 inhumer inhuma inhumaient inhumait inhume inhumons inhumé inhumée inhumés
+inimaginable inimaginables
 inimitié inimitiés
 inintelligible inintelligibles
 initial initiale initiaux
@@ -7399,6 +7552,7 @@ initiation initiations
 initiatique initiatiques
 initiative initiatives
 initier initia initiai initiaient initiais initiait initiant initie initiera initierai initierait initierons initiez initiâmes initiât initièrent initié initiée initiées
+initié initiés
 injecter injecta injectaient injectait injectant injecte injectent injectera injecteras injectes injectez injecté injectée injectés
 injection injections
 injure injures
@@ -7427,7 +7581,7 @@ inquiet inquiets
 inquisiteur inquisiteurs inquisitrice
 inquisition inquisitions
 inquiétant inquiétante
-inquiéter inquiète inquiètent inquiètes inquiétais inquiétait inquiétez inquiété inquiétée
+inquiéter inquiète inquiètent inquiètes inquiétais inquiétait inquiéterais inquiétez inquiété inquiétée inquiétés
 inquiétude inquiétudes
 insalubre insalubres
 insane insanes
@@ -7438,7 +7592,8 @@ insecticide insecticides
 insensible insensibles
 insensé insensée insensées insensés
 insidieux insidieuse insidieuses
-insignifiant insignifiante
+insigne insignes
+insignifiant insignifiante insignifiants
 insinuation insinuations
 insinuer insinua insinuai insinuaient insinuais insinuait insinuant insinue insinuent insinuerai insinuerait insinues insinuez insinuiez insinué insinuée
 insipide insipides
@@ -7483,6 +7638,7 @@ insuffler insufflaient insufflait insufflant insuffle insufflent insufflera insu
 insulte insultes
 insulter insulta insultaient insultais insultait insulte insultent insulterai insulterais insulteras insultez insultions insultons insulté insultée insultées insultés
 insulteur insulteurs
+insupportable insupportables
 insurger insurge insurgea insurgeai insurgeaient insurgeais insurgeait insurgeant insurgent insurgeons insurgera insurgerai insurgerait insurgeât insurgèrent
 insurgé insurgée insurgés
 insurmontable insurmontables
@@ -7503,6 +7659,7 @@ intello intellos
 intemporel intemporelle intemporelles
 intense intenses
 intensif intensifs intensive intensives
+intensifier intensifie
 intensité intensités
 intention intentions
 intentionnel intentionnelle intentionnels
@@ -7523,6 +7680,7 @@ intergouvernemental intergouvernementale
 interjection interjections
 interlocuteur interlocuteurs interlocutrice interlocutrices
 interlude interludes
+interminable interminables
 interministériel interministérielles interministériels
 intermède intermèdes
 intermédiaire intermédiaires
@@ -7552,7 +7710,7 @@ intersidéral intersidérale intersidéraux
 interstellaire interstellaires
 interstice interstices
 intervalle intervalles
-intervenir intervenez intervenu interviens intervient
+intervenir intervenez intervenu intervenue intervienne interviens intervient
 intervention interventions
 interventionniste interventionnistes
 interview interviews
@@ -7563,7 +7721,7 @@ intime intimes
 intimidation intimidations
 intimider intimida intimidaient intimidais intimidait intimide intimident intimiderait intimides intimidez intimidiez intimidât intimidé intimidée intimidées intimidés
 intimité intimités
-intituler intitule intitulé
+intituler intitule intitulé intitulée
 intolérable intolérables
 intolérant intolérante intolérants
 intonation intonations
@@ -7581,12 +7739,14 @@ introducteur introductrice
 introduction introductions
 introduire introduira introduirai introduiraient introduirais introduirait introduirez introduirions introduis introduisaient introduisais introduisait introduisant introduise introduisent introduisez introduisirent introduisis introduisit introduisons introduisît introduit introduite introduites introduits
 introniser intronisa intronisait intronise intronisé
+introuvable introuvables
 intrus intruse intruses
 intrusion intrusions
 intuber intube intubez intubé intubée
 intuition intuitions
 intégral intégrale intégraux
 intégrale intégrales
+intégrant intégrante
 intégrer intègrent intégra intégraient intégrait intégrant intégrera intégrerais intégreras intégrerez intégreront intégrez intégriez intégrèrent intégré intégrée intégrées intégrés
 intéressant intéressante intéressantes intéressants
 intéresser intéressa intéressai intéressaient intéressais intéressait intéresse intéressent intéressera intéresserai intéresseraient intéresserais intéresserait intéresseras intéresseriez intéresserons intéresseront intéresses intéressez intéressiez intéressions intéressons intéressât intéressèrent intéressé intéressée intéressés
@@ -7634,6 +7794,7 @@ ionien ioniennes ioniens
 ionique ioniques
 ioniser ionisez
 ionisé ionisée
+irakien irakiens
 iranien iranienne iraniennes iraniens
 irascible irascibles
 iridescent iridescentes
@@ -7653,6 +7814,7 @@ irréductible irréductibles
 irréel irréelle irréelles irréels
 irréfutable irréfutables
 irrégularité irrégularités
+irrégulier irrégulière
 irréligieux irréligieuse
 irrésistible irrésistibles
 irréversible irréversibles
@@ -7666,6 +7828,7 @@ isolement isolements
 isoler isola isolai isolaient isolais isolait isole isolent isolera isoleraient isolerait isoleront isolez isoliez isolions isolèrent isolées
 isoloir isoloirs
 isolé isolée isolés
+isotope isotopes
 israélien israélienne israéliennes israéliens
 israélite israélites
 issu issus
@@ -7685,6 +7848,7 @@ jabot jabots
 jacaranda jacarandas
 jachère jachères
 jacinthe jacinthes
+jack jacks
 jacuzzi jacuzzis
 jade jades
 jaffer jaffa jaffas
@@ -7733,6 +7897,7 @@ jeunesse jeunesses
 jeunet jeunets
 jeunot jeunots
 jeûner jeûna jeûnaient jeûnait jeûnant jeûnent jeûnerai jeûnerait jeûneras jeûnerons jeûnes jeûnez jeûné
+jingle jingles
 joaillier joailliers
 job jobs
 jociste jocistes
@@ -7785,6 +7950,7 @@ jumeau jumeaux jumelle
 jumelle jumelles
 jument juments
 jungle jungles
+junior juniors
 junkie junkies
 jupe jupes
 jupe-culotte jupes-culottes
@@ -7812,6 +7978,7 @@ kabyle kabyles
 kaki kakis
 kalmouk kalmouks
 kaléidoscope kaléidoscopes
+kamikaze kamikazes
 kangourou kangourous
 karaoké karaokés
 kazakh kazakhs
@@ -7819,6 +7986,7 @@ kelvin kelvins
 kermesse kermesses
 keuf keufs
 khan khans
+kid kids
 kidnapper kidnappe kidnappé kidnappée kidnappés
 kidnappeur kidnappeurs
 kidnapping kidnappings
@@ -7830,6 +7998,7 @@ kilt kilts
 kimono kimonos
 kinésique kinésiques
 kiosque kiosques
+kit kits
 kiwi kiwis
 klaxon klaxons
 klaxonner klaxonna klaxonnai klaxonnaient klaxonnais klaxonnait klaxonnant klaxonne klaxonnent klaxonnera klaxonnerai klaxonnes klaxonnez klaxonné
@@ -7851,6 +8020,7 @@ labourer laboura labouraient labourais labourait labourant laboure labourent lab
 laboureur laboureurs
 labyrinthe labyrinthes
 labyrinthique labyrinthiques
+lacer lace
 lacet lacets
 lacrymal lacrymale lacrymales lacrymaux
 lacrymogène lacrymogènes
@@ -7886,6 +8056,7 @@ lamproie lamproies
 lampyre lampyres
 lancement lancements
 lancer lance lancent lancera lancerai lanceraient lancerais lancerait lanceras lancerez lanceront lancers lances lancez lanciez lancions lancèrent lancé lancée lancées lancés lança lançai lançaient lançais lançait lançant lanças lançons lançâmes lançât
+lanceur lanceurs
 lancier lanciers
 lancéolé lancéolés
 landau landaus
@@ -7909,6 +8080,7 @@ lapin lapine lapines lapins
 lapon lapone lapones laponne lapons
 laque laques
 laquer laquaient laquait laquerai
+larbin larbins
 larcin larcins
 lard lards
 lare lares
@@ -7938,6 +8110,7 @@ latinité latinités
 latino latinos
 latino-américain latino-américaine latino-américains
 latitude latitudes
+latrine latrines
 latte lattes
 latéral latérale latérales latéraux
 laudatif laudative
@@ -7952,6 +8125,7 @@ lavande lavandes
 lavandière lavandières
 lavement lavements
 laver lava lavai lavaient lavais lavait lavant lave lavent lavera laverai laverais laverait laveras laverez laverions laverons laveront laves lavez lavions lavons lavèrent lavé lavée lavés
+laveur laveurs
 lavoir lavoirs
 laxatif laxatifs laxative laxatives
 laxiste laxistes
@@ -7974,6 +8148,7 @@ lepton leptons
 lequel laquelle lesquelles lesquels
 lesbien lesbienne lesbiennes
 lessive lessives
+lessiver lessivé
 lester lestera lesterait lestes lestez lesté lestée lestées lestés
 letton lettone lettonne lettonnes lettons
 lettre lettres
@@ -8051,6 +8226,7 @@ limpide limpides
 lin lins
 linceul linceuls
 linge linges
+lingette lingettes
 lingot lingots
 linguiste linguistes
 linguistique linguistiques
@@ -8073,6 +8249,7 @@ lisse lisses
 lisser lissa lissai lissaient lissais lissait lissant lissent lissera lisserait lissez lissons lissèrent lissé lissée lissées lissés
 lisseur lisseurs
 liste listes
+lister listé
 lit lits
 lithographie lithographies
 litière litières
@@ -8109,14 +8286,17 @@ logarithme logarithmes
 loge loges
 logement logements
 loger logea logeai logeaient logeais logeait logeant logeassent logent logera logerai logeraient logerait logeras logerez logerions logerons logeront logez logiez logions logèrent logé logée logées
+logeur logeuse
 logiciel logiciels
 logique logiques
 logistique logistiques
 logogriphe logogriphes
+logé logés
 loi lois
 lointain lointaine lointaines lointains
 loir loirs
 loisir loisirs
+lolo lolos
 lombaire lombaires
 lombric lombrics
 londonien londonienne londoniennes londoniens
@@ -8145,7 +8325,7 @@ loucheur loucheuse
 louer loua louai louaient louais louait louant loue louent louera louerai loueraient louerais louerait loueras loueriez louerons loues louez louions louons louâmes louèrent loué louée loués
 loup loups louve louves
 loup-garou loups-garous
-louper loupé
+louper loupes loupé
 lourd lourde lourdes lourds
 lourdingue lourdingues
 loutre loutres
@@ -8233,11 +8413,13 @@ lérot lérots
 léser lèse lésaient lésais lésons lésé lésée lésées lésés
 lésiner lésina lésinaient lésinait lésine lésinent lésinez lésiné
 lésion lésions
+létal létale
 lévite lévites
 léviter lévitent
 lévrier lévriers
 lézard lézarde lézardes lézards
 maboul maboule maboules mabouls
+mac macs
 macabre macabres
 macaque macaques
 macaron macarons
@@ -8264,7 +8446,9 @@ madrilène madrilènes
 madré madrée madrés
 madrépore madrépores
 magasin magasins
+magasiner magasine
 magazine magazines
+mage mages
 maghrébin maghrébine maghrébines maghrébins
 magicien magicienne magiciens
 magie magies
@@ -8382,6 +8566,7 @@ mangrove mangroves
 mangue mangues
 manguier manguiers
 maniable maniables
+maniaque maniaques
 manie manies
 manier mania maniaient maniais maniait maniant manient manierais manieront maniez manièrent manié maniée maniées maniés
 manifestant manifestants
@@ -8446,6 +8631,7 @@ mare mares
 marelle marelles
 marge marges
 margelle margelles
+marginal marginaux
 marguerite marguerites
 mari maris
 mariachi mariachis
@@ -8537,6 +8723,7 @@ matin matins
 matinal matinale matinales matinaux
 matinée matinées
 matière matières
+maton matons
 matraque matraques
 matriarcal matriarcale matriarcales
 matriciel matricielle matricielles matriciels
@@ -8668,6 +8855,8 @@ mijaurée mijaurées
 mijoter mijota mijotaient mijotais mijotait mijotant mijote mijotent mijotera mijotes mijotez mijotions mijotons mijoté mijotées mijotés
 milan milans
 mile miles
+milice milices
+milicien miliciens
 milieu milieux
 militaire militaires
 militant militante militantes militants
@@ -8676,6 +8865,7 @@ milk-shake milk-shakes
 mille milles
 millefeuille millefeuilles
 milliard milliards
+milliardaire milliardaires
 millier milliers
 milligramme milligrammes
 millimètre millimètres
@@ -8699,6 +8889,7 @@ miniature miniatures
 minier miniers minière minières
 minijupe minijupes
 minimal minimale
+minime minimes
 ministrable ministrables
 ministre ministres
 ministère ministères
@@ -8708,6 +8899,7 @@ minuit minuits
 minuscule minuscules
 minute minutes
 minuterie minuteries
+minutieux minutieuse
 minéral minérale minérales minéraux
 minéralogique minéralogiques
 mirabelle mirabelles
@@ -8757,6 +8949,7 @@ modillon modillons
 modique modiques
 modiste modistes
 modulaire modulaires
+module modules
 moduler modula modulai modulais modulait modulant modulent modulé modulée modulées modulés
 modèle modèles
 modéliser modélisé modélisée
@@ -8861,6 +9054,7 @@ morganer morgana morgane
 morgue morgues
 moribond moribonde moribondes moribonds
 morille morilles
+mormon mormons
 morose moroses
 morphologique morphologiques
 morpion morpions
@@ -8893,6 +9087,7 @@ motoneige motoneiges
 motoriser motorisées
 motte mottes
 mou mous
+mouchard mouchards
 moucharder moucharda mouchardait mouchardent mouchardera moucharderait mouchardes mouchardé
 mouche mouches
 moucher moucha mouchai mouchaient mouchait mouchant mouchent mouchez mouchons mouché mouchée mouchés
@@ -8926,7 +9121,9 @@ moustiquaire moustiquaires
 moustique moustiques
 moutarde moutardes
 mouton moutons
+mouvant mouvants
 mouvement mouvements
+mouvementé mouvementée
 mouvoir meus meut meuvent mouvaient mouvais mouvait murent mû
 moyen moyennes moyens
 moût moûts
@@ -8946,6 +9143,7 @@ mulet mulets
 muletier muletiers muletière
 multicolore multicolores
 multiculturel multiculturelle
+multinationale multinationales
 multiple multiples
 multiplication multiplications
 multiplicité multiplicités
@@ -8986,9 +9184,11 @@ mustélidé mustélidés
 musulman musulmane musulmanes musulmans
 musée musées
 mutant mutants
+mutation mutations
 muter muté
 mutilation mutilations
 mutiler mutila mutilais mutilait mutilant mutile mutilent mutilera mutileraient mutilée
+mutilé mutilés
 mutiner mutina mutinaient mutine mutinent mutinez mutiné mutinée
 mutinerie mutineries
 mutisme mutismes
@@ -9043,6 +9243,7 @@ médicaliser médicalisé médicalisée
 médicament médicaments
 médication médications
 médicinal médicinale médicinales médicinaux
+médico-légal médico-légale
 médiocre médiocres
 médiocrité médiocrités
 médire médis médisaient médisait médise médisent médisez médisons médit
@@ -9075,14 +9276,17 @@ mélodie mélodies
 mélodique mélodiques
 mélèze mélèzes
 mémento mémentos
+mémo mémos
 mémoire mémoires
 mémorandum mémorandums
 mémorial mémoriaux
 mémoriser mémorisé
 mémé mémés
 ménade ménades
+ménage ménages
 ménager ménagea ménageaient ménageais ménageait ménageant ménagent ménagera ménagerai ménagerait ménageras ménagers ménagez ménageât ménagiez ménagions ménagère ménagèrent ménagères ménagé ménagée ménagées ménagés
 ménagerie ménageries
+méninge méninges
 méningite méningites
 ménisque ménisques
 méprendre méprenais méprenait méprenant méprend méprendriez méprends méprenez mépreniez méprenne méprennent méprit méprît
@@ -9139,6 +9343,7 @@ nacre nacres
 nacré nacrée nacrées nacrés
 nageoire nageoires
 nager nagea nageai nageaient nageais nageait nageant nagent nageons nagera nagerai nageraient nagerais nagerait nageras nagerez nagerons nageront nages nagez nageât nagiez nagions nagèrent nagé
+nageur nageurs
 nain naine naines nains
 naissance naissances
 naissant naissante naissantes naissants
@@ -9214,11 +9419,12 @@ nettoyer nettoie nettoient nettoiera nettoierai nettoieraient nettoierais nettoi
 nettoyeur nettoyeurs nettoyeuse nettoyeuses
 neuf neufs neuve neuves
 neuroleptique neuroleptiques
+neurologique neurologiques
 neurologue neurologues
 neuronal neuronale neuronales neuronaux
 neurone neurones
 neurotransmetteur neurotransmetteurs
-neutraliser neutralisé
+neutraliser neutralise neutralisé
 neutre neutres
 neutrino neutrinos
 neutron neutrons
@@ -9227,6 +9433,7 @@ neuvième neuvièmes
 new news
 new-yorkais new-yorkaise new-yorkaises
 niais niaise niaises
+niaiserie niaiseries
 nibard nibards
 nicaraguayen nicaraguayenne nicaraguayens
 niche niches
@@ -9259,6 +9466,7 @@ noirceur noirceurs
 noirci noircies
 noircir noircie noircirai noircirais noircirait noircirent noircis noircissaient noircissais noircissait noircissant noircisse noircissent noircissez noircit
 noirâtre noirâtres
+noise noises
 noisetier noisetiers
 noisette noisettes
 nom noms
@@ -9305,6 +9513,7 @@ nourriture nourritures
 nouveau nouveaux nouvel nouvelles
 nouveau-né nouveau-nés nouveaux-nés
 nouveauté nouveautés
+novice novices
 noyade noyades
 noyau noyaux
 noyer noie noient noiera noierai noieraient noierait noieras noierez noieront noies noya noyaient noyais noyait noyant noyers noyez noyions noyons noyèrent noyé noyée noyés
@@ -9425,6 +9634,7 @@ occidental occidentale occidentales occidentaux
 occipital occipitale occipitales occipitaux
 occitan occitane occitans
 occultation occultations
+occulte occultes
 occulter occulta occultaient occultait occultant occultent occultera occultez occulté occultée
 occupant occupants
 occupation occupations
@@ -9433,6 +9643,7 @@ occurrence occurrences
 ocelot ocelots
 ocre ocres
 octave octaves
+octavier octavia
 octet octets
 octogonal octogonale octogonales octogonaux
 octogone octogones
@@ -9563,6 +9774,7 @@ ordinaire ordinaires
 ordinateur ordinateurs
 ordonnance ordonnances
 ordonner ordonna ordonnai ordonnaient ordonnais ordonnait ordonnant ordonne ordonnent ordonnera ordonnerai ordonnerais ordonnerait ordonneront ordonnes ordonnez ordonniez ordonnons ordonnèrent ordonné ordonnées ordonnés
+ordonné ordonnée
 ordre ordres
 ordure ordures
 oreille oreilles
@@ -9572,6 +9784,7 @@ orfèvrerie orfèvreries
 organdi organdis
 organe organes
 organique organiques
+organisateur organisateurs organisatrice
 organisation organisations
 organiser organisa organisai organisaient organisais organisait organisant organise organisent organisera organiserai organiserais organiserait organiserez organiseriez organiserons organiseront organises organisez organisiez organisions organisons organisâmes organisât organisèrent organisé organisée
 organisme organismes
@@ -9591,6 +9804,7 @@ orientation orientations
 orifice orifices
 original originale originales originaux
 origine origines
+originel originelle
 orignal orignaux
 orme ormes
 ormeau ormeaux
@@ -9629,6 +9843,7 @@ ottoman ottomanes ottomans
 ouate ouates
 oubli oublis
 oublier oublia oubliai oubliaient oubliais oubliait oubliant oublias oubliasse oublie oublient oubliera oublierai oublieraient oublierais oublierait oublieras oublierez oublierions oublierons oublieront oublies oubliez oubliiez oubliions oublions oubliâmes oubliât oublièrent oublié oubliée oubliées oubliés
+oubliette oubliettes
 oued oueds
 ouistiti ouistitis
 ouléma oulémas
@@ -9710,6 +9925,8 @@ palmipède palmipèdes
 palmé palmée palmées palmés
 palourde palourdes
 palper palpa palpaient palpais palpait palpant palpe palpent palpera palperai palpes palpez palpons palpèrent palpé palpées palpés
+palpitant palpitante
+palpitation palpitations
 palpiter palpita palpitaient palpitait palpite palpitent palpiterait palpites palpitèrent palpité
 palucher paluchait
 paludique paludiques
@@ -9725,12 +9942,13 @@ panacée panacées
 panade panades
 panama panamas
 pancake pancakes
+pancarte pancartes
 panda pandas
 pandémonium pandémoniums
 paner pana pane panée
 panicule panicules
 panier paniers
-paniquer paniques paniquez paniqué
+paniquer paniquent paniques paniquez paniqué paniquée
 panne pannes
 panneau panneaux
 panoplie panoplies
@@ -9749,6 +9967,7 @@ panégyrique panégyriques
 panégyriste panégyristes
 paon paonne paons
 papal papale papaux
+paparazzi paparazzis
 papaye papayes
 papayer papayers
 pape papes
@@ -9942,6 +10161,7 @@ païen païenne païennes païens
 peau peaux
 peau-rouge peaux-rouges
 peccadille peccadilles
+pectoral pectoraux
 pedzouille pedzouilles
 peigne peignes
 peigner peigna peignerais peignerait peigniez peignions peigné
@@ -9988,6 +10208,7 @@ percer perce percent percera percerai percerait percerez percez percions percèr
 perceur perceuse
 percevoir percevaient percevais percevait percevant percevez perceviez percevions percevons percevra percevrais percevrait percevrez perçois perçoit perçoive perçoivent perçu perçue perçurent perçus perçut perçût
 perche perches
+percher perché
 percheron percheronne percheronnes percherons
 perchoir perchoirs
 percuter percuta percutait percute percutent percuterait percutes percutez percuté percutée percutées percutés
@@ -10016,6 +10237,7 @@ perpendiculaire perpendiculaires
 perplexe perplexes
 perplexité perplexités
 perpétrer perpètrent perpètres perpétra perpétrait perpétrons perpétré perpétrée perpétrées perpétrés
+perpétuel perpétuelle
 perpétuer perpétua perpétuaient perpétuait perpétuant perpétue perpétuent perpétuera perpétuerait perpétué perpétuée perpétués
 perron perrons
 perroquet perroquets
@@ -10023,7 +10245,7 @@ perruche perruches
 perruque perruques
 persan persane persanes persans
 perse perses
-persister persiste
+persister persiste persistez
 personnage personnages
 personnaliser personnalisaient personnalise personnalisent personnalisez personnalisons
 personnalité personnalités
@@ -10034,6 +10256,7 @@ perspective perspectives
 perspicace perspicaces
 persuader persuada persuadai persuadaient persuadais persuadait persuadant persuade persuadent persuadera persuaderai persuaderais persuaderait persuaderas persuaderez persuaderons persuadez persuadiez persuadons persuadèrent persuadé persuadée persuadées persuadés
 persuasif persuasifs persuasive persuasives
+persécuter persécuté
 persécution persécutions
 persévérer persévère persévères persévéra persévérai persévéraient persévérait persévérerai persévérerait persévérez persévériez persévérions persévérons persévéré
 perte pertes
@@ -10093,6 +10316,7 @@ phase phases
 phasme phasmes
 philatéliste philatélistes
 philippin philippine philippines philippins
+philosophe philosophes
 philosophie philosophies
 philosophique philosophiques
 philosémite philosémites
@@ -10127,6 +10351,7 @@ piaffer piaffa piaffaient piaffait piaffant piaffe piaffent piaffes piaffé
 piailler piailla piaillaient piaillais piaillait piaillant piaille piaillent piaillèrent
 pianiste pianistes
 piano pianos
+piastre piastres
 pic pics
 picador picadors
 picaresque picaresques
@@ -10135,7 +10360,7 @@ pichenette pichenettes
 pichet pichets
 pickle pickles
 pickpocket pickpockets
-picoler picole
+picoler picole picolé
 picotement picotements
 picoter picota picotaient picotait picotant picote picotent picoté picotées
 pictogramme pictogrammes
@@ -10161,7 +10386,9 @@ pile piles
 piler pila pilaient pilait pilant pilent pilé pilée pilées pilés
 pilier piliers
 pillage pillages
+pillard pillards
 piller pillé
+pilleur pilleurs
 pilon pilons
 pilori piloris
 pilote pilotes
@@ -10175,6 +10402,7 @@ pinailler pinaillait pinaille pinailles pinaillé
 pince pinces
 pinceau pinceaux
 pincer pincent pincera pincerai pinceras pincerez pincerons pincez pinciez pincions pincèrent pincé pincées pincés pinça pinçai pinçaient pinçais pinçait pinçant pinçons
+pine pines
 pingouin pingouins
 pingre pingres
 pinson pinsons
@@ -10230,12 +10458,13 @@ piège pièges
 piètre piètres
 piédestal piédestaux
 piéger piègent piégeais piégeait piégeant piégerai piégerais piégerait piégerez piégeront piégez piégé piégée piégées piégés
-piétiner piétiné
+piétiner piétine piétiné
 piéton piétonne piétonnes piétons
 placard placards
 place places
+placement placements
 placenta placentas
-placer placez placé placée placées placés
+placer placent placez placé placée placées placés
 placide placides
 placier placiers
 plafond plafonds
@@ -10245,6 +10474,7 @@ plagiaire plagiaires
 plagier plagiant plagie plagies plagié
 plaider plaida plaidai plaidaient plaidais plaidait plaidant plaide plaident plaidera plaiderai plaiderait plaideras plaiderez plaiderons plaideront plaides plaidez plaidiez plaidions plaidons plaidèrent plaidé plaidée
 plaie plaies
+plaignant plaignante plaignants
 plain plaines
 plaindre plaignaient plaignais plaignait plaigne plaignent plaignes plaignez plaigniez plaignions plaignirent plaignis plaignit plaignons plaignît plaindra plaindrai plaindraient plaindrais plaindrait plaindras plaindrez plaindriez plaindrions plaindront plains plaint plainte plaints
 plainte plaintes
@@ -10263,7 +10493,9 @@ planeur planeurs
 planifier planifiaient planifiait planifiant planifie planifient planifierais planifiez planifions planifié planifiée planifiés
 planisphère planisphères
 planque planques
-planquer planqué
+planquer planqué planquée
+planqué planqués
+plant plants
 plantain plantains
 plantation plantations
 plante plantes
@@ -10299,6 +10531,7 @@ pliage pliages
 plier plia pliai pliaient pliais pliait plie plient pliera plierai plieraient plierait plieras plierez plierons plies pliez plions pliât plièrent plié pliée pliées pliés
 plinthe plinthes
 plomb plombs
+plombe plombes
 plomberie plomberies
 plombier plombiers
 plongeoir plongeoirs
@@ -10407,6 +10640,7 @@ ponctuel ponctuelle ponctuelles ponctuels
 pondre pond pondaient pondait pondant ponde pondent pondes pondez pondiez pondra pondrai pondraient pondrais pondras pondront ponds pondu pondue pondus
 poney poneys
 pont ponts
+ponte pontes
 pontet pontets
 pontife pontifes
 pontifier pontifia pontifiait pontifie pontifièrent
@@ -10491,6 +10725,7 @@ poudrer poudra poudraient poudrait poudrant poudrent poudré
 poudreux poudreuse poudreuses
 poudroyer poudroie poudroyaient poudroyait
 pouf poufs
+pouffer pouffe
 pouilleux pouilleuse pouilleuses
 pouillot pouillots
 poulain poulaine poulaines poulains
@@ -10560,12 +10795,14 @@ prier pria priai priaient priais priait priant priasse prie prient priera priera
 prieur prieure prieurs
 prieuré prieurés
 primaire primaires
+primate primates
 prime primes
 primer prima primait primant priment primerait primée primées
 primesautier primesautiers primesautière
 primeur primeurs
 primevère primevères
-primitif primitifs primitive
+primitif primitifs primitive primitives
+primordial primordiale
 prince princes princesse princesses
 princier princiers princière princières
 principal principale principales principaux
@@ -10581,7 +10818,7 @@ privation privations
 privatiser privatisé privatisée privatisés
 priver priva privai privaient privais privait privant privasse prive privent privera priverai priveraient priverais priverait priveras priveriez prives privez priviez privions privons privât privèrent
 privilège privilèges
-privilégié privilégiés
+privilégié privilégiée privilégiés
 privé privée privées privés
 prière prières
 pro pros
@@ -10618,6 +10855,7 @@ professeur professeure professeurs
 profession professions
 professionnel professionnelle professionnelles professionnels
 profil profils
+profiler profile
 profit profits
 profitable profitables
 profiter profita profitai profitaient profitais profitait profitant profite profitent profitera profiterai profiteraient profiterais profiterait profiteras profiterez profiteriez profiterons profiteront profites profitez profitiez profitions profitons profitâmes profitât profitèrent profité profitée
@@ -10676,6 +10914,7 @@ proportionner proportionnées
 proposer proposa proposai proposaient proposais proposait proposant propose proposent proposera proposerai proposeraient proposerais proposerait proposeras proposerez proposeriez proposerions proposerons proposeront proposes proposez proposiez proposions proposons proposâmes proposât proposèrent proposé proposée proposés
 proposition propositions
 propre propres
+proprio proprios
 propriétaire propriétaires
 propriété propriétés
 propulser propulsa propulsaient propulsais propulsait propulsant propulse propulsent propulsera propulserait propulsât propulsé propulsée propulsées propulsés
@@ -10748,6 +10987,7 @@ précipiter précipita précipitai précipitaient précipitais précipitait pré
 précipité précipitées
 précis précise précises
 préciser précisé
+précision précisions
 précoce précoces
 précolombien précolombienne précolombiennes
 préconiser préconisa préconisaient préconisais préconisait préconisant préconise préconisent préconiserais préconises préconisez préconisiez préconisât préconisé préconisée préconisées préconisés
@@ -10796,6 +11036,7 @@ préoccupation préoccupations
 préoccuper préoccupa préoccupai préoccupaient préoccupais préoccupait préoccupe préoccupent préoccupera préoccuperai préoccuperaient préoccuperais préoccuperait préoccupes préoccupez préoccupiez préoccupions préoccupons préoccupât préoccupâtes préoccupèrent préoccupé préoccupée préoccupés
 préparateur préparateurs préparatrice préparatrices
 préparatif préparatifs
+préparation préparations
 préparatoire préparatoires
 préparer prépara préparai préparaient préparais préparait préparant prépare préparent préparera préparerai prépareraient préparerais préparerait prépareras préparerez préparerons prépareront prépares préparez prépariez préparions préparons préparât préparèrent préparé préparée préparées préparés
 préposition prépositions
@@ -10824,6 +11065,7 @@ présumer présumai présumais présumait présumant présume présumerai présu
 présupposer présupposant présuppose présupposent présupposée
 prétendant prétendants
 prétendre prétend prétendaient prétendais prétendait prétende prétendent prétendez prétendiez prétendions prétendirent prétendis prétendissent prétendit prétendons prétendra prétendrai prétendraient prétendrais prétendrait prétendras prétendront prétends prétendu prétendît
+prétendu prétendue
 prétentieux prétentieuse prétentieuses
 préteur préteurs
 prétexte prétextes
@@ -10833,6 +11075,7 @@ prévaloir prévalaient prévalait prévalant prévalez prévalu prévalut prév
 prévenir prévenaient prévenais prévenait prévenez préveniez prévenions prévenons prévenu prévenue prévenues prévenus préviendra préviendrai préviendrais préviendrait préviendras préviendrez préviendrons préviendront prévienne préviennent préviennes préviens prévient prévins prévint prévînt
 préventif préventive préventives
 prévention préventions
+prévisible prévisibles
 prévision prévisions
 prévoir prévit prévoie prévoient prévoies prévoira prévoirait prévois prévoit prévoyaient prévoyais prévoyait prévoyez prévoyions prévoyons prévu prévue prévues prévus
 prévôt prévôts
@@ -10857,9 +11100,10 @@ psychologue psychologues
 psychopathe psychopathes
 psychotrope psychotropes
 psyché psychés
-puant puante
+puant puante puants
 puanteur puanteurs
 pub pubs
+pubien pubiens
 public publics publique publiques
 publication publications
 publicitaire publicitaires
@@ -10879,6 +11123,7 @@ pull pulls
 pull-over pull-overs
 pulluler pullula pullulaient pullulait pullulant pullule pullulent pulluleront
 pulmonaire pulmonaires
+pulsation pulsations
 pulsion pulsions
 pulsoréacteur pulsoréacteurs
 pulvérisateur pulvérisateurs
@@ -11003,7 +11248,7 @@ pétrin pétrins
 pétrir pétri pétrie pétries pétrirai pétrirent pétrissaient pétrissait pétrissant pétrisse pétrissent pétrissez pétrit
 pétrodollar pétrodollars
 pétrole pétroles
-pétrolier pétrolière
+pétrolier pétroliers pétrolière pétrolières
 pétrolifère pétrolifères
 pêche pêches
 pêcher pêcha pêchaient pêchais pêchait pêchant pêchent pêchera pêcherais pêcheras pêcherons pêchers pêchez pêchions pêché pêchée pêchées
@@ -11073,6 +11318,7 @@ quéquette quéquettes
 quête quêtes
 r re
 rabaisser rabaissa rabaissaient rabaissais rabaissait rabaissant rabaisse rabaissent rabaissera rabaisserait rabaisses rabaissez rabaissé rabaissée rabaissées
+rabattre rabat
 rabbin rabbins
 rabbinique rabbiniques
 rabot rabots
@@ -11125,12 +11371,15 @@ raffiné raffinée raffinées raffinés
 raffoler raffole
 rafle rafles
 rafraîchir rafraîchi rafraîchie rafraîchies rafraîchira rafraîchirais rafraîchirait rafraîchirent rafraîchiront rafraîchis rafraîchissaient rafraîchissais rafraîchissait rafraîchisse rafraîchissent rafraîchissez rafraîchissons rafraîchit
+rafraîchissement rafraîchissements
 rage rages
 rager ragea rageaient rageais rageait ragent ragez
 ragondin ragondins
 ragot ragots
 ragoût ragoûts
+raid raids
 raide raides
+raider raiders
 raie raies
 rail rails
 railler railla raillaient raillait raillant raille raillera raillerai raillez raillèrent raillé raillée raillés
@@ -11151,16 +11400,18 @@ ralentisseur ralentisseurs
 ralingue ralingues
 rallonge rallonges
 rallonger rallongea rallongeaient rallongeait rallongent rallongerait rallongez rallongé rallongée
+rallumer rallume
 ramasser ramassa ramassai ramassaient ramassais ramassait ramassant ramasse ramassent ramassera ramasserai ramasseraient ramasserais ramasserait ramasseras ramasseront ramasses ramassez ramassiez ramassions ramassons ramassât ramassèrent ramassé ramassée ramassées ramassés
 rambarde rambardes
 rame rames
 rameau rameaux
-ramener ramenais ramenait ramenez ramenons ramené ramenée ramenés ramène ramènent ramènera ramènerai ramènes
+ramener ramenais ramenait ramenant ramenez ramenons ramené ramenée ramenés ramène ramènent ramènera ramènerai ramènerais ramènerait ramènes
 ramer rama ramai ramaient ramais ramait ramant ramas rament ramera rameras ramerons rameront ramez ramions ramons ramèrent ramé ramés
 ramie ramies
 ramier ramiers
 ramifier ramifia ramifiaient ramifiait ramifie ramifient ramifié
 ramille ramilles
+ramollir ramolli
 ramoner ramonait ramonant ramone ramonent ramones ramoné ramonée ramonées
 ramoneur ramoneurs
 ramper rampa rampai rampaient rampais rampait rampant rampent rampera ramperai ramperaient ramperais ramperas ramperez rampes rampez rampiez rampions rampons rampèrent rampé rampée
@@ -11201,6 +11452,7 @@ rasoir rasoirs
 rassasier rassasiaient rassasiais rassasiait rassasie rassasient rassasieraient rassasiez rassasiât rassasié rassasiée rassasiés
 rassemblement rassemblements
 rassembler rassembla rassemblai rassemblaient rassemblais rassemblait rassemblant rassemble rassemblent rassemblera rassemblerai rassembleraient rassemblerais rassemblerait rassembleras rassemblerez rassemblerons rassembleront rassembles rassemblez rassemblons rassemblèrent rassemblé rassemblée rassemblées rassemblés
+rasseoir rassis
 rassurer rassura rassurai rassuraient rassurais rassurait rassure rassurent rassurera rassurerait rassureront rassures rassurez rassuriez rassurons rassurâmes rassurât rassurèrent rassuré rassurée rassurées rassurés
 rasséréner rassérène rasséréna rassérénai rassérénait rassérénant rassérénera rasséréné rassérénée rassérénées rassérénés
 rat rats
@@ -11212,7 +11464,7 @@ rationnel rationnelle rationnelles rationnels
 rationner rationne rationnez rationné rationnée rationnées rationnés
 raton ratons
 rattraper rattrapa rattrapai rattrapaient rattrapais rattrapait rattrapant rattrape rattrapent rattrapera rattraperai rattraperaient rattraperais rattraperait rattraperas rattraperez rattraperons rattraperont rattrapes rattrapez rattrapiez rattrapions rattrapons rattrapât rattrapèrent rattrapé rattrapée rattrapées rattrapés
-raté ratés
+raté ratées ratés
 rauque rauques
 ravage ravages
 ravager ravage ravagea ravageaient ravageais ravageait ravagent ravagera ravagerai ravageraient ravagez ravagèrent ravagé ravagée ravagées ravagés
@@ -11230,6 +11482,7 @@ ravitailler ravitaillaient ravitaillait ravitaille ravitaillent ravitaillera rav
 raviver raviva ravivaient ravivait ravivant ravive ravivent ravivez ravivât ravivé ravivée
 rayer raient raya rayaient rayait rayant raye rayent rayera rayerai rayerais rayeras rayeront rayez rayions rayât rayé rayées rayés
 rayon rayons
+rayonnant rayonnante
 rayonner rayonna rayonnaient rayonnais rayonnait rayonne rayonnent rayonnera rayonnerait rayonnes rayonnez rayonné
 rayure rayures
 rayé rayée
@@ -11239,6 +11492,7 @@ reblochon reblochons
 rebond rebonds
 rebondir rebondi rebondira rebondiraient rebondirait rebondirent rebondissaient rebondissais rebondissait rebondisse rebondissent rebondit
 rebrousser rebroussa rebroussai rebroussaient rebroussait rebroussant rebrousse rebroussent rebrousserai rebrousserez rebroussez rebroussons rebroussâmes rebroussât rebroussèrent rebroussé rebroussée rebroussées rebroussés
+recaler recalé
 receler recelaient recelait recelant recelons recelé recelée recelées recelés recèle recèlent recèles
 receleur receleurs receleuse receleuses
 recensement recensements
@@ -11256,7 +11510,7 @@ recoin recoins
 recommandable recommandables
 recommandation recommandations
 recommander recommanda recommandai recommandaient recommandais recommandait recommandant recommande recommandent recommandera recommanderai recommanderais recommanderait recommanderiez recommandes recommandez recommandiez recommandons recommandât recommandèrent recommandé recommandée recommandées recommandés
-recommencer recommence recommencera recommencerai recommences recommencez recommencé recommençons
+recommencer recommence recommencent recommencera recommencerai recommences recommencez recommencé recommençait recommençons
 recomposer recomposa recomposaient recomposais recomposait recompose recomposent recomposera recomposèrent recomposé recomposée recomposés
 recompter recompta recomptaient recomptais recomptait recomptant recompte recomptez recomptons recompté recomptées
 reconditionner reconditionne reconditionnons reconditionné reconditionnée
@@ -11268,9 +11522,11 @@ reconnaître re-connaître reconnais reconnaissaient reconnaissais reconnaissait
 reconquérir reconquerra reconquerrait reconquerrons reconquiert reconquirent reconquis reconquit reconquière reconquérais reconquérait reconquérons
 reconstruire reconstruira reconstruirai reconstruirais reconstruirait reconstruiras reconstruirons reconstruiront reconstruis reconstruisaient reconstruisait reconstruisant reconstruisent reconstruisez reconstruisirent reconstruisons reconstruit reconstruite reconstruites reconstruits
 record records
+recoudre recousu
 recourir recourait recourant recoure recourent recourez recourons recourrait recourt recouru recoururent recourus recourut
 recouvrer recouvra recouvrai recouvrerai recouvrerait recouvrerez recouvreront recouvrât recouvré recouvrée recouvrées recouvrés
 recouvrir recouvert recouverte recouvertes recouverts recouvraient recouvrais recouvrait recouvrant recouvre recouvrent recouvrez recouvriez recouvrira recouvrirai recouvriraient recouvrirait recouvrirent recouvris recouvrissent recouvrit recouvrons recouvrît
+recracher recrache
 recrue recrues
 recruter recruta recrutaient recrutais recrutait recrutant recrute recrutent recrutera recruterai recruterez recrutez recrutiez recrutions recrutons recruté recrutée recrutées recrutés
 recruteur recruteurs
@@ -11289,7 +11545,7 @@ recycler recyclaient recyclait recycle recyclent recyclerai recyclez recycliez r
 redemander redemande
 redescendre redescend redescends
 redevable redevables
-redevenir redevenu redeviendra redevienne redeviens redevient
+redevenir redevenu redevenue redeviendra redevienne redeviennent redeviens redevient
 rediffusion rediffusions
 redingote redingotes
 redire redirai redirais redirait redirez rediriez redis redisais redisait redisant redise redisent redises redit redite redites redits
@@ -11301,8 +11557,9 @@ redoutable redoutables
 redouter redouta redoutaient redoutais redoutait redoutant redoutasse redoute redoutent redouterait redouteras redoutes redoutez redoutiez redoutions redoutons redoutât redoutèrent redouté redoutée redoutées redoutés
 redresser redressa redressai redressaient redressais redressait redressant redresse redressent redressera redresserai redresserait redresserons redresses redressez redressons redressât redressèrent redressé redressée redressées redressés
 redéfinir redéfini redéfinis redéfinissons
+redémarrer redémarre
 refaire refais refaisaient refaisais refaisait refaisant refaisions refaisons refait refaite refaites refaits refasse refassent refasses refassiez refera referai referais referait referas referions referons referont refirent refis refit refont refîmes refît
-refermer referme
+refermer referme refermé
 refiler refile refilé
 reflet reflets
 refléter reflète reflètent refléta reflétaient reflétait reflétant reflétera refléteraient refléterait reflétons reflétèrent reflété reflétée reflétées reflétés
@@ -11311,7 +11568,7 @@ refrain refrains
 refroidir refroidi refroidie refroidies refroidira refroidiraient refroidirais refroidirait refroidis refroidissaient refroidissais refroidissait refroidissant refroidisse refroidissent refroidissiez refroidit
 refuge refuges
 refuser re-fuse refusa refusai refusaient refusais refusait refusant refuse refusent refusera refuserai refuseraient refuserais refuserait refuseras refuserez refuseriez refuserions refuseront refuses refusez refusiez refusions refusons refusât refusèrent refusé refusée refusées refusés
-regagner regagnez
+regagner regagnez regagné
 regard regards
 regarder regarda regardai regardaient regardais regardait regardant regarde regardent regardera regarderai regarderaient regarderais regarderait regarderas regarderez regarderiez regarderions regarderons regarderont regardes regardez regardiez regardions regardons regardâmes regardât regardèrent regardé regardée regardées regardés
 registre registres
@@ -11330,13 +11587,14 @@ rejeter rejeta rejetai rejetaient rejetais rejetait rejetant rejetez rejetiez re
 rejeton rejetons
 rejeté rejetée
 rejoindre rejoignaient rejoignais rejoignait rejoignant rejoigne rejoignent rejoignes rejoignez rejoigniez rejoignions rejoignirent rejoignis rejoignisse rejoignissent rejoignit rejoignons rejoignîmes rejoignît rejoindra rejoindrai rejoindraient rejoindrais rejoindrait rejoindras rejoindrez rejoindrions rejoindrons rejoindront rejoins rejoint rejointe rejointes rejoints
+rejouer rejoue
 relancer relance
 relater relata relatai relataient relatais relatait relatant relate relatent relateraient relateront relaté relatée relatées relatés
 relatif relatifs relative relatives
 relation relations
 relationnel relationnelle relationnelles relationnels
 relayer relaie relaient relaiera relaieraient relaierait relaieront relaya relayaient relayait relayant relaye relayent relayera relayerai relayez relayions relayons relayâmes relayèrent relayé relayée relayées relayés
-relever relevez relevé relève
+relever relevez relevé relève relèvent
 relevé relevée relevés
 relief reliefs
 relier reliaient reliait reliant relie relient reliera reliez reliât relié reliée reliées reliés
@@ -11349,11 +11607,12 @@ relire relu
 reliure reliures
 relâcher relâcha relâchai relâchaient relâchais relâchait relâchant relâche relâchent relâchera relâcherai relâcheraient relâcherait relâcheras relâcherez relâcherons relâcheront relâchez relâchiez relâchons relâchèrent relâché relâchée relâchées relâchés
 remaniement remaniements
-remarier remariée
+remarier remarié remariée
 remarquable remarquables
 remarque remarques
 remarquer remarqua remarquai remarquaient remarquais remarquait remarquant remarquas remarque remarquent remarquera remarquerai remarqueraient remarquerais remarquerait remarqueras remarquerez remarqueriez remarqueront remarquez remarquiez remarquions remarquons remarquâmes remarquât remarquèrent remarqué remarquée remarquées remarqués
 remballer remballe
+rembobiner rembobine
 rembourrer rembourraient rembourrait rembourrant rembourre rembourré rembourrée rembourrées rembourrés
 remboursement remboursements
 rembourser remboursa remboursaient remboursais remboursait remboursant rembourse remboursent remboursera rembourserai rembourserais rembourserait rembourseras rembourserez rembourserons rembourseront rembourses remboursez remboursons remboursât remboursèrent remboursé remboursée remboursées remboursés
@@ -11368,7 +11627,7 @@ remorqueur remorqueurs remorqueuse
 rempart remparts
 remplacement remplacements
 remplacer remplace remplacent remplacera remplacerai remplaceraient remplacerais remplacerait remplaceras remplacerez remplaceriez remplacerons remplaceront remplaces remplacez remplaciez remplacèrent remplacé remplacée remplacées remplacés remplaça remplaçai remplaçaient remplaçais remplaçait remplaçons remplaçât
-remplaçant remplaçante
+remplaçant remplaçante remplaçants
 rempli remplie remplies
 remplir rempli remplira remplirai rempliraient remplirais remplirait rempliras remplirent remplirez remplirons rempliront remplis remplissaient remplissais remplissait remplissant remplisse remplissent remplisses remplissez remplissiez remplissions remplissons remplit remplît
 remporter remporta remportai remportaient remportais remportait remportant remportassent remporte remportent remportera remporterai remporterait remporterez remporterons remportez remportiez remportions remportât remportèrent remporté remportée remportées remportés
@@ -11389,12 +11648,14 @@ renfermer renferma renfermaient renfermait renfermant renferme renferment renfer
 renforcement renforcements
 renforcer renforce renforcent renforcera renforcerai renforceraient renforcerait renforcerez renforcerons renforcez renforciez renforcèrent renforcé renforcée renforcées renforcés renforça renforçaient renforçait renforçant renforçons renforçât
 renfort renforts
-renier renié
+renier renie renié
+reniflement reniflements
 renifler renifla reniflai reniflaient reniflais reniflait reniflant renifle reniflent reniflera reniflerait reniflez reniflé reniflée reniflées
 renne rennes
 renoncement renoncements
 renoncer renonce renoncent renoncera renoncerai renonceraient renoncerais renoncerait renonceras renoncerez renonceriez renoncerions renoncerons renonceront renonces renoncez renonciez renoncions renoncèrent renoncé renoncée renonça renonçai renonçaient renonçais renonçait renonçant renonçons renonçât
 renoncule renoncules
+renouveler renouvelé
 renseignement renseignements
 renseigner renseigna renseignai renseignaient renseignais renseignait renseignant renseigne renseignent renseignera renseignerai renseigneraient renseignerais renseignerait renseigneras renseigneriez renseignerons renseigneront renseignez renseignât renseignèrent renseigné renseignée renseignées renseignés
 rentabiliser rentabilise rentabilisé rentabilisée
@@ -11407,13 +11668,16 @@ renvoyer renverra renverrai renverraient renverrais renverrait renverras renverr
 renégat renégate renégats
 renégocier renégocie renégociées renégociés
 reparler reparle reparlera reparlerons reparlé
-repartir repars repart repartent repartez reparti repartie repartira repartis
+repartir repars repart reparte repartent repartez reparti repartie repartira repartis repartons
 repasser repassa repassai repassaient repassais repassait repassant repasse repassent repassera repasserai repasseraient repasserais repasserait repasseras repasserez repasserons repasseront repasses repassez repassiez repassions repassons repassé repassée repassées repassés
 repasseur repasseuse repasseuses
+repeindre repeint
 repenser re-penser repensa repensai repensais repensait repensant repense repensent repensera repenserai repenserais repenserez repenses repensez repensons repensé repensée
 repentir repens repent repentaient repentait repentant repentent repentez repentie repentira repentirai repentirais repentiras repentirez repentirs repentisse repentissent repentit repentons
 repli replis
 replier replie
+replonger replongé
+reportage reportages
 reporter reporta reportait reportant reporte reportent reportera reporterai reporterait reporters reportez reportons reportèrent reporté reportée reportées reportés
 reposer reposa reposai reposaient reposais reposait repose reposent reposera reposerai reposeraient reposerais reposerait reposeras reposerez reposerions reposerons reposeront reposes reposez reposiez reposions reposons reposât reposèrent reposé reposée reposées reposés
 repoussant repoussante repoussantes repoussants
@@ -11466,11 +11730,13 @@ ressembler ressembla ressemblaient ressemblais ressemblait ressemblassent ressem
 ressentiment ressentiments
 ressentir ressens ressent ressentaient ressentais ressentait ressentant ressente ressentent ressentes ressentez ressenti ressentie ressenties ressentiez ressentions ressentira ressentirai ressentirais ressentirait ressentiras ressentirent ressentirez ressentiriez ressentirions ressentiront ressentis ressentit ressentons ressentîmes ressentît
 resserrer resserre
+resservir ressers
+ressort ressorts
 ressortir ressors ressortaient ressortais ressortait ressortant ressorte ressortent ressortes ressortez ressorti ressortie ressorties ressortions ressortira ressortirai ressortiraient ressortirais ressortirait ressortiras ressortirent ressortirez ressortiront ressortis ressortit ressortons ressortîmes
 ressortissant ressortissante ressortissants
 ressource ressources
-ressusciter ressuscité
-restant restants
+ressusciter ressuscite ressuscité
+restant restante restantes restants
 restaurant restaurants
 restaurateur restaurateurs restauratrice
 restaurer restauré
@@ -11483,6 +11749,7 @@ restriction restrictions
 retable retables
 retard retards
 retarder retarda retardaient retardais retardait retardant retarde retardent retardera retarderai retarderaient retarderait retarderez retarderiez retardes retardez retardions retardons retardât retardèrent retardé retardée retardées
+retardé retardés
 retenir retenaient retenais retenait retenant retenez reteniez retenions retenons retenu retenues retenus retiendra retiendrai retiendraient retiendrais retiendrait retiendras retiendrez retiendrions retiendrons retiendront retienne retiennent retiennes retiens retient retinrent retins retint retînmes retînt
 retentir retenti retentira retentirait retentirent retentiront retentissaient retentissait retentisse retentissent retentit
 retirer retira retirai retiraient retirais retirait retirant retire retirent retirera retirerai retireraient retirerais retirerait retireras retirerez retireriez retirerions retirerons retireront retires retirez retiriez retirions retirons retirâmes retirât retirèrent retiré retirée retirées retirés
@@ -11493,6 +11760,8 @@ retouche retouches
 retoucher retoucha retouchai retouchait retouchant retouchent retouchera retoucherais retoucherait retouchez retouché retouchée retouchées retouchés
 retour retours
 retourner retourna retournai retournaient retournais retournait retournant retourne retournent retournera retournerai retourneraient retournerais retournerait retourneras retournerez retourneriez retournerions retournerons retourneront retournes retournez retourniez retournions retournons retournâmes retournât retournèrent retourné retournée retournées retournés
+retracer retracé
+retrait retraits
 retraite retraites
 retraité re-traitée retraitée retraitées retraités
 retranchement retranchements
@@ -11500,12 +11769,14 @@ retrancher retranchai retranchaient retranchait retranchant retranche retranchen
 retransmettre retransmet retransmettait retransmettant retransmettez retransmettra retransmettrons retransmis retransmise retransmit
 retrousser retroussa retroussaient retroussais retroussait retroussant retrousse retroussent retroussez
 retrouvaille retrouvailles
-retrouver retrouvais retrouvait retrouve retrouvent retrouvera retrouverai retrouverais retrouverait retrouveras retrouverez retrouverons retrouveront retrouves retrouvez retrouvons retrouvé retrouvée retrouvées retrouvés
+retrouver retrouva retrouvais retrouvait retrouve retrouvent retrouvera retrouverai retrouverais retrouverait retrouveras retrouverez retrouverons retrouveront retrouves retrouvez retrouviez retrouvons retrouvé retrouvée retrouvées retrouvés
 revaloir revaudrai
 revanche revanches
 revenant revenants
+revendeur revendeurs
 revendication revendications
 revendiquer revendiqua revendiquai revendiquaient revendiquais revendiquait revendiquant revendique revendiquent revendiquera revendiquerais revendiquerait revendiquez revendiquons revendiquât revendiqué revendiquée
+revendre revend revendu
 revenir revenaient revenais revenait revenant revenez reveniez revenions revenons revenu revenue revenues revenus reviendra reviendrai reviendraient reviendrais reviendrait reviendras reviendrez reviendriez reviendrions reviendrons reviendront revienne reviennent reviennes reviens revient revinrent revins revinssent revint revînt
 revitaliser revitalise revitalisera
 revivre re-vit revis revit revivaient revivais revivait revivant revive revivent revivez revivions revivons revivra revivrai revivraient revivrais revivrait revivras revivrez revivrons revécu revécue revécurent revécut
@@ -11536,7 +11807,7 @@ ride rides
 rideau rideaux ridelle ridelles
 rider rida ridaient ridait ridant rident
 ridicule ridicules
-ridiculiser ridiculisé
+ridiculiser ridiculise ridiculisé
 rien riens
 rifain rifains
 rigide rigides
@@ -11551,6 +11822,7 @@ rincer rince rincent rincera rincerai rinceraient rinces rincez rincèrent rinc�
 ringard ringarde ringardes ringards
 rinçage rinçages
 riposte ripostes
+riposter riposté
 rire ri riaient riais riait riant rie rient ries riez riiez riions rions rira rirai riraient rirais rirait riras rirent rires rirez rirons riront ris rit rîmes rît
 risque risques
 risquer risqua risquai risquaient risquais risquait risquant risquent risquera risquerai risqueraient risquerais risquerait risqueras risquerez risqueriez risquerions risquerons risqueront risquez risquiez risquions risquons risquât risqué
@@ -11558,6 +11830,7 @@ risqué risquée risquées risqués
 rissoler rissolaient rissolait rissolent rissolé
 ristourne ristournes
 risée risées
+rital ritals
 rite rites
 rituel rituels
 rivage rivages
@@ -11565,6 +11838,7 @@ rival rivale rivaux
 rivaliser rivalisaient rivalisait rivalisant rivalise rivalisent rivalisera rivaliserait rivalisèrent rivalisé
 rivalité rivalités
 rive rives
+river rivés
 riverain riveraines riverains
 rivet rivets
 rivière rivières
@@ -11589,6 +11863,7 @@ roder rodait rode roderait rodé rodée rodées rodés
 rogue rogues
 roi rois
 roitelet roitelets
+roller rollers
 romain romaine romaines romains
 roman romane romanes romans
 roman-feuilleton romans-feuilletons
@@ -11606,6 +11881,7 @@ rond-de-cuir ronds-de-cuir
 rond-point ronds-points
 ronde rondes
 rondelle rondelles
+ronflement ronflements
 ronfler ronfla ronflaient ronflais ronflait ronfle ronflent ronflerais ronfleras ronfles ronflez ronfliez ronflèrent ronflé
 ronger ronge rongea rongeai rongeaient rongeais rongeait rongeant rongent rongera rongerait ronges rongez rongeât rongèrent rongé rongée rongées rongés
 rongeur rongeurs rongeuse rongeuses
@@ -11639,6 +11915,7 @@ rotondité rotondités
 rotor rotors
 rotule rotules
 roturier roturiers roturière
+rouage rouages
 roublard roublarde roublardes
 rouble roubles
 roucoulement roucoulements
@@ -11648,6 +11925,7 @@ rouge rouges
 rouge-gorge rouges-gorges
 rougeaud rougeaude rougeaudes rougeauds
 rougeoyer rougeoie rougeoient rougeoya rougeoyaient rougeoyait rougeoyé
+rougeur rougeurs
 rougeâtre rougeâtres
 rougir rougi rougie rougies rougira rougiraient rougirais rougirait rougirent rougirez rougis rougissaient rougissais rougissait rougissant rougisse rougissent rougissez rougit rougît
 rouille rouilles
@@ -11704,6 +11982,7 @@ rumeur rumeurs
 ruminant ruminante ruminants
 ruminer rumina ruminaient ruminais ruminait rumine ruminent ruminerez rumineront ruminé ruminée ruminées ruminés
 rupestre rupestres
+rupture ruptures
 rural rurale rurales ruraux
 ruse ruses
 russe russes
@@ -11733,9 +12012,10 @@ réalisateur réalisateurs réalisatrice réalisatrices
 réaliser réalisa réalisai réalisaient réalisais réalisait réalisant réalise réalisent réalisera réaliserai réaliseraient réaliserais réaliserait réaliseras réaliserez réaliserions réaliseront réalises réalisez réalisiez réalisions réalisons réalisâmes réalisât réalisèrent réalisé réalisée réalisées réalisés
 réaliste réalistes
 réalité réalités
-réapparaître réapparu
+réapparaître réapparaît réapparu
 rébarbatif rébarbatifs rébarbative rébarbatives
 rébellion rébellions
+récapituler récapitulons
 récent récente récentes récents
 réceptacle réceptacles
 récepteur récepteurs réceptrice
@@ -11752,6 +12032,7 @@ réciproque réciproques
 récit récits
 récitatif récitatifs
 réciter récita récitai récitaient récitais récitait récitant récitassent récite récitent récitera réciterai réciteraient réciterait réciteras réciterez réciterons réciteront récites récitez récitions récitons récitèrent récité récitée récitées récités
+réclamation réclamations
 réclame réclames
 réclamer réclama réclamai réclamaient réclamais réclamait réclamant réclame réclament réclamera réclamerai réclameraient réclamerais réclamerait réclameras réclamerez réclameriez réclamerons réclameront réclamez réclamiez réclamions réclamons réclamèrent réclamé réclamée réclamées réclamés
 récolte récoltes
@@ -11775,6 +12056,7 @@ rédiger rédige rédigea rédigeai rédigeaient rédigeais rédigeait rédigean
 réduction réductions
 réduire réduira réduirai réduiraient réduirait réduirons réduiront réduis réduisaient réduisais réduisait réduisant réduise réduisent réduises réduisez réduisions réduisirent réduisis réduisit réduisons réduisît réduit réduite réduites réduits
 réel réelle réelles réels
+réessayer réessaie réessayez
 réfection réfections
 réfectoire réfectoires
 réflexe réflexes
@@ -11802,6 +12084,7 @@ région régions
 régional régionale régionales régionaux
 régir régi régies régira régiraient régirait régiront régis régissaient régissait régissant régissent régit
 régisseur régisseurs régisseuse
+réglage réglages
 réglementation réglementations
 réglementer réglementait réglementant réglemente réglementé réglementée réglementées réglementés
 régler règlent régla réglai réglaient réglais réglait réglant réglasse réglera réglerai réglerais réglerait régleras réglerez réglerions réglerons régleront réglez régliez réglions réglons réglât réglèrent réglé réglée réglées réglés
@@ -11814,6 +12097,7 @@ réhabiliter réhabilitaient réhabilitait réhabilitant réhabilite réhabilite
 réhydrater réhydraté
 réinstaller réinstalla réinstallaient réinstallait réinstallant réinstalle réinstallent réinstallez réinstallons réinstallé réinstallée réinstallées réinstallés
 réinterpréter réinterprète
+réintégrer réintégré
 réjouir réjoui réjouie réjouira réjouirai réjouirais réjouirait réjouirent réjouirez réjouirons réjouiront réjouis réjouissaient réjouissais réjouissait réjouisse réjouissent réjouissez réjouissiez réjouissions réjouissons réjouit réjouît
 réjouissance réjouissances
 rémige rémiges
@@ -11830,6 +12114,7 @@ réparer répara réparaient réparais réparait réparant répare réparent ré
 répartir réparti répartirent répartiront répartis répartissaient répartissait répartissant répartissent répartissez répartissons répartit répartîmes
 répartition répartitions
 répercussion répercussions
+répertorier répertorié
 réplique répliques
 répondre répond répondaient répondais répondait répondant réponde répondent répondes répondez répondiez répondions répondirent répondis répondit répondons répondra répondrai répondraient répondrais répondrait répondras répondrez répondriez répondrons répondront réponds répondu répondues répondîmes répondît
 réponse réponses
@@ -11844,17 +12129,18 @@ répugnant répugnante répugnantes répugnants
 répugner répugna répugnai répugnaient répugnais répugnait répugne répugnent répugnerait répugneront répugnes répugnez répugniez répugnons répugnât répugné répugnée
 répulsion répulsions
 réputation réputations
-réputer réputé
+réputer réputé réputée
 répéter répète répètent répètes répéta répétai répétaient répétais répétait répétant répétera répéterai répéteraient répéterais répéterait répéteras répéterez répéteriez répétez répétiez répétions répétons répétât répétèrent répété répétée répétées répétés
 répétitif répétitifs répétitive répétitives
 répétition répétitions
+réquisitionner réquisitionné
 réseau réseaux
 réservation réservations
 réserve réserves
 réserver réserva réservai réservaient réservais réservait réservant réservent réservera réserverai réserverait réserveriez réserveront réservez réserviez réservions réservons réservât réservèrent réservé réservée réservées réservés
 réservoir réservoirs
 résidence résidences
-résident résidents
+résident résidente résidents
 résider réside
 résidu résidus
 résignation résignations
@@ -11865,7 +12151,7 @@ résine résines
 résistance résistances
 résistant résistante résistantes résistants
 résister résista résistai résistaient résistais résistait résiste résistent résistera résisterai résisteraient résisterais résisterait résisteras résisterez résisteriez résisterions résisterons résisteront résistes résistez résistiez résistions résistons résistât résistèrent résisté
-résolu résolue
+résolu résolue résolues
 résolution résolutions
 résonance résonances
 résonner résonna résonnaient résonnait résonnant résonne résonnent résonnera résonneraient résonneront résonnez résonnèrent résonné
@@ -11881,7 +12167,9 @@ réticent réticente réticentes réticents
 rétine rétines
 rétorquer rétorqua rétorquai rétorquais rétorquait rétorquant rétorque rétorquera rétorquèrent rétorqué
 rétribution rétributions
+rétrograder rétrogradé
 rétroviseur rétroviseurs
+rétrécir rétréci rétrécit
 réunifier réunifié réunifiée réunifiées
 réunion réunions
 réunir réuni réunie réunies réunira réunirai réuniraient réunirais réunirait réuniras réunirent réunirons réuniront réunis réunissaient réunissais réunissait réunissant réunisse réunissent réunisses réunissez réunissions réunissons réunit réunîmes
@@ -11894,9 +12182,11 @@ réveiller réveilla réveillai réveillaient réveillais réveillait réveillan
 réverbère réverbères
 réverbérer réverbèrent réverbéra réverbéraient réverbérait réverbérant réverbéré réverbérée
 réviser révisa révisai révisaient révisais révisait révisant révise révisent réviserais réviserait révises révisez révisiez révisons révisé révisée révisées révisés
+révision révisions
 révocation révocations
 révolte révoltes
 révolter révolta révoltai révoltaient révoltais révoltait révoltent révolteront révoltez révoltions révoltons révoltât révoltèrent révolté
+révolu révolue
 révolution révolutions
 révolutionnaire révolutionnaires
 révolutionner révolutionna révolutionnaient révolutionnait révolutionnera révolutionnerait révolutionneront révolutionné révolutionnées
@@ -11908,6 +12198,7 @@ révérend révérende révérends
 réécrire réécrira réécrirai réécris réécrit réécrite réécrits réécrivaient réécrive réécrivez
 réédifier réédifieras
 rééduquer rééduquais rééduquait rééduque rééduqué rééduqués
+réélire réélu
 rêne rênes
 rêvasser rêvassa rêvassai rêvassaient rêvassais rêvassait rêvassant rêvasse rêvassent rêvassé
 rêve rêves
@@ -11915,7 +12206,7 @@ rêver rêva rêvai rêvaient rêvais rêvait rêvant rêvent rêvera rêverai r
 rêverie rêveries
 rêveur rêveurs rêveuse rêveuses
 rêvé rêvée
-rôder rôde
+rôder rôde rôdent
 rôdeur rôdeurs rôdeuse rôdeuses
 rôle rôles
 rôti rôtie rôties rôtis
@@ -11949,6 +12240,7 @@ sacripant sacripants
 sacristie sacristies
 sacro-iliaque sacro-iliaques
 sacré sacrée sacrées sacrés
+sadique sadiques
 safari safaris
 sagaie sagaies
 sage sages
@@ -12017,6 +12309,7 @@ sandwich sandwichs
 sandwiche sandwiches
 sang sangs
 sanglant sanglante sanglantes sanglants
+sangle sangles
 sanglier sangliers
 sanglot sanglots
 sangloter sanglota sanglotai sanglotaient sanglotais sanglotait sanglotant sanglote sanglotent sanglotez sanglotâmes sangloté sanglotés
@@ -12080,6 +12373,8 @@ sauvage sauvages
 sauvegarde sauvegardes
 sauvegarder sauvegardaient sauvegardait sauvegardant sauvegarderaient sauvegarderait sauvegardât sauvegardé sauvegardée sauvegardées sauvegardés
 sauver sauva sauvai sauvaient sauvais sauvait sauvant sauve sauvent sauvera sauverai sauveraient sauverais sauverait sauveras sauverez sauverons sauveront sauves sauvez sauviez sauvions sauvons sauvâmes sauvât sauvèrent sauvé sauvée sauvées sauvés
+sauveteur sauveteurs
+sauveur sauveurs sauveuse
 savane savanes
 savant savante savantes savants
 savate savates
@@ -12101,7 +12396,7 @@ scandale scandales
 scandaleux scandaleuse scandaleuses
 scander scanda scandaient scandait scandant scande scandent scandera scandé scandée scandées scandés
 scandinave scandinaves
-scanner scanners scanné
+scanner scanne scanners scanné
 scapulaire scapulaires
 scarabée scarabées
 scarification scarifications
@@ -12145,6 +12440,7 @@ scotcher scotché
 scout scoute scouts
 scribe scribes
 scribouillard scribouillards
+script scripts
 scrupule scrupules
 scrupuleux scrupuleuse scrupuleuses
 scruter scruta scrutai scrutaient scrutais scrutait scrutant scrute scrutent scrutera scruterai scruterait scruteront scrutez scrutions scrutons scrutâmes scrutèrent scruté scrutée scrutés
@@ -12166,6 +12462,7 @@ secondaire secondaires
 seconde secondes
 secouer secoua secouai secouaient secouais secouait secouant secouassent secoue secouent secouera secouerai secoueraient secouerais secouerait secouerez secoueront secoues secouez secouions secouons secouâmes secouèrent secoué secouée secouées secoués
 secourir secouraient secourait secourant secoures secourez secourions secourra secourt secouru secourue secourues secourus secourut secourût
+secouriste secouristes
 secousse secousses
 secret secrets secrète secrètes
 secrétaire secrétaires
@@ -12283,6 +12580,7 @@ sien sienne siennes siens
 sieste siestes
 sifflement sifflements
 siffler siffla sifflai sifflaient sifflais sifflait sifflant siffle sifflent sifflera sifflerai siffleraient sifflerait siffleras siffles sifflez siffliez sifflèrent sifflé sifflée sifflées sifflés
+sifflet sifflets
 sigisbée sigisbées
 signal signaux
 signalement signalements
@@ -12320,6 +12618,7 @@ singe singes
 single singles
 singularité singularités
 singulier singuliers singulière singulières
+sinistre sinistres
 sinoque sinoques
 sinueux sinueuse sinueuses
 sinuosité sinuosités
@@ -12351,8 +12650,11 @@ slovaque slovaques
 smack smacks
 smicard smicards
 smoking smokings
+snack snacks
 sniffer sniffaient sniffais sniffait sniffant sniffe sniffent snifferai sniffes sniffez sniffé sniffée sniffées
 sniper snipers
+snob snobs
+sobre sobres
 sobriquet sobriquets
 soc socs
 social sociale sociales sociaux
@@ -12424,6 +12726,7 @@ songer songe songea songeai songeaient songeais songeait songeant songeasse song
 sonique soniques
 sonnaille sonnailles
 sonner sonna sonnai sonnaient sonnais sonnait sonnant sonne sonnent sonnera sonnerai sonnerais sonnerait sonneras sonnerez sonneront sonnes sonnez sonniez sonnons sonnât sonnèrent sonné sonnée sonnés
+sonnerie sonneries
 sonnette sonnettes
 sonomètre sonomètres
 sonore sonores
@@ -12431,7 +12734,7 @@ sonorisateur sonorisateurs
 sonotone sonotones
 sophisme sophismes
 sophistication sophistications
-sophistiqué sophistiquée
+sophistiqué sophistiquée sophistiqués
 sorbet sorbets
 sorbier sorbiers
 sorcellerie sorcelleries
@@ -12494,13 +12797,14 @@ sourcil sourcils
 sourd sourde sourdes sourds
 sourd-muet sourds-muets
 sourdre sourdant sourdront
+souriant souriante
 souricière souricières
 sourire souri souriaient souriais souriait sourie sourient souries souriez souriions sourions sourira sourirai souriraient sourirais sourirait souriras sourirent sourires sourirons souriront sourit sourîmes sourît
 sournois sournoise sournoises
 sous-continent sous-continents
 sous-cutané sous-cutanée sous-cutanées sous-cutanés
 sous-entendre sous-entend sous-entendais sous-entendait sous-entendant sous-entendent sous-entendez sous-entendiez sous-entendrait sous-entends sous-entendu
-sous-estimer sous-estime sous-estimez sous-estimé
+sous-estimer sous-estime sous-estimes sous-estimez sous-estimé
 sous-jacent sous-jacente sous-jacentes sous-jacents
 sous-lieutenant sous-lieutenants
 sous-marin sous-marine sous-marines sous-marins
@@ -12517,7 +12821,7 @@ souscription souscriptions
 soustraire soustrairait soustrais soustrait soustraite soustraites soustraits soustrayaient soustrayait soustrayant soustrayez
 soute soutes
 souteneur souteneurs
-soutenir soutenez soutenu soutenue soutiendra soutiendrai soutiennent soutiens soutient
+soutenir soutenait soutenez soutenons soutenu soutenue soutenus soutiendra soutiendrai soutienne soutiennent soutiens soutient
 souterrain souterraine souterraines souterrains
 soutien-gorge soutiens-gorge
 souvenir souvenaient souvenais souvenait souvenant souvenez souveniez souvenions souvenirs souvenons souvenu souvenue souvenus souviendra souviendrai souviendraient souviendrais souviendrait souviendras souviendrez souviendriez souviendrons souviendront souvienne souviennent souviennes souviens souvient souvinrent souvins souvinssent souvint souvînt
@@ -12525,7 +12829,8 @@ souverain souveraine souveraines souverains
 souveraineté souverainetés
 soviet soviets
 soviétique soviétiques
-soûl soûle
+soûl soûle soûls
+soûler soûlé
 spacieux spacieuse spacieuses
 spaghetti spaghettis
 sparadrap sparadraps
@@ -12534,6 +12839,7 @@ spatial spatiale spatiales spatiaux
 spatio-temporel spatio-temporelle
 spatule spatules
 spectacle spectacles
+spectaculaire spectaculaires
 spectateur spectateurs spectatrice spectatrices
 spectre spectres
 speeder speede speedes
@@ -12559,10 +12865,11 @@ spot spots
 sprat sprats
 sprinter sprinta sprintait sprintant sprinte sprinters
 spécial spéciale spéciales spéciaux
-spécialiser spécialisé spécialisée
+spécialiser spécialisé spécialisée spécialisés
 spécialiste spécialistes
 spécialité spécialités
 spécieux spécieuse spécieuses
+spécification spécifications
 spécifique spécifiques
 spécimen spécimens
 spéculation spéculations
@@ -12581,6 +12888,7 @@ stagner stagna stagnaient stagnait stagne stagnent stagnez stagné
 stalactite stalactites
 stalagmite stalagmites
 stalinien stalinienne staliniennes staliniens
+stand stands
 standard standards
 standardiste standardistes
 star stars
@@ -12622,6 +12930,7 @@ stratifier stratifiée
 stratège stratèges
 stratégie stratégies
 stratégique stratégiques
+stressant stressante
 stresser stresse stressé stressée
 strict stricte strictes stricts
 stridence stridences
@@ -12631,6 +12940,7 @@ striduler stridulait stridule
 strie stries
 strip-tease strip-teases
 strip-teaseur strip-teaseuse strip-teaseuses
+stripteaseur stripteaseuse
 strophe strophes
 structural structurale structurales structuraux
 structure structures
@@ -12669,9 +12979,11 @@ sublimer sublimais sublimait sublimant subliment sublimé sublimée sublimées s
 subliminal subliminale subliminales subliminaux
 submerger submerge submergea submergeaient submergeait submergeant submergent submergera submergerait submergeât submergèrent submergé submergée submergées submergés
 subordonner subordonnaient subordonnais subordonnant subordonne subordonnées
+subordonné subordonnés
 suborner suborné subornée subornés
 subroger subrogé
 subside subsides
+subsister subsiste
 substance substances
 substantif substantifs
 substituer substitua substituai substituaient substituait substituant substitue substituent substituerait substituerez substituez substituons substitué substituées substitués
@@ -12712,7 +13024,7 @@ suggestion suggestions
 suggérer suggère suggèrent suggères suggéra suggérai suggéraient suggérais suggérait suggérant suggérera suggérerai suggérerais suggérerait suggérez suggériez suggérions suggérons suggérât suggérèrent suggéré suggérée suggérées suggérés
 suicidaire suicidaires
 suicide suicides
-suicider suicidé suicidée
+suicider suicidé suicidée suicidés
 suie suies
 suisse suisses suissesse suissesses
 suite suites
@@ -12739,7 +13051,7 @@ superposer superposa superposaient superposait superposant superpose superposent
 superpouvoir superpouvoirs
 superstition superstitions
 superstructure superstructures
-superviser supervise
+superviser supervise supervisé
 supplanter supplanta supplantait supplantant supplante supplantent supplanté supplantée
 supplicier supplicia supplicient supplicierez supplicié suppliciés
 supplier supplia suppliai suppliaient suppliais suppliait suppliant supplie supplient suppliera supplierai supplieraient supplierais supplierait supplieras supplierez supplieriez supplieront supplies suppliez supplions suppliât supplié suppliée suppliés
@@ -12765,13 +13077,17 @@ suranné surannée surannées surannés
 surcharger surchargé
 surcroît surcroîts
 sureau sureaux
+surestimer surestimé
+surexciter surexcité
 surface surfaces
 surfer surfais surfant surfe surfent surferas surfes surfez surfons surfé
 surfeur surfeurs surfeuse surfeuses
-surgir surgi surgit
+surgelé surgelés
+surgir surgi surgissent surgit
 surhomme surhommes
 surmonter surmonta surmontai surmontaient surmontais surmontait surmontant surmonte surmontent surmontera surmonterai surmonteraient surmonterait surmonteras surmonterez surmonterons surmontez surmontions surmontèrent surmonté surmontée surmontées surmontés
 surnager surnage surnagea surnageaient surnageait surnageant surnagent surnageons surnagera surnages surnagèrent surnagé
+surnaturel surnaturelle surnaturels
 surnom surnoms
 surnommer surnomma surnommaient surnommais surnommait surnommant surnomme surnomment surnommera surnommerais surnommions surnommèrent surnommé surnommés
 surnuméraire surnuméraires
@@ -12790,6 +13106,7 @@ survivre survis survit survivaient survivais survivait survive survivent survive
 survoler survola survolaient survolais survolait survolant survole survolent survolera survolerai survolerez survolerons survolez survolions survolons survolâmes survolé survolée survolées
 survêtement survêtements
 susceptible susceptibles
+susciter suscite
 suspect suspecte suspectes suspects
 suspecter suspectaient suspectais suspectait suspectant suspectent suspectera suspecteraient suspecterait suspecteront suspectez suspectiez suspectons suspecté suspectée suspectées suspectés
 suspendre suspend suspendaient suspendais suspendait suspendant suspende suspendent suspendez suspendirent suspendit suspendons suspendra suspendrai suspendrait suspendrez suspendrons suspendront suspends suspendu suspendue suspendues suspendus suspendît
@@ -12815,6 +13132,7 @@ symboliser symbolisa symbolisaient symbolisait symbolisant symbolise symbolisent
 sympa sympas
 sympathie sympathies
 sympathique sympathiques
+sympathisant sympathisants
 sympathiser sympathisai sympathisaient sympathisait sympathise sympathisera sympathiserez sympathisez sympathisions sympathisons sympathisé
 symphonie symphonies
 symphonique symphoniques
@@ -12850,7 +13168,7 @@ séchoir séchoirs
 sécrétion sécrétions
 séculaire séculaires
 séculier séculiers séculière
-sécuriser sécurisez sécurisé sécurisée
+sécuriser sécurisez sécurisé sécurisée sécurisés
 sécurité sécurités
 sédatif sédatifs sédative sédatives
 séditieux séditieuse séditieuses
@@ -12905,6 +13223,7 @@ table tables
 tableau tableaux
 tablette tablettes
 tablier tabliers
+tabloïd tabloïds
 tabou taboue taboues tabous
 tabouret tabourets
 tabulation tabulations
@@ -12974,6 +13293,7 @@ tarot tarots
 tartan tartane
 tartare tartares
 tarte tartes
+tartine tartines
 tartiner tartina tartinaient tartinais tartinait tartinant tartinent tartinerait tartinez tartiné tartinée tartinées
 tartuferie tartuferies
 taré tarée tarées tarés
@@ -13012,6 +13332,7 @@ tel telle telles tels
 tellurique telluriques
 tempe tempes
 temple temples
+templier templiers
 temporaire temporaires
 temporal temporale temporales temporaux
 temporel temporelle temporelles temporels
@@ -13021,6 +13342,7 @@ tempéré tempérée tempérées
 tempête tempêtes
 tenace tenaces
 tendance tendances
+tendon tendons
 tendre tend tendaient tendais tendait tendant tende tendent tendez tendiez tendions tendirent tendis tendissent tendit tendra tendrai tendraient tendrais tendrait tendres tendront tends tendu tendît
 tendresse tendresses
 tendu tendue tendues tendus
@@ -13056,7 +13378,7 @@ terreux terreuse terreuses
 terrible terribles
 terrien terrienne terriens
 terrier terriers
-terrifiant terrifiante
+terrifiant terrifiante terrifiants
 terrifier terrifia terrifiaient terrifiait terrifie terrifient terrifierait terrifiez terrifions terrifié terrifiée terrifiées terrifiés
 terril terrils
 territoire territoires
@@ -13107,6 +13429,7 @@ théâtre théâtres
 tiare tiares
 tibia tibias
 tibétain tibétaine tibétaines tibétains
+tic tics
 ticket tickets
 tien tienne tiennes
 tiercé tiercés
@@ -13122,6 +13445,7 @@ timbale timbales
 timbre timbres
 timbre-poste timbres-poste
 timbrer timbré
+timbré timbrée
 timide timides
 timidité timidités
 timon timons
@@ -13146,6 +13470,7 @@ titanesque titanesques
 titre titres
 titrer titra
 tituber tituba titubai titubaient titubais titubait titubant titube titubent titubez titubiez titubions titubèrent titubé
+titulaire titulaires
 tiède tièdes
 tiédeur tiédeurs
 tiédir tiédi tiédie tiédies tiédirait tiédis tiédissaient tiédissait tiédissant tiédissent tiédit
@@ -13191,6 +13516,7 @@ topinambour topinambours
 topographique topographiques
 toquade toquades
 toque toques
+toquer toqué
 toqué toquée toqués
 torche torches
 torchon torchons
@@ -13219,6 +13545,7 @@ torturé torturées
 torve torves
 toréador toréadors
 toréer torée
+toscan toscane
 total totale totales totaux
 totalitaire totalitaires
 totalitarisme totalitarismes
@@ -13260,6 +13587,7 @@ tousseur tousseurs
 tout tous toute toutes touts
 tout-puissant tout-puissants toute-puissante toutes-puissantes
 toutou toutous
+toxico toxicos
 toxicomane toxicomanes
 toxine toxines
 toxique toxiques
@@ -13345,7 +13673,7 @@ transmuter transmutait transmutant transmute transmutent transmuté
 transnational transnationaux
 transparence transparences
 transparent transparente transparentes transparents
-transpercer transpercé
+transpercer transperce transpercé
 transpirer transpira transpiraient transpirais transpirait transpirant transpire transpirent transpirera transpirerait transpires transpirez transpiré
 transplanter transplantait transplante transplantons transplanté transplantée transplantés
 transport transports
@@ -13394,6 +13722,7 @@ tribune tribunes
 tributaire tributaires
 tricher tricha trichaient trichais trichait trichant triche trichent trichera tricherai tricherais tricherait tricheront triches trichez trichiez trichons triché trichée trichées
 tricherie tricheries
+tricheur tricheurs tricheuse
 tricolore tricolores
 tricorne tricornes
 tricoter tricota tricotai tricotaient tricotais tricotait tricotant tricote tricotent tricotera tricoterai tricoterait tricoteras tricoterons tricotez tricoté tricotée tricotées tricotés
@@ -13405,6 +13734,8 @@ triglycéride triglycérides
 trilatéral trilatérale
 trilingue trilingues
 trille trilles
+trimballer trimballe
+trimer trimé
 trimestre trimestres
 trinquer trinqua trinquaient trinquais trinquait trinquant trinque trinquent trinquera trinquerai trinquerais trinquerait trinqueras trinquerez trinquerons trinques trinquez trinquions trinquons trinquâmes trinquèrent trinqué
 triolet triolets
@@ -13451,6 +13782,7 @@ trottinette trottinettes
 trottoir trottoirs
 trou trous
 troubadour troubadours
+troublant troublante
 trouble troubles
 trouble-fête trouble-fêtes
 troubler troubla troublai troublaient troublais troublait troublent troublera troublerais troublerait troubleront troublez troublât troublèrent troublé troublée troublées
@@ -13520,6 +13852,7 @@ tuyau tuyaux
 twist twists
 type types
 typhon typhons
+typique typiques
 typographe typographes
 typographique typographiques
 tyran tyrans
@@ -13539,6 +13872,7 @@ télégramme télégrammes
 télégraphe télégraphes
 télégraphier télégraphia télégraphiai télégraphiait télégraphiant télégraphient télégraphierai télégraphierais télégraphierait télégraphiez télégraphions télégraphiâmes télégraphié télégraphiée télégraphiées télégraphiés
 téléobjectif téléobjectifs
+télépathe télépathes
 téléphone téléphones
 téléphoner téléphona téléphonai téléphonaient téléphonais téléphonait téléphonant téléphonent téléphonera téléphonerai téléphoneraient téléphonerais téléphonerait téléphoneras téléphonerez téléphoneriez téléphonerons téléphoneront téléphonez téléphoniez téléphonions téléphonons téléphonât téléphoné téléphonés
 téléphonique téléphoniques
@@ -13547,6 +13881,7 @@ téléspectateur téléspectateurs
 télévangéliste télévangélistes
 téléviseur téléviseurs
 télévision télévisions
+télévisé télévisée
 témoignage témoignages
 témoigner témoigna témoignaient témoignais témoignait témoignant témoigne témoignent témoignera témoignerai témoigneraient témoignerais témoignerait témoigneras témoignerez témoigneront témoignes témoignez témoigniez témoignât témoignèrent témoigné témoignée témoignées témoignés
 témoin témoins
@@ -13592,6 +13927,7 @@ urbaniser urbanisé urbanisée
 urbaniste urbanistes
 urgence urgences
 urgent urgente urgentes urgents
+urger urge
 urinaire urinaires
 urine urines
 uriner urina urinaient urinais urinait urinant urinent urinera urinez urinons uriné
@@ -13661,6 +13997,7 @@ valve valves
 vamp vamps
 vampire vampires
 van vans
+vandale vandales
 vandoise vandoises
 vaniteux vaniteuse vaniteuses
 vanne vannes
@@ -13694,6 +14031,7 @@ veau veaux
 vedette vedettes
 veiller veilla veillai veillaient veillais veillait veillant veillent veillera veillerai veillerais veillerait veilleras veillerez veillerons veilleront veilles veillez veillions veillons veillâmes veillât veillèrent veillé veillés
 veillée veillées
+veinard veinarde
 veine veines
 velléité velléités
 velouté veloutée veloutés
@@ -13731,6 +14069,7 @@ vergeture vergetures
 vergue vergues
 vermeil vermeille vermeilles vermeils
 vermillon vermillons
+vermine vermines
 vermouth vermouths
 vernir verni vernie vernissaient vernissait vernissant vernissent vernit
 verrat verrats
@@ -13797,8 +14136,10 @@ vidéaste vidéastes
 vidéo vidéos
 vie vies
 vieillard vieillarde vieillardes vieillards
+vieillerie vieilleries
 vieillesse vieillesses
 vieillir vieilli vieillie vieillies vieillira vieillirai vieilliraient vieillirais vieillirait vieilliras vieillirent vieillirez vieillirons vieilliront vieillis vieillissaient vieillissais vieillissait vieillissant vieillisse vieillissent vieillissez vieillissiez vieillissions vieillissons vieillit
+vielle vielles
 viennois viennoise viennoises
 viennoiserie viennoiseries
 vierge vierges
@@ -13852,6 +14193,7 @@ virgilien virgilienne
 virginal virginale virginales virginaux
 virginité virginités
 virgule virgules
+viril virile
 virtualité virtualités
 virtuel virtuelle virtuelles virtuels
 virée virées
@@ -13867,6 +14209,7 @@ visiter visita visitai visitaient visitais visitait visitant visitent visitera v
 visiteur visiteurs visiteuse visiteuses
 visière visières
 visser vissa vissaient vissait vissant visse vissent visserait vissez vissèrent vissé vissée vissés
+visualiser visualise
 visuel visuelle visuelles visuels
 vital vitale vitales vitaux
 vitamine vitamines
@@ -13907,6 +14250,7 @@ vol vols
 volage volages
 volaille volailles
 volant volante volantes volants
+volatil volatile
 volatiliser volatilisé
 volcan volcans
 volcanique volcaniques
@@ -13920,6 +14264,7 @@ volonté volontés
 volt volts
 voltiger voltigea voltigeaient voltigeait voltigeant voltigent voltigèrent voltigé
 volubile volubiles
+volume volumes
 volumineux volumineuse volumineuses
 volupté voluptés
 volute volutes
@@ -13931,7 +14276,7 @@ vote votes
 voter vota votaient votais votait votant votent votera voterai voterais voterait voteras voterez voterons voteront votez votiez votions votons votèrent voté votée votées votés
 votif votifs votive votives
 votre vos
-vouer voué
+vouer voué vouée
 vouloir veuille veuillent veuilles veuillez veulent veut veux voudra voudrai voudraient voudrais voudrait voudras voudrez voudriez voudrions voudrons voudront voulaient voulais voulait voulant voulez vouliez voulions vouloirs voulons voulu voulue voulurent voulus voulusse voulussent voulut voulûmes voulût
 vouvoiement vouvoiements
 vouvoyer vouvoie vouvoient vouvoies vouvoya vouvoyait vouvoyant
@@ -14042,6 +14387,7 @@ zombie zombies
 zona zonas
 zone zones
 zoo zoos
+zoomer zoome
 zoophile zoophiles
 zoroastrien zoroastriens
 zozoter zozotait zozotant zozote zozotes zozotez
@@ -14066,6 +14412,7 @@ zézayer zézaie zézaient zézayaient zézayant zézaye
 ébahi ébahies
 ébahir ébahi ébahie ébahirons ébahis ébahissait ébahissant ébahissent ébahissons ébahit
 ébarber ébarbait ébarbé
+ébat ébats
 ébattre ébat ébattaient ébattait ébattant ébattent ébattit ébattons ébattît
 ébauche ébauches
 ébaucher ébaucha ébauchai ébauchaient ébauchais ébauchait ébauchant ébauchent ébauchons ébauchât ébauchèrent ébauchée
@@ -14091,6 +14438,7 @@ zézayer zézaie zézaient zézayaient zézayant zézaye
 écarteler écartela écartelaient écartelait écartelant écartelé écartelée écartèle écartèlent écartèleront
 écartelé écartelées écartelés
 écarter écarta écartai écartaient écartais écartait écartant écarte écartent écartera écarteraient écarterait écarteras écarterez écarteront écartes écartez écartions écartons écartâmes écartât écartèrent écarté écartée écartés
+écarté écartées
 écervelé écervelée écervelées écervelés
 échafaud échafauds
 échafaudage échafaudages
@@ -14137,6 +14485,7 @@ zézayer zézaie zézaient zézayaient zézayant zézaye
 éclaireur éclaireurs
 éclairé éclairée
 éclat éclats
+éclatant éclatante
 éclatement éclatements
 éclater éclata éclatai éclataient éclatais éclatait éclate éclatent éclatera éclaterai éclateraient éclaterais éclaterait éclateras éclateriez éclateront éclates éclatez éclatiez éclatons éclatât éclatèrent éclaté éclatée éclatés
 éclectique éclectiques
@@ -14144,6 +14493,7 @@ zézayer zézaie zézaient zézayaient zézayant zézaye
 éclipser éclipsa éclipsai éclipsaient éclipsait éclipsant éclipsent éclipsera éclipserais éclipserait éclipsez éclipsions éclipsèrent éclipsé éclipsée éclipsées éclipsés
 écluse écluses
 école écoles
+écolier écoliers écolière
 écologique écologiques
 éconduire éconduira éconduis éconduisirent éconduisit éconduit éconduite éconduits
 économe économes
@@ -14236,6 +14586,7 @@ zézayer zézaie zézaient zézayaient zézayant zézaye
 éjecter éjecta éjectaient éjectait éjectant éjectas éjecte éjectent éjectera éjecterais éjectez éjectons éjectèrent éjecté éjectée éjectées éjectés
 élaboration élaborations
 élaborer élabora élaborai élaboraient élaborait élaborant élabore élaborent élaboreraient élaboriez élaborions élaborons élaborèrent élaboré
+élaboré élaborée
 élaguer élaguais élaguait élague élaguez élaguons élagué élagués
 élan élans
 élancement élancements
@@ -14282,7 +14633,7 @@ zézayer zézaie zézaient zézayaient zézayant zézaye
 élytre élytres
 élève élèves
 élégance élégances
-élégant élégante
+élégant élégante élégants
 élégiaque élégiaques
 élégie élégies
 élément éléments
@@ -14380,6 +14731,7 @@ zézayer zézaie zézaient zézayaient zézayant zézaye
 épinette épinettes
 épineux épineuse épineuses
 épingle épingles
+épingler épinglé
 épinier épinière
 épinoche épinoches
 épiphyte épiphytes
@@ -14407,6 +14759,7 @@ zézayer zézaie zézaient zézayaient zézayant zézaye
 époux épouse épouses
 éprendre éprenait éprenant éprend éprends éprenne éprennent épris éprise éprises éprit
 épreuve épreuves
+éprouvant éprouvante
 éprouver éprouva éprouvai éprouvaient éprouvais éprouvait éprouve éprouvent éprouvera éprouverai éprouveraient éprouverais éprouverait éprouveras éprouverez éprouveront éprouves éprouvez éprouviez éprouvions éprouvons éprouvâmes éprouvât éprouvèrent éprouvé éprouvée
 épucer épuçât
 épuiser épuisa épuisai épuisaient épuisais épuisait épuise épuisent épuisera épuiseraient épuiserait épuiseras épuiserons épuiseront épuises épuisez épuisiez épuisons épuisât épuisèrent épuisé épuisée épuisées épuisés
@@ -14434,7 +14787,7 @@ zézayer zézaie zézaient zézayaient zézayant zézaye
 équipe équipes
 équipement équipements
 équiper équipa équipai équipait équipant équipent équipera équiperai équiperais équipez équipons équipèrent équipé équipée équipées équipés
-équipier équipiers
+équipier équipiers équipière
 équivalence équivalences
 équivalent équivalente équivalentes équivalents
 équivaloir équivalaient équivalait équivalant équivalu équivalût équivaudra équivaudrait équivaut
@@ -14478,6 +14831,7 @@ zézayer zézaie zézaient zézayaient zézayant zézaye
 éteint éteints
 étendard étendards
 étendre étend étendaient étendais étendait étendant étende étendent étendez étendions étendirent étendis étendit étendons étendra étendrai étendraient étendrais étendrait étendrez étendrions étendrons étendront étends étendu étendus étendîmes étendît
+étendue étendues
 éternel éternelle éternelles éternels
 éternité éternités
 éternuement éternuements
@@ -14501,7 +14855,7 @@ zézayer zézaie zézaient zézayaient zézayant zézaye
 étoile étoiles
 étoiler étoila étoilaient étoilait étoilent
 étole étoles
-étonnant étonnante
+étonnant étonnante étonnantes étonnants
 étonner étonna étonnai étonnaient étonnais étonnait étonne étonnent étonnera étonnerai étonneraient étonnerais étonnerait étonneras étonnerez étonneriez étonnerons étonneront étonnes étonnez étonniez étonnions étonnons étonnâmes étonnât étonnèrent étonné étonnée étonnés
 étouffant étouffante étouffantes étouffants
 étouffer étouffa étouffai étouffaient étouffais étouffait étouffassent étouffe étouffent étouffera étoufferai étoufferaient étoufferais étoufferait étoufferez étoufferiez étoufferons étoufferont étouffes étouffez étouffiez étouffions étouffons étouffât étouffèrent étouffé étouffée étouffées
@@ -14535,7 +14889,7 @@ zézayer zézaie zézaient zézayaient zézayant zézaye
 étêter étêta étêtait étêté étêtés
 évacuation évacuations
 évacuer évacua évacuai évacuaient évacuais évacuait évacuant évacue évacuent évacuera évacuerai évacueraient évacuerais évacuerait évacuerez évacuerions évacuerons évacueront évacuez évacuons évacuèrent évacué évacuée évacuées évacués
-évader évadé
+évader évade évadé
 évadé évadés
 évaluation évaluations
 évaluer évalua évaluaient évaluais évaluait évaluant évalue évaluent évaluerez évalueront évalues évaluez évaluons évaluât évaluèrent évalué évaluée évaluées évalués

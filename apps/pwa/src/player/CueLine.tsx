@@ -10,8 +10,8 @@ interface Props {
   /** Offsets of the first and last selected words (either order), when frozen. */
   selected?: { from: number; to: number } | null;
   onWord?: (offset: number) => void;
-  /** Words to highlight as above the learner's level. */
-  isHard?: ((word: string) => boolean) | undefined;
+  /** Where the words to highlight start: above the learner's level, or an expression to learn. */
+  marksIn?: ((line: string) => ReadonlySet<number>) | undefined;
   /** Keeps the line's place but renders nothing (blind listening). */
   hidden?: boolean;
 }
@@ -24,10 +24,11 @@ export function CueLine({
   current,
   selected = null,
   onWord,
-  isHard,
+  marksIn,
   hidden = false,
 }: Props) {
   const segments = useMemo(() => segmentLine(text, lang), [text, lang]);
+  const marked = useMemo(() => marksIn?.(text), [marksIn, text]);
   const isSelected = (offset: number) =>
     selected !== null &&
     offset >= Math.min(selected.from, selected.to) &&
@@ -42,17 +43,14 @@ export function CueLine({
             <button
               key={segment.index}
               type="button"
-              className={isHard?.(segment.text) ? "word hard" : "word"}
+              className={marked?.has(segment.index) ? "word hard" : "word"}
               aria-pressed={isSelected(segment.index)}
               onClick={() => onWord(segment.index)}
             >
               {segment.text}
             </button>
           ) : (
-            <span
-              key={segment.index}
-              className={segment.isWord && isHard?.(segment.text) ? "hard" : undefined}
-            >
+            <span key={segment.index} className={marked?.has(segment.index) ? "hard" : undefined}>
               {segment.text}
             </span>
           ),

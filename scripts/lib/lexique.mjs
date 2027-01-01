@@ -20,13 +20,16 @@ fou folle folles fol|délire délires|galère galères|ragot ragots`
   .split(/[|\n]/)
   .map((line) => line.trim().split(" "));
 
-/** Most frequent words first, each one a single word for our own tokenizer. */
-export function frequencyWords(text, normalize, tokenize) {
+/**
+ * Most frequent words first, each one a single word for our own tokenizer. Only words `isFrench`
+ * knows: the rest are names and English ("caitlin", "baby"), nothing to teach or to ask about.
+ */
+export function frequencyWords(text, normalize, tokenize, isFrench) {
   const words = new Set();
   for (const line of text.split("\n")) {
     const raw = normalize(line.split(" ")[0]?.trim() ?? "");
     const word = ALIASES.get(raw) ?? raw;
-    if (!WORD.test(word) || FRAGMENTS.has(word)) continue;
+    if (!WORD.test(word) || FRAGMENTS.has(word) || !isFrench(word)) continue;
     const tokens = tokenize(word);
     if (tokens.length !== 1 || tokens[0].normal !== word) continue;
     words.add(word);

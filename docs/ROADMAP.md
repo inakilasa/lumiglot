@@ -266,7 +266,7 @@ Complete (T1–T5 done). Only the optional leftovers T1b, T3b and T4b remain.
 - [x] M10-T1 · CONTRIBUTING walkthroughs: add provider, add language, add streaming adapter · S · sonnet
   Done (PR open): `docs/contributing/` (index, rules, interface language, provider, language pack, extension site), linked from CONTRIBUTING and README; skills now only point to them. Each path walked on a throw-away branch. Old guides were wrong: `packages/nlp/languages/<iso>` does not exist (it is `packages/nlp/src/<iso>/`), data is plain `.txt` not gzipped, the app never reads the provider registry, and the i18n test broke when "fr" was added. Added guards: `tests/doc-links.test.ts` (relative Markdown links), `packages/providers/src/registry.test.ts`, `apps/extension/src/services/registry.test.ts` (no adapter claims a refused domain), `checkPack` (`packages/nlp/src/pack-contract.ts`). README features refreshed. Obstacles left (write as tasks when wanted):
   - M10-T1b · Providers registry in the app: Watch/Settings call OpenSubtitles and TMDB directly (`apps/pwa/src/settings/access.ts`), so `subtitleProviders` and `catalogProviders` are unused; a provider list in Settings (key field from `secrets`, choose source) would let a new plugin show up without UI work. · M
-  - M10-T1c · Language registry: `englishPack` is hard-wired in `useHardWords.ts`, `useFrequencyList.ts`, `PlacementScreen.tsx` and `apps/extension/src/background/data.ts`; a `packFor(lang)` and a data loader by language would make a new pack selectable. Also the dictionary and ASR model choice are English-only. · M
+  - M10-T1c · Done (PR open): `packages/nlp/src/languages.ts` and a loader by language in each app. The ASR model choice still treats English apart (Moonshine); French uses Whisper.
   - M10-T1d · Extension interface languages: `apps/extension/src/shared/i18n*.ts` are TypeScript objects with `pickLanguage(): "en" | "es"`; move to one JSON per language, with a "same keys" test like the PWA's. · S
   - M10-T1e · `scripts/new-provider.mjs` that copies `_template` and renames it (today a search for `example` finds the 8 spots). · S
 - [x] M10-T2 · Create 25+ `good first issue` items (languages, providers, UI strings, fixtures) · S · sonnet
@@ -287,6 +287,11 @@ No LLM: everything comes from the word list and the offline dictionary already i
   Button on the word card, the key words and the quiz answer. Only a voice of the device; without one there is no button.
 - [x] M11-T4 · Level before watching · S · opus · M4-T8
   Shown once the subtitles are chosen, before the player. `TitleLevel` is ready for the poster catalogue (separate task, not wired yet): it shows the level of a title whose subtitles are already on the device and never downloads (few downloads per day).
+- [x] M11-T6 · Phrasal verbs, set phrases and structures in the English study · L · opus · T1
+  Done (PR open): 1,405 expressions with a level and a Spanish meaning written by hand. Proposed by that level even when every word is easy: up to five in the preparation, on top of the ten words; marked and explained in the player, the extension, the TV file and the Jellyfin plugin. A tapped word shows its expression first and can save it whole.
+- [x] M11-T7 · French as a language to learn, with everything English has · L · opus · T6, M10-T1c
+  Done (PR open): words, level test, dictionary to Spanish and 675 expressions with level, in the app, the extension and the Jellyfin plugin; each language keeps its own level. Data: FrequencyWords, Lexique 3.83, FreeDict fra-spa and entries written by hand (`data/fr`, `data/fr-es`).
+- [ ] M11-T8 · HUMAN · Try French on an iPhone (`docs/prueba-frances.md`)
 - [ ] M11-T5 · HUMAN · Try the four on an iPhone (`docs/prueba-m11-antes-y-despues.md`)
 
 ## Later · Stremio — deferred

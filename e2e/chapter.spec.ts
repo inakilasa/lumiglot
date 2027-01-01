@@ -19,7 +19,7 @@ const SRT = LINES.map(
 const spoken = (page: import("@playwright/test").Page) =>
   page.evaluate(() => (window as unknown as { __spoken: string[] }).__spoken);
 
-async function chooseFile(page: import("@playwright/test").Page) {
+async function chooseFile(page: import("@playwright/test").Page, srt = SRT) {
   await fakeVoices(page, { model: false, voices: [{ lang: "en-GB", local: true }] });
   // Loads the page with the voices. The first use may ask again: leaving at once can lose its last write.
   await prepare(page, "simple");
@@ -27,17 +27,17 @@ async function chooseFile(page: import("@playwright/test").Page) {
   await page.getByLabel("Choose a subtitle file").setInputFiles({
     name: "Lighthouse.srt",
     mimeType: "text/plain",
-    buffer: Buffer.from(SRT),
+    buffer: Buffer.from(srt),
   });
 }
 
 test("level before watching, words to learn, and a review of them at the end", async ({ page }) => {
   await chooseFile(page);
   await expect(page.getByText(/^Difficulty:/)).toBeVisible();
-  await page.getByRole("button", { name: "Learn key words first" }).click();
+  await page.getByRole("button", { name: "Learn key words and expressions first" }).click();
   await expect(page.getByRole("heading", { name: "Before you watch" })).toBeFocused();
   const word = page.locator(".word-title");
-  const count = page.getByText(/^Word 1 of \d+$/);
+  const count = page.getByText(/^1 of \d+$/);
   await expect(count).toBeVisible();
   const total = Number((await count.textContent())?.match(/\d+$/)?.[0]);
   expect(total).toBeGreaterThan(3);
@@ -49,11 +49,11 @@ test("level before watching, words to learn, and a review of them at the end", a
   await page.getByRole("button", { name: "I know it" }).click();
   const learnt: string[] = [];
   for (let n = 2; n <= total; n++) {
-    await expect(page.getByText(`Word ${n} of ${total}`)).toBeVisible();
+    await expect(page.getByText(`${n} of ${total}`, { exact: true })).toBeVisible();
     learnt.push((await word.textContent()) ?? "");
     await page.getByRole("button", { name: "I'll learn it" }).click();
   }
-  await expect(page.getByText(`New words you take with you: ${total - 1}.`)).toBeVisible();
+  await expect(page.getByText(`New ones you take with you: ${total - 1}.`)).toBeVisible();
   await auditScreen(page, "prepare: done");
   await page.getByRole("button", { name: "Watch the film" }).click();
 
@@ -96,8 +96,8 @@ test("level before watching, words to learn, and a review of them at the end", a
   await go(page, "Watch");
   await page.getByRole("button", { name: /^Back to the film/ }).click();
   await openSheet(page, "More");
-  await page.getByRole("button", { name: "Learn key words first" }).click();
-  await expect(page.getByText("No new words to prepare in this one.")).toBeVisible();
+  await page.getByRole("button", { name: "Learn key words and expressions first" }).click();
+  await expect(page.getByText("Nothing new to prepare in this one.")).toBeVisible();
 });
 
 test("a tapped word can be heard; without a voice of the device there is no button", async ({
@@ -111,12 +111,37 @@ test("a tapped word can be heard; without a voice of the device there is no butt
   expect(await spoken(page)).toEqual(["lighthouse"]);
 });
 
+test("an expression of easy words is prepared, marked, explained and saved whole", async ({
+  page,
+}) => {
+  await chooseFile(
+    page,
+    "1\n00:00:00,100 --> 00:00:09,900\nDon't give up, he turned the light off.\n",
+  );
+  await page.getByRole("button", { name: "Learn key words and expressions first" }).click();
+  await expect(page.locator(".word-title")).toHaveText("give up");
+  await expect(page.getByText("rendirse, dejar de")).toBeVisible();
+  await page.getByRole("button", { name: "Watch the film" }).click();
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(page.locator(".current-line .hard")).toHaveText(["give", "up"]);
+  await page.getByRole("button", { name: "off", exact: true }).click();
+  await expect(page.locator(".dictionary-entry h3").first()).toContainText("turn off");
+  await auditScreen(page, "word of an expression");
+  await page.getByRole("button", { name: "Save “turned the light off”" }).click();
+  await page
+    .getByRole("button", { name: /^Back to/ })
+    .first()
+    .click();
+  await toWords(page, "Saved");
+  await expect(page.getByText("turned the light off", { exact: true }).first()).toBeVisible();
+});
+
 test("200% text does not scroll sideways on the cards", async ({ page }) => {
   await chooseFile(page);
   await page.evaluate(() => {
     document.documentElement.style.fontSize = "200%";
   });
-  await page.getByRole("button", { name: "Learn key words first" }).click();
+  await page.getByRole("button", { name: "Learn key words and expressions first" }).click();
   await expect(page.locator(".word-title")).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),

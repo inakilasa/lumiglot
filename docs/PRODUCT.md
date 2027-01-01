@@ -82,7 +82,7 @@ Plot/language stop markers are computed once per subtitle track by the LLM and c
 (From the maintainer's redesign brief, Dec 2026.) The phone is in the hand or on the sofa, in the dark, next to the TV. The person watches the film, not the app: one-second glances and a thumb tap. The subtitle is the protagonist. A newcomer must be following a film in under a minute; an expert keeps all the power (two interface modes: simple by default, advanced by a switch in Settings). Target device to respect: iPhone 13 with little memory (nothing heavy starts by itself).
 
 ## Capabilities and Constraints
-- Only English has a full language pack (word frequency, hard words); the offline dictionary is English→Spanish. Other languages must be offered with their limits stated.
+- English and French have a full language pack (word frequency, hard words, expressions); the offline dictionaries are English→Spanish and French→Spanish. Other languages must be offered with their limits stated.
 - Local-first: no accounts, no telemetry, keys typed by the user and kept on the device. Works offline after the first load; initial JS ≤ 250 KB gzip; strict CSP.
 - The black view is pure #000 with subtitles only, opened by hand.
 

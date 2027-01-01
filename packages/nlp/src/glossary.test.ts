@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { DictionarySense } from "./dictionary/format";
 import { parseDictionary } from "./dictionary/format";
 import { englishPack } from "./en/pack";
-import { parseFrequencyList } from "./frequency";
+import { type CefrLevel, parseFrequencyList } from "./frequency";
 import { type GlossaryItem, glossaryItems, pushGlossary, shortGloss } from "./glossary";
 
 const pack = englishPack(parseFrequencyList("the\nhe\nturn\noff\nit\n"));
@@ -78,6 +78,19 @@ describe("glossaryItems", () => {
     const items = glossaryItems("Turn it off", pack, dictionary, hard);
     expect(items.map((i) => [i.key, i.kind])).toEqual([["turn off", "expression"]]);
     expect(items[0]?.surface).toBe("Turn it off");
+  });
+  it("proposes an expression of easy words from the learner's level on", () => {
+    const easy = (level?: CefrLevel) =>
+      glossaryItems("He turned it off", pack, dictionary, () => false, level).map((i) => i.key);
+    expect(easy()).toEqual([]);
+    expect(easy("A1")).toEqual(["turn off"]);
+    expect(easy("A2")).toEqual(["turn off"]);
+    expect(easy("B1")).toEqual([]);
+  });
+  it("keeps a hard word in the middle of an expression", () => {
+    const items = glossaryItems("Turn the rabbit off", pack, dictionary, hard, "A2");
+    expect(items.map((i) => i.key)).toEqual(["turn off", "rabbit"]);
+    expect(items[0]?.surface).toBe("Turn the rabbit off");
   });
 });
 

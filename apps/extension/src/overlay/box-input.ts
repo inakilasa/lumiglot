@@ -162,6 +162,7 @@ function keyboard(event: KeyboardEvent, host: InputHost, view: BoxView): void {
 
 export interface PanelHost {
   save(): void;
+  savePhrase(): void;
   close(): void;
 }
 
@@ -211,6 +212,9 @@ export function bindPanelInput(root: ShadowRoot, panel: PanelView, host: PanelHo
   });
   on(panel.saveButton, "click", (event) => {
     if (event.isTrusted) host.save();
+  });
+  on(panel.phraseButton, "click", (event) => {
+    if (event.isTrusted) host.savePhrase();
   });
   on(panel.closeButton, "click", (event) => {
     if (event.isTrusted) host.close();

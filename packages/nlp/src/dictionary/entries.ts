@@ -1,3 +1,4 @@
+import { expressionText } from "../expressions";
 import type { LanguagePack } from "../pack";
 import { type Dictionary, type DictionarySense, lookupDictionary } from "./format";
 
@@ -5,12 +6,15 @@ import { type Dictionary, type DictionarySense, lookupDictionary } from "./forma
 export interface DictionaryResult {
   term: string;
   kind: "word" | "expression";
+  /** An expression as written in the line ("turn it off"). */
+  text?: string;
   senses: readonly DictionarySense[];
 }
 
 /**
- * Entries for the selected words (offsets in `line`, either order): each word's lemma, then the
- * known multi-word expressions of the line that include a selected word. Words without an
+ * Entries for the selected words (offsets in `line`, either order): the known multi-word
+ * expressions of the line that a selected word belongs to, then each word's lemma. Expressions go
+ * first: in one, a word alone means something else. Words without an
  * entry are left out, so an empty list means "not found".
  */
 export function lookupSelection(
@@ -28,22 +32,20 @@ export function lookupSelection(
   );
   const results: DictionaryResult[] = [];
   const seen = new Set<string>();
-  const add = (term: string, kind: DictionaryResult["kind"], key: string) => {
-    const senses = lookupDictionary(dictionary, key);
-    if (senses === undefined || seen.has(key)) return;
-    seen.add(key);
-    results.push({ term, kind, senses });
+  const add = (found: Omit<DictionaryResult, "senses">) => {
+    const senses = lookupDictionary(dictionary, found.term);
+    if (senses === undefined || seen.has(found.term)) return;
+    seen.add(found.term);
+    results.push({ ...found, senses });
   };
+  for (const mwe of pack.findMwes(tokens)) {
+    if (!mwe.parts.some((part) => selected.includes(part))) continue;
+    const text = expressionText(line, tokens, mwe);
+    add({ term: mwe.canonical, kind: "expression", text });
+  }
   for (const index of selected) {
     const token = tokens[index];
-    if (token === undefined) continue;
-    const lemma = pack.lemma(token);
-    add(lemma, "word", lemma);
-  }
-  for (const mwe of pack.findMwes(tokens)) {
-    if (selected.some((index) => index >= mwe.start && index < mwe.end)) {
-      add(mwe.canonical, "expression", mwe.canonical);
-    }
+    if (token !== undefined) add({ term: pack.lemma(token), kind: "word" });
   }
   return results;
 }

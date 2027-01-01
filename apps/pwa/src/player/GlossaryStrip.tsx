@@ -1,5 +1,6 @@
 import type { Cue } from "@lumiglot/core";
 import {
+  type CefrLevel,
   DICTIONARY_GLOSS_LANG,
   type GlossaryItem,
   glossaryItems,
@@ -22,6 +23,8 @@ interface Props {
   notice?: ModeNotice;
   /** Highlight rule; absent while highlighting is off or the frequency list is loading. */
   isHard?: ((word: string) => boolean) | undefined;
+  /** Expressions to learn from this level on. */
+  level: CefrLevel;
   t: Translate;
 }
 
@@ -39,6 +42,7 @@ export function GlossaryStrip({
   dictionary,
   notice = null,
   isHard,
+  level,
   t,
 }: Props) {
   const [items, setItems] = useState<readonly GlossaryItem[]>([]);
@@ -52,8 +56,8 @@ export function GlossaryStrip({
 
   useEffect(() => {
     if (!cue || !pack || !ready || !isHard) return;
-    setItems((now) => pushGlossary(now, glossaryItems(cue.text, pack, ready, isHard)));
-  }, [cue, pack, ready, isHard]);
+    setItems((now) => pushGlossary(now, glossaryItems(cue.text, pack, ready, isHard, level)));
+  }, [cue, pack, ready, isHard, level]);
 
   if (notice !== null && notice !== "glossLangDiffers") {
     return (

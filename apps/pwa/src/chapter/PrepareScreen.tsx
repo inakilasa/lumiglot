@@ -17,7 +17,7 @@ interface Props {
   t: Translate;
 }
 
-/** Up to ten words of the film the learner probably does not know, one at a time: learn it, or known. */
+/** Words and expressions of the film the learner probably does not know, one at a time: learn it, or known. */
 export function PrepareScreen({ track, profile, onDone, t }: Props) {
   const { status, words, word, position, learnt, failed, answer } = usePrepare(track, profile);
   const count = { n: String(position + 1), total: String(words.length) };
@@ -85,6 +85,7 @@ function WordCard({ word, lang, count, onAnswer, t }: CardProps) {
         <p className="chapter-gloss" lang={GLOSS_LANG}>
           {word.gloss}
         </p>
+        {word.kind === "expression" && <p className="hint">{t("dictionary.expression")}</p>}
         {word.lines > 1 && (
           <p className="hint">{fill(t("prepare.times"), { n: String(word.lines) })}</p>
         )}
