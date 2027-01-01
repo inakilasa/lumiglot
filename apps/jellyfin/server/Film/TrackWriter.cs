@@ -6,11 +6,12 @@ using MediaBrowser.Model.IO;
 namespace Lumiglot.Jellyfin.Film;
 
 /// <summary>
-/// Adds the two learner tracks to a film's subtitle menu. The files go to Jellyfin's own metadata
+/// Adds the learner tracks to a film's subtitle menu. The files go to Jellyfin's own metadata
 /// folder of the film, where it also looks for subtitles: the media folder is never touched.
 /// </summary>
-public sealed class TrackWriter(FilmPreparer preparer, IFileSystem files)
+public sealed class TrackWriter(FilmPreparer preparer, FilmChoices choices, IFileSystem files)
 {
+    public const string OriginalKind = "original";
     public const string DualKind = "dual";
     public const string WordsKind = "words";
     private const string Mark = ".Lumiglot ";
@@ -34,18 +35,19 @@ public sealed class TrackWriter(FilmPreparer preparer, IFileSystem files)
             return false;
         }
 
+        var state = choices.Get(item.Id).State();
         var tracks = await preparer.GetTracksAsync(item, token).ConfigureAwait(false);
         await _gate.WaitAsync(token).ConfigureAwait(false);
         try
         {
-            var changed = await PutAsync(video, DualKind, tracks.DualSrt).ConfigureAwait(false);
-            changed |= await PutAsync(video, WordsKind, tracks.WordsSrt).ConfigureAwait(false);
+            var changed = await PutAllAsync(video, tracks).ConfigureAwait(false);
             if (changed || !IsKnown(video, tracks))
             {
                 await RefreshAsync(video, token).ConfigureAwait(false);
             }
 
-            return tracks.DualSrt is not null || tracks.WordsSrt is not null;
+            await choices.ChangeAsync(item.Id, choice => choice with { Written = state }).ConfigureAwait(false);
+            return tracks.OriginalSrt is not null;
         }
         finally
         {
@@ -62,8 +64,7 @@ public sealed class TrackWriter(FilmPreparer preparer, IFileSystem files)
             return false;
         }
 
-        var changed = await PutAsync(video, DualKind, null).ConfigureAwait(false);
-        changed |= await PutAsync(video, WordsKind, null).ConfigureAwait(false);
+        var changed = await PutAllAsync(video, TvTracks.Nothing).ConfigureAwait(false);
         if (changed)
         {
             await RefreshAsync(video, token).ConfigureAwait(false);
@@ -72,12 +73,25 @@ public sealed class TrackWriter(FilmPreparer preparer, IFileSystem files)
         return changed;
     }
 
-    private static string Title(string kind) => kind == DualKind ? "Lumiglot 2 idiomas" : "Lumiglot palabras";
+    private static string Title(string kind) => kind switch
+    {
+        OriginalKind => "Lumiglot original",
+        DualKind => "Lumiglot 2 idiomas",
+        _ => "Lumiglot palabras",
+    };
+
+    private static async Task<bool> PutAllAsync(Video video, TvTracks tracks)
+    {
+        var changed = await PutAsync(video, OriginalKind, tracks.OriginalSrt).ConfigureAwait(false);
+        changed |= await PutAsync(video, DualKind, tracks.DualSrt).ConfigureAwait(false);
+        return await PutAsync(video, WordsKind, tracks.WordsSrt).ConfigureAwait(false) || changed;
+    }
 
     private static bool IsKnown(Video video, TvTracks tracks)
     {
         var streams = video.GetMediaStreams();
-        return (tracks.DualSrt is null || IndexOf(streams, DualKind) is not null)
+        return (tracks.OriginalSrt is null || IndexOf(streams, OriginalKind) is not null)
+            && (tracks.DualSrt is null || IndexOf(streams, DualKind) is not null)
             && (tracks.WordsSrt is null || IndexOf(streams, WordsKind) is not null);
     }
 

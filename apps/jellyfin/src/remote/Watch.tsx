@@ -25,7 +25,12 @@ function useLine(lines: readonly Line[], now: () => number): number {
   return index;
 }
 
-export function Watch({ state, ...props }: FilmProps & { state: FilmState }) {
+interface Props extends FilmProps {
+  state: FilmState;
+  onSubtitles: () => void;
+}
+
+export function Watch({ state, onSubtitles, ...props }: Props) {
   const { server, playing, words } = props;
   const lines = state.film?.lines ?? NO_LINES;
   const index = useLine(lines, playing.now);
@@ -59,7 +64,13 @@ export function Watch({ state, ...props }: FilmProps & { state: FilmState }) {
   };
   return (
     <>
-      <Stage state={state} index={index} known={words.known} onPick={pick} />
+      <Stage
+        state={state}
+        index={index}
+        known={words.known}
+        onPick={pick}
+        onSubtitles={onSubtitles}
+      />
       {problem && <p role="alert">{problem}</p>}
       <ModePicker server={server} playing={playing} film={state.film} />
       <Dock server={server} playing={playing} lines={lines} order={order} />

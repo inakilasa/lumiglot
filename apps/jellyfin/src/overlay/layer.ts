@@ -65,6 +65,7 @@ export class Layer {
   }
 
   private line(line: Line, { mode, known }: View): HTMLElement[] {
+    if (mode === "original") return [element("p", "lumiglot-original", line.text)];
     const original = element("p", "lumiglot-original");
     for (const part of lineParts(line, known)) {
       original.append(part.hard ? element("mark", "", part.text) : part.text);

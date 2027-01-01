@@ -1,5 +1,19 @@
 // Finding the line for a moment of the film, and splitting it into words to tap.
-import type { Line, Word } from "./schemas";
+import type { Film, Line, Word } from "./schemas";
+
+/** The film with its lines at the time they are said. */
+export function moveFilm(film: Film, offsetMs: number): Film {
+  if (offsetMs === 0) return film;
+  return {
+    ...film,
+    lines: film.lines.map((line) => ({
+      ...line,
+      startMs: line.startMs + offsetMs,
+      endMs: line.endMs + offsetMs,
+    })),
+    keyWords: film.keyWords.map((word) => ({ ...word, startMs: word.startMs + offsetMs })),
+  };
+}
 
 /** Index of the last line that has started, or -1 before the first. Lines are in order of start. */
 export function startedLine(lines: readonly Line[], ms: number): number {

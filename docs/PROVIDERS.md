@@ -17,6 +17,6 @@ What every provider gets from `ProviderCtx` (enforced, not optional):
 
 Attribution: the UI must show "This product uses the TMDB API but is not endorsed or certified by TMDB" wherever TMDB data appears (About/Settings).
 
-OpenSubtitles: users paste their API key and may log in (Settings) so downloads use their own quota instead of the relay's shared per-IP anonymous quota.
+OpenSubtitles: users paste their API key and may log in (Settings) so downloads use their own quota instead of the relay's shared per-IP anonymous quota. The Jellyfin plugin calls it from the user's own server, without the relay (ADR-0021).
 
 Manual upload is not a `SubtitleProvider` (there is nothing to search or download): it exports `readSubtitleUpload(file)`, which checks type and size before reading, decodes BOM/UTF-8/Windows-1252 and parses with the subtitle limits.

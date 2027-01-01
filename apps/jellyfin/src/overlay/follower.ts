@@ -1,9 +1,10 @@
 // Ties one video to its lines: asks the server which film it is and what to show, and draws the
 // line for the video's own time.
-import { lineNow } from "../shared/lines";
+import { lineNow, moveFilm } from "../shared/lines";
 import {
   type Film,
   filmSchema,
+  MODES,
   type Mode,
   type Screen,
   screensSchema,
@@ -25,7 +26,7 @@ const MODE_KEY = "lumiglot.mode";
 
 const rememberedMode = (): Mode => {
   const stored = localStorage.getItem(MODE_KEY);
-  return stored === "dual" || stored === "words" ? stored : "off";
+  return MODES.find((mode) => mode === stored) ?? "off";
 };
 
 export class FilmFollower {
@@ -34,7 +35,11 @@ export class FilmFollower {
   private video: HTMLVideoElement | null = null;
   private timers: number[] = [];
   private known: ReadonlySet<string> = new Set();
+  /** As it came: its times do not count the film's own adjustment. */
+  private loaded: Film | null = null;
   private wantedFilm = "";
+  private placed: Film | null = null;
+  private placedAt = 0;
   private retryAt = 0;
   private offsetMs = 0;
   private offsetSeen = 0;
@@ -78,6 +83,7 @@ export class FilmFollower {
     this.video = null;
     this.screen = null;
     this.film = null;
+    this.loaded = null;
     this.wantedFilm = "";
     this.offsetMs = 0;
     this.layer.clear();
@@ -102,7 +108,8 @@ export class FilmFollower {
       this.checkOffset(screen);
       if (screen.mode) localStorage.setItem(MODE_KEY, screen.mode);
       else if (rememberedMode() !== "off") await this.setMode(rememberedMode());
-      if (this.mode !== "off") this.loadFilm(screen.itemId);
+      if (this.mode !== "off") this.loadFilm(screen);
+      this.placeFilm(screen.offsetMs);
     } catch {
       // The server may be busy or away: the last known state stays and the next look tries again.
     } finally {
@@ -110,14 +117,22 @@ export class FilmFollower {
     }
   }
 
-  private loadFilm(itemId: string): void {
-    if (itemId === this.wantedFilm && (this.film || Date.now() < this.retryAt)) return;
-    this.wantedFilm = itemId;
-    this.film = null;
+  private placeFilm(offsetMs: number): void {
+    if (this.loaded === this.placed && offsetMs === this.placedAt) return;
+    this.placed = this.loaded;
+    this.placedAt = offsetMs;
+    this.film = this.loaded && moveFilm(this.loaded, offsetMs);
+  }
+
+  private loadFilm({ itemId, edition }: Screen): void {
+    const wanted = `${itemId} ${edition}`;
+    if (wanted === this.wantedFilm && (this.loaded || Date.now() < this.retryAt)) return;
+    this.wantedFilm = wanted;
+    this.loaded = null;
     this.retryAt = Date.now() + PREPARE_MS;
     this.server.get(`Lumiglot/Films/${itemId}`, filmSchema, PREPARE_MS).then(
       (film) => {
-        if (itemId === this.wantedFilm) this.film = film;
+        if (wanted === this.wantedFilm) this.loaded = film;
       },
       () => {
         this.retryAt = Date.now() + RETRY_MS;

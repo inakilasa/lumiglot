@@ -2,7 +2,11 @@
 
 Hazlo desde un ordenador o desde el navegador del móvil, con tu usuario **administrador** de Jellyfin. No hay que escribir código.
 
-Necesitas Jellyfin 10.11 o 12. La versión sale en **Panel de control**, arriba. La película debe tener subtítulos de texto (SRT) en inglés y en español.
+Necesitas Jellyfin 10.11 o 12. La versión sale en **Panel de control**, arriba. La película puede tener subtítulos o no: los eliges o los buscas desde el móvil.
+
+## Si ya lo tenías instalado: actualizar
+1. En **Panel de control › Complementos**, abre **Lumiglot** e instala la versión que empieza por **0.2.0**.
+2. Reinicia Jellyfin y vuelve a abrir la página del móvil.
 
 ## 1. Añadir el catálogo de Lumiglot
 1. Abre Jellyfin en el navegador y entra en **Panel de control**, dentro del menú.
@@ -25,8 +29,20 @@ Necesitas Jellyfin 10.11 o 12. La versión sale en **Panel de control**, arriba.
 1. Pon una película en la tele con tu usuario de Jellyfin.
 2. En el móvil, conectado a la misma wifi, abre la dirección del paso anterior y entra con tu usuario de Jellyfin o con un código.
 3. Debe salir la frase que se está diciendo. Prueba a pausar, a saltar de frase y a mover la barra.
-4. En **En la pantalla**, elige «Dos idiomas» y luego «Palabras difíciles».
+4. En **En la pantalla**, prueba «Original», «Palabras difíciles» y «Dos idiomas».
 5. Toca una palabra: la película espera, ves el significado y puedes guardarla. Al cerrar, sigue.
+
+## 5. Elegir los subtítulos de la película
+Con la película puesta, toca **Subtítulos**, abajo en el móvil. Hay dos huecos: **Para estudiar** y **Traducción**. En cada uno toca **Elegir** o **Cambiar** y usa lo que prefieras:
+- **De la película:** salen todos los que tiene, también los que no dicen su idioma. «Ver unas frases» te ayuda a reconocerlos.
+- **Buscar en internet:** la primera vez pide tu clave de OpenSubtitles, la misma que usas en la app. Tu usuario y contraseña son opcionales y dan más descargas al día.
+- **Desde este móvil:** un archivo .srt o .vtt.
+
+La elección se queda guardada para esa película y vale para toda la casa. Hace falta un usuario administrador o con permiso para gestionar subtítulos.
+
+**Si van a destiempo**, en esa misma pestaña adelántalos o atrásalos medio segundo, o toca «Ajustar de oído» y pulsa la frase justo cuando la oigas.
+
+**Si sale «Actualizar la tele»**, tócalo: la película se vuelve a abrir por donde ibas, ya con los cambios.
 
 ### Lo que verás en la tele
 - **Jellyfin en un navegador:** las palabras difíciles salen marcadas en color sobre la película.
@@ -35,6 +51,8 @@ Necesitas Jellyfin 10.11 o 12. La versión sale en **Panel de control**, arriba.
 ## Si algo falla
 - **El móvil no abre la dirección:** comprueba que está en la misma wifi. Si la dirección empieza por `127.0.0.1` o `localhost`, cambia esa parte por la que usas para entrar en Jellyfin desde el móvil.
 - **No sale la película en el móvil:** usa el mismo usuario en la tele y en el móvil.
+- **No deja elegir subtítulos:** tu usuario no tiene permiso para gestionarlos. Entra con el administrador.
+- **OpenSubtitles no acepta la clave o has llegado al límite:** revisa la clave, o entra también con tu usuario.
 - **No hay «Palabras difíciles»:** solo funcionan de inglés a español y con subtítulos de texto, no de imagen.
 
 ## Dime

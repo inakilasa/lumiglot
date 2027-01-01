@@ -5,7 +5,11 @@ import { type ZodType, z } from "zod";
 const TIMEOUT_MS = 10_000;
 
 export class ServerError extends Error {
-  constructor(readonly status: number) {
+  constructor(
+    readonly status: number,
+    /** Why, when the plugin says it: "quota", "missing-key"… */
+    readonly code = "",
+  ) {
     super(`Jellyfin answered ${status}`);
     this.name = "ServerError";
   }
@@ -32,11 +36,13 @@ export function webClientToken(storage: Pick<Storage, "getItem"> = localStorage)
   }
 }
 
+const codeIn = (text: string) => /^"?([a-z-]{1,30})"?$/.exec(text)?.[1] ?? "";
+
 export interface Server {
   get<T>(path: string, schema: ZodType<T>, timeoutMs?: number): Promise<T>;
   post<T>(path: string, body: unknown, schema: ZodType<T>, timeoutMs?: number): Promise<T>;
   /** For answers without content. */
-  send(path: string, body?: unknown): Promise<void>;
+  send(path: string, body?: unknown, timeoutMs?: number): Promise<void>;
   remove<T>(path: string, schema: ZodType<T>): Promise<T>;
 }
 
@@ -55,8 +61,9 @@ export function connect(authorization: () => string): Server {
         cache: "no-store",
         signal: abort.signal,
       });
-      if (!response.ok) throw new ServerError(response.status);
-      return await response.text();
+      const text = await response.text();
+      if (!response.ok) throw new ServerError(response.status, codeIn(text));
+      return text;
     } finally {
       clearTimeout(timer);
     }
@@ -66,8 +73,8 @@ export function connect(authorization: () => string): Server {
       schema.parse(JSON.parse(await request("GET", path, undefined, timeoutMs))),
     post: async (path, body, schema, timeoutMs) =>
       schema.parse(JSON.parse(await request("POST", path, body, timeoutMs))),
-    send: async (path, body) => {
-      await request("POST", path, body);
+    send: async (path, body, timeoutMs) => {
+      await request("POST", path, body, timeoutMs);
     },
     remove: async (path, schema) =>
       schema.parse(JSON.parse(await request("DELETE", path, undefined))),

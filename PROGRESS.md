@@ -7,7 +7,7 @@
 - Herramientas fuera del repo (~/lumiglot-rediseno): `e2e-iso.sh` (e2e en Docker sin ocupar los puertos del equipo), `tools/shot.sh recorrido2.ts` y `lleno.ts` (recorrido de capturas).
 
 ## Current
-- M12-T1 done (branch `claude/project-thread-pibq9s`, PR open): Jellyfin plugin with the phone as remote (ADR-0021, `apps/jellyfin`). Next: M12-T2 (HUMAN).
+- M12-T1 and T4 done (T4 on branch `claude/project-thread-pibq9s`, PR open): Jellyfin plugin with the phone as remote; subtitles of a film chosen, searched and timed from the phone (ADR-0021, `apps/jellyfin`). OpenSubtitles not tried with a real key. Next: M12-T2 (HUMAN).
 - Catalog with posters (ADR-0020), merged. Follow-up on `claude/project-thread-bm1xdc`: search field on Watch, poster on the continue-watching cover (titles saved without one look it up). Each person uses their own TMDB key (maintainer's choice; a project key on the relay was turned down).
 - Linking at hand (branch `claude/project-thread-t0dtg4`, PR open): first in Settings, link icon on Watch, panel over the film (`player/LinkSheet.tsx`); linked devices now belong to the simple mode too. HUMAN: try it on the iPhone + iPad (camera scan over a film while the phone listens is untested on iOS).
 - M11-T1..T4 done (branch `claude/project-thread-laqrxx`, on top of `rediseno-nuevo`, PR open): key words before the film, short review after it, hear a word, level before watching. All in `apps/pwa/src/chapter/` + `packages/nlp/src/key-words.ts`. HUMAN: M11-T5.
@@ -30,7 +30,7 @@
 
 ## Blockers (needs human)
 - Kodi add-on licence (ADR-0018): is a Python Kodi add-on forced to GPL? Official Kodi repo, or only a zip / own repo? Until decided, T4 stays on hold (MIT like the repo). Also: allow the relay origin `kodi-addon://service.lumiglot` and deploy it at T4b.
-- OpenSubtitles terms (API + site) could not be read by automated tools. Until a person reads them, saving a TV subtitle file is offered ONLY for the user's own uploads (ADR-0016; `EXPORT_ALLOWED_PROVIDERS` in `apps/pwa/src/export/policy.ts`).
+- OpenSubtitles terms (API + site) could not be read by automated tools. Until a person reads them, saving a TV subtitle file is offered ONLY for the user's own uploads (ADR-0016; `EXPORT_ALLOWED_PROVIDERS` in `apps/pwa/src/export/policy.ts`). The Jellyfin plugin does keep downloads on the user's own server: approved by the maintainer on 2027-01-01 (ADR-0021), terms still unread.
 - Terms of Prime Video, Disney+, Max/HBO Max and Filmin must be read by a person in a browser; until then all four are refused (ADR-0015).
 
 ## Notes for next session (max 5 bullets)

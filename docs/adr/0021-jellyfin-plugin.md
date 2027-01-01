@@ -18,7 +18,7 @@ servers with two browsers: what follows. **Not tried: a real TV, an iPhone, a re
    `@lumiglot/subtitles` and runs in Jint (BSD-2, no native code), without access to files, network
    or .NET. `Intl.Segmenter` is missing there: a small one is tested against the real one. A
    1 400-line film took 4.9 s the first time (2026-12-31, cloud machine); the result is kept on disk.
-3. **Three ways onto the screen, one choice on the phone** (nothing, two languages, hard words):
+3. **Three ways onto the screen, one choice on the phone** (nothing, original, hard words, two languages):
    - *Layer*: a middleware adds one script tag to the web client's start page as it is served. No
      Jellyfin file changes. It draws over the picture and shows a word looked up on the phone.
    - *Tracks*: elsewhere, `.srt` files in Jellyfin's **own metadata folder** of the film, which it
@@ -37,15 +37,40 @@ servers with two browsers: what follows. **Not tried: a real TV, an iPhone, a re
 7. **Orders** go through Jellyfin's remote-control API with the user's token: Jellyfin decides.
 8. **Words** are stored per user on the server and leave as the app's own words file, with the same ids.
 
+9. **The film's subtitles are chosen from the phone** (2027-01-01, maintainer request): most files do
+   not say their language, so guessing by tag is only the start. For the line to study and for the
+   translation, separately: any text track of the film (with a few lines to recognise it), a file
+   from the phone, or one found on the internet. The choice belongs to the film, for the whole house,
+   and lives in the plugin's data folder; the film and its folder are not touched.
+10. **Search**: OpenSubtitles, called by the server with the key *each user* types in, and whatever
+   subtitle plugins the server already has. No shared key. The title and the film's IMDb/TMDB number
+   go out only when someone taps Search; the other plugins send what each of them needs.
+11. **Timing**: a file from outside is compared with the film's own track and moved when at least half
+   of its lines then start together; otherwise it stays as it came. Half-second steps and "tap the
+   line you hear" do the rest. Every change gives the film a new edition number, which the phone and
+   the layer notice; a native app must open the film again, and the phone offers that.
+
+## Downloaded files (relation to ADR-0016)
+ADR-0016 does not offer *saving* a downloaded track from the app, because the current OpenSubtitles
+terms could not be read. Here the server keeps the file and writes `.srt` tracks from it in its own
+folders. The maintainer was told so and approved it on 2027-01-01 for this plugin. The terms are
+still unread; ADR-0016 stays as it is for the app.
+
 ## Security
 - Everything but the page and its files needs a signed-in user. API keys are refused (no user). A user
   sees only their own screens and words, and only films Jellyfin lets them see (tested with a second user).
 - Page CSP: `default-src 'none'`, own scripts only, no framing. Subtitle text is only ever text.
 - Adding tracks to a film changes it for the whole house: it needs Jellyfin's "manage subtitles" permission.
+- Choosing, downloading, uploading and moving subtitles need that permission too. Uploads are limited
+  in size and must contain subtitle lines; names shown to people are never used as file names.
+- An OpenSubtitles key is stored per user in the plugin's data folder (on Linux and macOS only
+  the server's account can open it; on Windows it has the permissions of Jellyfin's own data), as plain
+  text (the server must be able to use it), is never sent back to any browser and can be deleted from
+  the phone. Deleting a Jellyfin user does not delete their key. A password is used once to log in and not stored.
 - The QR code holds the address and nothing secret.
 
 ## Consequences
-- Good: works on http; same hints as the app; no telemetry, nothing leaves the server.
+- Good: works on http; same hints as the app; no telemetry; nothing leaves the server unless the user searches.
 - Bad: C# and a second release line; level and languages are one setting for the whole server; the
   layer depends on names in Jellyfin's web client (`.htmlvideoplayer`, `.btnVideoOsdSettings`).
 - Hard words only for English explained in Spanish; two languages for any pair. Picture subtitles

@@ -46,6 +46,7 @@ export interface Prepared {
   keyWords: (PreparedWord & { sentence: string; startMs: number })[];
   difficulty: DifficultyLabel | null;
   /** Subtitle files for the TV; null when that kind cannot be made for this film. */
+  originalSrt: string;
   dualSrt: string | null;
   wordsSrt: string | null;
 }
@@ -110,6 +111,7 @@ export function prepare(input: PrepareInput, tools: WordTools | null): Prepared 
         }))
       : [],
     difficulty: tools ? (trackDifficulty(cues, tools.pack, isHard)?.label ?? null) : null,
+    originalSrt: serializeTvSrt(buildTvCues({ kind: "originalPlusWords", groups: single })),
     dualSrt: native
       ? serializeTvSrt(buildTvCues({ kind: "dual", groups: dualGroups(cues, native) }))
       : null,

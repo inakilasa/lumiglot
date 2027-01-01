@@ -8,10 +8,11 @@ interface Props {
   index: number;
   known: ReadonlySet<string>;
   onPick: (part: LinePart, line: Line) => void;
+  onSubtitles: () => void;
 }
 
 /** The line being said, big, with its translation and its hard words. The last one stays in silences. */
-export function Stage({ state, index, known, onPick }: Props) {
+export function Stage({ state, index, known, onPick, onSubtitles }: Props) {
   if (state.status !== "ready") {
     const text = { loading: t.preparing, noSubtitles: t.noSubtitles, failed: t.failed };
     return (
@@ -19,6 +20,11 @@ export function Stage({ state, index, known, onPick }: Props) {
         <p className="stage-note" role="status">
           {text[state.status]}
         </p>
+        {state.status !== "loading" && (
+          <button type="button" className="main-action" onClick={onSubtitles}>
+            {t.chooseSubtitles}
+          </button>
+        )}
       </section>
     );
   }

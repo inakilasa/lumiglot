@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Screen } from "../shared/schemas";
 import type { Server } from "../shared/server";
-import { modeOf, needsRestart, setMode } from "./commands";
+import { isBehind, modeOf, needsRestart, setMode } from "./commands";
 
 const screen: Screen = {
   id: "s1",
@@ -17,6 +17,9 @@ const screen: Screen = {
   canControl: true,
   hasLayer: false,
   audioPlace: 1,
+  tracksReady: true,
+  edition: "",
+  offsetMs: 0,
 };
 
 function fakeServer(tracks: object) {
@@ -64,14 +67,31 @@ describe("setMode", () => {
   });
 });
 
+describe("isBehind", () => {
+  const shown = { ...screen, originalTrack: 0, dualTrack: 1, wordsTrack: 2, subtitle: 1 };
+
+  it("is a TV showing our lines made from subtitles that were changed since", () => {
+    expect(isBehind(shown)).toBe(false);
+    expect(isBehind({ ...shown, tracksReady: false })).toBe(true);
+    expect(needsRestart({ ...shown, tracksReady: false }, "original")).toBe(true);
+  });
+
+  it("is not a TV with the layer, without subtitles or with its own", () => {
+    for (const other of [{ hasLayer: true }, { subtitle: -1 }, { subtitle: 9 }]) {
+      expect(isBehind({ ...shown, tracksReady: false, ...other })).toBe(false);
+    }
+  });
+});
+
 describe("modeOf", () => {
   it("tells our tracks from the film's own", () => {
-    const tracks = { ...screen, dualTrack: 0, wordsTrack: 1 };
-    expect([-1, 0, 1, 2].map((subtitle) => modeOf({ ...tracks, subtitle }))).toEqual([
+    const tracks = { ...screen, dualTrack: 0, wordsTrack: 1, originalTrack: 3 };
+    expect([-1, 0, 1, 2, 3].map((subtitle) => modeOf({ ...tracks, subtitle }))).toEqual([
       "off",
       "dual",
       "words",
       null,
+      "original",
     ]);
   });
 });
