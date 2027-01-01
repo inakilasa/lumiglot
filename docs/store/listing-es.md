@@ -18,7 +18,7 @@ Lumiglot pone un cuadro de subtítulos sobre el vídeo que estás viendo, para q
 Qué hace
 • Un cuadro de subtítulos transparente que puedes arrastrar y cambiar de tamaño. Se queda donde lo dejes, en cada web.
 • Tres modos: subtítulos originales, original + tu idioma, u original + solo las palabras difíciles para tu nivel.
-• Pulsa una palabra: un diccionario sin conexión (inglés o francés a español) te da su significado y la expresión de la que forma parte. Guárdala para después.
+• Pulsa una palabra: un diccionario sin conexión (inglés, francés o italiano a español) te da su significado y la expresión de la que forma parte. Guárdala para después.
 • Tus palabras guardadas se quedan en tu dispositivo. Expórtalas a un archivo y añádelas a la app de Lumiglot en el móvil para repasarlas.
 • Tu propio archivo de subtítulos (.srt o .vtt): cárgalo y arregla el desfase con los botones ±0,5 s o con «esta línea se dice ahora». En Chrome también puedes dejar que Lumiglot escuche la pestaña uno o dos minutos para encontrar el desfase solo.
 • Opcional: vincula tu móvil (Chrome): el móvil muestra los mismos subtítulos y busca palabras, con cifrado de extremo a extremo.
@@ -35,7 +35,7 @@ Conviene saber (límites, sin adornos)
 • Funciona donde la página tiene un vídeo HTML5 estándar con pistas de subtítulos, o dibuja sus subtítulos como texto de página que se pueda leer. Los subtítulos hechos de imágenes (PGS/VobSub) no se pueden leer. En algunas webs puede no funcionar.
 • Algunos servicios están bloqueados a propósito porque sus condiciones de uso no permiten con claridad añadidos sobre su reproductor; la ventana lo explica.
 • Nunca toca la protección anticopia (DRM) y nunca descarga vídeo ni subtítulos de una web.
-• Escuchar una pestaña y vincular el móvil son solo de Chrome por ahora. Los diccionarios de hoy son de inglés a español y de francés a español.
+• Escuchar una pestaña y vincular el móvil son solo de Chrome por ahora. Los diccionarios de hoy son de inglés a español, de francés a español y de italiano a español.
 • Gratuito y de código abierto (MIT): https://github.com/inakilasa/lumiglot
 
 ## Propósito único (Chrome «Descripción del propósito único»)

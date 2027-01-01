@@ -72,6 +72,18 @@ export default defineConfig({
           absoluteSrc: resolve("../../data/fr/lemmas.txt"),
           relativeDest: "data/fr-lemmas.txt",
         },
+        {
+          absoluteSrc: resolve("../../data/it-es/dictionary.json"),
+          relativeDest: "data/it-es-dictionary.json",
+        },
+        {
+          absoluteSrc: resolve("../../data/it/frequency-25k.txt"),
+          relativeDest: "data/it-frequency-25k.txt",
+        },
+        {
+          absoluteSrc: resolve("../../data/it/lemmas.txt"),
+          relativeDest: "data/it-lemmas.txt",
+        },
         // The font's licence travels with it (packages/ui/styles/fonts/SOURCE.md).
         {
           absoluteSrc: resolve("../pwa/public/licenses/OFL-Figtree.txt"),

@@ -292,6 +292,9 @@ No LLM: everything comes from the word list and the offline dictionary already i
 - [x] M11-T7 · French as a language to learn, with everything English has · L · opus · T6, M10-T1c
   Done (PR open): words, level test, dictionary to Spanish and 675 expressions with level, in the app, the extension and the Jellyfin plugin; each language keeps its own level. Data: FrequencyWords, Lexique 3.83, FreeDict fra-spa and entries written by hand (`data/fr`, `data/fr-es`).
 - [ ] M11-T8 · HUMAN · Try French on an iPhone (`docs/prueba-frances.md`)
+- [x] M11-T9 · Italian as a language to learn, designed for Spanish speakers, with everything English has · L · opus · T7
+  Done (PR open): words, level test, dictionary to Spanish, 2,664 expressions with level, false friends, tenses; in the app, the extension and the Jellyfin plugin. How Italian is studied and what it changed: `docs/contributing/italian.md`. Data: FrequencyWords, Morph-it! 0.4.8, FreeDict ita-spa and entries written by hand (`data/it`, `data/it-es`).
+- [ ] M11-T10 · HUMAN · Try Italian on an iPhone (`docs/prueba-italiano.md`)
 - [ ] M11-T5 · HUMAN · Try the four on an iPhone (`docs/prueba-m11-antes-y-despues.md`)
 
 ## Later · Stremio — deferred

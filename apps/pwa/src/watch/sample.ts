@@ -1,6 +1,7 @@
 // "Try an example" (redesign): a short scene written for Lumiglot (our own text, MIT like the
-// repo), in English or French with a Spanish line, so a newcomer sees the player without a film or a key.
+// repo), in English, French or Italian with a Spanish line, so a newcomer sees the player without a film or a key.
 import type { StoredTrack } from "@lumiglot/core";
+import { type StudyLang, studyLangOf } from "@lumiglot/nlp";
 import { uploadTrack } from "./flow";
 import { uploadNativeTrack } from "./native";
 
@@ -43,7 +44,7 @@ const LINES: readonly (readonly [string, string])[] = [
   ],
 ];
 
-/** The same scene in French, line by line. */
+/** The same scene in French and in Italian, line by line. */
 const FRENCH: readonly string[] = [
   "Dépêche-toi, le dernier train part dans cinq minutes.",
   "Je ne trouve pas mon billet. Je suis sûr de l'avoir glissé dans mon manteau.",
@@ -59,11 +60,25 @@ const FRENCH: readonly string[] = [
   "La prochaine fois, on part plus tôt de la maison. Ça marche ?",
 ];
 
+const ITALIAN: readonly string[] = [
+  "Sbrigati, l'ultimo treno parte tra cinque minuti.",
+  "Non trovo il biglietto. Sono sicuro di averlo messo nel cappotto.",
+  "Guarda di nuovo nelle tasche. Non arrenderti così presto.",
+  "Ce l'ho fatta! Era finito tra le pagine del mio libro.",
+  "Meno male. Adesso corriamo, o ci tocca dormire qui.",
+  "Aspetta, mi sa che hanno cambiato binario.",
+  "Hai ragione. L'hanno annunciato un minuto fa.",
+  "Preferisco andare a piedi che aspettare un autobus che non arriva mai.",
+  "Non ci serve l'autobus, se prendiamo questo treno.",
+  "Si chiudono le porte. Salta su!",
+  "Ce l'abbiamo fatta. Non ce la faccio più.",
+  "La prossima volta usciamo di casa prima. Ci stai?",
+];
+
 /** Languages the scene is written in. */
-export type SampleLang = "en" | "es" | "fr";
+export type SampleLang = StudyLang | "es";
 /** The scene in the language being learnt; English where there is no version of it. */
-export const sampleLangFor = (targetLang: string): "en" | "fr" =>
-  targetLang.split("-")[0] === "fr" ? "fr" : "en";
+export const sampleLangFor = (targetLang: string): StudyLang => studyLangOf(targetLang) ?? "en";
 
 const LINE_MS = 4000;
 const two = (n: number) => String(n).padStart(2, "0");
@@ -73,7 +88,7 @@ const stamp = (ms: number) =>
 /** The example as SRT text: line `i` from 1 s + 4 s·i, shown for 3.5 s. */
 export function sampleSrt(lang: SampleLang): string {
   return LINES.map(([english, spanish], i) => {
-    const text = { en: english, es: spanish, fr: FRENCH[i] ?? "" }[lang];
+    const text = { en: english, es: spanish, fr: FRENCH[i] ?? "", it: ITALIAN[i] ?? "" }[lang];
     const start = 1000 + i * LINE_MS;
     return `${i + 1}\n${stamp(start)} --> ${stamp(start + 3500)}\n${text}\n`;
   }).join("\n");
@@ -82,7 +97,7 @@ export function sampleSrt(lang: SampleLang): string {
 /** Stores the example track and, for Spanish speakers, its Spanish line. */
 export async function loadSample(
   title: string,
-  lang: "en" | "fr",
+  lang: StudyLang,
   nativeLang: string,
 ): Promise<StoredTrack> {
   const file = (code: SampleLang) =>

@@ -1,5 +1,6 @@
 // Splits a subtitle line into tappable words and the text between them (spaces, punctuation).
 import { segmentFrench } from "./fr/segment";
+import { segmentItalian } from "./it/segment";
 import type { Segment } from "./token";
 
 export type { Segment };
@@ -34,7 +35,8 @@ export function segmentLine(text: string, lang: string): Segment[] {
     isWord: part.isWordLike === true,
     index: part.index,
   }));
-  return /^fr(?:-|$)/i.test(lang) ? segmentFrench(parts) : parts;
+  if (/^fr(?:-|$)/i.test(lang)) return segmentFrench(parts);
+  return /^it(?:-|$)/i.test(lang) ? segmentItalian(parts) : parts;
 }
 
 /** A word or run of words picked in one line. */

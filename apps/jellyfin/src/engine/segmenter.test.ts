@@ -40,6 +40,15 @@ describe("splitWords", () => {
     }
   });
 
+  it("gives Italian the same words as Intl.Segmenter", () => {
+    const real = new Intl.Segmenter("it", { granularity: "word" });
+    const path = `${import.meta.dirname}/../../../../data/it/frequency-25k.txt`;
+    const list = readFileSync(path, "utf8").split("\n").slice(0, 5_000);
+    for (const line of [...list, "Dov’è l'uomo? C'è un po' di tutto… 'Sto tizio, va' via!"]) {
+      expect(words(splitWords(line))).toEqual(words(real.segment(line)));
+    }
+  });
+
   it("gives the line back when joined", () => {
     for (const line of LINES)
       expect(

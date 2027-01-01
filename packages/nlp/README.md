@@ -27,6 +27,11 @@ See [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md) and [docs/ROADMAP.md](../
 - `frenchPack(list, lemmas)` (`src/fr/`): the same for French. Lemmas come from a table of forms
   (`parseLemmaTable(data/fr/lemmas.txt)`), elisions are words of their own ("l'" + "homme"), and
   `src/fr/mwe-list.ts` holds its expressions by level, with meanings in `data/fr-es/expressions.txt`.
+- `italianPack(list, table)` (`src/it/`): the same for Italian, with a second reading for forms like
+  "porta" (`parseLemmaTableIt(data/it/lemmas.txt)`). Its expressions, listed in
+  `data/it-es/expressions.txt`, are found with the verb in any
+  form and its pronouns before or joined to it ("non ce la faccio", "farcela"). `ownLevel` keeps
+  words that read the same in Spanish unmarked and teaches false friends until B1.
 - `buildPack(lang, { frequency, lemmas })`, `STUDY_LANGS`, `studyLangOf(tag)` (`src/languages.ts`):
   the languages the apps offer words of, and the one place that builds their packs.
 - Known-word model (M4-T4, `src/known-words.ts`): `applyEvidence(lexeme, evidence, { lang, lemma, now })`

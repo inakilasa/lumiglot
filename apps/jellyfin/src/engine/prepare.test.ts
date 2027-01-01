@@ -87,6 +87,29 @@ describe("a French film", () => {
   });
 });
 
+describe("an Italian film", () => {
+  const italian = {
+    pack: buildPack("it", {
+      frequency: data("it/frequency-25k.txt"),
+      lemmas: data("it/lemmas.txt"),
+    }).pack,
+    dictionary: parseDictionary(data("it-es/dictionary.json")),
+  };
+
+  it("marks and explains the hard words, not the ones that read the same in Spanish", () => {
+    const study = srt(["Ho visto una scimmia all'università."]);
+    const film = prepare({ ...input, study, native: null, studyLang: "it", level: "A2" }, italian);
+    expect(film.wordsSrt).toContain("SCIMMIA");
+    expect(film.wordsSrt).toContain("mono");
+    expect(film.keyWords.map((word) => word.key)).toEqual(["scimmia"]);
+  });
+
+  it("looks up a word inside a contraction, its expression first", () => {
+    expect(lookupWord("Nell'armadio.", 5, italian)[0]?.key).toBe("armadio");
+    expect(lookupWord("Non ce la faccio più.", 10, italian)[0]?.key).toBe("farcela");
+  });
+});
+
 describe("lookupWord", () => {
   it("puts the expression a word belongs to first", () => {
     expect(lookupWord("Turn it off!", 0, tools).map((word) => word.key)).toEqual([

@@ -41,6 +41,23 @@ export const PSEUDO_WORDS_FR: readonly string[] = [
   "sonchard",
 ];
 
+/** The same for Italian. */
+export const PSEUDO_WORDS_IT: readonly string[] = [
+  "sbrandolo",
+  "fiorbace",
+  "trumella",
+  "gavoschio",
+  "stronfare",
+  "plindotto",
+  "cervonda",
+  "mugliastro",
+];
+
+const PSEUDO_WORDS_BY_LANG: Readonly<Record<string, readonly string[]>> = {
+  fr: PSEUDO_WORDS_FR,
+  it: PSEUDO_WORDS_IT,
+};
+
 export const PLACEMENT_REAL_WORDS = 32;
 export const PLACEMENT_PSEUDO_WORDS = 6;
 const MIN_RANK = 150;
@@ -75,6 +92,8 @@ function bandCandidates(pack: LanguagePack, words: readonly string[], from: numb
     if (!BASE_FORM.test(word)) return false;
     const token = pack.tokenize(word)[0];
     if (token === undefined || pack.lemma(token) !== word) return false;
+    // A word that reads the same in Spanish says nothing about how much was learnt.
+    if (pack.ownLevel?.(word) === "A1") return false;
     const rank = pack.frequencyRank(word);
     return rank !== undefined && rank >= from && rank <= to;
   });
@@ -101,7 +120,7 @@ export function buildPlacementItems(
     const word = candidates[Math.floor(random() * candidates.length)];
     if (word !== undefined) items.push({ word, rank: pack.frequencyRank(word) });
   }
-  const fakes = shuffled(pack.iso === "fr" ? PSEUDO_WORDS_FR : PSEUDO_WORDS, random).slice(
+  const fakes = shuffled(PSEUDO_WORDS_BY_LANG[pack.iso] ?? PSEUDO_WORDS, random).slice(
     0,
     PLACEMENT_PSEUDO_WORDS,
   );

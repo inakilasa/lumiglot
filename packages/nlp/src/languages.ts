@@ -4,9 +4,11 @@ import { englishPack } from "./en/pack";
 import { parseLemmaTable } from "./fr/lemma";
 import { frenchPack } from "./fr/pack";
 import { type FrequencyList, parseFrequencyList } from "./frequency";
+import { parseLemmaTableIt } from "./it/lemma";
+import { italianPack } from "./it/pack";
 import type { LanguagePack } from "./pack";
 
-export const STUDY_LANGS = ["en", "fr"] as const;
+export const STUDY_LANGS = ["en", "fr", "it"] as const;
 export type StudyLang = (typeof STUDY_LANGS)[number];
 
 /** Texts of the files in `data/<language>`. */
@@ -29,6 +31,7 @@ const BUILDERS: Readonly<Record<StudyLang, (list: FrequencyList, lemmas: string)
   {
     en: (list) => englishPack(list),
     fr: (list, lemmas) => frenchPack(list, parseLemmaTable(lemmas)),
+    it: (list, lemmas) => italianPack(list, parseLemmaTableIt(lemmas)),
   };
 
 /** The pack of a language and its words in order of frequency. */

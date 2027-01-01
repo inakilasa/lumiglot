@@ -32,6 +32,8 @@ export const settingsSchema = z.object({
   level: z.enum(CEFR_LEVEL_LIST).catch("B1"),
   /** Level in French; until it is chosen, the first one. */
   levelFr: z.enum(CEFR_LEVEL_LIST).optional().catch(undefined),
+  /** The same in Italian. */
+  levelIt: z.enum(CEFR_LEVEL_LIST).optional().catch(undefined),
   /** Language of the glosses and the second line. Only a language tag, never free text. */
   nativeLang: z
     .string()
@@ -50,9 +52,20 @@ export const DEFAULT_SETTINGS: Settings = {
   pauseOnWord: true,
 };
 
+/** Where the level of a language is kept; English has the first one there was. */
+const LEVEL_KEYS = { en: "level", fr: "levelFr", it: "levelIt" } as const;
+type LevelKey = (typeof LEVEL_KEYS)[keyof typeof LEVEL_KEYS];
+export const levelKeyOf = (lang: string): LevelKey =>
+  lang === "fr" || lang === "it" ? LEVEL_KEYS[lang] : LEVEL_KEYS.en;
+
 /** The level for the words of a film in `lang`. */
-export const levelIn = (settings: Pick<Settings, "level" | "levelFr">, lang: string) =>
-  lang === "fr" ? (settings.levelFr ?? "A1") : settings.level;
+export function levelIn(
+  settings: Pick<Settings, "level" | "levelFr" | "levelIt">,
+  lang: string,
+): Settings["level"] {
+  const key = levelKeyOf(lang);
+  return settings[key] ?? "A1";
+}
 
 /** Another site's frame the user allowed inside this page only (docs/adr/0014). Key = the frame's origin. */
 const frameStateSchema = z.object({ placement: placementSchema.optional().catch(undefined) });

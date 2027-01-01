@@ -2,7 +2,7 @@
 
 A *language pack* teaches Lumiglot the words of a language you want to learn from films: how to split a line into words, find the dictionary form (lemma), and rank words by frequency so the app can guess what is hard for a given level. English is the model: `packages/nlp/src/en/`.
 
-English and French (`packages/nlp/src/fr/`, with a table of forms instead of rules) can be chosen in the app, the extension and the Jellyfin plugin. Step 5 makes yours selectable too; if you prefer, leave it to a maintainer and say so in your PR.
+English, French and Italian (`packages/nlp/src/fr/` and `it/`, with a table of forms instead of rules; why Italian is as it is: `italian.md`) can be chosen in the app, the extension and the Jellyfin plugin. Step 5 makes yours selectable too; if you prefer, leave it to a maintainer and say so in your PR.
 
 ## What you need
 - You read the language well (a lemmatizer for it is the hard part).
