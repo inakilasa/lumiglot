@@ -26,4 +26,4 @@ Links: https://creativecommons.org/licenses/by-sa/4.0/ · https://freedict.org/ 
 
 ## Coverage (2027-01-01)
 
-12,905 headwords, among them the 1,405 expressions, all with a meaning. Lemmas with a Spanish gloss: top 5k 85 %, top 10k 77 %, top 25k 63 %. Lower than the ADR-0005 estimate because names (`pn`) are dropped here.
+12,903 headwords, among them the 1,403 expressions, all with a meaning. Lemmas with a Spanish gloss: top 5k 85 %, top 10k 77 %, top 25k 63 %. Lower than the ADR-0005 estimate because names (`pn`) are dropped here.

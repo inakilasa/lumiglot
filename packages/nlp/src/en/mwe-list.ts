@@ -20,13 +20,14 @@ export const STRUCTURES: ExpressionsByLevel = {
 `,
   B1: `
 (be) =made out of|'s =got to>have got to|it's been a while|it's up to|ever since|by now
-at this point|on top of that|no way to|be used to|'m used to>be used to|'re used to>be used to
-get used to|(be) =supposed to|(be) able to|(be) about to|had better|'d better>had better
-would rather|'d rather>would rather|have =got to>have got to|'ve =got to>have got to|as soon as
-as long as|as well as|as if|as though|even though|even if|instead of|in case|in case of
-in order to|so that|no longer|not anymore|at least|at all$|each other|one another|what if|how come
-too bad|no wonder|why don't you|feel like|look like|sound like|such a|so far|by the time|plenty of
-rather than
+at this point|on top of that|no way to|not =used to>be used to|be =used to it>be used to
+be =used to this>be used to|be =used to that>be used to|'m =used to>be used to
+'re =used to>be used to|get used to|(be) =supposed to|(be) able to|(be) about to|had better
+'d better>had better|would rather|'d rather>would rather|have =got to>have got to
+'ve =got to>have got to|as soon as|as long as|as well as|as if|as though|even though|even if
+instead of|in case|in case of|in order to|so that|no longer|not anymore|at least|at all$
+each other|one another|what if|how come|too bad|no wonder|why don't you|feel like|look like
+sound like|such a|so far|by the time|plenty of|rather than
 `,
   B2: `
 as far as I'm concerned|get the hell out|get the hell out of|might as well|may as well

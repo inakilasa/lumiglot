@@ -42,20 +42,20 @@ open up|start over|watch over|let on|shake+off|shoot+down
   B2: `
 act up|add up|back out|back out of|bail+out|bail on|black out|blow+off|boil down to|bottle+up
 break through|bring+about|bring+around|brush+off|build+up|bump into|bump+off|butt in|buy into
-buy+off|catch on|chicken out|clear+up|close in on|come apart|come between|come by|come clean
-come down to|come down with|come forward|come through|come upon|cope with|count+in|count+out
-cover+up|crack down on|crack up|cross+out|cut in|cut+loose|die down|dig+up|doze off|drag+out
-drop in|dwell on|ease up|face up to|fall out|fall out with|fall through|fall back on|feel up to
+buy+off|catch on|chicken out|clear+up|close in on|come apart|come between|come clean|come down to
+come down with|come forward|come through|come upon|cope with|count+in|count+out|cover+up
+crack down on|crack up|cross+out|cut in|cut+loose|die down|dig+up|doze off|drag+out|drop in
+dwell on|ease up|face up to|fall out|fall out with|fall through|fall back on|feel up to
 fend for oneself|fill in for|fit in|fool around|get+over with|get carried away|get even|give off
 go down with|go easy on|go for it|go nuts|go under|go without|grow apart|grow on|grow out of
 hang in there|head for|head out|hit on|hit+up|hold+against|hold+off|hold out|hook up|hook up with
 hunt+down|iron+out|jump at|keep+down|keep+from|kick in|kick+off|kick+out|knock+off|lash out
-lay+off|lay+out|leave+behind|leave+out|let+off|let up|lighten up|live up to|live with|lock+down
-look out for|make off with|make+up to|man up|miss out|miss out on|nod off|opt out|own up|pack up
-pass+down|pass+off as|pass+up|patch+up|pick on|pick+out|pin+on|piss+off|play along|pull+together
-pull back|push+around|put+behind|put+through|put+together|put+past|rat+out|read into|rip+off
-root for|rub+in|rule+out|run+by|run off|run through|screw+up|screw+over|see about|see+off
-see through|see to|sell+out|set+free|set+straight|settle for|sign up|sink in|sleep in|sleep on
+lay+off|lay+out|leave+behind|leave+out|let+off|let up|lighten up|live up to|lock+down|look out for
+make off with|make+up to|man up|miss out|miss out on|nod off|opt out|own up|pack up|pass+down
+pass+off as|pass+up|patch+up|pick on|pick+out|pin+on|piss+off|play along|pull+together|pull back
+push+around|put+behind|put+through|put+together|put+past|rat+out|read into|rip+off|root for|rub+in
+rule+out|run it by|run this by|run off|run through|screw+up|screw+over|see about|see+off
+see through|see to|sell+out|set+free|set+straight|settle for|sign up|sink in|sleep in|sleep on it
 sleep over|snap out of|sneak in|sneak out|sneak up on|spell+out|stand down|step aside|step down
 step in|step up|stick out|stick together|stick up for|straighten+out|suck up to|take+down|take+in
 take+on|take+out on|talk back|talk+into|talk+out of|talk+over|tell+apart|tell+off|tell on

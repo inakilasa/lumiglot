@@ -25,6 +25,8 @@ const GAP_STOPPERS = new Set(
     /\s+/,
   ),
 );
+/** "I see you're off": another sentence has begun. */
+const SUBJECT_AND_VERB = /'(?:re|ve|ll|m|d)$/;
 /** Determiners that make the word after a particle its object: "on the table" is a place. */
 const ARTICLES_AND_POSSESSIVES = new Set("a an the my your his her our their".split(" "));
 /** "it's", "he's": contractions of "is"/"has", not possessives. */
@@ -73,15 +75,25 @@ function gapEnds(line: Line, start: number): number[] {
   const ends = [start];
   for (let i = start; i < line.tokens.length && i - start < MAX_GAP; i++) {
     const normal = line.tokens[i]?.normal ?? "";
-    if (GAP_STOPPERS.has(normal) || (normal === "that" && i > start)) break;
+    if (
+      GAP_STOPPERS.has(normal) ||
+      SUBJECT_AND_VERB.test(normal) ||
+      (normal === "that" && i > start)
+    )
+      break;
     ends.push(i + 1);
   }
   return ends;
 }
 
-/** "Put it on the table": a particle followed by an article is a preposition, not a phrasal verb. */
+/**
+ * "Put it on the table": a particle followed by an article is a preposition, not a phrasal verb.
+ * "In" nearly always is one ("it takes a year in Paris"), unless the phrase ends there.
+ */
 function acceptGap(line: Line, end: number): boolean {
-  return !ARTICLES_AND_POSSESSIVES.has(line.tokens[end]?.normal ?? "");
+  const next = line.tokens[end];
+  if (next === undefined || next.afterPunctuation === true) return true;
+  return line.tokens[end - 1]?.normal !== "in" && !ARTICLES_AND_POSSESSIVES.has(next.normal);
 }
 
 /** Only idioms may span punctuation ("so far, so good"); "Look, up there" is no phrasal verb. */
@@ -113,12 +125,17 @@ function matchFrom(
   return undefined;
 }
 
+/** "It is used to open doors" is no "used to"; "I'm used to it" starts at its "be". */
+const isPassiveUse = ({ tokens, lemmas }: Line, at: number) =>
+  tokens[at]?.normal === "used" && lemmas[at - 1] === "be";
+
 type Candidate = Mwe & { weight: number };
 
 function candidates(index: MweIndex, line: Line): Candidate[] {
   const found: Candidate[] = [];
   line.tokens.forEach((token, start) => {
     if (token.normal === LET_US) return;
+    if (isPassiveUse(line, start)) return;
     for (const p of patternsFor(index, token.normal, line.lemmas[start] ?? "")) {
       const match = matchFrom(p.elements, line, start, false);
       if (match === undefined) continue;

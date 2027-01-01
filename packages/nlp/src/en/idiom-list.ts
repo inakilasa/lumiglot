@@ -12,14 +12,14 @@ have a seat|excuse me|make sense|make sure|on time|at first|at last$|in love|in 
 it's over$|I'm in$|I'm afraid of|I'm afraid not|long time no see|help yourself|keep it up
 get going|how dare you|you've got to be kidding|it's a deal$|for a living|my pleasure$
 knock it off|don't get it$|for good$|after all$|in the end$|all of a sudden|out of nowhere
-on purpose|by accident|by heart|by mistake|in time|in no time|in a way|in the way|in trouble
+on purpose|by accident|by heart|by mistake|in time|in no time|in a way|in the way$|in trouble
 in advance|in charge of|in fact|in touch|keep in touch|keep in mind|lose touch|on one's own
 by oneself|on the other hand|on the way|on duty|on fire|on sale|on the phone|out of order
 out of control|out of time|out of sight|out of breath|out of work|no matter|no problem|no doubt
 no =kidding|you're kidding|just =kidding|what's up$|what's wrong|what's the matter|what's going on
 what a shame|what for$|that's enough|that's all$|that's why|it's up to you|I bet|I mean|I guess
-I'm afraid|I see$|you know what$|you bet$|go to hell|get lost|get married|get ready|get dressed
-get to know|got it$|get in trouble|get in touch|get better|get worse|get hurt|get fired|get stuck
+I'm afraid|I =see$|you know what$|you bet$|go to hell|get lost|get married|get ready|get dressed
+get to know|=got it$|get in trouble|get in touch|get better|get worse|get hurt|get fired|get stuck
 give someone a hand|give a damn|give a shit|give it a shot|give it a try|change one's mind
 make up one's mind|make a living|make friends|make fun of|make a difference
 mind one's own business|take one's time|take care of|take place|take part in|take advantage of
@@ -38,7 +38,7 @@ let the cat out of the bag|once in a blue moon|get cold feet|pull someone's leg|
 keep an eye out|lose one's temper|lose one's mind|lose track of|lose it$|out of one's mind
 out of the blue|out of the question|out of the way|out of line|out of place|out of reach
 out of hand|out of shape|out of town|out of luck|out of one's league|in a nutshell
-the ball is in one's court|bite the bullet|beat around the bush|beat it$|beats me|get the hang of
+the ball is in one's court|bite the bullet|beat around the bush|beats me|get the hang of
 get the picture|get the point|get to the point|get a grip|=get a life|get a move on|get a room
 get on someone's nerves|get one's way|get one's hands on|get one's act together|get over it$
 get off my back|get out of hand|get real$|get hold of|get a hold of|at the end of the day
