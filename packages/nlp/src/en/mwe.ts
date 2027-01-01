@@ -1,20 +1,10 @@
 // English multi-word expression finder: lemma patterns with separable particles and slots.
 // No parser, so separable phrasal verbs rely on heuristics (see `gapEnd` and `acceptGap`).
-import type { Mwe, MweCategory } from "../pack";
+import type { Mwe } from "../pack";
 import type { Token } from "../token";
-import { COLLOCATIONS, IDIOMS, PHRASAL_VERBS } from "./mwe-list";
+import { type Element, type MweIndex, patternsFor } from "./mwe-patterns";
 
-type Element =
-  | { kind: "word"; word: string; lemma: string }
-  | { kind: "det" | "possessive" | "reflexive" | "any" | "gap" };
-
-interface Pattern {
-  canonical: string;
-  category: MweCategory;
-  elements: Element[];
-  /** Words the pattern needs; longer expressions win overlaps. */
-  weight: number;
-}
+export { buildMweIndex, type MweIndex } from "./mwe-patterns";
 
 /** Most words an object can take between a verb and its particle ("turn the kitchen lights off"). */
 const MAX_GAP = 3;
@@ -27,12 +17,16 @@ const POSSESSIVES = new Set("my your his her its our their one's".split(" "));
 const REFLEXIVES = new Set(
   "myself yourself himself herself itself ourselves yourselves themselves oneself".split(" "),
 );
-/** Words that end an object: a particle, preposition or conjunction starts something else. */
+/** Words that end an object: a particle, preposition, conjunction, subject or verb starts something else. */
 const GAP_STOPPERS = new Set(
   `up down in out on off over away back around round through along about across by forward
   apart together after into with for to of at from and or but because when if so then than
-  as while`.split(/\s+/),
+  as while i he she we they i'm come go going get is are was were should will right left`.split(
+    /\s+/,
+  ),
 );
+/** "I see you're off": another sentence has begun. */
+const SUBJECT_AND_VERB = /'(?:re|ve|ll|m|d)$/;
 /** Determiners that make the word after a particle its object: "on the table" is a place. */
 const ARTICLES_AND_POSSESSIVES = new Set("a an the my your his her our their".split(" "));
 /** "it's", "he's": contractions of "is"/"has", not possessives. */
@@ -41,58 +35,6 @@ const IS_CONTRACTIONS = new Set(
 );
 /** "Let's go" is "let us", a suggestion: its lemma is "let", but it is no "let go" or "let out". */
 const LET_US = "let's";
-const SLOTS: ReadonlyMap<string, Element["kind"]> = new Map([
-  ["one's", "possessive"],
-  ["someone's", "possessive"],
-  ["oneself", "reflexive"],
-  ["someone", "any"],
-  ["+", "gap"],
-]);
-
-function toElement(word: string, category: MweCategory, lemma: (w: string) => string): Element {
-  const slot = SLOTS.get(word);
-  if (slot !== undefined) return { kind: slot } as Element;
-  if (category === "collocation" && /^(?:a|an|the)$/.test(word)) return { kind: "det" };
-  return { kind: "word", word, lemma: lemma(word) };
-}
-
-function compile(line: string, category: MweCategory, lemma: (w: string) => string): Pattern {
-  const words = line.replace("+", " + ").trim().split(/\s+/);
-  const elements = words.map((w) => toElement(w, category, lemma));
-  if (elements[0]?.kind !== "word") throw new Error(`MWE must start with a word: ${line}`);
-  const weight = elements.filter((e) => e.kind !== "gap" && e.kind !== "det").length;
-  return { canonical: line.replace("+", " "), category, elements, weight };
-}
-
-function entries(list: string): string[] {
-  return list
-    .split(/\||\n/)
-    .map((s) => s.trim())
-    .filter((s) => s !== "");
-}
-
-/** Patterns indexed by the lemma and the spelling of their first word. */
-export type MweIndex = ReadonlyMap<string, readonly Pattern[]>;
-
-export function buildMweIndex(lemma: (word: string) => string): MweIndex {
-  const index = new Map<string, Pattern[]>();
-  const lists: [string, MweCategory][] = [
-    [PHRASAL_VERBS, "phrasal-verb"],
-    [IDIOMS, "idiom"],
-    [COLLOCATIONS, "collocation"],
-  ];
-  for (const [list, category] of lists) {
-    for (const line of entries(list)) {
-      const pattern = compile(line, category, lemma);
-      const first = pattern.elements[0];
-      if (first?.kind !== "word") continue;
-      for (const key of new Set([first.lemma, first.word])) {
-        index.set(key, [...(index.get(key) ?? []), pattern]);
-      }
-    }
-  }
-  return index;
-}
 
 interface Line {
   tokens: readonly Token[];
@@ -104,13 +46,22 @@ function isPossessive(normal: string): boolean {
   return POSSESSIVES.has(normal) || /.'s$/.test(normal);
 }
 
+/** A clitic alone ("'d") is the end of a word ("you'd"). */
+function isSpelled(normal: string, word: string): boolean {
+  return word.startsWith("'") ? normal.endsWith(word) : normal === word;
+}
+
 /** Token positions after `el` matches at `i`; several when the element may take 0–n tokens. */
 function stepsFor(el: Element, line: Line, i: number): number[] {
   const normal = line.tokens[i]?.normal;
   if (el.kind === "gap") return gapEnds(line, i);
   if (el.kind === "det") return normal !== undefined && DETERMINERS.has(normal) ? [i + 1, i] : [i];
+  if (el.kind === "pause") {
+    return normal === undefined || line.tokens[i]?.afterPunctuation === true ? [i] : [];
+  }
   if (normal === undefined) return [];
   if (el.kind === "word") return line.lemmas[i] === el.lemma || normal === el.word ? [i + 1] : [];
+  if (el.kind === "exact") return isSpelled(normal, el.word) ? [i + 1] : [];
   if (el.kind === "possessive") return isPossessive(normal) ? [i + 1] : [];
   if (el.kind === "reflexive") return REFLEXIVES.has(normal) ? [i + 1] : [];
   return [i + 1];
@@ -124,15 +75,25 @@ function gapEnds(line: Line, start: number): number[] {
   const ends = [start];
   for (let i = start; i < line.tokens.length && i - start < MAX_GAP; i++) {
     const normal = line.tokens[i]?.normal ?? "";
-    if (GAP_STOPPERS.has(normal) || (normal === "that" && i > start)) break;
+    if (
+      GAP_STOPPERS.has(normal) ||
+      SUBJECT_AND_VERB.test(normal) ||
+      (normal === "that" && i > start)
+    )
+      break;
     ends.push(i + 1);
   }
   return ends;
 }
 
-/** "Put it on the table": a particle followed by an article is a preposition, not a phrasal verb. */
+/**
+ * "Put it on the table": a particle followed by an article is a preposition, not a phrasal verb.
+ * "In" nearly always is one ("it takes a year in Paris"), unless the phrase ends there.
+ */
 function acceptGap(line: Line, end: number): boolean {
-  return !ARTICLES_AND_POSSESSIVES.has(line.tokens[end]?.normal ?? "");
+  const next = line.tokens[end];
+  if (next === undefined || next.afterPunctuation === true) return true;
+  return line.tokens[end - 1]?.normal !== "in" && !ARTICLES_AND_POSSESSIVES.has(next.normal);
 }
 
 /** Only idioms may span punctuation ("so far, so good"); "Look, up there" is no phrasal verb. */
@@ -140,33 +101,49 @@ function crossesPunctuation(line: Line, start: number, end: number): boolean {
   return line.tokens.slice(start + 1, end).some((t) => t.afterPunctuation === true);
 }
 
-/** End of the shortest match of `elements` from token `i`, or undefined. */
+/** The tokens of an expression, without the object in the middle, and where it ends. */
+interface Match {
+  end: number;
+  parts: readonly number[];
+}
+
+/** Shortest match of `elements` from token `i`, or undefined. */
 function matchFrom(
   elements: readonly Element[],
   line: Line,
   i: number,
   gapped: boolean,
-): number | undefined {
+): Match | undefined {
   const [el, ...rest] = elements;
-  if (el === undefined) return gapped && !acceptGap(line, i) ? undefined : i;
+  if (el === undefined) return gapped && !acceptGap(line, i) ? undefined : { end: i, parts: [] };
+  const isGap = el.kind === "gap";
   for (const next of stepsFor(el, line, i)) {
-    const end = matchFrom(rest, line, next, gapped || (el.kind === "gap" && next > i));
-    if (end !== undefined) return end;
+    const tail = matchFrom(rest, line, next, gapped || (isGap && next > i));
+    if (tail === undefined) continue;
+    return { end: tail.end, parts: next > i && !isGap ? [i, ...tail.parts] : tail.parts };
   }
   return undefined;
 }
 
-function candidates(index: MweIndex, line: Line): (Mwe & { weight: number })[] {
-  const found: (Mwe & { weight: number })[] = [];
+/** "It is used to open doors" is no "used to"; "I'm used to it" starts at its "be". */
+const isPassiveUse = ({ tokens, lemmas }: Line, at: number) =>
+  tokens[at]?.normal === "used" && lemmas[at - 1] === "be";
+
+type Candidate = Mwe & { weight: number };
+
+function candidates(index: MweIndex, line: Line): Candidate[] {
+  const found: Candidate[] = [];
   line.tokens.forEach((token, start) => {
     if (token.normal === LET_US) return;
-    const keys = new Set([line.lemmas[start] ?? "", token.normal]);
-    const patterns = new Set([...keys].flatMap((k) => index.get(k) ?? []));
-    for (const p of patterns) {
-      const end = matchFrom(p.elements, line, start, false);
-      if (end === undefined) continue;
+    if (isPassiveUse(line, start)) return;
+    for (const p of patternsFor(index, token.normal, line.lemmas[start] ?? "")) {
+      const match = matchFrom(p.elements, line, start, false);
+      if (match === undefined) continue;
+      const { end, parts } = match;
       if (p.category !== "idiom" && crossesPunctuation(line, start, end)) continue;
-      found.push({ start, end, canonical: p.canonical, category: p.category, weight: p.weight });
+      const level = p.level === undefined ? {} : { level: p.level };
+      const { canonical, category, weight } = p;
+      found.push({ start, end, parts, canonical, category, ...level, weight });
     }
   });
   return found;

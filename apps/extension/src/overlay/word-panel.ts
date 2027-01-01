@@ -14,6 +14,8 @@ export interface PanelLabels {
   failed: string;
   expression: string;
   save: string;
+  /** "Save “turn it off”". */
+  savePhrase(phrase: string): string;
   saved: string;
   saving: string;
   saveFailed: string;
@@ -27,6 +29,8 @@ export type SaveState = "idle" | "saving" | "saved" | "failed";
 export interface PanelView {
   element: HTMLElement;
   saveButton: HTMLButtonElement;
+  /** Shown when the word is part of an expression of the line. */
+  phraseButton: HTMLButtonElement;
   closeButton: HTMLButtonElement;
   setFilm(colour: FilmColour): void;
   isOpen(): boolean;
@@ -85,6 +89,10 @@ function entryRows(doc: Document, reply: LookupReply, labels: PanelLabels): HTML
   });
 }
 
+/** The expression the clicked word belongs to, as the line says it. */
+export const phraseOf = (reply: LookupReply): string | undefined =>
+  reply.results.find((result) => result.kind === "expression")?.text;
+
 export function createPanel(layer: Layer, labels: PanelLabels): PanelView {
   const doc = layer.host.ownerDocument;
   const style = doc.createElement("style");
@@ -103,6 +111,8 @@ export function createPanel(layer: Layer, labels: PanelLabels): PanelView {
   actions.className = "panel-actions";
   const saveButton = doc.createElement("button");
   saveButton.type = "button";
+  const phraseButton = doc.createElement("button");
+  phraseButton.type = "button";
   const closeButton = doc.createElement("button");
   closeButton.type = "button";
   closeButton.className = "round";
@@ -111,7 +121,7 @@ export function createPanel(layer: Layer, labels: PanelLabels): PanelView {
   const head = doc.createElement("div");
   head.className = "panel-head";
   head.append(title, closeButton);
-  actions.append(saveButton);
+  actions.append(saveButton, phraseButton);
   const credit = paragraph(doc, "attribution", labels.attribution);
   // Save before the meanings: however many there are, it stays in one place.
   element.append(head, actions, body, credit);
@@ -120,6 +130,7 @@ export function createPanel(layer: Layer, labels: PanelLabels): PanelView {
   const view: PanelView = {
     element,
     saveButton,
+    phraseButton,
     closeButton,
     setFilm: (colour) => {
       element.dataset.film = colour;
@@ -128,6 +139,7 @@ export function createPanel(layer: Layer, labels: PanelLabels): PanelView {
     open(word) {
       title.textContent = word;
       element.hidden = false;
+      phraseButton.hidden = true;
       view.setSaveState("idle");
       view.showLoading();
     },
@@ -142,9 +154,14 @@ export function createPanel(layer: Layer, labels: PanelLabels): PanelView {
         rows.push(...entryRows(doc, reply, labels));
       }
       body.replaceChildren(...rows);
+      const phrase = phraseOf(reply);
+      phraseButton.hidden = phrase === undefined || saveButton.disabled;
+      phraseButton.textContent = phrase === undefined ? "" : labels.savePhrase(phrase);
     },
     setSaveState(state) {
       saveButton.disabled = state === "saving" || state === "saved";
+      phraseButton.disabled = saveButton.disabled;
+      if (state === "saved") phraseButton.hidden = true;
       saveButton.textContent =
         state === "saving"
           ? labels.saving

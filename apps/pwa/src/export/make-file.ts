@@ -1,5 +1,5 @@
 import type { StoredTrack } from "@lumiglot/core";
-import { type Dictionary, glossaryItems, type LanguagePack } from "@lumiglot/nlp";
+import { type CefrLevel, type Dictionary, glossaryItems, type LanguagePack } from "@lumiglot/nlp";
 import {
   buildTvCues,
   serializeTvSrt,
@@ -13,6 +13,7 @@ export interface WordTools {
   pack: LanguagePack;
   dictionary: Dictionary;
   isHard: (word: string) => boolean;
+  level: CefrLevel;
 }
 
 export interface TvFile {
@@ -47,10 +48,12 @@ export function makeTvFile(
     ...(words
       ? {
           glosses: (line: string) =>
-            glossaryItems(line, words.pack, words.dictionary, words.isHard).map((item) => ({
-              surface: item.surface,
-              gloss: item.gloss,
-            })),
+            glossaryItems(line, words.pack, words.dictionary, words.isHard, words.level).map(
+              (item) => ({
+                surface: item.surface,
+                gloss: item.gloss,
+              }),
+            ),
         }
       : {}),
     ...(timeMap ? { timeMap } : {}),

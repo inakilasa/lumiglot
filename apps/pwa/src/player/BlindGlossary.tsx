@@ -1,5 +1,5 @@
 import type { Cue } from "@lumiglot/core";
-import type { LanguagePack, ModeNotice } from "@lumiglot/nlp";
+import type { CefrLevel, LanguagePack, ModeNotice } from "@lumiglot/nlp";
 import type { DictionaryState } from "../dictionary/useDictionary";
 import type { Translate } from "../i18n/i18n";
 import { GlossaryStrip } from "./GlossaryStrip";
@@ -12,6 +12,7 @@ interface Props {
   pack: LanguagePack | null;
   notice: ModeNotice;
   isHard: ((word: string) => boolean) | undefined;
+  level: CefrLevel;
   t: Translate;
 }
 
@@ -20,7 +21,7 @@ interface Props {
  * a line is asked for, then only that line's words. It is rebuilt per line, so words from lines
  * that were never shown can not stay in it.
  */
-export function BlindGlossary({ cue, lang, dictionary, pack, notice, isHard, t }: Props) {
+export function BlindGlossary({ cue, lang, dictionary, pack, notice, isHard, level, t }: Props) {
   if (!cue) return <div className="glossary glossary-covered" aria-hidden="true" />;
   return (
     <GlossaryStrip
@@ -32,6 +33,7 @@ export function BlindGlossary({ cue, lang, dictionary, pack, notice, isHard, t }
       dictionary={dictionary}
       notice={notice}
       isHard={isHard}
+      level={level}
       t={t}
     />
   );

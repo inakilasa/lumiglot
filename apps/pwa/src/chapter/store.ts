@@ -26,6 +26,14 @@ import { listSaved, saveItem } from "../saved/store";
 /** Saved titles have their spaces collapsed (see `newSavedItem`). */
 const titleKey = (title: string | undefined) => (title ?? "").replace(/\s+/g, " ").trim();
 
+/** "rabbits" → "rabbit"; "turned it off" → "turn off", but not the expressions inside a longer phrase. */
+function baseForms({ kind, text }: SavedItem, pack: LanguagePack): string[] {
+  const tokens = pack.tokenize(text);
+  if (kind === "word") return tokens.slice(0, 1).map((token) => pack.lemma(token));
+  const whole = pack.findMwes(tokens).filter((m) => m.start === 0 && m.end === tokens.length);
+  return whole.map((mwe) => mwe.canonical);
+}
+
 /** Words to learn before this film, worked out from what this learner knows and has saved. */
 export async function loadKeyWords(
   db: LumiglotDb,
@@ -41,8 +49,7 @@ export async function loadKeyWords(
   });
   const items = (await listSaved(db)).filter((item) => item.lang === track.lang);
   const saved = items.flatMap((item) => {
-    const token = item.kind === "word" ? pack.tokenize(item.text)[0] : undefined;
-    return [item.text, ...(token ? [pack.lemma(token)] : [])].map(lemmaKey);
+    return [item.text, ...baseForms(item, pack)].map(lemmaKey);
   });
   return keyWords(track.cues, pack, dictionary, {
     level,

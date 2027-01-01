@@ -14,6 +14,7 @@ const POS_KEYS: Record<string, MessageKey | undefined> = {
   pron: "pos.pron",
   det: "pos.det",
   intj: "pos.intj",
+  phrase: "pos.phrase",
 };
 
 export function overlayTexts(t: ReturnType<typeof translator>): {
@@ -45,6 +46,7 @@ export function overlayTexts(t: ReturnType<typeof translator>): {
       failed: t("panel.failed"),
       expression: t("panel.expression"),
       save: t("panel.save"),
+      savePhrase: (phrase) => t("panel.savePhrase").replace("{text}", () => phrase),
       saved: t("panel.saved"),
       saving: t("panel.saving"),
       saveFailed: t("panel.saveFailed"),

@@ -16,7 +16,7 @@ A *language pack* teaches Lumiglot the words of a language you want to learn fro
    - `tokenize(text)`: use `segmentLine(text, "<iso>")` from `../segment` like `en/tokenize.ts`; keep only words with a letter, set `normal` (lower case, normalised apostrophes; see `normalizeEn` in `en/normalize.ts`), `index` (offset in the line), and `afterPunctuation`,
    - `lemma(token)`: dictionary form from `token.normal`. A rules-based start plus a small hand-written table of irregular forms is enough,
    - `frequencyRank(lemma)`: best rank among the lemma's forms, `undefined` if unlisted. Copy `rankByLemma` from `en/pack.ts`,
-   - `findMwes(tokens)` and `findPriorities(tokens, nativeLang)`: return `[]` until you add expressions. An honest empty list beats a wrong one.
+   - `findMwes(tokens)` and `findPriorities(tokens, nativeLang)`: return `[]` until you add expressions. An honest empty list beats a wrong one. Give each expression its `parts` (its own words, not an object in the middle) and, if it cannot be understood word by word, a `level`: only those are proposed to the learner. Their meanings can be written by hand in `data/<pair>/expressions.txt`, as in `data/en-es`.
    Keep each file under 300 lines and each function under 50: split `tokenize.ts`, `lemma.ts`, `irregular.ts` as English does.
 3. **Export** it from `packages/nlp/src/index.ts` (the only public file of the package).
 4. **Tests** in `packages/nlp/src/<iso>/`:

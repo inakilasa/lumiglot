@@ -18,6 +18,7 @@ export { type IsKnownWord, lemmatizeEn } from "./en/lemma";
 export { normalizeEn } from "./en/normalize";
 export { englishPack } from "./en/pack";
 export { tokenizeEn } from "./en/tokenize";
+export { expressionAt, isExpressionToLearn, offsetsToMark } from "./expressions";
 export {
   CEFR_RANK_CUTOFF,
   type CefrLevel,

@@ -94,6 +94,7 @@ export function createController(deps: ControllerDeps): Controller {
   view.stopButton.addEventListener("click", onStop);
   const unbindPanel = bindPanelInput(layer.root, panel, {
     save: words.save,
+    savePhrase: words.savePhrase,
     close: words.close,
   });
 

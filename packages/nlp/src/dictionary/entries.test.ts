@@ -26,12 +26,18 @@ describe("lookupSelection", () => {
     expect(first?.senses[0]?.[1]).toEqual(["correr"]);
   });
 
-  it("adds the expression of the line that contains the tapped word", () => {
+  it("puts the expression of the tapped word first, as the line says it", () => {
     const results = lookupSelection(dictionary, pack, line, 0, 0);
     expect(results.map((r) => [r.term, r.kind])).toEqual([
-      ["turn", "word"],
       ["turn off", "expression"],
+      ["turn", "word"],
     ]);
+    expect(results[0]?.text).toBe("Turn it off");
+  });
+
+  it("leaves the expression out for a word in the middle of it", () => {
+    const results = lookupSelection(dictionary, pack, "Turn the light off", 9, 9);
+    expect(results.map((r) => r.term)).toEqual(["light"]);
   });
 
   it("returns nothing for unknown words", () => {

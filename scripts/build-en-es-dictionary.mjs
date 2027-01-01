@@ -1,5 +1,6 @@
 // Builds data/en-es/dictionary.json from the pinned FreeDict eng-spa release (ADR-0005, data/en-es/SOURCE.md).
-// Usage: node scripts/build-en-es-dictionary.mjs
+// Usage: node scripts/build-en-es-dictionary.mjs [--expressions]
+// --expressions: no download, only puts data/en-es/expressions.txt into the file there is.
 // Needs Node >= 22.18 (type stripping, registerHooks).
 // Downloads the archive to a temp dir, checks its SHA-512, extracts the TEI, streams it through the
 // filter (our lemmas + expressions), writes the compact file and deletes the temp dir. Needs `tar` with xz.
@@ -35,7 +36,8 @@ const { lemmatizeEn } = await src("en/lemma.ts");
 const { buildMweIndex } = await src("en/mwe.ts");
 const { parseFrequencyList } = await src("frequency.ts");
 const { createTeiReader, DictionaryBuilder } = await src("dictionary/tei.ts");
-const { serializeDictionary } = await src("dictionary/format.ts");
+const { parseExpressions } = await src("dictionary/expressions-file.ts");
+const { parseDictionary, serializeDictionary } = await src("dictionary/format.ts");
 
 const root = new URL("..", import.meta.url);
 const frequency = parseFrequencyList(
@@ -53,6 +55,23 @@ const expressions = new Set(
     .map((p) => p.canonical.toLowerCase()),
 );
 const wanted = new Set([...lemmaRank.keys(), ...expressions]);
+
+/** Our own meanings of the expressions win over FreeDict's. */
+function withExpressions(entries) {
+  // Expressions no longer in the lists go: a full build would not take them either.
+  const kept = [...entries].filter(([term]) => !term.includes(" ") || expressions.has(term));
+  const merged = new Map(kept);
+  const text = readFileSync(new URL("data/en-es/expressions.txt", root), "utf8");
+  for (const [expression, sense] of parseExpressions(text)) merged.set(expression, [sense]);
+  return merged;
+}
+const target = new URL("data/en-es/dictionary.json", root);
+if (process.argv.includes("--expressions")) {
+  const merged = withExpressions(parseDictionary(readFileSync(target, "utf8")));
+  writeFileSync(target, serializeDictionary(merged));
+  console.log(`wrote ${merged.size} headwords`);
+  process.exit();
+}
 
 const dir = mkdtempSync(join(tmpdir(), "lumiglot-dict-"));
 try {
@@ -81,8 +100,8 @@ try {
     crlfDelay: Infinity,
   }))
     read(line);
-  const result = builder.result();
-  writeFileSync(new URL("data/en-es/dictionary.json", root), serializeDictionary(result));
+  const result = withExpressions(builder.result());
+  writeFileSync(target, serializeDictionary(result));
   console.log(`read ${entries} entries, wrote ${result.size} headwords`);
 
   for (const top of [5_000, 10_000, 25_000]) {

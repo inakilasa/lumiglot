@@ -14,7 +14,7 @@ interface Props {
   lang: string;
   timeMs: number;
   t: Translate;
-  isHard?: ((word: string) => boolean) | undefined;
+  marksIn?: ((line: string) => ReadonlySet<number>) | undefined;
   showPrevious?: boolean;
   /** Multiplies the subtitle text size (1 = default). */
   fontScale?: number;
@@ -56,7 +56,7 @@ export function SubtitleView({
   lang,
   timeMs,
   t,
-  isHard,
+  marksIn,
   showPrevious = true,
   fontScale = 1,
   native,
@@ -96,7 +96,7 @@ export function SubtitleView({
       {/* Not announced live: the film's own audio is the source; lines are for reading. */}
       <div className="lines" ref={lines} tabIndex={-1} aria-live="off">
         {showPrevious && previous && (
-          <CueLine className="previous-line" text={previous.text} lang={lang} isHard={isHard} />
+          <CueLine className="previous-line" text={previous.text} lang={lang} marksIn={marksIn} />
         )}
         {covered && <BlindPlaceholder blind={blind} t={t} />}
         <CueLine
@@ -104,7 +104,7 @@ export function SubtitleView({
           text={current?.text ?? ""}
           lang={lang}
           selected={frozen ? { from: frozen.anchor, to: frozen.focus } : null}
-          isHard={isHard}
+          marksIn={marksIn}
           onWord={(offset) => setFrozen((now) => nextSelection(now, shown.current, offset))}
           hidden={covered}
         />

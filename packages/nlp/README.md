@@ -20,7 +20,9 @@ See [docs/ARCHITECTURE.md](../../docs/ARCHITECTURE.md) and [docs/ROADMAP.md](../
   uses `token.normal`; `frequencyRank(lemma)` is the best rank among the lemma's forms
   ("went" can rank "go"), built once on first call; `findMwes(tokens)` finds phrasal verbs (also separable: "turn it
   off"), idioms and collocations by lemma, longest first on overlap (M4-T2). The expressions are
-  hand-written in `src/en/mwe-list.ts` (own work, MIT); the 100-sentence recall fixture is
+  hand-written by level in `src/en/*-list.ts` (own work, MIT; syntax in `mwe-list.ts`), their Spanish
+  meanings in `data/en-es/expressions.txt`. `isExpressionToLearn` decides by that level, not by the
+  words, which expressions a learner is offered; the 100-sentence recall fixture is
   `src/en/mwe.fixture.ts`.
 - Known-word model (M4-T4, `src/known-words.ts`): `applyEvidence(lexeme, evidence, { lang, lemma, now })`
   folds one `WordEvidence` (`placement`, hand `mark`, FSRS `review` grade 1-4, `exposure`) into a

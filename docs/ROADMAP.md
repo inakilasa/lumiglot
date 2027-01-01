@@ -287,6 +287,8 @@ No LLM: everything comes from the word list and the offline dictionary already i
   Button on the word card, the key words and the quiz answer. Only a voice of the device; without one there is no button.
 - [x] M11-T4 · Level before watching · S · opus · M4-T8
   Shown once the subtitles are chosen, before the player. `TitleLevel` is ready for the poster catalogue (separate task, not wired yet): it shows the level of a title whose subtitles are already on the device and never downloads (few downloads per day).
+- [x] M11-T6 · Phrasal verbs, set phrases and structures in the English study · L · opus · T1
+  Done (PR open): 1,403 expressions with a level and a Spanish meaning written by hand. Proposed by that level even when every word is easy: up to five in the preparation, on top of the ten words; marked and explained in the player, the extension, the TV file and the Jellyfin plugin. A tapped word shows its expression first and can save it whole.
 - [ ] M11-T5 · HUMAN · Try the four on an iPhone (`docs/prueba-m11-antes-y-despues.md`)
 
 ## Later · Stremio — deferred

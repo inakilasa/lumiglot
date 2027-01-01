@@ -38,7 +38,7 @@ export function useTvExport(track: StoredTrack, profile: Profile): TvExport {
   const dictionary = useDictionary(track.lang);
   const words: WordTools | null =
     pack && frequency && dictionary.status === "ready"
-      ? { pack, dictionary: dictionary.dictionary, isHard }
+      ? { pack, dictionary: dictionary.dictionary, isHard, level: profile.cefr }
       : null;
   const glossLangOk = profile.nativeLang.split("-")[0]?.toLowerCase() === DICTIONARY_GLOSS_LANG;
   const block = exportBlock(track, kind, { glossLangOk, wordsReady: words !== null });

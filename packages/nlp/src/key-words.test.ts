@@ -74,4 +74,14 @@ describe("keyWords", () => {
     expect(keys(new Map())).toEqual(["show up"]);
     expect(keys(new Map([["show up", { status: "known" }]] as const))).toEqual([]);
   });
+  it("adds expressions of easy words without taking the place of a word", () => {
+    const easy = englishPack(parseFrequencyList("the\nshow\nup\nit\nnever"));
+    const lines = ["it never shows up", "the storm", "the harbour"];
+    const said = lines.map((text, i) => ({ id: `${i}`, startMs: i, endMs: i + 1, text }));
+    const keys = (size: number, level: KeyWordLearner["level"]) =>
+      keyWords(said, easy, dictionary, learner({ level }), size).map((word) => word.key);
+    expect(keys(2, "B1")).toEqual(["show up", "storm", "harbour"]);
+    expect(keys(1, "B1")).toHaveLength(2);
+    expect(keys(2, "B2")).toEqual(["storm", "harbour"]);
+  });
 });

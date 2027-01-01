@@ -8,6 +8,7 @@ import {
   isAboveLevelByLemma,
   type LanguagePack,
   lineHasHardWords,
+  offsetsToMark,
 } from "@lumiglot/nlp";
 import { useCallback, useMemo } from "react";
 import { useFrequencyList } from "./useFrequencyList";
@@ -16,8 +17,13 @@ export interface HardWords {
   frequency: FrequencyList | null;
   pack: LanguagePack | null;
   isHard: (word: string) => boolean;
+  /** Where the words to mark start in a line: the hard ones and the expressions to learn. */
+  marksIn: (line: string) => ReadonlySet<number>;
+  level: CefrLevel;
   autoMode: (cue: Cue) => AutoNativeMode;
 }
+
+const NO_MARKS: ReadonlySet<number> = new Set();
 
 /** What "hard for this learner" means in a language: the same rule in the player and on a screen. */
 export function useHardWords(lang: string, level: CefrLevel): HardWords {
@@ -31,5 +37,9 @@ export function useHardWords(lang: string, level: CefrLevel): HardWords {
     (cue: Cue) => autoNativeMode(level, pack ? lineHasHardWords(cue.text, pack, level) : undefined),
     [pack, level],
   );
-  return { frequency, pack, isHard, autoMode };
+  const marksIn = useCallback(
+    (line: string) => (pack === null ? NO_MARKS : offsetsToMark(line, pack, isHard, level)),
+    [pack, isHard, level],
+  );
+  return { frequency, pack, isHard, marksIn, level, autoMode };
 }

@@ -11,6 +11,7 @@ import {
 
 export interface SaveRequest {
   lang: string;
+  kind: "word" | "phrase";
   text: string;
   sentence: string;
   title: string | null;
@@ -54,10 +55,11 @@ export function createDataClient(send: Send = (m) => browser.runtime.sendMessage
       );
       return reply.success ? reply.data : { status: "failed", items: [] };
     },
-    async save({ lang, text, sentence, title, timestampMs }) {
+    async save({ lang, kind, text, sentence, title, timestampMs }) {
       const reply = saveReplySchema.safeParse(
         await ask({
           type: "save-word",
+          kind,
           lang,
           text,
           sentence: sentence.slice(0, 2_000),

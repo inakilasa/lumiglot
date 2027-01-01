@@ -1,7 +1,8 @@
-// Words worth learning before a film: the ones the learner probably does not know, most repeated first.
+// Words and expressions worth learning before a film: the ones the learner probably does not know,
+// most repeated first.
 import type { Cue, Lexeme } from "@lumiglot/core";
 import type { Dictionary } from "./dictionary/format";
-import type { CefrLevel } from "./frequency";
+import { CEFR_RANK_CUTOFF, type CefrLevel } from "./frequency";
 import { type GlossaryItem, glossaryItems } from "./glossary";
 import { lemmaKey } from "./known-words";
 import { isAboveLevelByLemma } from "./level";
@@ -23,6 +24,8 @@ export interface KeyWordLearner {
 }
 
 export const KEY_WORDS = 10;
+/** On top of the words: an expression never takes the place of a word. */
+export const KEY_EXPRESSIONS = 5;
 
 const CAPITALISED = /^\p{Lu}/u;
 
@@ -38,10 +41,15 @@ function unknownTest(pack: LanguagePack, { level, lexemes }: KeyWordLearner) {
   };
 }
 
+/** Rarest last: words by frequency, expressions by level. */
+function rarity(word: KeyWord, pack: LanguagePack): number {
+  if (word.level !== undefined) return CEFR_RANK_CUTOFF[word.level];
+  return pack.frequencyRank(word.key) ?? Number.MAX_SAFE_INTEGER;
+}
+
 /**
- * Up to `size` words or expressions of `cues` to learn before watching, in the order the film says
- * them. Chosen by how many lines they are in, then by how common they are in the language. Only
- * those with a meaning in the dictionary; known, ignored and saved ones are left out. Pure.
+ * Up to `size` words and `expressions` expressions of `cues` to learn before watching, in the order
+ * the film says them. Chosen by how many lines they are in, then by how common they are. Only those with a meaning in the dictionary; known, ignored and saved ones are left out. Pure.
  */
 export function keyWords(
   cues: readonly Cue[],
@@ -49,11 +57,12 @@ export function keyWords(
   dictionary: Dictionary,
   learner: KeyWordLearner,
   size = KEY_WORDS,
+  expressions = KEY_EXPRESSIONS,
 ): KeyWord[] {
   const isUnknown = unknownTest(pack, learner);
   const found = new Map<string, KeyWord>();
   for (const cue of cues) {
-    for (const item of glossaryItems(cue.text, pack, dictionary, isUnknown)) {
+    for (const item of glossaryItems(cue.text, pack, dictionary, isUnknown, learner.level)) {
       const seen = found.get(item.key);
       if (seen) seen.lines += 1;
       else found.set(item.key, { ...item, cue, lines: 1 });
@@ -64,10 +73,13 @@ export function keyWords(
     if (status === "known" || status === "ignored") return false;
     return ![key, surface].some((form) => learner.saved.has(lemmaKey(form)));
   };
-  const rank = (word: KeyWord) => pack.frequencyRank(word.key) ?? Number.MAX_SAFE_INTEGER;
-  return [...found.values()]
-    .filter(isNew)
-    .sort((a, b) => b.lines - a.lines || rank(a) - rank(b))
-    .slice(0, size)
-    .sort((a, b) => a.cue.startMs - b.cue.startMs);
+  const fresh = [...found.values()].filter(isNew);
+  const best = (kind: KeyWord["kind"], count: number) =>
+    fresh
+      .filter((word) => word.kind === kind)
+      .sort((a, b) => b.lines - a.lines || rarity(a, pack) - rarity(b, pack))
+      .slice(0, count);
+  return [...best("word", size), ...best("expression", expressions)].sort(
+    (a, b) => a.cue.startMs - b.cue.startMs,
+  );
 }

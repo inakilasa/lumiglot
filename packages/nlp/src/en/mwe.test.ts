@@ -1,6 +1,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { parseExpressions } from "../dictionary/expressions-file";
+import { parseDictionary } from "../dictionary/format";
 import { parseFrequencyList } from "../frequency";
+import { buildMweIndex } from "./mwe";
 import { MWE_CASES, NEGATIVE_LINES } from "./mwe.fixture";
 import { englishPack } from "./pack";
 
@@ -18,7 +21,14 @@ describe("English multi-word expressions", () => {
   it("finds a separable phrasal verb as a token range", () => {
     const tokens = pack.tokenize("Turn the lights off now.");
     expect(pack.findMwes(tokens)).toEqual([
-      { start: 0, end: 4, canonical: "turn off", category: "phrasal-verb" },
+      {
+        start: 0,
+        end: 4,
+        parts: [0, 3],
+        canonical: "turn off",
+        category: "phrasal-verb",
+        level: "A2",
+      },
     ]);
   });
 
@@ -67,6 +77,45 @@ describe("English multi-word expressions", () => {
     expect(canonicals("Change it's mind.")).toEqual([]);
   });
 
+  it("finds structures after a contraction", () => {
+    expect(canonicals("You'd better go.")).toEqual(["had better"]);
+    expect(canonicals("I'd rather stay.")).toEqual(["would rather"]);
+    expect(canonicals("We're supposed to wait.")).toEqual(["be supposed to"]);
+    expect(canonicals("I used to live here.")).toEqual(["used to"]);
+    expect(canonicals("I'm used to it.")).toEqual(["be used to"]);
+  });
+
+  it("tells a negative from its opposite", () => {
+    expect(canonicals("I can't help it.")).toEqual(["can't help"]);
+    expect(canonicals("I can help.")).toEqual([]);
+  });
+
+  it("leaves out what only looks like an expression", () => {
+    for (const line of [
+      "It can be used to open doors.",
+      "That's what I saw.",
+      "You'll get it.",
+      "I'll sleep on the couch.",
+      "It takes a year in Paris.",
+      "Take me home in Dad's car.",
+      "I see you're off.",
+      "I like the way in the way you talk.",
+    ]) {
+      expect(canonicals(line), line).toEqual([]);
+    }
+    expect(canonicals("They let him in.")).toEqual(["let in"]);
+  });
+
+  it("finds some expressions only before a pause", () => {
+    expect(canonicals("He left for good.")).toEqual(["for good"]);
+    expect(canonicals("It is for good people.")).toEqual([]);
+  });
+
+  it("does not take a subject or another verb for the object", () => {
+    expect(canonicals("If you make me come up there.")).toEqual(["come up"]);
+    expect(canonicals("I figure I should get out.")).toEqual(["get out"]);
+  });
+
   it("stays quiet on lines without expressions", () => {
     for (const line of NEGATIVE_LINES) expect(canonicals(line), line).toEqual([]);
   });
@@ -89,5 +138,26 @@ describe("English multi-word expressions", () => {
       }
     }
     expect(found / expected, missed.join("\n")).toBeGreaterThanOrEqual(0.85);
+  });
+});
+
+describe("the Spanish meanings", () => {
+  const read = (path: string) =>
+    readFileSync(new URL(`../../../../data/en-es/${path}`, import.meta.url), "utf8");
+  const written = parseExpressions(read("expressions.txt"));
+  const names = new Set([...buildMweIndex((w) => w).values()].flat().map((p) => p.canonical));
+
+  it("has one for every expression, and none to spare", () => {
+    expect([...names].filter((name) => !written.has(name.toLowerCase()))).toEqual([]);
+    const known = new Set([...names].map((name) => name.toLowerCase()));
+    expect([...written.keys()].filter((name) => !known.has(name))).toEqual([]);
+  });
+
+  it("is what the dictionary file says", () => {
+    const dictionary = parseDictionary(read("dictionary.json"));
+    const old = [...written].filter(
+      ([name, sense]) => JSON.stringify(dictionary.get(name)) !== JSON.stringify([sense]),
+    );
+    expect(old.map(([name]) => name)).toEqual([]);
   });
 });

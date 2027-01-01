@@ -1,5 +1,6 @@
-import { type LanguagePack, type Selection, selectionText } from "@lumiglot/nlp";
+import { expressionAt, type LanguagePack, type Selection, selectionText } from "@lumiglot/nlp";
 import { useEffect, useRef, useState } from "react";
+import { fill } from "../history/fill";
 import type { Translate } from "../i18n/i18n";
 import { ListenWord } from "../shadow/ListenWord";
 import { Icon } from "../ui/Icon";
@@ -30,6 +31,8 @@ type SaveState = "idle" | "saving" | "saved" | "failed";
 /** The frozen word or phrase: save it with its line, or go back to the live subtitles. */
 export function WordPanel({ line, lang, selection, pack, nativeLang, onSave, onResume, t }: Props) {
   const picked = selectionText(line, lang, selection.anchor, selection.focus);
+  const expression =
+    pack && picked.kind === "word" ? expressionAt(line, selection.anchor, pack) : null;
   const [state, setState] = useState<SaveState>("idle");
   const saveButton = useRef<HTMLButtonElement>(null);
   const resumeButton = useRef<HTMLButtonElement>(null);
@@ -38,11 +41,11 @@ export function WordPanel({ line, lang, selection, pack, nativeLang, onSave, onR
 
   // The parent remounts this panel (key) for each new selection, so a late result only ever
   // updates the panel of the selection it saved.
-  const save = async () => {
+  const save = async (chosen: Selection) => {
     if (!onSave) return;
     setState("saving");
     try {
-      await onSave(picked);
+      await onSave(chosen);
       setState("saved");
       resumeButton.current?.focus();
     } catch {
@@ -74,9 +77,19 @@ export function WordPanel({ line, lang, selection, pack, nativeLang, onSave, onR
           className="primary"
           ref={saveButton}
           disabled={state === "saving" || state === "saved"}
-          onClick={() => void save()}
+          onClick={() => void save(picked)}
         >
           {state === "saved" ? t("player.saved") : t(`player.save.${picked.kind}`)}
+        </button>
+      )}
+      {onSave && expression && state !== "saved" && (
+        <button
+          type="button"
+          className="save-expression"
+          disabled={state === "saving"}
+          onClick={() => void save({ text: expression, kind: "phrase" })}
+        >
+          {fill(t("player.save.expression"), { text: expression })}
         </button>
       )}
       <p role="status" className="visually-hidden">

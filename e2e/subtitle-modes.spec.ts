@@ -91,7 +91,7 @@ test("mode 3 translates only the words above the level", async ({ page }) => {
   await openPlayer(page, { srt: EN_HARD });
   await startPlaying(page);
   await pick(page, /^\+ Hard words/);
-  const strip = page.getByRole("region", { name: "Highlighted words" });
+  const strip = page.getByRole("region", { name: "Highlighted words and expressions" });
   await expect(strip).toContainText("meticulous");
   await expect(strip).toContainText("meticuloso");
   await expect(strip).not.toContainText("Neo");
