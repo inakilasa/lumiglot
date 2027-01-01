@@ -6,6 +6,7 @@ import {
   type GlossesReply,
   type LookupReply,
   MAX_GLOSSES,
+  MAX_SAVED_TEXT,
 } from "../shared/messages";
 import { saveWord } from "../shared/saved";
 import { levelIn, readSettings } from "../shared/settings";
@@ -23,7 +24,8 @@ export async function lookup(message: Extract<DataMessage, { type: "lookup" }>) 
         results: found.map((entry) => ({
           term: entry.term,
           kind: entry.kind,
-          text: entry.text,
+          // Too long to save: then it is not offered.
+          text: entry.text && entry.text.length <= MAX_SAVED_TEXT ? entry.text : undefined,
           senses: entry.senses.map(([pos, glosses, defs]) => [pos, [...glosses], [...defs]]),
         })),
       };
@@ -47,9 +49,11 @@ export async function glosses(
     const level = levelIn(settings, lang);
     const isHard = (word: string) => isAboveLevelByLemma(word, pack, level);
     const found = glossaryItems(message.line, pack, dictionary, isHard, level);
-    const items = found
-      .slice(0, MAX_GLOSSES)
-      .map(({ surface, gloss, kind }) => ({ surface, gloss, kind }));
+    const items = found.slice(0, MAX_GLOSSES).map(({ key, surface, gloss, kind }) => ({
+      surface: surface.length <= MAX_SAVED_TEXT ? surface : key.slice(0, MAX_SAVED_TEXT),
+      gloss,
+      kind,
+    }));
     return { status: "ready", items };
   } catch {
     return { status: "failed", items: [] };

@@ -1,5 +1,6 @@
 import { englishPack, parseDictionary, parseFrequencyList } from "@lumiglot/nlp";
 import { describe, expect, it, vi } from "vitest";
+import { glossesReplySchema, lookupReplySchema } from "../shared/messages";
 
 const pack = englishPack(parseFrequencyList("the\nrun\nturn\noff\nlight\n"));
 const dictionary = parseDictionary(
@@ -56,5 +57,30 @@ describe("dictionary answers", () => {
     const reply = await glosses({ type: "glosses", lang: "en", line: "The run of serendipity" });
     expect(reply.status).toBe("ready");
     expect(reply.items.map((i) => i.surface)).toEqual(["serendipity"]);
+  });
+
+  it("glosses an expression of easy words, and gives at most as many as a reply takes", async () => {
+    const line =
+      "Turn it off. ".repeat(3) + Array.from({ length: 30 }, () => "serendipity").join(" ");
+    const reply = await glosses({ type: "glosses", lang: "en", line });
+    expect(reply.items.map((i) => [i.surface, i.kind])).toEqual([
+      ["Turn it off", "expression"],
+      ["serendipity", "word"],
+    ]);
+    expect(glossesReplySchema.safeParse(reply).success).toBe(true);
+  });
+
+  it("offers the expression of the clicked word to save, unless it is too long", async () => {
+    const ask = (line: string) => lookup({ type: "lookup", lang: "en", line, from: 0, to: 0 });
+    expect((await ask("Turn it off")).results[0]).toMatchObject({
+      term: "turn off",
+      text: "Turn it off",
+    });
+    const long = `Turn ${"x".repeat(250)} off`;
+    const reply = await ask(long);
+    expect(reply.results[0]?.text).toBeUndefined();
+    expect(lookupReplySchema.safeParse(reply).success).toBe(true);
+    const shown = await glosses({ type: "glosses", lang: "en", line: long });
+    expect(shown.items[0]?.surface).toBe("turn off");
   });
 });

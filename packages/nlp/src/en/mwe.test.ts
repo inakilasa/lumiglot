@@ -90,6 +90,22 @@ describe("English multi-word expressions", () => {
     expect(canonicals("I can help.")).toEqual([]);
   });
 
+  it("leaves out what only looks like an expression", () => {
+    for (const line of [
+      "It can be used to open doors.",
+      "That's what I saw.",
+      "You'll get it.",
+      "I'll sleep on the couch.",
+      "It takes a year in Paris.",
+      "Take me home in Dad's car.",
+      "I see you're off.",
+      "I like the way in the way you talk.",
+    ]) {
+      expect(canonicals(line), line).toEqual([]);
+    }
+    expect(canonicals("They let him in.")).toEqual(["let in"]);
+  });
+
   it("finds some expressions only before a pause", () => {
     expect(canonicals("He left for good.")).toEqual(["for good"]);
     expect(canonicals("It is for good people.")).toEqual([]);

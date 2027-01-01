@@ -55,7 +55,7 @@ function compile(
   lemma: (w: string) => string,
 ): Pattern {
   const searched = (entry.split(">")[0] ?? entry).replace(/^\([^)]*\)/, "");
-  const words = searched.replace("+", " + ").replace("$", " $").trim().split(/\s+/);
+  const words = searched.replaceAll("+", " + ").replaceAll("$", " $").trim().split(/\s+/);
   const elements = words.map((w) => toElement(w, category, lemma));
   const first = elements[0]?.kind;
   if (first !== "word" && first !== "exact") {

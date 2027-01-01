@@ -58,7 +58,9 @@ const wanted = new Set([...lemmaRank.keys(), ...expressions]);
 
 /** Our own meanings of the expressions win over FreeDict's. */
 function withExpressions(entries) {
-  const merged = new Map(entries);
+  // Expressions no longer in the lists go: a full build would not take them either.
+  const kept = [...entries].filter(([term]) => !term.includes(" ") || expressions.has(term));
+  const merged = new Map(kept);
   const text = readFileSync(new URL("data/en-es/expressions.txt", root), "utf8");
   for (const [expression, sense] of parseExpressions(text)) merged.set(expression, [sense]);
   return merged;

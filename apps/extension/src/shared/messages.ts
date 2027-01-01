@@ -62,6 +62,9 @@ export interface PageStatus {
 // The heavy data (dictionary, frequency list) lives in the background, loaded only when needed, so
 // the script injected into pages stays small and the files are not reachable from pages.
 
+/** Longest word or expression that can be saved. */
+export const MAX_SAVED_TEXT = 100;
+
 const lineSchema = z.string().max(2_000);
 const langSchema = z.string().regex(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/);
 
@@ -78,7 +81,7 @@ export const dataMessageSchema = z.discriminatedUnion("type", [
     type: z.literal("save-word"),
     lang: langSchema,
     kind: z.enum(["word", "phrase"]),
-    text: z.string().min(1).max(100),
+    text: z.string().min(1).max(MAX_SAVED_TEXT),
     sentence: lineSchema,
     title: z.string().max(200).optional(),
     timestampMs: z.number().int().min(0).max(100_000_000_000).optional(),
