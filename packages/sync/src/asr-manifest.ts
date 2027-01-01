@@ -8,15 +8,20 @@ export interface AsrFile {
   readonly bytes: number;
 }
 
-/** Ids of the speech models the app can download (ADR-0004 Whisper, ADR-0007 Moonshine). */
+/** Ids of the speech models the app can download (ADR-0004 Whisper, 0007 Moonshine, 0022 Citrinet). */
 export const ASR_MODEL_IDS = [
   "whisper-tiny-fp32enc-q8dec",
   "moonshine-tiny-fp32enc-q8dec",
+  "citrinet-fr-int8w",
+  "citrinet-it-int8w",
 ] as const;
 export type AsrModelId = (typeof ASR_MODEL_IDS)[number];
 export const WHISPER_TINY = "whisper-tiny-fp32enc-q8dec" satisfies AsrModelId;
 export const MOONSHINE_TINY = "moonshine-tiny-fp32enc-q8dec" satisfies AsrModelId;
-export type AsrFamily = "whisper" | "moonshine";
+export const CITRINET_FR = "citrinet-fr-int8w" satisfies AsrModelId;
+export const CITRINET_IT = "citrinet-it-int8w" satisfies AsrModelId;
+const ASR_FAMILIES = ["whisper", "moonshine", "citrinet"] as const;
+export type AsrFamily = (typeof ASR_FAMILIES)[number];
 
 export interface AsrModel {
   readonly id: AsrModelId;
@@ -82,10 +87,13 @@ function toLanguages(languages: unknown): string[] | undefined {
 const isModelId = (id: string): id is AsrModelId =>
   (ASR_MODEL_IDS as readonly string[]).includes(id);
 
+const isFamily = (family: string): family is AsrFamily =>
+  (ASR_FAMILIES as readonly string[]).includes(family);
+
 function toModel(json: ModelJson): AsrModel {
   const { id, family, languages, dir } = json;
   if (!isModelId(id)) throw new Error(`Unknown ASR model: ${id}`);
-  if (family !== "whisper" && family !== "moonshine") throw new Error(`Unknown family: ${family}`);
+  if (!isFamily(family)) throw new Error(`Unknown family: ${family}`);
   const langs = languages === "*" ? "*" : toLanguages(languages);
   if (!langs) throw new Error(`Bad languages: ${id}`);
   if (!SAFE_DIR.test(dir) || dir.split("/").some((part) => part === "." || part === "..")) {

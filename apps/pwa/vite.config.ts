@@ -6,13 +6,13 @@ import { jellyfinBridge } from "./bridge-build.ts";
 import { cspMetaTag } from "./csp.ts";
 import { dropBundledWasm } from "./drop-wasm.ts";
 
-const ASR_CODE_GLOB = "**/transformers*.js";
+const ASR_CODE_GLOBS = ["**/transformers*.js", "**/ort.*.js"];
 /**
- * transformers.js chunk (loaded by the speech worker), onnxruntime's factory scripts and the
+ * transformers.js and onnxruntime chunks (loaded by the speech worker), onnxruntime's factory scripts and the
  * warm-up clip (the model and WASM live in Cache Storage, verified).
  */
 const ASR_CODE_PATH =
-  /\/(?:assets\/transformers[^/]*\.js|asr\/ort\/[^/]+\.mjs|asr\/probe-en\.pcm)$/;
+  /\/(?:assets\/(?:transformers|ort\.)[^/]*\.js|asr\/ort\/[^/]+\.mjs|asr\/probe-en\.pcm)$/;
 
 export default defineConfig({
   base: resolveBase(process.env.PWA_BASE),
@@ -46,7 +46,7 @@ export default defineConfig({
         globPatterns: ["**/*.{js,css,html,svg,png,webmanifest,json,woff2}"],
         // The speech runtime is optional and big: never precached (ADR-0004). It is cached the
         // first time it is used, after the user downloaded the model, so offline listening works.
-        globIgnores: [ASR_CODE_GLOB],
+        globIgnores: ASR_CODE_GLOBS,
         runtimeCaching: [
           {
             urlPattern: ({ url }) => ASR_CODE_PATH.test(url.pathname),

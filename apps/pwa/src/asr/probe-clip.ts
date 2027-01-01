@@ -1,3 +1,5 @@
+import { type AsrModelId, asrModel } from "@lumiglot/sync";
+
 /** A short known utterance (LibriSpeech, CC BY 4.0, see public/asr/probe-en.LICENSE.txt). */
 export const PROBE_CLIP = {
   path: "asr/probe-en.pcm",
@@ -6,6 +8,15 @@ export const PROBE_CLIP = {
   language: "en",
   text: "mister quilter is the apostle of the middle classes and we are glad to welcome his gospel",
 } as const;
+
+/**
+ * The language to ask `id` for in the warm-up. The clip is English, and a model of another language
+ * answers nothing to it without running: asked for its own, it does run (only the work matters).
+ */
+export function warmUpLanguage(id: AsrModelId): string {
+  const { languages } = asrModel(id);
+  return languages === "*" ? PROBE_CLIP.language : (languages[0] ?? PROBE_CLIP.language);
+}
 
 /** One second of silence: the warm-up window when the clip cannot be read. */
 export const SILENT_WINDOW = new Float32Array(16_000);

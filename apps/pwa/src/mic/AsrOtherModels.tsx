@@ -1,6 +1,6 @@
-import { asrModel } from "@lumiglot/sync";
 import type { useAsrModel } from "../asr/useAsrModel";
 import type { Translate } from "../i18n/i18n";
+import { modelName } from "./asr-words";
 
 interface Props {
   model: ReturnType<typeof useAsrModel>;
@@ -18,8 +18,7 @@ export function AsrOtherModels({ model, busy, t }: Props) {
         .filter((id) => !crashed(id)) // the crash note offers its delete already
         .map((id) => (
           <p className="hint" key={id}>
-            {t("asr.other.title")} {t(`asr.name.${asrModel(id).family}`)} {t("asr.other.unused")}{" "}
-            {t("asr.other.free")}{" "}
+            {t("asr.other.title")} {modelName(t, id)} {t("asr.other.unused")} {t("asr.other.free")}{" "}
             <button
               type="button"
               disabled={busy || model.transfer?.phase === "downloading"}

@@ -1,10 +1,24 @@
-import { type AsrModelId, asrModel } from "@lumiglot/sync";
+import {
+  type AsrModelId,
+  CITRINET_FR,
+  CITRINET_IT,
+  MOONSHINE_TINY,
+  WHISPER_TINY,
+} from "@lumiglot/sync";
 import type { Candidate } from "../asr/model-choice";
 import type { Translate } from "../i18n/i18n";
 
 export const megabytes = (bytes: number) => `${Math.round(bytes / 1_000_000)} MB`;
 
-export const modelName = (t: Translate, id: AsrModelId) => t(`asr.name.${asrModel(id).family}`);
+/** The one-language Citrinet models are named by their language. */
+const NAMES = {
+  [WHISPER_TINY]: "asr.name.whisper",
+  [MOONSHINE_TINY]: "asr.name.moonshine",
+  [CITRINET_FR]: "asr.name.citrinet.fr",
+  [CITRINET_IT]: "asr.name.citrinet.it",
+} as const satisfies Record<AsrModelId, string>;
+
+export const modelName = (t: Translate, id: AsrModelId): string => t(NAMES[id]);
 
 /** Memory and speed of one model in plain words (an estimate; see `EstimateNote`). */
 export function FitLines({ candidate, t }: { candidate: Candidate; t: Translate }) {

@@ -1,4 +1,10 @@
-import { type AsrModelId, MOONSHINE_TINY, WHISPER_TINY } from "@lumiglot/sync";
+import {
+  type AsrModelId,
+  CITRINET_FR,
+  CITRINET_IT,
+  MOONSHINE_TINY,
+  WHISPER_TINY,
+} from "@lumiglot/sync";
 
 /**
  * The numbers behind the estimate (ADR-0008). Each one says whether it was MEASURED (where, how)
@@ -17,15 +23,28 @@ export interface ModelCost {
   readonly windowSeconds: number;
 }
 
+/**
+ * ADR-0022, MEASURED on a cloud machine with one thread: +304 MB for the model alone, and slightly
+ * less than Moonshine in the same run of the app. The estimate leaves room above the first number.
+ */
+const CITRINET_COST: ModelCost = { peakMb: 500, windowMs: 300, windowSeconds: 3 };
+
 export const MODEL_COST: Readonly<Record<AsrModelId, ModelCost>> = {
   // Spike page +697 MB (ADR-0004), in-app run +368 MB (ADR-0007): the larger one is used.
   [MOONSHINE_TINY]: { peakMb: 700, windowMs: 192, windowSeconds: 3 },
+  [CITRINET_FR]: CITRINET_COST,
+  [CITRINET_IT]: CITRINET_COST,
   // In-app runs +880 MB (ADR-0007) to +1,468 MB (ADR-0004 spike): the larger one is used.
   [WHISPER_TINY]: { peakMb: 1470, windowMs: 2163, windowSeconds: 5 },
 };
 
-/** Preference when both fit and keep up: Moonshine is faster and more accurate on English (ADR-0007). */
-export const PREFERENCE: readonly AsrModelId[] = [MOONSHINE_TINY, WHISPER_TINY];
+/** Preference when several fit: the one-language models are faster and more accurate (ADR-0007, 0022). */
+export const PREFERENCE: readonly AsrModelId[] = [
+  MOONSHINE_TINY,
+  CITRINET_FR,
+  CITRINET_IT,
+  WHISPER_TINY,
+];
 
 /**
  * Fastest CPU-timing slice on the reference desktop, ms. MEASURED in headless Chromium with the

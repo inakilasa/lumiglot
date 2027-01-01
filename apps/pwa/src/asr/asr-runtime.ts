@@ -9,7 +9,7 @@ import {
 } from "./asr-runtime-types";
 import type { BackendChoice } from "./backend-choice";
 import { initialChoice, probeWebGpu } from "./backend-probe";
-import { PROBE_CLIP, SILENT_WINDOW } from "./probe-clip";
+import { PROBE_CLIP, SILENT_WINDOW, warmUpLanguage } from "./probe-clip";
 import { SessionIdle } from "./session-idle";
 import { spawnTracked } from "./tracked-engine";
 import type { AsrBackend, ModelTranscriber } from "./whisper";
@@ -112,7 +112,7 @@ export class AsrRuntime {
       if (workerErrorCode(error) !== "closed" && this.hooks.has(hooks)) hooks.onUnavailable();
     });
     return {
-      ...(asrModel(model).family === "moonshine" ? { windows: MOONSHINE_TEXT_WINDOWS } : {}),
+      ...(asrModel(model).family !== "whisper" ? { windows: MOONSHINE_TEXT_WINDOWS } : {}),
       transcribe: (pcm, language, signal) =>
         this.hooks.has(hooks)
           ? this.sessionIdle.around(() => this.window(pcm, language, signal))
@@ -275,7 +275,7 @@ export class AsrRuntime {
       await engine.load(this.model);
       if (!this.probing) this.deps.guard?.arm("first-window");
       const clip = (await this.deps.loadClip()) ?? SILENT_WINDOW;
-      await engine.transcribe(clip, PROBE_CLIP.language);
+      await engine.transcribe(clip, warmUpLanguage(this.model));
       return engine;
     } catch (error) {
       engine.terminate();

@@ -295,6 +295,9 @@ No LLM: everything comes from the word list and the offline dictionary already i
 - [x] M11-T9 · Italian as a language to learn, designed for Spanish speakers, with everything English has · L · opus · T7
   Done (PR open): words, level test, dictionary to Spanish, 2,664 expressions with level, false friends, tenses; in the app, the extension and the Jellyfin plugin. How Italian is studied and what it changed: `docs/contributing/italian.md`. Data: FrequencyWords, Morph-it! 0.4.8, FreeDict ita-spa and entries written by hand (`data/it`, `data/it-es`).
 - [ ] M11-T10 · HUMAN · Try Italian on an iPhone (`docs/prueba-italiano.md`)
+- [x] M11-T11 · Light speech models for French and Italian, on the iPhone too · M · opus · T7, T9
+  Done (PR open): ADR-0022. Tried with real read speech in Chromium; not on an iPhone nor with a film.
+- [ ] M11-T12 · HUMAN · Try them on an iPhone (`docs/prueba-voz-frances-italiano.md`)
 - [ ] M11-T5 · HUMAN · Try the four on an iPhone (`docs/prueba-m11-antes-y-despues.md`)
 
 ## Later · Stremio — deferred

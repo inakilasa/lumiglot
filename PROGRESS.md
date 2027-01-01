@@ -7,6 +7,7 @@
 - Herramientas fuera del repo (~/lumiglot-rediseno): `e2e-iso.sh` (e2e en Docker sin ocupar los puertos del equipo), `tools/shot.sh recorrido2.ts` y `lleno.ts` (recorrido de capturas).
 
 ## Current
+- M11-T11 done (branch `claude/project-thread-mog8ye`, PR open): light speech models for French and Italian films, offered on the iPhone too (ADR-0022, `apps/pwa/src/asr/citrinet.ts`). HUMAN: M11-T12, `docs/prueba-voz-frances-italiano.md`.
 - M11-T9 done (branch `claude/project-thread-sp46j4`, PR open): Italian as a third study language; why it is built as it is: `docs/contributing/italian.md`. Data rebuilt with `node scripts/build-it-data.mjs` (LUMIGLOT_REPORT=dir writes lists to review). `LanguagePack.ownLevel` lets a pack overrule the level by frequency. Plugin 0.6.0. HUMAN: M11-T10.
 - M11-T7 done (branch `claude/project-thread-wvzr6v`, PR open): French as a second study language. One registry, `packages/nlp/src/languages.ts`; data rebuilt with `node scripts/build-fr-data.mjs`. Profile has an optional `levels` by language. Plugin 0.5.0. HUMAN: M11-T8.
 - M11-T6 done (branch `claude/project-thread-q6eh2w`, PR open): expressions proposed by their own level (`packages/nlp/src/expressions.ts`), meanings in `data/en-es/expressions.txt`. French is being added on another branch with the same `Mwe` contract. HUMAN: M11-T5.

@@ -12,7 +12,7 @@ export interface VerifiedFiles {
   readonly runtime: { read(path: string): Promise<Uint8Array> };
 }
 
-/** A loaded speech model (Whisper or Moonshine) behind the engine's `Transcriber` port. */
+/** A loaded speech model (Whisper, Moonshine or Citrinet) behind the engine's `Transcriber` port. */
 export interface ModelTranscriber extends Transcriber {
   dispose(): Promise<void>;
 }
@@ -83,6 +83,24 @@ export async function configureRuntime(
   env.useWasmCache = false;
   const wasm = env.backends.onnx.wasm;
   if (!wasm) throw new Error("onnxruntime-web WASM backend missing");
+  await configureWasm(wasm, bundle, siteBase, build);
+}
+
+/** The settings of onnxruntime's WASM backend the app uses (`env.wasm`, loosely typed upstream). */
+export interface WasmSettings {
+  numThreads?: number | undefined;
+  proxy?: boolean | undefined;
+  wasmPaths?: string | { mjs?: string | URL; wasm?: string | URL } | undefined;
+  wasmBinary?: ArrayBufferLike | Uint8Array | undefined;
+}
+
+/** One thread, no proxy worker, factory script from our origin, WASM binary as verified bytes. */
+export async function configureWasm(
+  wasm: WasmSettings,
+  bundle: VerifiedFiles,
+  siteBase: string,
+  build: OrtBuild,
+): Promise<void> {
   wasm.numThreads = 1; // GitHub Pages cannot send COOP/COEP, so no SharedArrayBuffer
   wasm.proxy = false; // the proxy worker would need a blob: worker
   const { factory, binary } = ORT_BUILDS[build];

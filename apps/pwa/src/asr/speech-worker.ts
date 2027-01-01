@@ -1,5 +1,5 @@
-/// Same-origin module worker that runs the speech model (Whisper, ADR-0004; Moonshine, ADR-0007)
-/// off the main thread (M7b-T7). One model per worker: the page starts a new worker to switch.
+/// Same-origin module worker that runs the speech model (Whisper, ADR-0004; Moonshine, ADR-0007;
+/// Citrinet, ADR-0022) off the main thread (M7b-T7). One model per worker: the page starts a new worker to switch.
 /// It reads model bytes only through the verifying `ModelStore` (re-hashed on every read), never
 /// downloads, and cannot create blob: scripts or nested workers (`worker-lockdown.ts`).
 // biome-ignore assist/source/organizeImports: the lockdown must be the first module evaluated.
@@ -7,6 +7,7 @@ import "./worker-lockdown-run";
 import { type AsrModelId, asrModel } from "@lumiglot/sync";
 import { AsrBundle } from "./asr-bundle";
 import { cacheStoragePort } from "./cache-storage";
+import { createCitrinetTranscriber } from "./citrinet";
 import { createMoonshineTranscriber } from "./moonshine";
 import { sha256Hex } from "./sha256";
 import { type AsrBackend, createWhisperTranscriber, type ModelTranscriber } from "./whisper";
@@ -45,9 +46,13 @@ async function load(backend: AsrBackend, id: AsrModelId): Promise<ModelTranscrib
   if (backend === "webgpu" && build !== "asyncify") throw new Error("no WebGPU runtime");
   const files = { model: bundle.model(id), runtime: bundle.runtime(build) };
   const stage = (at: LoadStage) => scope.postMessage({ type: "stage", stage: at });
-  if (asrModel(id).family === "moonshine") {
-    if (backend !== "wasm") throw new Error("Moonshine runs on WASM only");
+  const { family } = asrModel(id);
+  if (family !== "whisper" && backend !== "wasm") throw new Error(`${family} runs on WASM only`);
+  if (family === "moonshine") {
     return createMoonshineTranscriber(files, siteBase, build, undefined, stage);
+  }
+  if (family === "citrinet") {
+    return createCitrinetTranscriber(id, files, siteBase, build, undefined, stage);
   }
   return createWhisperTranscriber(files, siteBase, { backend, build }, undefined, stage);
 }
