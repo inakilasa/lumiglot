@@ -191,6 +191,7 @@ try {
     ranked: rankedReadings,
     listed: new Set(words),
     explained: new Set(all.keys()),
+    isNoun: (word) => all.get(word)?.some(([pos]) => pos === "n") === true,
     readJoined: joined,
     participles,
   });

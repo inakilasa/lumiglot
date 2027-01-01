@@ -42,13 +42,13 @@ export function splitProclitic(word: string): readonly string[] {
 const DOUBLE = /^(.+?)(me|te|se|ce|ve|glie)(lo|la|li|le|ne)$/;
 const SINGLE = /^(.+?)(mi|ti|si|ci|vi|lo|la|li|le|ne|gli)$/;
 /** One-syllable orders double the consonant: "dammi", "vacci", "fallo", "stammi", "dille". */
-const SHORT_ORDER: Readonly<Record<string, string>> = {
-  da: "dare",
-  di: "dire",
-  fa: "fare",
-  sta: "stare",
-  va: "andare",
-};
+const SHORT_ORDER: ReadonlyMap<string, string> = new Map([
+  ["da", "dare"],
+  ["di", "dire"],
+  ["fa", "fare"],
+  ["sta", "stare"],
+  ["va", "andare"],
+]);
 const INFINITIVE = /(?:ar|er|ir|or|ur)$/;
 const GERUND = /(?:ando|endo)$/;
 /** What an order can end in: "parla", "senti", "andiamo", "andate". */
@@ -72,7 +72,7 @@ export function splitJoined(word: string): Joined[] {
     if (stem.length < 2 || first === undefined) continue;
     const plain = clitics.map(plainClitic);
     const short = stem.endsWith(first.charAt(0)) ? stem.slice(0, -1) : "";
-    const verb = SHORT_ORDER[short];
+    const verb = SHORT_ORDER.get(short);
     const hosts = verb === undefined ? hostsOf(stem) : [short];
     if (hosts.length > 0) out.push({ hosts, clitics: plain, ...(verb && { verb }) });
   }

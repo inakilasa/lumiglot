@@ -1,22 +1,24 @@
 // Who does what a verb form says, read from its ending: Italian seldom writes the subject.
 
-const IRREGULAR: Readonly<Record<string, readonly string[]>> = {
-  ho: ["1s"],
-  do: ["1s"],
-  sto: ["1s"],
-  vado: ["1s"],
-  so: ["1s"],
-  ero: ["1s"],
-  sono: ["1s", "3p"],
-  hai: ["2s"],
-  sei: ["2s"],
-  stai: ["2s"],
-  vai: ["2s"],
-  dai: ["2s"],
-  fai: ["2s"],
-  sai: ["2s"],
-  fui: ["1s"],
-};
+const IRREGULAR: ReadonlyMap<string, readonly string[]> = new Map(
+  Object.entries({
+    ho: ["1s"],
+    do: ["1s"],
+    sto: ["1s"],
+    vado: ["1s"],
+    so: ["1s"],
+    ero: ["1s"],
+    sono: ["1s", "3p"],
+    hai: ["2s"],
+    sei: ["2s"],
+    stai: ["2s"],
+    vai: ["2s"],
+    dai: ["2s"],
+    fai: ["2s"],
+    sai: ["2s"],
+    fui: ["1s"],
+  }),
+);
 /** In order: the first ending that fits. */
 const ENDINGS: readonly (readonly [RegExp, readonly string[]])[] = [
   [/mo$/, ["1p"]],
@@ -35,7 +37,7 @@ const ENDINGS: readonly (readonly [RegExp, readonly string[]])[] = [
 
 /** "1s", "2s", "1p", "2p" or "3p"; empty for the third person singular. */
 export function personsOf(form: string, lemma: string): ReadonlySet<string> {
-  const irregular = IRREGULAR[form];
+  const irregular = IRREGULAR.get(form);
   if (irregular !== undefined) return new Set(irregular);
   // "spero", "abbandono": the ending of "they", but it is the verb's own.
   if (form.endsWith("o") && lemma.slice(0, -3) === form.slice(0, -1)) return new Set(["1s"]);

@@ -5,8 +5,8 @@ import type { ExpressionIt } from "./mwe-list";
 import { tokenizeIt } from "./tokenize";
 
 export type Element =
-  /** `isFlexible`: any form of the same word will do. */
-  | { kind: "word"; normal: string; lemma: string; isFlexible: boolean }
+  /** `isFlexible`: any form of the same word will do. `isParticle`: "andare SU" is not "va SUL". */
+  | { kind: "word"; normal: string; lemma: string; isFlexible: boolean; isParticle: boolean }
   | { kind: "gap" }
   /** A verb that must follow, but is no part of the expression. */
   | { kind: "verb-ahead" };
@@ -23,7 +23,12 @@ export interface Pattern {
 
 const MIN_FLEXIBLE = 4;
 
-function toElements(text: string, table: LemmaTableIt, isVerbal: boolean): Element[] {
+function toElements(
+  text: string,
+  table: LemmaTableIt,
+  isVerbal: boolean,
+  isParticle = false,
+): Element[] {
   return text.split(/ (?=[…~])|(?<=[…~]) /).flatMap((piece): Element[] => {
     if (piece === "…") return [{ kind: "gap" }];
     if (piece === "~") return [{ kind: "verb-ahead" }];
@@ -31,7 +36,7 @@ function toElements(text: string, table: LemmaTableIt, isVerbal: boolean): Eleme
       const lemma =
         readJoined(token.normal, table)?.verb ?? lemmatizeIt(token.normal, table, () => true);
       const isFlexible = isVerbal && token.normal.length >= MIN_FLEXIBLE;
-      return { kind: "word", normal: token.normal, lemma, isFlexible };
+      return { kind: "word", normal: token.normal, lemma, isFlexible, isParticle };
     });
   });
 }
@@ -48,7 +53,7 @@ export function toPattern(expression: ExpressionIt, table: LemmaTableIt): Patter
   }
   const joined = table.lemmas.has(head) ? undefined : readJoined(head, table);
   const clitics = joined?.clitics ?? [];
-  const rest = toElements(others.join(" "), table, true);
+  const rest = toElements(others.join(" "), table, true, expression.kind === "phrasal-verb");
   return {
     expression,
     verb: { lemma: joined?.verb ?? head, clitics: clitics.flatMap(splitProclitic), isNegative },

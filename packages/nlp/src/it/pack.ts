@@ -17,7 +17,7 @@ const BEFORE_NOUN = new Set(
     /\s+/,
   ),
 );
-const SUBJECT = new Set("io tu lui lei noi voi loro che chi non".split(" "));
+const SUBJECT = new Set("io tu lui lei noi voi loro chi non".split(" "));
 const CAPITALISED = /^\p{Lu}/u;
 /** Two close languages: a word that looks Spanish but is not is taught as a word of this level. */
 const FALSE_FRIEND_LEVEL = "B1";

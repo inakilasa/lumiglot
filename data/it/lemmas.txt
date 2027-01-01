@@ -632,7 +632,8 @@ appello appelli
 appendere appenda appendano appende appendemmo appendendo appendente appendenti appenderai appenderanno appenderebbe appenderebbero appenderei appenderemmo appenderemo appendereste appenderesti appenderete appenderà appendesse appendessero appendessi appendessimo appendeste appendesti appendete appendeva appendevamo appendevano appendevate appendevi appendevo appendi appendiamo appendiate appendo appendono appesa appese appesero appesi appeso
 appendice appendici
 appendicite appendiciti
-appetire appetendo appetente appetenti appetiamo appetiate appetii appetimmo appetirai appetiranno appetirebbe appetirebbero appetirei appetiremmo appetiremo appetireste appetiresti appetirete appetirono appetirà appetirò appetisca appetiscano appetisce appetisci appetisco appetiscono appetisse appetissero appetissi appetissimo appetiste appetisti appetita appetite appetiti appetito appetiva appetivamo appetivano appetivate appetivi appetivo appetì
+appetire appetendo appetente appetenti appetiamo appetiate appetii appetimmo appetirai appetiranno appetirebbe appetirebbero appetirei appetiremmo appetiremo appetireste appetiresti appetirete appetirono appetirà appetirò appetisca appetiscano appetisce appetisci appetisco appetiscono appetisse appetissero appetissi appetissimo appetiste appetisti appetita appetite appetiva appetivamo appetivano appetivate appetivi appetivo appetì
+appetito appetiti
 appiccare appicca appiccai appiccammo appiccando appiccano appiccante appiccanti appiccarono appiccasse appiccassero appiccassi appiccassimo appiccaste appiccasti appiccata appiccate appiccati appiccato appiccava appiccavamo appiccavano appiccavate appiccavi appiccavo appiccherai appiccheranno appiccherebbe appiccherebbero appiccherei appiccheremmo appiccheremo appicchereste appiccheresti appiccherete appiccherà appiccherò appicchi appicchiamo appicchiate appicchino appicco appiccò
 appiccicare appiccicato
 appiccicoso appiccicosa appiccicose appiccicosi
@@ -1094,7 +1095,7 @@ banda bande
 bandana bandane
 banderuola banderuole
 bandiera bandiere
-bandire bandendo bandente bandenti bandiamo bandiate bandii bandimmo bandirai bandiranno bandirebbe bandirebbero bandirei bandiremmo bandiremo bandireste bandiresti bandirete bandirono bandirà bandirò bandisca bandiscano bandisce bandisci bandisco bandiscono bandisse bandissero bandissi bandissimo bandiste bandisti bandita bandite bandito bandiva bandivamo bandivano bandivate bandivi bandivo bandì
+bandire bandendo bandente bandenti bandiamo bandiate bandii bandimmo bandirai bandiranno bandirebbe bandirebbero bandirei bandiremmo bandiremo bandireste bandiresti bandirete bandirono bandirà bandirò bandisca bandiscano bandisce bandisci bandisco bandiscono bandisse bandissero bandissi bandissimo bandiste bandisti bandita bandite bandiva bandivamo bandivano bandivate bandivi bandivo bandì
 bandito banditi
 bara bare
 baracca baracche
@@ -1440,8 +1441,9 @@ cacciavite cacciaviti
 cacofonia cacofonie
 cadavere cadaveri
 cadenza cadenze
-cadere cada cadano cadde caddero caddi cade cademmo cadendo cadente cadenti cadesse cadessero cadessi cadessimo cadeste cadesti cadete cadeva cadevamo cadevano cadevate cadevi cadevo cadi cadiamo cadiate cado cadono cadrai cadranno cadrebbe cadrebbero cadrei cadremmo cadremo cadreste cadresti cadrete cadrà cadrò caduta cadute caduti caduto
+cadere cada cadano cadde caddero caddi cade cademmo cadendo cadente cadenti cadesse cadessero cadessi cadessimo cadeste cadesti cadete cadeva cadevamo cadevano cadevate cadevi cadevo cadi cadiamo cadiate cado cadono cadrai cadranno cadrebbe cadrebbero cadrei cadremmo cadremo cadreste cadresti cadrete cadrà cadrò caduti caduto
 cadetto cadetta cadette cadetti
+caduta cadute
 caffeina caffeine
 caffetteria caffetterie
 cafone cafoni
@@ -1702,7 +1704,7 @@ cartuccia cartucce
 casa case
 casale casali
 casalinga casalinghe
-cascare casca cascai cascammo cascando cascano cascante cascanti cascarono cascasse cascassero cascassi cascassimo cascaste cascasti cascata cascati cascato cascava cascavamo cascavano cascavate cascavi cascavo cascherai cascheranno cascherebbe cascherebbero cascherei cascheremmo cascheremo caschereste cascheresti cascherete cascherà cascherò caschiamo caschiate caschino cascò
+cascare casca cascai cascammo cascando cascano cascante cascanti cascarono cascasse cascassero cascassi cascassimo cascaste cascasti cascati cascato cascava cascavamo cascavano cascavate cascavi cascavo cascherai cascheranno cascherebbe cascherebbero cascherei cascheremmo cascheremo caschereste cascheresti cascherete cascherà cascherò caschiamo caschiate caschino cascò
 cascata cascate
 cascatore cascatori
 casco caschi
@@ -1964,7 +1966,7 @@ circoscrizione circoscrizioni
 circostante circostanti
 circostanza circostanze
 circostanziare circostanziali
-circuire circuendo circuente circuenti circuiamo circuiate circuii circuimmo circuirai circuiranno circuirebbe circuirebbero circuirei circuiremmo circuiremo circuireste circuiresti circuirete circuirono circuirà circuirò circuisca circuiscano circuisce circuisci circuisco circuiscono circuisse circuissero circuissi circuissimo circuiste circuisti circuita circuite circuito circuiva circuivamo circuivano circuivate circuivi circuivo circuì
+circuire circuendo circuente circuenti circuiamo circuiate circuii circuimmo circuirai circuiranno circuirebbe circuirebbero circuirei circuiremmo circuiremo circuireste circuiresti circuirete circuirono circuirà circuirò circuisca circuiscano circuisce circuisci circuisco circuiscono circuisse circuissero circuissi circuissimo circuiste circuisti circuita circuite circuiva circuivamo circuivano circuivate circuivi circuivo circuì
 circuito circuiti
 circumnavigare circumnaviga circumnavigai circumnavigammo circumnavigando circumnavigano circumnavigante circumnaviganti circumnavigarono circumnavigasse circumnavigassero circumnavigassi circumnavigassimo circumnavigaste circumnavigasti circumnavigata circumnavigate circumnavigati circumnavigato circumnavigava circumnavigavamo circumnavigavano circumnavigavate circumnavigavi circumnavigavo circumnavigherai circumnavigheranno circumnavigherebbe circumnavigherebbero circumnavigherei circumnavigheremmo circumnavigheremo circumnavighereste circumnavigheresti circumnavigherete circumnavigherà circumnavigherò circumnavighi circumnavighiamo circumnavighiate circumnavighino circumnavigo circumnavigò
 cistercense cistercensi
@@ -2156,7 +2158,7 @@ commerciante commercianti
 commercio commerci
 commesso commessi
 commestibile commestibili
-commettere commessa commesse commesso commetta commettano commette commettemmo commettendo commettente commettenti commetterai commetteranno commetterebbe commetterebbero commetterei commetteremmo commetteremo commettereste commetteresti commetterete commetterà commetterò commettesse commettessero commettessi commettessimo commetteste commettesti commettete commetteva commettevamo commettevano commettevate commettevi commettevo commetti commettiamo commettiate commetto commettono commise commisero commisi
+commettere commessa commesse commetta commettano commette commettemmo commettendo commettente commettenti commetterai commetteranno commetterebbe commetterebbero commetterei commetteremmo commetteremo commettereste commetteresti commetterete commetterà commetterò commettesse commettessero commettessi commettessimo commetteste commettesti commettete commetteva commettevamo commettevano commettevate commettevi commettevo commetti commettiamo commettiate commetto commettono commise commisero commisi
 commissariare commissaria commissariai commissariammo commissariamo commissariando commissariano commissariante commissarianti commissariarono commissariasse commissariassero commissariassi commissariassimo commissariaste commissariasti commissariata commissariate commissariava commissariavamo commissariavano commissariavate commissariavi commissariavo commissarierai commissarieranno commissarierebbe commissarierebbero commissarierei commissarieremmo commissarieremo commissariereste commissarieresti commissarierete commissarierà commissarierò commissarino commissariò
 commissariato commissariati
 commissario commissari
@@ -2196,7 +2198,7 @@ compiacere compiaccia compiacciamo compiacciano compiacciate compiaccio compiacc
 compiere compi compia compiano compie compiei compiemmo compiendo compiente compienti compierai compieranno compierebbe compierebbero compierei compieremmo compieremo compiereste compieresti compierete compierono compierà compierò compiesse compiessero compiessi compiessimo compieste compiesti compieva compievamo compievano compievate compievi compievo compio compiono compiuta compiute compiuti compiuto compiè
 compilare compila compilai compilammo compilando compilano compilante compilanti compilarono compilasse compilassero compilassi compilassimo compilaste compilasti compilata compilate compilati compilato compilava compilavamo compilavano compilavate compilavi compilavo compilerai compileranno compilerebbe compilerebbero compilerei compileremmo compileremo compilereste compileresti compilerete compilerà compilerò compili compiliamo compiliate compilino compilo compilò
 compimento compimenti
-compire compendo compente compenti compiamo compiate compii compimmo compirai compiranno compirebbe compirebbero compirei compiremmo compiremo compireste compiresti compirete compirono compirà compirò compisca compiscano compisce compisci compisco compiscono compisse compissero compissi compissimo compiste compisti compita compite compito compiva compivamo compivano compivate compivi compivo compì
+compire compendo compente compenti compiamo compiate compii compimmo compirai compiranno compirebbe compirebbero compirei compiremmo compiremo compireste compiresti compirete compirono compirà compirò compisca compiscano compisce compisci compisco compiscono compisse compissero compissi compissimo compiste compisti compita compite compiva compivamo compivano compivate compivi compivo compì
 compito compiti
 compleanno compleanni
 complesso complessa complesse complessi
@@ -2227,7 +2229,7 @@ compressione compressioni
 compressore compressori
 comprimere compressa compresse compressero compressi compresso comprima comprimano comprime comprimemmo comprimendo comprimente comprimenti comprimerai comprimeranno comprimerebbe comprimerebbero comprimerei comprimeremmo comprimeremo comprimereste comprimeresti comprimerete comprimerà comprimerò comprimesse comprimessero comprimessi comprimessimo comprimeste comprimesti comprimete comprimeva comprimevamo comprimevano comprimevate comprimevi comprimevo comprimi comprimiamo comprimiate comprimo comprimono
 compromesso compromessi
-compromettere compromessa compromesse compromesso comprometta compromettano compromette compromettemmo compromettendo comprometterai comprometteranno comprometterebbe comprometterebbero comprometterei comprometteremmo comprometteremo compromettereste comprometteresti comprometterete comprometterà comprometterò compromettesse compromettessero compromettessi compromettessimo comprometteste compromettesti compromettete comprometteva compromettevamo compromettevano compromettevate compromettevi compromettevo comprometti compromettiamo compromettiate comprometto compromettono compromise compromisero compromisi
+compromettere compromessa compromesse comprometta compromettano compromette compromettemmo compromettendo comprometterai comprometteranno comprometterebbe comprometterebbero comprometterei comprometteremmo comprometteremo compromettereste comprometteresti comprometterete comprometterà comprometterò compromettesse compromettessero compromettessi compromettessimo comprometteste compromettesti compromettete comprometteva compromettevamo compromettevano compromettevate compromettevi compromettevo comprometti compromettiamo compromettiate comprometto compromettono compromise compromisero compromisi
 computer computers
 comunale comunali
 comune comuni
@@ -2265,7 +2267,7 @@ concordare concorda concordai concordammo concordando concordano concordante con
 concordia concordie
 concorrente concorrenti
 concorrenza concorrenze
-concorrere concorra concorrano concorre concorremmo concorrendo concorrerai concorreranno concorrerebbe concorrerebbero concorrerei concorreremmo concorreremo concorrereste concorreresti concorrerete concorrerà concorrerò concorresse concorressero concorressi concorressimo concorreste concorresti concorrete concorreva concorrevamo concorrevano concorrevate concorrevi concorrevo concorri concorriamo concorriate concorro concorrono concorsa concorse concorsero concorsi concorso
+concorrere concorra concorrano concorre concorremmo concorrendo concorrerai concorreranno concorrerebbe concorrerebbero concorrerei concorreremmo concorreremo concorrereste concorreresti concorrerete concorrerà concorrerò concorresse concorressero concorressi concorressimo concorreste concorresti concorrete concorreva concorrevamo concorrevano concorrevate concorrevi concorrevo concorri concorriamo concorriate concorro concorrono concorsa concorse concorsero concorsi
 concreto concreta concrete concreti
 condanna condanne
 condannare condannai condannammo condannando condannano condannante condannanti condannarono condannasse condannassero condannassi condannassimo condannaste condannasti condannata condannate condannati condannato condannava condannavamo condannavano condannavate condannavi condannavo condannerai condanneranno condannerebbe condannerebbero condannerei condanneremmo condanneremo condannereste condanneresti condannerete condannerà condannerò condanni condanniamo condanniate condannino condanno condannò
@@ -2301,7 +2303,7 @@ configurazione configurazioni
 confine confini
 confisca confische
 confiscare confisca confiscai confiscammo confiscando confiscano confiscante confiscanti confiscarono confiscasse confiscassero confiscassi confiscassimo confiscaste confiscasti confiscata confiscate confiscati confiscato confiscava confiscavamo confiscavano confiscavate confiscavi confiscavo confischerai confischeranno confischerebbe confischerebbero confischerei confischeremmo confischeremo confischereste confischeresti confischerete confischerà confischerò confischi confischiamo confischiate confischino confisco confiscò
-confliggere confligga confliggano confligge confliggemmo confliggendo confliggente confliggenti confliggerai confliggeranno confliggerebbe confliggerebbero confliggerei confliggeremmo confliggeremo confliggereste confliggeresti confliggerete confliggerà confliggesse confliggessero confliggessi confliggessimo confliggeste confliggesti confliggete confliggeva confliggevamo confliggevano confliggevate confliggevi confliggevo confliggi confliggiamo confliggiate confliggo confliggono conflisse conflissero conflissi conflitta conflitte conflitto
+confliggere confligga confliggano confligge confliggemmo confliggendo confliggente confliggenti confliggerai confliggeranno confliggerebbe confliggerebbero confliggerei confliggeremmo confliggeremo confliggereste confliggeresti confliggerete confliggerà confliggesse confliggessero confliggessi confliggessimo confliggeste confliggesti confliggete confliggeva confliggevamo confliggevano confliggevate confliggevi confliggevo confliggi confliggiamo confliggiate confliggo confliggono conflisse conflissero conflissi conflitta conflitte
 conflitto conflitti
 confondere confonda confondano confonde confondemmo confondendo confondente confondenti confonderai confonderanno confonderebbe confonderebbero confonderei confonderemmo confonderemo confondereste confonderesti confonderete confondermi confonderà confonderò confondesse confondessero confondessi confondessimo confondeste confondesti confondete confondeva confondevamo confondevano confondevate confondevi confondevo confondi confondiamo confondiate confondo confondono confusa confuse confusero confusi confuso
 conformare conforma conformai conformammo conformando conformano conformante conformanti conformarono conformasse conformassero conformassi conformassimo conformaste conformasti conformata conformate conformati conformato conformava conformavamo conformavano conformavate conformavi conformavo conformerai conformeranno conformerebbe conformerebbero conformerei conformeremmo conformeremo conformereste conformeresti conformerete conformerà conformerò conformiamo conformiate conformino conformo conformò
@@ -2435,7 +2437,7 @@ contraddizione contraddizioni
 contrapposizione contrapposizioni
 contrappunto contrappunti
 contrario contrari contraria contrarie
-contrarre contrae contraemmo contraendo contraente contraenti contraesse contraessero contraessi contraessimo contraeste contraesti contraete contraeva contraevamo contraevano contraevate contraevi contraevo contragga contraggano contraggo contraggono contrai contraiamo contraiate contrarrai contrarranno contrarrebbe contrarrebbero contrarrei contrarremmo contrarremo contrarreste contrarresti contrarrete contrarrà contrarrò contrasse contrassero contrassi contratta contratte contratto
+contrarre contrae contraemmo contraendo contraente contraenti contraesse contraessero contraessi contraessimo contraeste contraesti contraete contraeva contraevamo contraevano contraevate contraevi contraevo contragga contraggano contraggo contraggono contrai contraiamo contraiate contrarrai contrarranno contrarrebbe contrarrebbero contrarrei contrarremmo contrarremo contrarreste contrarresti contrarrete contrarrà contrarrò contrasse contrassero contrassi contratta contratte
 contrassegnare contrassegna contrassegnai contrassegnammo contrassegnando contrassegnano contrassegnante contrassegnanti contrassegnarono contrassegnasse contrassegnassero contrassegnassi contrassegnassimo contrassegnaste contrassegnasti contrassegnata contrassegnate contrassegnati contrassegnato contrassegnava contrassegnavamo contrassegnavano contrassegnavate contrassegnavi contrassegnavo contrassegnerai contrassegneranno contrassegnerebbe contrassegnerebbero contrassegnerei contrassegneremmo contrassegneremo contrassegnereste contrassegneresti contrassegnerete contrassegnerà contrassegnerò contrassegni contrassegniamo contrassegniate contrassegnino contrassegno contrassegnò
 contrastante contrastanti
 contrastare contrasta contrastai contrastammo contrastando contrastano contrastarono contrastasse contrastassero contrastassi contrastassimo contrastaste contrastasti contrastata contrastate contrastati contrastato contrastava contrastavamo contrastavano contrastavate contrastavi contrastavo contrasterai contrasteranno contrasterebbe contrasterebbero contrasterei contrasteremmo contrasteremo contrastereste contrasteresti contrasterete contrasterà contrasterò contrastiamo contrastiate contrastino contrastò
@@ -2504,7 +2506,7 @@ copione copioni
 copioso copiosa copiose copiosi
 coppa coppe
 coppia coppie
-coprire coperta coperti coperto copra coprano copre coprendo coprente coprenti copri copriamo copriate coprii coprimi coprimmo coprirai copriranno coprirebbe coprirebbero coprirei copriremmo copriremo coprireste copriresti coprirete coprirlo coprirmi coprirono coprirsi coprirti coprirà coprirò coprisse coprissero coprissi coprissimo copriste copristi coprite copritemi copriti copriva coprivamo coprivano coprivate coprivi coprivo copro coprono coprì
+coprire coperti coperto copra coprano copre coprendo coprente coprenti copri copriamo copriate coprii coprimi coprimmo coprirai copriranno coprirebbe coprirebbero coprirei copriremmo copriremo coprireste copriresti coprirete coprirlo coprirmi coprirono coprirsi coprirti coprirà coprirò coprisse coprissero coprissi coprissimo copriste copristi coprite copritemi copriti copriva coprivamo coprivano coprivate coprivi coprivo copro coprono coprì
 coraggio coraggi
 coraggioso coraggiosa coraggiose coraggiosi
 corale coral
@@ -2725,7 +2727,7 @@ culturista culturisti
 cumulo cumuli
 cuneiforme cuneiformi
 cuoca cuoche
-cuocere cotta cotti cotto cuoce cuocei cuocemmo cuocendo cuocerai cuoceranno cuocerebbe cuocerebbero cuocerei cuoceremmo cuoceremo cuocereste cuoceresti cuocerete cuocerono cuocerà cuocerò cuocesse cuocessero cuocessi cuocessimo cuoceste cuocesti cuocete cuoceva cuocevamo cuocevano cuocevate cuocevi cuocevo cuoci cuocia cuociamo cuociano cuociate cuocio cuociono cuocè
+cuocere cotti cotto cuoce cuocei cuocemmo cuocendo cuocerai cuoceranno cuocerebbe cuocerebbero cuocerei cuoceremmo cuoceremo cuocereste cuoceresti cuocerete cuocerono cuocerà cuocerò cuocesse cuocessero cuocessi cuocessimo cuoceste cuocesti cuocete cuoceva cuocevamo cuocevano cuocevate cuocevi cuocevo cuoci cuocia cuociamo cuociano cuociate cuocio cuociono cuocè
 cuoco cuochi
 cuoio cuoi
 cuore cuor cuori
@@ -2911,7 +2913,7 @@ depressione depressioni
 depressivo depressiva depressive depressivi
 deprimente deprimenti
 deprimere depressa depresse depressero depressi depresso deprima deprimano deprime deprimemmo deprimendo deprimerai deprimeranno deprimerebbe deprimerebbero deprimerei deprimeremmo deprimeremo deprimereste deprimeresti deprimerete deprimerà deprimerò deprimesse deprimessero deprimessi deprimessimo deprimeste deprimesti deprimete deprimeva deprimevamo deprimevano deprimevate deprimevi deprimevo deprimi deprimiamo deprimiate deprimo deprimono
-deputare deputa deputai deputammo deputando deputano deputante deputanti deputarono deputasse deputassero deputassi deputassimo deputaste deputasti deputata deputate deputato deputava deputavamo deputavano deputavate deputavi deputavo deputerai deputeranno deputerebbe deputerebbero deputerei deputeremmo deputeremo deputereste deputeresti deputerete deputerà deputerò deputi deputiamo deputiate deputino deputo deputò
+deputare deputa deputai deputammo deputando deputano deputante deputanti deputarono deputasse deputassero deputassi deputassimo deputaste deputasti deputata deputate deputava deputavamo deputavano deputavate deputavi deputavo deputerai deputeranno deputerebbe deputerebbero deputerei deputeremmo deputeremo deputereste deputeresti deputerete deputerà deputerò deputi deputiamo deputiate deputino deputo deputò
 deputato deputati
 dequalificare dequalifica dequalificai dequalificammo dequalificando dequalificano dequalificante dequalificanti dequalificarono dequalificasse dequalificassero dequalificassi dequalificassimo dequalificaste dequalificasti dequalificata dequalificate dequalificati dequalificato dequalificava dequalificavamo dequalificavano dequalificavate dequalificavi dequalificavo dequalificherai dequalificheranno dequalificherebbe dequalificherebbero dequalificherei dequalificheremmo dequalificheremo dequalifichereste dequalificheresti dequalificherete dequalificherà dequalificherò dequalifichi dequalifichiamo dequalifichiate dequalifichino dequalifico dequalificò
 deragliamento deragliamenti
@@ -3093,7 +3095,7 @@ discobolo discoboli
 discografia discografie
 discografico discografica discografiche discografici
 discordare discorda discordai discordammo discordando discordano discordante discordanti discordarono discordasse discordassero discordassi discordassimo discordaste discordasti discordata discordate discordati discordato discordava discordavamo discordavano discordavate discordavi discordavo discorderai discorderanno discorderebbe discorderebbero discorderei discorderemmo discorderemo discordereste discorderesti discorderete discorderà discorderò discordi discordiamo discordiate discordino discordo discordò
-discorrere discorra discorrano discorre discorremmo discorrendo discorrente discorrenti discorrerai discorreranno discorrerebbe discorrerebbero discorrerei discorreremmo discorreremo discorrereste discorreresti discorrerete discorrerà discorrerò discorresse discorressero discorressi discorressimo discorreste discorresti discorrete discorreva discorrevamo discorrevano discorrevate discorrevi discorrevo discorri discorriamo discorriate discorro discorrono discorsa discorse discorsero discorsi discorso
+discorrere discorra discorrano discorre discorremmo discorrendo discorrente discorrenti discorrerai discorreranno discorrerebbe discorrerebbero discorrerei discorreremmo discorreremo discorrereste discorreresti discorrerete discorrerà discorrerò discorresse discorressero discorressi discorressimo discorreste discorresti discorrete discorreva discorrevamo discorrevano discorrevate discorrevi discorrevo discorri discorriamo discorriate discorro discorrono discorsa discorse discorsero discorsi
 discorsetto discorsetti
 discoteca discoteche
 discrepanza discrepanze
@@ -3572,7 +3574,7 @@ eseguire esegua eseguano esegue eseguendo eseguente eseguenti esegui eseguiamo e
 esempio esempi
 esemplare esemplari
 esenzione esenzioni
-esercire esercendo esercente esercenti eserciamo eserciate esercii esercimmo esercirai eserciranno esercirebbe esercirebbero esercirei eserciremmo eserciremo esercireste eserciresti esercirete esercirono esercirà esercirò esercisca eserciscano esercisce esercisci esercisco eserciscono esercisse esercissero esercissi esercissimo eserciste esercisti esercita esercite esercito eserciva esercivamo esercivano esercivate esercivi esercivo esercì
+esercire esercendo esercente esercenti eserciamo eserciate esercii esercimmo esercirai eserciranno esercirebbe esercirebbero esercirei eserciremmo eserciremo esercireste eserciresti esercirete esercirono esercirà esercirò esercisca eserciscano esercisce esercisci esercisco eserciscono esercisse esercissero esercissi esercissimo eserciste esercisti esercita esercite eserciva esercivamo esercivano esercivate esercivi esercivo esercì
 esercitare esercitai esercitammo esercitando esercitano esercitante esercitanti esercitarmi esercitarono esercitarsi esercitarti esercitasse esercitassero esercitassi esercitassimo esercitaste esercitasti esercitata esercitate esercitati esercitato esercitava esercitavamo esercitavano esercitavate esercitavi esercitavo eserciterai eserciteranno eserciterebbe eserciterebbero eserciterei eserciteremmo eserciteremo esercitereste eserciteresti eserciterete eserciterà eserciterò esercitiamo esercitiate esercitino esercitò
 esercitazione esercitazioni
 esercito eserciti
@@ -4590,7 +4592,8 @@ illustre illustri
 imballaggio imballaggi
 imbalsamare imbalsama imbalsamai imbalsamammo imbalsamando imbalsamano imbalsamante imbalsamanti imbalsamarono imbalsamasse imbalsamassero imbalsamassi imbalsamassimo imbalsamaste imbalsamasti imbalsamata imbalsamate imbalsamati imbalsamato imbalsamava imbalsamavamo imbalsamavano imbalsamavate imbalsamavi imbalsamavo imbalsamerai imbalsameranno imbalsamerebbe imbalsamerebbero imbalsamerei imbalsameremmo imbalsameremo imbalsamereste imbalsameresti imbalsamerete imbalsamerà imbalsamerò imbalsami imbalsamiamo imbalsamiate imbalsamino imbalsamo imbalsamò
 imbarazzante imbarazzanti
-imbarazzare imbarazza imbarazzai imbarazzammo imbarazzando imbarazzano imbarazzarono imbarazzasse imbarazzassero imbarazzassi imbarazzassimo imbarazzaste imbarazzasti imbarazzata imbarazzate imbarazzati imbarazzato imbarazzava imbarazzavamo imbarazzavano imbarazzavate imbarazzavi imbarazzavo imbarazzerai imbarazzeranno imbarazzerebbe imbarazzerebbero imbarazzerei imbarazzeremmo imbarazzeremo imbarazzereste imbarazzeresti imbarazzerete imbarazzerà imbarazzerò imbarazziamo imbarazziate imbarazzino imbarazzò
+imbarazzare imbarazza imbarazzai imbarazzammo imbarazzando imbarazzano imbarazzarono imbarazzasse imbarazzassero imbarazzassi imbarazzassimo imbarazzaste imbarazzasti imbarazzava imbarazzavamo imbarazzavano imbarazzavate imbarazzavi imbarazzavo imbarazzerai imbarazzeranno imbarazzerebbe imbarazzerebbero imbarazzerei imbarazzeremmo imbarazzeremo imbarazzereste imbarazzeresti imbarazzerete imbarazzerà imbarazzerò imbarazziamo imbarazziate imbarazzino imbarazzò
+imbarazzato imbarazzata imbarazzate imbarazzati
 imbarazzo imbarazzi
 imbarcare imbarcato
 imbarcazione imbarcazioni
@@ -4699,7 +4702,7 @@ impotente impotenti
 imprecazione imprecazioni
 impreciso imprecisa imprecise imprecisi
 impregnare impregna impregnai impregnammo impregnando impregnano impregnante impregnanti impregnarono impregnasse impregnassero impregnassi impregnassimo impregnaste impregnasti impregnata impregnate impregnati impregnato impregnava impregnavamo impregnavano impregnavate impregnavi impregnavo impregnerai impregneranno impregnerebbe impregnerebbero impregnerei impregneremmo impregneremo impregnereste impregneresti impregnerete impregnerà impregnerò impregni impregniamo impregniate impregnino impregno impregnò
-imprendere imprenda imprendano imprende imprendemmo imprendendo imprendente imprendenti imprenderai imprenderanno imprenderebbe imprenderebbero imprenderei imprenderemmo imprenderemo imprendereste imprenderesti imprenderete imprenderà imprendesse imprendessero imprendessi imprendessimo imprendeste imprendesti imprendete imprendeva imprendevamo imprendevano imprendevate imprendevi imprendevo imprendi imprendiamo imprendiate imprendo imprendono impresa impresero impresi impreso
+imprendere imprenda imprendano imprende imprendemmo imprendendo imprendente imprendenti imprenderai imprenderanno imprenderebbe imprenderebbero imprenderei imprenderemmo imprenderemo imprendereste imprenderesti imprenderete imprenderà imprendesse imprendessero imprendessi imprendessimo imprendeste imprendesti imprendete imprendeva imprendevamo imprendevano imprendevate imprendevi imprendevo imprendi imprendiamo imprendiate imprendo imprendono impresero impresi impreso
 imprenditore imprenditori
 imprenditoriale imprenditoriali
 impresa imprese
@@ -4932,7 +4935,8 @@ infiammabile infiammabili
 infiammatorio infiammatori infiammatoria infiammatorie
 infiammazione infiammazioni
 infilare infila infilai infilammo infilando infilano infilante infilanti infilarci infilarmi infilarono infilarsi infilarti infilasse infilassero infilassi infilassimo infilaste infilasti infilata infilate infilati infilato infilava infilavamo infilavano infilavate infilavi infilavo infilerai infileranno infilerebbe infilerebbero infilerei infileremmo infileremo infilereste infileresti infilerete infilerà infilerò infili infiliamo infiliate infilino infilo infilò
-infiltrare infiltra infiltrai infiltrammo infiltrando infiltrano infiltrante infiltranti infiltrarono infiltrarsi infiltrasse infiltrassero infiltrassi infiltrassimo infiltraste infiltrasti infiltrata infiltrate infiltrati infiltrato infiltrava infiltravamo infiltravano infiltravate infiltravi infiltravo infiltrerai infiltreranno infiltrerebbe infiltrerebbero infiltrerei infiltreremmo infiltreremo infiltrereste infiltreresti infiltrerete infiltrerà infiltrerò infiltri infiltriamo infiltriate infiltrino infiltro infiltrò
+infiltrare infiltra infiltrai infiltrammo infiltrando infiltrano infiltrante infiltranti infiltrarono infiltrarsi infiltrasse infiltrassero infiltrassi infiltrassimo infiltraste infiltrasti infiltrata infiltrate infiltrava infiltravamo infiltravano infiltravate infiltravi infiltravo infiltrerai infiltreranno infiltrerebbe infiltrerebbero infiltrerei infiltreremmo infiltreremo infiltrereste infiltreresti infiltrerete infiltrerà infiltrerò infiltri infiltriamo infiltriate infiltrino infiltro infiltrò
+infiltrato infiltrati
 infiltrazione infiltrazioni
 infilzare infilzato
 infinito infinita infinite infiniti
@@ -5381,7 +5385,7 @@ lavagna lavagne
 lavanda lavande
 lavanderia lavanderie
 lavandino lavandini
-lavare lava lavai lavammo lavando lavano lavante lavanti lavarmi lavarono lavarsi lavarti lavasse lavassero lavassi lavassimo lavaste lavasti lavata lavate lavati lavato lavava lavavamo lavavano lavavate lavavi lavavo laverai laveranno laverebbe laverebbero laverei laveremmo laveremo lavereste laveresti laverete laverà laverò lavi laviamo laviate lavino lavo lavò
+lavare lavai lavammo lavando lavano lavante lavanti lavarmi lavarono lavarsi lavarti lavasse lavassero lavassi lavassimo lavaste lavasti lavata lavate lavati lavato lavava lavavamo lavavano lavavate lavavi lavavo laverai laveranno laverebbe laverebbero laverei laveremmo laveremo lavereste laveresti laverete laverà laverò lavi laviamo laviate lavino lavo lavò
 lavatrice lavatrici
 lavorare lavora lavorai lavorammo lavorando lavorano lavorante lavoranti lavorarci lavorarono lavorasse lavorassero lavorassi lavorassimo lavoraste lavorasti lavorata lavorate lavorati lavorato lavorava lavoravamo lavoravano lavoravate lavoravi lavoravo lavorerai lavoreranno lavorerebbe lavorerebbero lavorerei lavoreremmo lavoreremo lavorereste lavoreresti lavorerete lavorerà lavorerò lavoriamo lavoriate lavorino lavorò
 lavorativo lavorativa lavorative lavorativi
@@ -6437,7 +6441,7 @@ offerente offerenti
 offerta offerte
 offesa offese
 officina officine
-offrire offerta offerti offerto offra offrano offre offrendo offrente offrenti offri offriamo offriate offrii offrimmo offrirai offriranno offrirci offrirebbe offrirebbero offrirei offriremmo offriremo offrireste offriresti offrirete offrirgli offrirle offrirmi offrirono offrirti offrirvi offrirà offrirò offrisse offrissero offrissi offrissimo offriste offristi offrite offriva offrivamo offrivano offrivate offrivi offrivo offro offrono offrì
+offrire offerti offerto offra offrano offre offrendo offrente offrenti offri offriamo offriate offrii offrimmo offrirai offriranno offrirci offrirebbe offrirebbero offrirei offriremmo offriremo offrireste offriresti offrirete offrirgli offrirle offrirmi offrirono offrirti offrirvi offrirà offrirò offrisse offrissero offrissi offrissimo offriste offristi offrite offriva offrivamo offrivano offrivate offrivi offrivo offro offrono offrì
 offuscare offuscato
 oftalmico oftalmica oftalmiche oftalmici
 oggetto oggetta oggette oggetti
@@ -6677,7 +6681,7 @@ paga paghe
 pagamento pagamenti
 paganesimo paganesimi
 pagano pagana pagane pagani
-pagare paga pagai pagami pagammo pagando pagano pagante paganti pagarci pagarla pagarle pagarli pagarlo pagarmi pagarne pagarono pagarsi pagarti pagarvi pagasse pagassero pagassi pagassimo pagaste pagasti pagata pagate pagati pagato pagava pagavamo pagavano pagavate pagavi pagavo pagherai pagheranno pagherebbe pagherebbero pagherei pagheremmo pagheremo paghereste pagheresti pagherete pagherà pagherò paghi paghiamo paghiate paghino pago pagò
+pagare pagai pagami pagammo pagando pagano pagante paganti pagarci pagarla pagarle pagarli pagarlo pagarmi pagarne pagarono pagarsi pagarti pagarvi pagasse pagassero pagassi pagassimo pagaste pagasti pagata pagate pagati pagato pagava pagavamo pagavano pagavate pagavi pagavo pagherai pagheranno pagherebbe pagherebbero pagherei pagheremmo pagheremo paghereste pagheresti pagherete pagherà pagherò paghi paghiamo paghiate paghino pago pagò
 pagina pagine
 paglia paglie
 pagliacciata pagliacciate
@@ -6875,7 +6879,7 @@ pazzesco pazzesca pazzesche pazzeschi
 pazzia pazzie
 pazzo pazza pazze pazzi
 pazzoide pazzoidi
-peccare pecca peccai peccammo peccando peccano peccante peccanti peccarono peccasse peccassero peccassi peccassimo peccaste peccasti peccata peccate peccato peccava peccavamo peccavano peccavate peccavi peccavo peccherai peccheranno peccherebbe peccherebbero peccherei peccheremmo peccheremo pecchereste peccheresti peccherete peccherà peccherò pecchi pecchiamo pecchiate pecchino pecco peccò
+peccare pecca peccai peccammo peccando peccano peccante peccanti peccarono peccasse peccassero peccassi peccassimo peccaste peccasti peccata peccate peccava peccavamo peccavano peccavate peccavi peccavo peccherai peccheranno peccherebbe peccherebbero peccherei peccheremmo peccheremo pecchereste peccheresti peccherete peccherà peccherò pecchi pecchiamo pecchiate pecchino pecco peccò
 peccato peccati
 peccatore peccatori
 pecora pecore
@@ -6909,7 +6913,7 @@ peloso pelosa pelose pelosi
 peluria pelurie
 penale penali
 pendenza pendenze
-pendere penda pendano pende pendemmo pendendo penderai penderanno penderebbe penderebbero penderei penderemmo penderemo pendereste penderesti penderete penderà pendesse pendessero pendessi pendessimo pendeste pendesti pendete pendettero pendetti pendeva pendevamo pendevano pendevate pendevi pendevo pendi pendiamo pendiate pendo pendono pendé pesa pese peso
+pendere penda pendano pende pendemmo pendendo penderai penderanno penderebbe penderebbero penderei penderemmo penderemo pendereste penderesti penderete penderà pendesse pendessero pendessi pendessimo pendeste pendesti pendete pendettero pendetti pendeva pendevamo pendevano pendevate pendevi pendevo pendi pendiamo pendiate pendo pendono pendé pesa pese
 pendio pendii
 pendolare pendola pendolai pendolammo pendolando pendolano pendolante pendolanti pendolari pendolarono pendolasse pendolassero pendolassi pendolassimo pendolaste pendolasti pendolata pendolate pendolati pendolato pendolava pendolavamo pendolavano pendolavate pendolavi pendolavo pendolerai pendoleranno pendolerebbe pendolerebbero pendolerei pendoleremmo pendoleremo pendolereste pendoleresti pendolerete pendolerà pendolerò pendoliamo pendoliate pendolino pendolò
 pendolo pendoli
@@ -6932,7 +6936,8 @@ pensionato pensionata pensionate pensionati
 pensione pensioni
 pentagramma pentagrammi
 pentimento pentimenti
-pentire penta pentano pente pentendo penti pentiamo pentiate pentii pentimmo pentirai pentiranno pentirebbe pentirebbero pentirei pentiremmo pentiremo pentireste pentiresti pentirete pentirmi pentirono pentirsi pentirà pentirò pentisse pentissero pentissi pentissimo pentiste pentisti pentita pentite pentiti pentito pentiva pentivamo pentivano pentivate pentivi pentivo pento pentono pentì
+pentire penta pentano pente pentendo penti pentiamo pentiate pentii pentimmo pentirai pentiranno pentirebbe pentirebbero pentirei pentiremmo pentiremo pentireste pentiresti pentirete pentirmi pentirono pentirsi pentirà pentirò pentisse pentissero pentissi pentissimo pentiste pentisti pentiva pentivamo pentivano pentivate pentivi pentivo pento pentono pentì
+pentito pentita pentite pentiti
 pentola pentole
 penultimo penultima penultime penultimi
 penuria penurie
@@ -6987,7 +6992,8 @@ permaloso permalosa permalose permalosi
 permanente permanenti
 permanenza permanenze
 permeare permea permeai permeammo permeando permeano permeante permeanti permearono permeasse permeassero permeassi permeassimo permeaste permeasti permeata permeate permeati permeato permeava permeavamo permeavano permeavate permeavi permeavo permeerai permeeranno permeerebbe permeerebbero permeerei permeeremmo permeeremo permeereste permeeresti permeerete permeerà permeerò permei permeiamo permeiate permeino permeo permeò
-permettere permessa permesse permessi permesso permetta permettano permette permettemmo permettendo permettente permettenti permetterai permetteranno permettercelo permetterci permetterebbe permetterebbero permetterei permetteremmo permetteremo permettereste permetteresti permetterete permettergli permetterglielo permetterle permetterlo permettermelo permettermi permetterselo permettersi permettertelo permetterti permettervi permetterà permetterò permettesse permettessero permettessi permettessimo permetteste permettesti permettete permettetemi permetteva permettevamo permettevano permettevate permettevi permettevo permetti permettiamo permettiate permettimi permetto permettono permise permisero permisi
+permesso permessi
+permettere permessa permesse permetta permettano permette permettemmo permettendo permettente permettenti permetterai permetteranno permettercelo permetterci permetterebbe permetterebbero permetterei permetteremmo permetteremo permettereste permetteresti permetterete permettergli permetterglielo permetterle permetterlo permettermelo permettermi permetterselo permettersi permettertelo permetterti permettervi permetterà permetterò permettesse permettessero permettessi permettessimo permetteste permettesti permettete permettetemi permetteva permettevamo permettevano permettevate permettevi permettevo permetti permettiamo permettiate permettimi permetto permettono permise permisero permisi
 permissivo permissiva permissive permissivi
 pernacchia pernacchie
 pernice pernici
@@ -7484,7 +7490,7 @@ procuratore procuratori
 prodigio prodigi prodigia prodigie
 prodotto prodotti
 prodromo prodromi
-produrre prodotta prodotte prodotto produca producano produce producemmo producendo producente producenti producesse producessero producessi producessimo produceste producesti producete produceva producevamo producevano producevate producevi producevo produci produciamo produciate produco producono produrrai produrranno produrrebbe produrrebbero produrrei produrremmo produrremo produrreste produrresti produrrete produrrà produrrò produsse produssero produssi
+produrre prodotta prodotte produca producano produce producemmo producendo producente producenti producesse producessero producessi producessimo produceste producesti producete produceva producevamo producevano producevate producevi producevo produci produciamo produciate produco producono produrrai produrranno produrrebbe produrrebbero produrrei produrremmo produrremo produrreste produrresti produrrete produrrà produrrò produsse produssero produssi
 produttivo produttiva produttive produttivi
 produttore produttori produttrice produttrici
 produzione produzioni
@@ -7526,7 +7532,7 @@ prolisso prolissa prolisse prolissi
 prolungato prolungata
 promessa promesse
 promettente promettenti
-promettere promessa promessi promesso prometta promettano promette promettemmo promettendo prometterai prometteranno prometterebbe prometterebbero prometterei prometteremmo prometteremo promettereste prometteresti prometterete promettermi prometterti prometterà prometterò promettesse promettessero promettessi promettessimo prometteste promettesti promettete prometteva promettevamo promettevano promettevate promettevi promettevo prometti promettiamo promettiate promettimelo promettimi prometto promettono promise promisero promisi
+promettere promessi promesso prometta promettano promette promettemmo promettendo prometterai prometteranno prometterebbe prometterebbero prometterei prometteremmo prometteremo promettereste prometteresti prometterete promettermi prometterti prometterà prometterò promettesse promettessero promettessi promettessimo prometteste promettesti promettete prometteva promettevamo promettevano promettevate promettevi promettevo prometti promettiamo promettiate promettimelo promettimi prometto promettono promise promisero promisi
 promontorio promontori
 promotore promotori promotrice promotrici
 promozione promozioni
@@ -7540,7 +7546,7 @@ pronunciare pronuncerai pronunceranno pronuncerebbe pronuncerebbero pronuncerei 
 propaganda propagande
 propagazione propagazioni
 propedeutico propedeutica propedeutiche propedeutici
-proporre propone proponemmo proponendo proponente proponenti proponesse proponessero proponessi proponessimo proponeste proponesti proponete proponeva proponevamo proponevano proponevate proponevi proponevo proponga propongano propongo propongono proponi proponiamo proponiate proporrai proporranno proporrebbe proporrebbero proporrei proporremmo proporremo proporreste proporresti proporrete proporrà proporrò proporti propose proposero proposi proposta proposti proposto
+proporre propone proponemmo proponendo proponente proponenti proponesse proponessero proponessi proponessimo proponeste proponesti proponete proponeva proponevamo proponevano proponevate proponevi proponevo proponga propongano propongo propongono proponi proponiamo proponiate proporrai proporranno proporrebbe proporrebbero proporrei proporremmo proporremo proporreste proporresti proporrete proporrà proporrò proporti propose proposero proposi proposti proposto
 proporzione proporzioni
 proposito propositi
 proposizione proposizioni
@@ -7936,7 +7942,7 @@ reprimere repressa represso
 repubblica repubbliche
 repubblicano repubblicana repubblicane repubblicani
 reputazione reputazioni
-requisire requisendo requisente requisenti requisiamo requisiate requisii requisimmo requisirai requisiranno requisirebbe requisirebbero requisirei requisiremmo requisiremo requisireste requisiresti requisirete requisirono requisirà requisirò requisisca requisiscano requisisce requisisci requisisco requisiscono requisisse requisissero requisissi requisissimo requisiste requisisti requisita requisite requisito requisiva requisivamo requisivano requisivate requisivi requisivo requisì
+requisire requisendo requisente requisenti requisiamo requisiate requisii requisimmo requisirai requisiranno requisirebbe requisirebbero requisirei requisiremmo requisiremo requisireste requisiresti requisirete requisirono requisirà requisirò requisisca requisiscano requisisce requisisci requisisco requisiscono requisisse requisissero requisissi requisissimo requisiste requisisti requisita requisite requisiva requisivamo requisivano requisivate requisivi requisivo requisì
 requisito requisiti
 residente residenti
 residenza residenze
@@ -8007,7 +8013,8 @@ ribellare ribellarsi
 ribelle ribelli
 ribellione ribellioni
 ribollire ribolla ribollano ribolle ribollendo ribollente ribollenti ribolli ribolliamo ribolliate ribollii ribollimmo ribollirai ribolliranno ribollirebbe ribollirebbero ribollirei ribolliremmo ribolliremo ribollireste ribolliresti ribollirete ribollirono ribollirà ribollirò ribollisse ribollissero ribollissi ribollissimo ribolliste ribollisti ribollita ribollite ribolliti ribollito ribolliva ribollivamo ribollivano ribollivate ribollivi ribollivo ribollo ribollono ribollì
-ricadere ricada ricadano ricadde ricaddero ricaddi ricade ricademmo ricadendo ricadente ricadenti ricadesse ricadessero ricadessi ricadessimo ricadeste ricadesti ricadete ricadeva ricadevamo ricadevano ricadevate ricadevi ricadevo ricadi ricadiamo ricadiate ricado ricadono ricadrai ricadranno ricadrebbe ricadrebbero ricadrei ricadremmo ricadremo ricadreste ricadresti ricadrete ricadrà ricadrò ricaduta ricadute ricaduti ricaduto
+ricadere ricada ricadano ricadde ricaddero ricaddi ricade ricademmo ricadendo ricadente ricadenti ricadesse ricadessero ricadessi ricadessimo ricadeste ricadesti ricadete ricadeva ricadevamo ricadevano ricadevate ricadevi ricadevo ricadi ricadiamo ricadiate ricado ricadono ricadrai ricadranno ricadrebbe ricadrebbero ricadrei ricadremmo ricadremo ricadreste ricadresti ricadrete ricadrà ricadrò ricaduti ricaduto
+ricaduta ricadute
 ricambiare ricambia ricambiai ricambiammo ricambiamo ricambiando ricambiano ricambiante ricambianti ricambiarono ricambiasse ricambiassero ricambiassi ricambiassimo ricambiaste ricambiasti ricambiata ricambiate ricambiati ricambiato ricambiava ricambiavamo ricambiavano ricambiavate ricambiavi ricambiavo ricambierai ricambieranno ricambierebbe ricambierebbero ricambierei ricambieremmo ricambieremo ricambiereste ricambieresti ricambierete ricambierà ricambierò ricambino ricambiò
 ricambio ricambi
 ricamo ricami
@@ -8034,7 +8041,7 @@ ricevitore ricevitori ricevitrice ricevitrici
 ricezione ricezioni
 richiamare richiama richiamai richiamami richiamammo richiamando richiamano richiamante richiamanti richiamarla richiamarlo richiamarmi richiamarono richiamarti richiamasse richiamassero richiamassi richiamassimo richiamaste richiamasti richiamata richiamate richiamati richiamato richiamava richiamavamo richiamavano richiamavate richiamavi richiamavo richiamerai richiameranno richiamerebbe richiamerebbero richiamerei richiameremmo richiameremo richiamereste richiameresti richiamerete richiamerà richiamerò richiamiamo richiamiate richiamino richiamò
 richiamo richiami
-richiedere richieda richiedano richiede richiedemmo richiedendo richiedente richiedenti richiederai richiederanno richiederebbe richiederebbero richiederei richiederemmo richiederemo richiedereste richiederesti richiederete richiederà richiederò richiedesse richiedessero richiedessi richiedessimo richiedeste richiedesti richiedete richiedeva richiedevamo richiedevano richiedevate richiedevi richiedevo richiedi richiediamo richiediate richiedo richiedono richiese richiesero richiesi richiesta richiesti richiesto
+richiedere richieda richiedano richiede richiedemmo richiedendo richiedente richiedenti richiederai richiederanno richiederebbe richiederebbero richiederei richiederemmo richiederemo richiedereste richiederesti richiederete richiederà richiederò richiedesse richiedessero richiedessi richiedessimo richiedeste richiedesti richiedete richiedeva richiedevamo richiedevano richiedevate richiedevi richiedevo richiedi richiediamo richiediate richiedo richiedono richiese richiesero richiesi richiesti richiesto
 richiesta richieste
 riciclaggio riciclaggi
 riciclare ricicla riciclai riciclammo riciclando riciclano riciclante riciclanti riciclarono riciclasse riciclassero riciclassi riciclassimo riciclaste riciclasti riciclata riciclate riciclati riciclato riciclava riciclavamo riciclavano riciclavate riciclavi riciclavo riciclerai ricicleranno riciclerebbe riciclerebbero riciclerei ricicleremmo ricicleremo riciclereste ricicleresti riciclerete riciclerà riciclerò ricicli ricicliamo ricicliate riciclino riciclo riciclò
@@ -8132,7 +8139,7 @@ rimediare rimedi rimedia rimediai rimediammo rimediamo rimediando rimediano rime
 rimettere rimessa rimesse rimessi rimesso rimetta rimettano rimette rimettemmo rimettendo rimettente rimettenti rimetterai rimetteranno rimetterci rimetterebbe rimetterebbero rimetterei rimetteremmo rimetteremo rimettereste rimetteresti rimetterete rimetterla rimetterlo rimettermi rimettersi rimetterti rimetterà rimetterò rimettesse rimettessero rimettessi rimettessimo rimetteste rimettesti rimettete rimetteva rimettevamo rimettevano rimettevate rimettevi rimettevo rimetti rimettiamo rimettiate rimettila rimettilo rimettiti rimetto rimettono rimise rimisero rimisi
 rimorchiare rimorchi rimorchia rimorchiai rimorchiammo rimorchiamo rimorchiando rimorchiano rimorchiante rimorchianti rimorchiarono rimorchiasse rimorchiassero rimorchiassi rimorchiassimo rimorchiaste rimorchiasti rimorchiata rimorchiate rimorchiati rimorchiato rimorchiava rimorchiavamo rimorchiavano rimorchiavate rimorchiavi rimorchiavo rimorchierai rimorchieranno rimorchierebbe rimorchierebbero rimorchierei rimorchieremmo rimorchieremo rimorchiereste rimorchieresti rimorchierete rimorchierà rimorchierò rimorchino rimorchiò
 rimorchiatore rimorchiatori rimorchiatrice rimorchiatrici
-rimordere rimorda rimordano rimorde rimordemmo rimordendo rimordente rimordenti rimorderai rimorderanno rimorderebbe rimorderebbero rimorderei rimorderemmo rimorderemo rimordereste rimorderesti rimorderete rimorderà rimordesse rimordessero rimordessi rimordessimo rimordeste rimordesti rimordete rimordeva rimordevamo rimordevano rimordevate rimordevi rimordevo rimordi rimordiamo rimordiate rimordo rimordono rimorsa rimorse rimorsero rimorso
+rimordere rimorda rimordano rimorde rimordemmo rimordendo rimordente rimordenti rimorderai rimorderanno rimorderebbe rimorderebbero rimorderei rimorderemmo rimorderemo rimordereste rimorderesti rimorderete rimorderà rimordesse rimordessero rimordessi rimordessimo rimordeste rimordesti rimordete rimordeva rimordevamo rimordevano rimordevate rimordevi rimordevo rimordi rimordiamo rimordiate rimordo rimordono rimorsa rimorse rimorsero
 rimorso rimorsi
 rimozione rimozioni
 rimpatriare rimpatri rimpatria rimpatriai rimpatriammo rimpatriamo rimpatriando rimpatriano rimpatriante rimpatrianti rimpatriarono rimpatriasse rimpatriassero rimpatriassi rimpatriassimo rimpatriaste rimpatriasti rimpatriata rimpatriate rimpatriati rimpatriato rimpatriava rimpatriavamo rimpatriavano rimpatriavate rimpatriavi rimpatriavo rimpatrierai rimpatrieranno rimpatrierebbe rimpatrierebbero rimpatrierei rimpatrieremmo rimpatrieremo rimpatriereste rimpatrieresti rimpatrierete rimpatrierà rimpatrierò rimpatrino rimpatrio rimpatriò
@@ -8188,7 +8195,7 @@ riposare riposa riposai riposammo riposando riposano riposante riposanti riposar
 riposino riposini
 riposo riposi
 ripostiglio ripostigli
-riprendere riprenda riprendano riprende riprendemmo riprendendo riprendente riprendenti riprenderai riprenderanno riprenderci riprenderebbe riprenderebbero riprenderei riprenderemmo riprenderemo riprendereste riprenderesti riprenderete riprenderla riprenderlo riprendermi riprendersi riprenderti riprenderà riprendesse riprendessero riprendessi riprendessimo riprendeste riprendesti riprendete riprendeva riprendevamo riprendevano riprendevate riprendevi riprendevo riprendi riprendiamo riprendiate riprenditi riprendo riprendono ripresa ripresero ripresi ripreso
+riprendere riprenda riprendano riprende riprendemmo riprendendo riprendente riprendenti riprenderai riprenderanno riprenderci riprenderebbe riprenderebbero riprenderei riprenderemmo riprenderemo riprendereste riprenderesti riprenderete riprenderla riprenderlo riprendermi riprendersi riprenderti riprenderà riprendesse riprendessero riprendessi riprendessimo riprendeste riprendesti riprendete riprendeva riprendevamo riprendevano riprendevate riprendevi riprendevo riprendi riprendiamo riprendiate riprenditi riprendo riprendono ripresero ripresi ripreso
 ripresa riprese
 ripristinare ripristina ripristinai ripristinammo ripristinando ripristinano ripristinante ripristinanti ripristinarono ripristinasse ripristinassero ripristinassi ripristinassimo ripristinaste ripristinasti ripristinata ripristinate ripristinati ripristinato ripristinava ripristinavamo ripristinavano ripristinavate ripristinavi ripristinavo ripristinerai ripristineranno ripristinerebbe ripristinerebbero ripristinerei ripristineremmo ripristineremo ripristinereste ripristineresti ripristinerete ripristinerà ripristinerò ripristini ripristiniamo ripristiniate ripristinino ripristino ripristinò
 riprodurre riprodotta riprodotte riprodotti riprodotto riproduca riproducano riproduce riproducemmo riproducendo riproducente riproducenti riproducesse riproducessero riproducessi riproducessimo riproduceste riproducesti riproducete riproduceva riproducevamo riproducevano riproducevate riproducevi riproducevo riproduci riproduciamo riproduciate riproduco riproducono riprodurrai riprodurranno riprodurrebbe riprodurrebbero riprodurrei riprodurremmo riprodurremo riprodurreste riprodurresti riprodurrete riprodurrà riprodurrò riprodursi riprodusse riprodussero riprodussi
@@ -8236,7 +8243,7 @@ rispettivo rispettivi
 rispetto rispetti
 rispettoso rispettosa rispettose rispettosi
 risplendere risplende
-rispondere risponda rispondano risponde rispondemmo rispondendo rispondente rispondenti risponderai risponderanno risponderebbe risponderebbero risponderei risponderemmo risponderemo rispondereste risponderesti risponderete rispondergli risponderle rispondermi risponderti risponderà rispondesse rispondessero rispondessi rispondessimo rispondeste rispondesti rispondete rispondeva rispondevamo rispondevano rispondevate rispondevi rispondevo rispondi rispondiamo rispondiate rispondimi rispondo rispondono rispose risposero risposi risposta risposti risposto
+rispondere risponda rispondano risponde rispondemmo rispondendo rispondente rispondenti risponderai risponderanno risponderebbe risponderebbero risponderei risponderemmo risponderemo rispondereste risponderesti risponderete rispondergli risponderle rispondermi risponderti risponderà rispondesse rispondessero rispondessi rispondessimo rispondeste rispondesti rispondete rispondeva rispondevamo rispondevano rispondevate rispondevi rispondevo rispondi rispondiamo rispondiate rispondimi rispondo rispondono rispose risposero risposi risposti risposto
 risposare risposata
 risposta risposte
 rissa risse
@@ -8245,7 +8252,7 @@ ristagno ristagni
 ristorante ristoranti
 ristrutturazione ristrutturazioni
 risucchiare risucchiato
-risultare risulta risultai risultammo risultando risultano risultante risultanti risultarono risultasse risultassero risultassi risultassimo risultaste risultasti risultata risultate risultato risultava risultavamo risultavano risultavate risultavi risultavo risulterai risulteranno risulterebbe risulterebbero risulterei risulteremmo risulteremo risultereste risulteresti risulterete risulterà risulterò risulti risultiamo risultiate risultino risulto risultò
+risultare risulta risultai risultammo risultando risultano risultante risultanti risultarono risultasse risultassero risultassi risultassimo risultaste risultasti risultata risultate risultava risultavamo risultavano risultavate risultavi risultavo risulterai risulteranno risulterebbe risulterebbero risulterei risulteremmo risulteremo risultereste risulteresti risulterete risulterà risulterò risulti risultiamo risultiate risultino risulto risultò
 risultato risultati
 risuonare risuona risuonai risuonammo risuonando risuonano risuonante risuonanti risuonarono risuonasse risuonassero risuonassi risuonassimo risuonaste risuonasti risuonata risuonate risuonati risuonato risuonava risuonavamo risuonavano risuonavate risuonavi risuonavo risuonerai risuoneranno risuonerebbe risuonerebbero risuonerei risuoneremmo risuoneremo risuonereste risuoneresti risuonerete risuonerà risuonerò risuoni risuoniamo risuoniate risuonino risuono risuonò
 risurrezione risurrezioni
@@ -8644,7 +8651,7 @@ scolastico scolastica scolastiche scolastici
 scollatura scollature
 scombussolare scombussolato
 scommessa scommesse
-scommettere scommessa scommessi scommesso scommetta scommettano scommette scommettemmo scommettendo scommettente scommettenti scommetterai scommetteranno scommetterci scommetterebbe scommetterebbero scommetterei scommetteremmo scommetteremo scommettereste scommetteresti scommetterete scommetterà scommetterò scommettesse scommettessero scommettessi scommettessimo scommetteste scommettesti scommettete scommetteva scommettevamo scommettevano scommettevate scommettevi scommettevo scommetti scommettiamo scommettiate scommetto scommettono scommise scommisero scommisi
+scommettere scommessi scommesso scommetta scommettano scommette scommettemmo scommettendo scommettente scommettenti scommetterai scommetteranno scommetterci scommetterebbe scommetterebbero scommetterei scommetteremmo scommetteremo scommettereste scommetteresti scommetterete scommetterà scommetterò scommettesse scommettessero scommettessi scommettessimo scommetteste scommettesti scommettete scommetteva scommettevamo scommettevano scommettevate scommettevi scommettevo scommetti scommettiamo scommettiate scommetto scommettono scommise scommisero scommisi
 scomodo scomoda scomode scomodi
 scomparire scompaia scompaiano scompaio scompaiono scompare scomparendo scomparente scomparenti scompari scompariamo scompariate scomparimmo scomparirai scompariranno scomparirebbe scomparirebbero scomparirei scompariremmo scompariremo scomparireste scompariresti scomparirete scomparirà scomparirò scomparisse scomparissero scomparissi scomparissimo scompariste scomparisti scomparite scompariva scomparivamo scomparivano scomparivate scomparivi scomparivo scomparsa scomparse scomparsi scomparso scomparve scomparvero scomparvi
 scomunica scomuniche
@@ -8668,7 +8675,7 @@ sconvolgente sconvolgenti
 sconvolgere sconvolge
 sconvolto sconvolta sconvolte sconvolti
 scopa scope
-scopare scopa scopai scopami scopammo scopando scopano scopante scopanti scoparmi scoparono scoparsi scoparti scopasse scopassero scopassi scopassimo scopaste scopasti scopata scopate scopati scopato scopava scopavamo scopavano scopavate scopavi scopavo scoperai scoperanno scoperebbe scoperebbero scoperei scoperemmo scoperemo scopereste scoperesti scoperete scoperà scoperò scopiamo scopiate scopino scopò
+scopare scopai scopami scopammo scopando scopano scopante scopanti scoparmi scoparono scoparsi scoparti scopasse scopassero scopassi scopassimo scopaste scopasti scopata scopate scopati scopato scopava scopavamo scopavano scopavate scopavi scopavo scoperai scoperanno scoperebbe scoperebbero scoperei scoperemmo scoperemo scopereste scoperesti scoperete scoperà scoperò scopiamo scopiate scopino scopò
 scopo scopi
 scoppiare scoppi scoppia scoppiai scoppiammo scoppiamo scoppiando scoppiano scoppiante scoppianti scoppiarono scoppiasse scoppiassero scoppiassi scoppiassimo scoppiaste scoppiasti scoppiata scoppiate scoppiati scoppiato scoppiava scoppiavamo scoppiavano scoppiavate scoppiavi scoppiavo scoppierai scoppieranno scoppierebbe scoppierebbero scoppierei scoppieremmo scoppieremo scoppiereste scoppieresti scoppierete scoppierà scoppierò scoppino scoppio scoppiò
 scoprire scoperta scoperte scoperti scoperto scopra scoprano scopre scoprendo scoprente scoprenti scopri scopriamo scopriamolo scopriate scoprii scoprilo scoprimmo scoprirai scopriranno scoprirebbe scoprirebbero scoprirei scopriremmo scopriremo scoprireste scopriresti scoprirete scoprirlo scoprirono scoprirà scoprirò scoprisse scoprissero scoprissi scoprissimo scopriste scopristi scoprite scopriva scoprivamo scoprivano scoprivate scoprivi scoprivo scopro scoprono scoprì
@@ -8683,7 +8690,7 @@ scorpione scorpion scorpioni
 scorrere scorra scorrano scorre scorremmo scorrendo scorrente scorrenti scorrerai scorreranno scorrerebbe scorrerebbero scorrerei scorreremmo scorreremo scorrereste scorreresti scorrerete scorrerà scorrerò scorresse scorressero scorressi scorressimo scorreste scorresti scorrete scorreva scorrevamo scorrevano scorrevate scorrevi scorrevo scorri scorriamo scorriate scorro scorrono scorsa scorse scorsero scorsi scorso
 scorretto scorretta scorrette scorretti
 scorta scorte
-scortare scorta scortai scortammo scortando scortano scortante scortanti scortarono scortasse scortassero scortassi scortassimo scortaste scortasti scortata scortate scortati scortato scortava scortavamo scortavano scortavate scortavi scortavo scorterai scorteranno scorterebbe scorterebbero scorterei scorteremmo scorteremo scortereste scorteresti scorterete scorterà scorterò scorti scortiamo scortiate scortino scorto scortò
+scortare scortai scortammo scortando scortano scortante scortanti scortarono scortasse scortassero scortassi scortassimo scortaste scortasti scortata scortate scortati scortato scortava scortavamo scortavano scortavate scortavi scortavo scorterai scorteranno scorterebbe scorterebbero scorterei scorteremmo scorteremo scortereste scorteresti scorterete scorterà scorterò scorti scortiamo scortiate scortino scorto scortò
 scortese scortesi
 scossa scosse
 scottare scotta scottai scottammo scottando scottano scottarono scottasse scottassero scottassi scottassimo scottaste scottasti scottata scottate scottati scottato scottava scottavamo scottavano scottavate scottavi scottavo scotterai scotteranno scotterebbe scotterebbero scotterei scotteremmo scotteremo scottereste scotteresti scotterete scotterà scotterò scotti scottiamo scottiate scottino scotto scottò
@@ -8707,7 +8714,7 @@ sculacciare sculaccerai sculacceranno sculaccerebbe sculaccerebbero sculaccerei 
 scultore scultori scultrice scultrici
 scultura sculture
 scuola scuole
-scuotere scossa scossero scossi scosso scuota scuotano scuote scuotemmo scuoterai scuoteranno scuoterebbe scuoterebbero scuoterei scuoteremmo scuoteremo scuotereste scuoteresti scuoterete scuoterà scuoterò scuotesse scuotessero scuotessi scuotessimo scuoteste scuotesti scuoteva scuotevamo scuotevano scuotevate scuotevi scuotevo scuoti scuotiamo scuotiate scuoto scuotono
+scuotere scossero scossi scosso scuota scuotano scuote scuotemmo scuoterai scuoteranno scuoterebbe scuoterebbero scuoterei scuoteremmo scuoteremo scuotereste scuoteresti scuoterete scuoterà scuoterò scuotesse scuotessero scuotessi scuotessimo scuoteste scuotesti scuoteva scuotevamo scuotevano scuotevate scuotevi scuotevo scuoti scuotiamo scuotiate scuoto scuotono
 scuro scura scure scuri
 scusa scusate scuse scusi
 scusare scusaci scusai scusami scusammo scusando scusano scusante scusanti scusarci scusarmi scusarono scusarsi scusarti scusasse scusassero scusassi scusassimo scusaste scusasti scusata scusateci scusatemi scusati scusato scusava scusavamo scusavano scusavate scusavi scusavo scuserai scuseranno scuserebbe scuserebbero scuserei scuseremmo scuseremo scusereste scuseresti scuserete scuserà scuserò scusiamo scusiate scusino scuso scusò
@@ -8956,7 +8963,7 @@ sincretismo sincretismi
 sincronizzare sincronizza sincronizzai sincronizzammo sincronizzando sincronizzano sincronizzante sincronizzanti sincronizzarono sincronizzasse sincronizzassero sincronizzassi sincronizzassimo sincronizzaste sincronizzasti sincronizzata sincronizzate sincronizzati sincronizzato sincronizzava sincronizzavamo sincronizzavano sincronizzavate sincronizzavi sincronizzavo sincronizzerai sincronizzeranno sincronizzerebbe sincronizzerebbero sincronizzerei sincronizzeremmo sincronizzeremo sincronizzereste sincronizzeresti sincronizzerete sincronizzerà sincronizzerò sincronizzi sincronizziamo sincronizziate sincronizzino sincronizzo sincronizzò
 sincrono sincrona sincrone sincroni
 sincrotrone sincrotroni
-sindacare sindaca sindacai sindacammo sindacando sindacano sindacante sindacanti sindacarono sindacasse sindacassero sindacassi sindacassimo sindacaste sindacasti sindacata sindacate sindacato sindacava sindacavamo sindacavano sindacavate sindacavi sindacavo sindacherai sindacheranno sindacherebbe sindacherebbero sindacherei sindacheremmo sindacheremo sindachereste sindacheresti sindacherete sindacherà sindacherò sindachi sindachiamo sindachiate sindachino sindacò
+sindacare sindaca sindacai sindacammo sindacando sindacano sindacante sindacanti sindacarono sindacasse sindacassero sindacassi sindacassimo sindacaste sindacasti sindacata sindacate sindacava sindacavamo sindacavano sindacavate sindacavi sindacavo sindacherai sindacheranno sindacherebbe sindacherebbero sindacherei sindacheremmo sindacheremo sindachereste sindacheresti sindacherete sindacherà sindacherò sindachi sindachiamo sindachiate sindachino sindacò
 sindacato sindacati
 sindaco sindaci
 sindrome sindromi
@@ -9017,7 +9024,7 @@ soave soavi
 sobborgo sobborghi
 sobrio sobri sobria sobrie
 soccombere soccomba soccombano soccombe soccombemmo soccombendo soccombente soccombenti soccomberai soccomberanno soccomberebbe soccomberebbero soccomberei soccomberemmo soccomberemo soccombereste soccomberesti soccomberete soccomberà soccombesse soccombessero soccombessi soccombessimo soccombeste soccombesti soccombete soccombettero soccombetti soccombeva soccombevamo soccombevano soccombevate soccombevi soccombevo soccombi soccombiamo soccombiate soccombo soccombono soccombé
-soccorrere soccorra soccorrano soccorre soccorremmo soccorrendo soccorrente soccorrenti soccorrerai soccorreranno soccorrerebbe soccorrerebbero soccorrerei soccorreremmo soccorreremo soccorrereste soccorreresti soccorrerete soccorrerà soccorresse soccorressero soccorressi soccorressimo soccorreste soccorresti soccorrete soccorreva soccorrevamo soccorrevano soccorrevate soccorrevi soccorrevo soccorri soccorriamo soccorriate soccorro soccorrono soccorsa soccorse soccorsero soccorsi soccorso
+soccorrere soccorra soccorrano soccorre soccorremmo soccorrendo soccorrente soccorrenti soccorrerai soccorreranno soccorrerebbe soccorrerebbero soccorrerei soccorreremmo soccorreremo soccorrereste soccorreresti soccorrerete soccorrerà soccorresse soccorressero soccorressi soccorressimo soccorreste soccorresti soccorrete soccorreva soccorrevamo soccorrevano soccorrevate soccorrevi soccorrevo soccorri soccorriamo soccorriate soccorro soccorrono soccorsa soccorse soccorsero soccorsi
 soccorritore soccorritori
 socia socie
 sociale sociali
@@ -9104,8 +9111,9 @@ soprannaturale soprannaturali
 soprannome soprannomi
 sopravvalutare sopravvalutata sopravvalutato
 sopravvento sopravventi
+sopravvissuto sopravvissuti
 sopravvivenza sopravvivenze
-sopravvivere sopravvisse sopravvissero sopravvissi sopravvissuta sopravvissute sopravvissuti sopravvissuto sopravviva sopravvivano sopravvive sopravvivemmo sopravvivendo sopravvivente sopravviventi sopravvivesse sopravvivessero sopravvivessi sopravvivessimo sopravviveste sopravvivesti sopravvivete sopravviveva sopravvivevamo sopravvivevano sopravvivevate sopravvivevi sopravvivevo sopravvivi sopravviviamo sopravviviate sopravvivo sopravvivono sopravvivrai sopravvivranno sopravvivrebbe sopravvivrebbero sopravvivrei sopravvivremmo sopravvivremo sopravvivreste sopravvivresti sopravvivrete sopravvivrà sopravvivrò
+sopravvivere sopravvisse sopravvissero sopravvissi sopravvissuta sopravvissute sopravviva sopravvivano sopravvive sopravvivemmo sopravvivendo sopravvivente sopravviventi sopravvivesse sopravvivessero sopravvivessi sopravvivessimo sopravviveste sopravvivesti sopravvivete sopravviveva sopravvivevamo sopravvivevano sopravvivevate sopravvivevi sopravvivevo sopravvivi sopravviviamo sopravviviate sopravvivo sopravvivono sopravvivrai sopravvivranno sopravvivrebbe sopravvivrebbero sopravvivrei sopravvivremmo sopravvivremo sopravvivreste sopravvivresti sopravvivrete sopravvivrà sopravvivrò
 sordo sorda sorde sordi
 sorella sorelle
 sorellastra sorellastre
@@ -9116,7 +9124,8 @@ sorprendente sorprendenti
 sorprendere sorprenda sorprendano sorprende sorprendemmo sorprendendo sorprenderai sorprenderanno sorprenderebbe sorprenderebbero sorprenderei sorprenderemmo sorprenderemo sorprendereste sorprenderesti sorprenderete sorprendermi sorprenderti sorprenderà sorprendesse sorprendessero sorprendessi sorprendessimo sorprendeste sorprendesti sorprendete sorprendeva sorprendevamo sorprendevano sorprendevate sorprendevi sorprendevo sorprendi sorprendiamo sorprendiate sorprendo sorprendono sorpresero sorpresi sorpreso
 sorpresa sorprese
 sorridente sorridenti
-sorridere sorrida sorridano sorride sorridemmo sorridendo sorriderai sorrideranno sorriderebbe sorriderebbero sorriderei sorrideremmo sorrideremo sorridereste sorrideresti sorriderete sorriderà sorriderò sorridesse sorridessero sorridessi sorridessimo sorrideste sorridesti sorridete sorrideva sorridevamo sorridevano sorridevate sorridevi sorridevo sorridi sorridiamo sorridiate sorrido sorridono sorrisa sorrise sorrisero sorrisi sorriso
+sorridere sorrida sorridano sorride sorridemmo sorridendo sorriderai sorrideranno sorriderebbe sorriderebbero sorriderei sorrideremmo sorrideremo sorridereste sorrideresti sorriderete sorriderà sorriderò sorridesse sorridessero sorridessi sorridessimo sorrideste sorridesti sorridete sorrideva sorridevamo sorridevano sorridevate sorridevi sorridevo sorridi sorridiamo sorridiate sorrido sorridono sorrisa sorrise sorrisero
+sorriso sorrisi
 sorso sorsi
 sorte sorti
 sortilegio sortilegi
@@ -9222,7 +9231,7 @@ spedizione spedizioni
 spegnere spegne spegnemmo spegnendo spegnente spegnenti spegnerai spegneranno spegnerebbe spegnerebbero spegnerei spegneremmo spegneremo spegnereste spegneresti spegnerete spegnerla spegnerlo spegnersi spegnerà spegnesse spegnessero spegnessi spegnessimo spegneste spegnesti spegnete spegneva spegnevamo spegnevano spegnevate spegnevi spegnevo spegni spegniamo spegniate spegnila spegnilo spenga spengano spengo spengono spense spensero spensi spenta spente spenti spento
 speleologico speleologica speleologiche speleologici
 spellare spella spellai spellammo spellando spellano spellante spellanti spellarono spellasse spellassero spellassi spellassimo spellaste spellasti spellata spellate spellati spellato spellava spellavamo spellavano spellavate spellavi spellavo spellerai spelleranno spellerebbe spellerebbero spellerei spelleremmo spelleremo spellereste spelleresti spellerete spellerà spellerò spelli spelliamo spelliate spellino spello spellò
-spendere spenda spendano spende spendemmo spendendo spendente spendenti spenderai spenderanno spenderebbe spenderebbero spenderei spenderemmo spenderemo spendereste spenderesti spenderete spenderli spenderà spendesse spendessero spendessi spendessimo spendeste spendesti spendete spendeva spendevamo spendevano spendevate spendevi spendevo spendi spendiamo spendiate spendo spendono spesa spesero spesi speso
+spendere spenda spendano spende spendemmo spendendo spendente spendenti spenderai spenderanno spenderebbe spenderebbero spenderei spenderemmo spenderemo spendereste spenderesti spenderete spenderli spenderà spendesse spendessero spendessi spendessimo spendeste spendesti spendete spendeva spendevamo spendevano spendevate spendevi spendevo spendi spendiamo spendiate spendo spendono spesero spesi speso
 spensieratezza spensieratezze
 spensierato spensierata spensierate spensierati
 speranza speranze
@@ -9465,7 +9474,7 @@ stressato stressata stressate stressati
 stretta strette
 stridere strida stridano stride stridei stridemmo stridendo stridente stridenti striderai strideranno striderebbe striderebbero striderei strideremmo strideremo stridereste strideresti striderete striderono striderà stridesse stridessero stridessi stridessimo strideste stridesti stridete stridette strideva stridevamo stridevano stridevate stridevi stridevo stridi stridiamo stridiate strido stridono striduta stridute striduti striduto
 strillare strilla strilli
-stringere stretta stretti stretto stringa stringano stringe stringemmo stringendo stringente stringenti stringer stringerai stringeranno stringerebbe stringerebbero stringerei stringeremmo stringeremo stringereste stringeresti stringerete stringermi stringerti stringerà stringerò stringesse stringessero stringessi stringessimo stringeste stringesti stringete stringetevi stringeva stringevamo stringevano stringevate stringevi stringevo stringi stringiamo stringiate stringimi stringo stringono strinse strinsero strinsi
+stringere stretti stretto stringa stringano stringe stringemmo stringendo stringente stringenti stringer stringerai stringeranno stringerebbe stringerebbero stringerei stringeremmo stringeremo stringereste stringeresti stringerete stringermi stringerti stringerà stringerò stringesse stringessero stringessi stringessimo stringeste stringesti stringete stringetevi stringeva stringevamo stringevano stringevate stringevi stringevo stringi stringiamo stringiate stringimi stringo stringono strinse strinsero strinsi
 striscia strisce striscie
 strisciare striscerai strisceranno striscerebbe striscerebbero striscerei strisceremmo strisceremo striscereste strisceresti striscerete striscerà striscerò strisci strisciai strisciammo strisciamo strisciando strisciano strisciante striscianti strisciarono strisciasse strisciassero strisciassi strisciassimo strisciaste strisciasti strisciata strisciate strisciati strisciato strisciava strisciavamo strisciavano strisciavate strisciavi strisciavo striscino striscio strisciò
 strizzare strizza
@@ -9628,7 +9637,7 @@ tafano tafani
 tafferuglio tafferugli
 taglia taglie
 tagliando tagliandi
-tagliare taglia tagliai tagliammo tagliamo tagliando tagliano tagliante taglianti tagliargli tagliarla tagliarle tagliarlo tagliarmi tagliarono tagliarsi tagliarti tagliasse tagliassero tagliassi tagliassimo tagliaste tagliasti tagliata tagliate tagliati tagliato tagliava tagliavamo tagliavano tagliavate tagliavi tagliavo taglierai taglieranno taglierebbe taglierebbero taglierei taglieremmo taglieremo tagliereste taglieresti taglierete taglierà taglierò taglino tagliò
+tagliare taglia tagliai tagliammo tagliamo tagliano tagliante taglianti tagliargli tagliarla tagliarle tagliarlo tagliarmi tagliarono tagliarsi tagliarti tagliasse tagliassero tagliassi tagliassimo tagliaste tagliasti tagliata tagliate tagliati tagliato tagliava tagliavamo tagliavano tagliavate tagliavi tagliavo taglierai taglieranno taglierebbe taglierebbero taglierei taglieremmo taglieremo tagliereste taglieresti taglierete taglierà taglierò taglino tagliò
 tagliatella tagliatelle
 tagliente taglienti
 taglio tagli
@@ -9705,7 +9714,7 @@ tele tel
 telecamera telecamere
 telecomando telecomandi
 telecomunicazione telecomunicazioni
-telefonare telefona telefonai telefonammo telefonando telefonano telefonante telefonanti telefonarono telefonasse telefonassero telefonassi telefonassimo telefonaste telefonasti telefonata telefonati telefonato telefonava telefonavamo telefonavano telefonavate telefonavi telefonavo telefonerai telefoneranno telefonerebbe telefonerebbero telefonerei telefoneremmo telefoneremo telefonereste telefoneresti telefonerete telefonerà telefonerò telefoniamo telefoniate telefonò
+telefonare telefona telefonai telefonammo telefonando telefonano telefonante telefonanti telefonarono telefonasse telefonassero telefonassi telefonassimo telefonaste telefonasti telefonati telefonato telefonava telefonavamo telefonavano telefonavate telefonavi telefonavo telefonerai telefoneranno telefonerebbe telefonerebbero telefonerei telefoneremmo telefoneremo telefonereste telefoneresti telefonerete telefonerà telefonerò telefoniamo telefoniate telefonò
 telefonata telefonate
 telefonia telefonie
 telefonico telefonica telefoniche telefonici
@@ -9801,7 +9810,7 @@ teschio teschi
 tesoreria tesorerie
 tesoriere tesorieri
 tesoro tesori
-tessere tessa tessano tesse tessei tessemmo tessendo tessente tessenti tesserai tesseranno tesserebbe tesserebbero tesserei tesseremmo tesseremo tessereste tesseresti tesserete tesserono tesserà tesserò tessesse tessessero tessessi tessessimo tesseste tessesti tessete tesseva tessevamo tessevano tessevate tessevi tessevo tessi tessiamo tessiate tesso tessono tessuta tessute tessuto tessè
+tessere tessa tessano tesse tessei tessemmo tessendo tessente tessenti tesserai tesseranno tesserebbe tesserebbero tesserei tesseremmo tesseremo tessereste tesseresti tesserete tesserono tesserà tesserò tessesse tessessero tessessi tessessimo tesseste tessesti tessete tesseva tessevamo tessevano tessevate tessevi tessevo tessi tessiamo tessiate tesso tessono tessuta tessute tessè
 tesserino tesserini
 tessitura tessiture
 tessuto tessuti
@@ -9809,7 +9818,7 @@ testa teste
 testamentario testamentari testamentaria testamentarie
 testamento testamenti
 testardo testarda testarde testardi
-testare testai testammo testando testano testante testanti testarono testasse testassero testassi testassimo testaste testasti testata testati testato testava testavamo testavano testavate testavi testavo testerai testeranno testerebbe testerebbero testerei testeremmo testeremo testereste testeresti testerete testerà testerò testiamo testiate testino testò
+testare testai testammo testando testano testante testanti testarono testasse testassero testassi testassimo testaste testasti testati testato testava testavamo testavano testavate testavi testavo testerai testeranno testerebbe testerebbero testerei testeremmo testeremo testereste testeresti testerete testerà testerò testiamo testiate testino testò
 testata testate
 testicolo testicoli
 testimone testimoni
@@ -9984,7 +9993,7 @@ trapezio trapezi
 trapiantare trapianta trapiantai trapiantammo trapiantando trapiantano trapiantante trapiantanti trapiantarono trapiantasse trapiantassero trapiantassi trapiantassimo trapiantaste trapiantasti trapiantata trapiantate trapiantati trapiantato trapiantava trapiantavamo trapiantavano trapiantavate trapiantavi trapiantavo trapianterai trapianteranno trapianterebbe trapianterebbero trapianterei trapianteremmo trapianteremo trapiantereste trapianteresti trapianterete trapianterà trapianterò trapiantiamo trapiantiate trapiantino trapiantò
 trapianto trapianti
 trappola trappole
-trarre trae traemmo traendo traesse traessero traessi traessimo traeste traesti traete traeva traevamo traevano traevate traevi traevo tragga traggano traggo traggono trai traiamo traiate trarrai trarranno trarrebbe trarrebbero trarrei trarremmo trarremo trarreste trarresti trarrete trarrà trarrò trasse trassero trassi tratte tratto
+trarre trae traemmo traendo traesse traessero traessi traessimo traeste traesti traete traeva traevamo traevano traevate traevi traevo tragga traggano traggo traggono trai traiamo traiate trarrai trarranno trarrebbe trarrebbero trarrei trarremmo trarremo trarreste trarresti trarrete trarrà trarrò trasse trassero trassi tratte
 trasalimento trasalimenti
 trasalire trasalendo trasalente trasalenti trasaliamo trasaliate trasalii trasalimmo trasalirai trasaliranno trasalirebbe trasalirebbero trasalirei trasaliremmo trasaliremo trasalireste trasaliresti trasalirete trasalirono trasalirà trasalirò trasalisca trasaliscano trasalisce trasalisci trasalisco trasaliscono trasalisse trasalissero trasalissi trasalissimo trasaliste trasalisti trasalita trasalite trasaliti trasalito trasaliva trasalivamo trasalivano trasalivate trasalivi trasalivo trasalì
 trasbordare trasborda trasbordai trasbordammo trasbordando trasbordano trasbordante trasbordanti trasbordarono trasbordasse trasbordassero trasbordassi trasbordassimo trasbordaste trasbordasti trasbordata trasbordate trasbordati trasbordato trasbordava trasbordavamo trasbordavano trasbordavate trasbordavi trasbordavo trasborderai trasborderanno trasborderebbe trasborderebbero trasborderei trasborderemmo trasborderemo trasbordereste trasborderesti trasborderete trasborderà trasborderò trasbordi trasbordiamo trasbordiate trasbordino trasbordo trasbordò
@@ -10201,7 +10210,7 @@ urologico urologica urologiche urologici
 urtare urta urtai urtammo urtando urtano urtante urtanti urtarono urtasse urtassero urtassi urtassimo urtaste urtasti urtata urtate urtati urtato urtava urtavamo urtavano urtavate urtavi urtavo urterai urteranno urterebbe urterebbero urterei urteremmo urteremo urtereste urteresti urterete urterà urterò urtiamo urtiate urtino urtò
 urto urte urti
 usanza usanze
-usare usa usai usala usalo usammo usando usano usante usanti usarla usarle usarli usarlo usarmi usarono usarti usasse usassero usassi usassimo usaste usasti usata usate usati usato usava usavamo usavano usavate usavi usavo userai useranno userebbe userebbero userei useremmo useremo usereste useresti userete userà userò usi usiamo usiate usino uso usò
+usare usa usai usala usalo usammo usando usano usante usanti usarla usarle usarli usarlo usarmi usarono usarti usasse usassero usassi usassimo usaste usasti usata usate usati usato usava usavamo usavano usavate usavi usavo userai useranno userebbe userebbero userei useremmo useremo usereste useresti userete userà userò usi usiamo usiate usino usò
 uscio usci
 uscire escano esce esci esco escono uscendo uscente uscenti usciamo usciate uscii uscimmo uscirai usciranno uscirci uscirebbe uscirebbero uscirei usciremmo usciremo uscireste usciresti uscirete uscirne uscirono uscirà uscirò uscisse uscissero uscissi uscissimo usciste uscisti usciti uscito usciva uscivamo uscivano uscivate uscivi uscivo uscì
 uscita uscite
@@ -10560,13 +10569,17 @@ zuccherino zuccherina zuccherine zuccherini
 zucchero zuccheri
 zuppa zuppe
 + abbandonato abbandonata abbandonate abbandonati abbandonato
++ abbandono abbandono
 + abbonato abbonata abbonate abbonati abbonato
 + abbozzo abbozzi abbozzo
 + abbracciare abbracci
++ abbracciata abbracciata
 + abitare abiti
 + abituato abituata abituate abituati abituato
 + abusare abusi
++ accaduto accaduto
 + acceso accesa accese accesi acceso
++ accetta accetta
 + accomodare accomodante
 + accorto accorta accorte accorti accorto
 + accusato accusata accusate accusati accusato
@@ -10576,6 +10589,7 @@ zuppa zuppe
 + affamato affamata affamate affamati affamato
 + affettato affettata affettate affettati affettato
 + affittare affitti
++ affronto affronto
 + agganciare agganci aggancio
 + aggiornato aggiornata aggiornate aggiornati aggiornato
 + agitare agita agiti agito
@@ -10596,13 +10610,15 @@ zuppa zuppe
 + appartenere appartenenti
 + appassionato appassionata appassionate appassionati appassionato
 + appeso appesa appese appesi appeso
-+ appetito appetiti
++ appetire appetiti appetito
 + appoggiare appoggi appoggio
 + armato armata armate armati armato
 + arrabbiato arrabbiata arrabbiate arrabbiati arrabbiato
++ arrampicata arrampicata
 + arrestare arresti
 + arrestato arrestata arrestate arrestati arrestato
 + arrivo arrivi arrivo
++ aspetto aspetto
 + assaggiare assaggio
 + assaggio assaggi
 + assassinare assassina
@@ -10616,12 +10632,15 @@ zuppa zuppe
 + azzardare azzardi
 + baciare baci bacio
 + bagnato bagnata bagnate bagnati bagnato
++ balestra balestra
 + balla balla
 + ballare balli ballo
++ ballata ballata
 + ballerino ballerina ballerine
-+ bandire banditi
++ bandire banditi bandito
 + barattare baratto
 + baratto baratti
++ barricata barricata
 + battere battuta battute
 + beato beata beate beati beato
 + beccare becco
@@ -10632,10 +10651,12 @@ zuppa zuppe
 + blocco blocchi
 + bollire bolle
 + botanico botanica botaniche
++ brigata brigata
 + brillo brilla brilli brillo
 + bucare buca
 + cacciare caccia
-+ caduta cadute
++ cachi cachi
++ cadere caduta cadute
 + calare cali calo
 + calcare calchi
 + calcolare calcoli
@@ -10646,49 +10667,56 @@ zuppa zuppe
 + cammino cammini cammino
 + cancellare cancello
 + cancello cancelli
++ cantata cantata
 + canto canti canto
++ caramello caramello
 + cardo cardi cardo
 + caricare carica carichi
 + caricato caricata caricate caricati caricato
-+ cascare cascate caschi casco
++ carreggiata carreggiata
++ cascare cascata cascate caschi casco
 + cavare cavi cavo
 + cavo cava
 + celebrare celebri
 + cessare cessi
 + chiacchierare chiacchierata chiacchierate
++ chiamata chiamata
 + chiedere chiese
 + chiuso chiusa chiuse chiusi chiuso
 + circolare circoli
-+ circuire circuiti
++ circuire circuiti circuito
 + classificare classifica
 + collare colla
 + collegare collega colleghi
 + collegato collegati
 + colmare colma colmi
 + colorare colori
++ colpite colpite
 + combinato combinata combinate combinati combinato
-+ commettere commessi
++ commettere commessi commesso
 + comparsa comparsa comparse
 + compensare compensi
 + compiere compiamo compiate compite
-+ compire compiti
++ compire compiti compito
 + completare completa completi
 + complicato complicata complicate complicati complicato
 + composto composta composte composti composto
-+ compressa compresse
-+ compromettere compromessi
++ compressa compressa compresse
++ compromettere compromessi compromesso
 + concentrato concentrata concentrate concentrati concentrato
-+ concorrere concorsi
++ concorrere concorsi concorso
 + condannare condanna
 + condannato condannata condannate condannati condannato
++ condotto condotto
 + confermare conferma
-+ confliggere conflitti
++ confliggere conflitti conflitto
 + confuso confusa confuse confusi confuso
 + congedare congedi
 + coniugato coniugata coniugate coniugati coniugato
 + conquistare conquista
 + consegnare consegna
 + consolare consoli
++ consolato consolato
 + consultare consulti consulto
 + consumare consumo
 + consumo consumi
@@ -10696,7 +10724,7 @@ zuppa zuppe
 + contenere contenuta contenute contenuti contenuto
 + contestare contesta
 + continuo continua continui continuo
-+ contrarre contratti
++ contrarre contratti contratto
 + contrastare contrasti
 + contrattaccare contrattacchi contrattacco
 + contrattare contratta
@@ -10704,18 +10732,22 @@ zuppa zuppe
 + convinto convinta convinte convinti convinto
 + cooperativo cooperativa cooperative
 + coperto coperti
-+ coprire coperte
++ copra copra
++ coprire coperta coperte
 + correre corsa corse corsi corso
 + corretto corretta corrette corretti corretto
 + corrotto corrotta corrotte corrotti corrotto
 + costare costa costi costo
++ creato creato
++ credo credo
 + crescere crescente crescenti
 + critico critica critiche
 + crollare crollo
 + crollo crolli
++ cromo cromo
 + cucinare cucina
 + cucito cucita cucite cuciti cucito
-+ cuocere cotte
++ cuocere cotta cotte
 + curiosare curiosa
 + dannato dannata dannate dannati dannato
 + danneggiato danneggiata danneggiate danneggiati danneggiato
@@ -10732,7 +10764,8 @@ zuppa zuppe
 + delirare deliri
 + deluso delusa deluse delusi deluso
 + denunciare denuncia
-+ deputare deputati
++ deputare deputati deputato
++ deriva deriva
 + desiderare desideri
 + detenere detenuti
 + determinato determinata determinate determinati determinato
@@ -10746,8 +10779,9 @@ zuppa zuppe
 + dipinto dipinta dipinte dipinti dipinto
 + diplomare diplomi
 + disarmato disarmata disarmate disarmati disarmato
++ discesa discesa
 + disciplinare disciplina
-+ discorrere discorsi
++ discorrere discorsi discorso
 + disegnare disegni disegno
 + disonorare disonori
 + disperato disperata disperate disperati disperato
@@ -10755,6 +10789,7 @@ zuppa zuppe
 + disprezzare disprezzi
 + distratto distratta distratte distratti distratto
 + disturbare disturbi
++ dividendo dividendo
 + dividere divisa divise
 + divorziare divorzi
 + divorziato divorziata divorziate divorziati divorziato
@@ -10765,6 +10800,7 @@ zuppa zuppe
 + dorato dorata dorate dorati dorato
 + drogato drogati
 + durare duro
++ durata durata
 + duro dura duri
 + eletto eletta elette eletti eletto
 + elettronico elettronica
@@ -10774,21 +10810,24 @@ zuppa zuppe
 + entusiasmare entusiasmi
 + era era
 + esagerato esagerata esagerate esagerati esagerato
-+ esercire eserciti
-+ esercitare esercita esercito
++ esercire eserciti esercito
++ esercitare esercita
 + esigere esigente esigenti
 + esistere esistenti
 + esitare esiti esito
 + esposto esposta esposte esposti esposto
 + estratto estratta estratte estratti estratto
 + etico etica etiche
++ fa fa
 + fallito fallita fallite falliti fallito
 + fare faccia
 + fatto fatti fatto
 + fatturato fatturata fatturate fatturati fatturato
 + favorito favorita favorite favoriti favorito
++ feci feci
 + ferito feriti ferito
 + fermare fermi fermo
++ fermata fermata
 + fermo ferma
 + fidanzato fidanzata fidanzate
 + fidare fidi fido
@@ -10809,29 +10848,35 @@ zuppa zuppe
 + formato formata formate formati formato
 + fornito fornita fornite forniti fornito
 + fotografare fotografi
++ fregata fregata
 + frenare freni freno
 + friggere fritta fritte fritti fritto
 + fumare fumante fumi fumo
 + funzione funzioni
 + fuso fusa fuse fusi fuso
++ galla galla
 + gallare galli
 + gelare gelata gelate gelati gelato gelo
 + gelo geli
 + gemello gemella gemelle
 + generare generi genero
 + genetica genetica genetiche
++ getto getto
 + giocare giochi gioco
++ girato girato
 + giunto giunta giunte giunti giunto
 + gonfiare gonfi gonfio
 + gonfio gonfia
 + graffiare graffi
++ granito granito
 + gridare grido
 + grido grida gridi
 + guadagno guadagni guadagno
 + guado guadi guado
 + guida guida
++ idrogeno idrogeno
 + illuminato illuminata illuminate illuminati illuminato
-+ imbarazzato imbarazzata imbarazzate imbarazzati imbarazzato
++ imbarazzare imbarazzata imbarazzate imbarazzati imbarazzato
 + immagine immagini
 + immerso immersa immerse immersi immerso
 + immigrante immigrante immigranti
@@ -10840,16 +10885,17 @@ zuppa zuppe
 + impiccato impiccata impiccate impiccati impiccato
 + impiegare impiegata impiegate impiegati impiegato impieghi
 + impostare imposta imposti imposto
-+ imprendere imprese
++ imprendere impresa imprese
 + incantare incanti
 + incasinato incasinata incasinate incasinati incasinato
 + incluso inclusa incluse inclusi incluso
 + incontrare incontri incontro
 + incrociare incrocio
 + incrocio incroci
++ indagato indagato
 + individuare individui individuo
 + infettare infetta infetti infetto
-+ infiltrato infiltrati
++ infiltrare infiltrati infiltrato
 + informato informata informate informati informato
 + infranto infranta infrante infranti infranto
 + inginocchiarsi inginocchiando
@@ -10864,6 +10910,7 @@ zuppa zuppe
 + interesse interessi
 + interprete interpreti
 + intrigare intrighi
++ intuito intuito
 + inventato inventata inventate inventati inventato
 + inviato inviata inviate inviati inviato
 + invidiare invidia
@@ -10876,6 +10923,7 @@ zuppa zuppe
 + lamentare lamento
 + lamento lamenti
 + lanciare lancia
++ lavare lava
 + lavorare lavori
 + legare lega
 + legato legata legate legati legato
@@ -10884,21 +10932,25 @@ zuppa zuppe
 + leva leva
 + liberare libera liberi
 + licenziato licenziata licenziate licenziati licenziato
++ lima lima
 + limitato limitata limitate limitati limitato
++ limo limo
 + logico logica logiche
 + logistico logistica logistiche
 + logorare logori logoro
 + lottare lotta
 + lotto lotto
 + maledetto maledetti
-+ mandato mandati
++ mandato mandati mandato
 + marciare marci marcio
 + marcire marciamo
 + massacrare massacri massacro
 + meccanica meccanica meccaniche
 + medio media medie
 + mentire mente
++ mento mento
 + meritare meriti merito
++ messa messa
 + mettere misero
 + minacciare minaccia
 + mirare mira
@@ -10928,13 +10980,14 @@ zuppa zuppe
 + obbligato obbligata obbligate obbligati obbligato
 + odiare odi
 + offendere offesa offese
-+ offrire offerte
++ offrire offerta offerte
 + omettere ometti
 + onorato onorata onorate onorati onorato
 + operatore operatori
 + opposto opposta opposte opposti opposto
 + ordinato ordinata ordinate ordinati ordinato
 + orlare orli
++ orzo orzo
 + osservatore osservatori
 + ossessionare ossessioni
 + ostacolare ostacoli
@@ -10942,38 +10995,48 @@ zuppa zuppe
 + ottico ottica ottiche
 + oziare ozi ozio
 + pagano pagano
++ pagare paga
++ pagherò pagherò
++ palato palato
 + parafrasi parafrasi
 + paragonare paragoni
 + parare parata parate
 + parcheggiare parcheggi
 + pareggiare pareggi pareggio
 + parere paio parete
++ parlante parlante
 + partire partita partite
++ partito partito
 + parto parto
++ passante passante
 + passato passata passate passati passato
 + passo passi passo
-+ peccare peccati
++ peccare peccati peccato
 + pedalare pedali
 + pedinare pedina
-+ pendere pesi
++ pendere pesi peso
 + pendolare pendoli pendolo
++ pentire pentita pentite pentiti pentito
 + percorrere percorsa percorse percorsi percorso
 + perdere perdenti
 + perdonare perdoni
 + perdono perdono
 + perire perita perite periti perito
++ permettere permessi permesso
 + perseguire perseguito
 + perso perso
 + pervertito pervertiti
-+ pesare pesa peso
++ pesare pesa
 + pescare pesca
 + pesto pesti pesto
 + petrolchimico petrolchimica petrolchimiche
 + piacere piace
 + piangere pianta piante
 + piantare pianti
++ pianto pianto
 + piazzare piazza
 + piazzato piazzata piazzate piazzati piazzato
++ picchio picchio
 + picco picchi
 + piegare piega
 + pipa pipa
@@ -10990,17 +11053,22 @@ zuppa zuppe
 + praticare pratico
 + predicare predico
 + predire predicano
++ prefisso prefisso
 + premere premi
++ premessa premessa
 + preoccupare preoccupante preoccupanti
 + preoccupato preoccupata preoccupate preoccupati preoccupato
 + presentare presenti
++ pressa pressa
 + privare privata private privati privato
-+ produrre prodotti
++ procura procura
++ produrre prodotti prodotto
 + profumato profumata profumate profumati profumato
 + proibito proibita proibite proibiti proibito
-+ promettere promesse promettenti
++ promettere promessa promesse promettenti
 + pronuncia pronuncia
-+ proporre proposte
++ proporre proposta proposte
++ protesi protesi
 + protestare protesta
 + provare prova provino
 + pubblicare pubblica
@@ -11013,6 +11081,7 @@ zuppa zuppe
 + racconto racconti
 + radere rado
 + radunare raduni raduno
++ rammollito rammollito
 + rapito rapita rapite rapiti rapito
 + reclamare reclami
 + reclutare recluta
@@ -11020,26 +11089,29 @@ zuppa zuppe
 + recupero recuperi
 + remare remi
 + replicare replica
-+ requisire requisiti
++ requisire requisiti requisito
++ resa resa
 + respiratorio respiratori
 + restare resti resto
-+ ricaduta ricadute
++ ricadere ricaduta ricadute
 + ricambiare ricambi ricambio
 + ricaricare ricarica
 + ricattare ricatti ricatto
-+ ricevuta ricevute
++ ricevuta ricevuta ricevute
 + richiamare richiami richiamo
-+ richiedere richieste
++ richiedere richiesta richieste
 + ricordare ricordi
 + ricorrere ricorsa ricorse ricorsi ricorso
-+ ridotto ridotti
++ ridotta ridotta
++ ridotto ridotti ridotto
 + rifiutare rifiuti rifiuto
 + riguardare riguardi
 + rimediare rimedio
 + rimedio rimedi
++ rimessa rimessa
 + rimorchiare rimorchio
 + rimorchio rimorchi
-+ rimordere rimorsi
++ rimordere rimorsi rimorso
 + rimpiangere rimpianta rimpiante rimpianti rimpianto
 + rimpiazzare rimpiazzo
 + rimpiazzo rimpiazzi
@@ -11048,19 +11120,22 @@ zuppa zuppe
 + ringhiare ringhi ringhio
 + riparare riparo
 + riparo ripari
++ riporto riporto
 + riposare riposi riposo
-+ riprendere riprese
++ riprendere ripresa riprese
 + rischiare rischi
++ riso riso
 + rispettare rispetti
-+ rispondere risposte
++ rispondere risposta risposte
 + ristretto ristretti
-+ risultare risultati
++ risultare risultati risultato
 + risvegliare risvegli risveglio
 + ritirare ritiri ritiro
 + ritirato ritirata ritirate ritirati ritirato
 + ritornare ritorni ritorno
 + ritrattare ritratta
 + riunito riunita riunite riuniti riunito
++ riuscita riuscita
 + rivolgere rivolta rivolte
 + robotico robotica
 + rodere rosa
@@ -11091,26 +11166,33 @@ zuppa zuppe
 + scambiare scambi scambio
 + scarica scarica
 + scatenato scatenata scatenate scatenati scatenato
++ scavo scavo
 + scegliere scelta scelte
 + scherzare scherzi scherzo
++ schiacciata schiacciata
 + schiantare schianti
 + schizzare schizzi schizzo
 + sciare sci
 + scioccare sciocca sciocchi
 + sciolto sciolta sciolte sciolti sciolto
 + scivolo scivoli scivolo
-+ scommettere scommesse
++ scommettere scommessa scommesse
 + scomparso scomparsa scomparse scomparsi scomparso
 + scomunica scomunica
 + sconfiggere sconfitta sconfitte
 + sconfitto sconfitti sconfitto
 + scontare sconti
 + scontato scontata scontate scontati scontato
-+ scopare scopi scopo
++ scopare scopa scopi scopo
++ scopata scopata
++ scoperta scoperta
 + scoppio scoppio
++ scoreggia scoreggia
 + scorso scorsa scorse scorsi scorso
-+ scuotere scosse
++ scortare scorta
++ scuotere scossa scosse
 + scusare scusa
++ sedano sedano
 + sedare sedi
 + seguire seguenti
 + seguito seguita seguiti seguito
@@ -11124,18 +11206,19 @@ zuppa zuppe
 + sfuggire sfuggente
 + sgombro sgombra sgombri sgombro
 + sigillare sigilli sigillo
-+ sindacare sindacati
++ significato significato
++ sindacare sindacati sindacato
 + singhiozzare singhiozzi singhiozzo
 + sistemare sistema sistemi
 + smarrito smarrita smarrite smarriti smarrito
-+ soccorrere soccorsi
++ soccorrere soccorsi soccorso
 + soddisfatto soddisfatta soddisfatte soddisfatti soddisfatto
 + sonoro sonora sonore
-+ sopravvissuto sopravvissuti
++ sopravvivere sopravvissuti sopravvissuto
 + sorgere sorta sorte sorti
 + sorprendere sorpresa sorprese
 + sorpreso sorpresi sorpreso
-+ sorriso sorrisi
++ sorridere sorrisi sorriso
 + sospeso sospesa sospese sospesi sospeso
 + sospettare sospettati sospetti sospetto
 + sospetto sospetta
@@ -11148,12 +11231,13 @@ zuppa zuppe
 + spaventato spaventata spaventate spaventati spaventato
 + spavento spavento
 + specializzato specializzata specializzate specializzati specializzato
-+ spendere spese
++ spendere spesa spese
 + spento spenta spente spenti spento
 + spingere spinta spinte
 + spogliare spoglio
 + spoglio spogli spoglia
 + sposato sposata sposate sposati sposato
++ sposo sposo
 + sprecare spreco
 + spreco sprechi
 + sputo sputo
@@ -11162,12 +11246,15 @@ zuppa zuppe
 + stato stati stato
 + stimolare stimolo
 + strappato strappata strappate strappati strappato
-+ stringere strette
++ stretto stretto
++ stringere stretta strette
 + strisciare striscia
++ strizza strizza
 + studiare studi studio
 + stufa stufa stufe
 + stuprare stupri
 + subire subita subite subiti
++ successo successo
 + succhiare succhi
 + sudato sudata sudate sudati sudato
 + suicidare suicidi
@@ -11184,11 +11271,11 @@ zuppa zuppe
 + svolgere svolta svolte
 + tabulare tabulati
 + taglia taglia
-+ tagliare tagli taglio
++ tagliare tagli tagliando taglio
 + tagliato tagliata tagliate tagliati tagliato
 + tattico tattica tattiche
 + tecnico tecnica tecniche
-+ telefonare telefonate telefonino
++ telefonare telefonata telefonate telefonino
 + tema temi
 + temere tema
 + tempera tempera
@@ -11197,36 +11284,43 @@ zuppa zuppe
 + terminare termini
 + teso tesa tese teso
 + tessera tessere
-+ tessere tessuti
-+ testare testate testi testo
++ tessere tessuti tessuto
++ testare testata testate testi testo
 + timbrare timbri
 + tirare tiro
 + tiro tiri
++ toccata toccata
 + tocco tocco
 + tormenta tormenta
 + tormentare tormenti tormento
 + torturare tortura
-+ trarre tratti
++ trarre tratti tratto
 + trasbordo trasbordi trasbordo
 + trascorso trascorsa trascorse trascorsi trascorso
++ trasformata trasformata
 + traslocare traslochi trasloco
 + trasportare trasporti trasporto
 + tratta tratte
-+ trattare tratto
++ trattato trattato
++ trattino trattino
 + travaso travasi travaso
 + troncare tronca
 + ubriacare ubriaca
++ udito udito
 + umiliare umili
 + unito unita unite uniti unito
 + urlo urla urlo
 + urtare urti urto
 + urto urta
++ usare uso
 + uscire esca uscita
 + vagare vago
 + vago vaga vaghi
++ valuta valuta
 + vedere vista
 + vergognare vergogna
 + vergognarsi vergognando
++ verrò verrò
 + vestire vestita vestite vestiti vestito
 + vietato vietata vietate vietati vietato
 + vincere vincenti
@@ -11241,7 +11335,7 @@ zuppa zuppe
 + vomitare vomito
 + vomito vomiti
 + votare voti
-= abbandonare abbazia abbondante abbondanza abbracciare abbraccio abete abile abilitare abilità abisso abitante abituale abortire aborto abrasione abusare abuso accademia accademico accedere accelerare acceleratore accelerazione accento accesso accessorio accettare accettazione accidentale accidentalmente accidente accompagnare accumulare accusare acido acquisizione acronimo acustico adattare addio addominale adesivo adolescente adolescenza adorare adorazione adottare adottivo adozione adrenalina adulterio adulto aerobico aeronautica aeroporto affermare affermativo affermazione affetto affettuoso affilato affliggere affogare affrontare africano agenda agente agenzia aggredire aggressione aggressività aggressivo aggressore agitare agitazione agonia agopuntura agosto agricolo agricoltore agricoltura albanese albino album alce alchimia alcol alcolico alcolismo alcolizzare alcool alcuno alfabetico alfabeto alga algebra algoritmo alimentare alimentazione allarme alleanza allegra allegria allegro alleluia allergia allergico allerta alleviare allucinazione alluminio allusione altamente altare alterare alterazione alternativa alternativo altezza altitudine alto altruismo altruista alunno alzare amaca amante amare amaro amazzone ambientale ambiente ambiguo ambito ambizione ambizioso ambrosia ambulante ambulanza ameno americano ametista amica amico amministratore amministrazione ammirare ammiratore ammirazione ammissione ammoniaca amnesia amnistia amore amoroso ampiamente ampio amputare amputazione amuleto anale analisi analista analizzare analogia anamnesi anarchia anarchico anatomia anello anemia anestesia anestetico aneurisma angelico angelo angolare anguilla animale animare animazione animo anniversario annuale annuario annullare annunciare annuncio anomalo anonimato anonimo anormale ansioso antenna anteriore antibiotico anticorpo anticristo antidepressivo antidoto antimateria antipatico antiquato antropologia anziano aorta aperitivo apertura apice apostolo apparato apparente apparenza apparizione appassionare appendice appendicite applaudire applauso applicare applicazione appostare apprendere apprezzare appropriato approvare approvazione aprile aprire aquila arabo arare arbitrio arbitro arca arcangelo archeologia architetto architettura arco ardente arduo arena argentare argentino argilla argomentazione argomento ariano arma armadio armamento armare armatura armeno armeria armonia arpa arpia arpione arresto arrogante arroganza arsenale arsenico arte artefatto arteria artico articolazione articolo artificiale artificiere artiglieria artista artistico ascendente ascendere ascensione ascensore ascesso asfalto asfissia asiatico asilo asma aspirante aspirare aspirazione aspirina assalto assassinare assassino assedio assemblea assente assistente assistenza associare associazione assolutamente assoluto assoluzione assolvere assurdo asteroide astinenza astro astronauta astronomia astronomo astuto astuzia atlantico atleta atletico atmosfera atomico atomo atrio atroce atrocità attaccare attentamente attentare attenzione atterraggio attico attivamente attivare attivazione attivista attività attivo attore attrarre attraversare attrazione attuale audace audizione aula aumentare aura auricolare aurora australiano autentico autismo autobiografia autocontrollo autodistruzione autografo autolavaggio automaticamente automatico automobile autonomia autopsia autore autorità autorizzare autorizzazione avanzare avaria avaro avatar avena aviazione avido avventura avversario avversione avversità avvisare avviso avvistamento avvistare azione azionista bacchetta bagnare bagno baia baionetta balcone balena balistico ballare ballerina balletto bambù banale banca bancario bancarotta banchetto banco banda bandiera bandito barba barbarie barbaro barca barile barone baronessa barra barretta barricata barriera basare base bastare bastone batista battaglia battaglione batteria batterista battista baule bebè beige belga bellezza benedizione beneficenza beneficio bermuda bestia bianco bibbia biberon biblico biblioteca bibliotecario bicarbonato bicicletta bidone bikini bilanciare binario biochimica biografia biologia biologico biopsia bipolare bisonte bisturi bizzarro blasfemo blindato blog blues bobina bocca bollettino bollire bolscevico bomba bombardare bombardiere bombola bontà boom bordo borghesia bosco botanica botanico bottino bottone braccialetto braccio brandy bravata breccia breve brevemente bridge brillante brillare brindare brindisi britannico bronzo brusco brutale brutalità brutalmente bruto bufalo buffet bulbo bulldog bunker buono burocrate burocrazia busto cacao cacare cacca caccia cacciare cadavere cadere cadetto caffeina caffetteria caffè caffé cagare calamaro calcolare calendario calibro calligrafia callo calma calmare calore caloria caloroso calunnia calvario calvo camaleonte cambiare cameriera camerino camion cammello camminare campana campanella campione campo campus canadese canaglia canale canarino cancelliere candidato candidatura canguro cannella cannone canoa cantante cantare canzone caos caotico capace capacitare capacità capitale capitalismo capitano capitolo cappella cappellano cappuccino capra capriccio carabiniere caramella carattere caratteristica carboidrato carbone carbonio carburante cardiaco cardinale cardiologia carenza carisma carità carne carnevale carogna carotide carovana carpa carretto carriera carro carrozzeria cartello cartilagine cartone cartuccia casa cascata casco casella casetta caso casta castagna castano castello castigo castità castoro castrare casuale catacomba catalano catalizzatore catalogo catastrofe catechismo categoria catena catering catetere cattedrale cattolico catturare causa causare cautela cauto cauzione cavalleria cavallo caviale cavità ceco cedere celebrare celebrazione celebre celebrità celeste celibato cella cellula cemento cena cenare cenetta censura centesimo centimetro centrale centralino centrato centro centurione cera ceramica cereale cerebrale cerimonia cerimoniale certamente certezza certificare cervicale cervo cesareo cessare cesto chemioterapia chilo chilometro chimera chimico chiosco chirurgicamente chirurgico cianuro ciarlatano cicatrice ciccia ciclista ciclo ciclone ciclope cieco cielo cifra cilindro cima cinematografico cinico cinismo cinquanta cinque circo circolare circolazione circolo circoncidere circuito citare citazione citofono città civico civile clan clandestino clarinetto classe classico classificare classificazione clausola claustrofobia clavicola clemente clemenza clero cliché cliente clientela clima climatico clinica clinicamente clinico clitoride clonare clone cloro cloroformio cloruro club coagulazione coalizione cobra cocaina coccodrillo coercizione coerente cognac coincidenza coincidere colare colesterolo colla collaborare collaboratore collaborazione collage collasso collaterale collega collegio colletta collettivo collezione collezionista collisione colmo colon colonia coloniale colono colorare colore colossale colosso colpa colposo coltivare coma comandante comando combattente combinazione combustibile combustione cometa commedia commemorazione commendatore commentare commerciale commerciante commercio commestibile commettere commissariato commissario commissione commodoro commozione compagna compagnia compagno compassione compatibile compensare competente competenza competere competitivo competizione compiacere compilare complessità complesso completamente completare completo complicare complicazione complicità complotto componente comportamento comportare compositore composizione comprare compratore comprendere comprensibile comprensione comprensivo compressione comprimere compromettere comune comunicare comunicazione comunione comunismo comunista comunità concedere concentrare concentrazione concepire concerto concessione concetto concludere conclusione concordare concreto condanna condannare condizionale condizionare condizione condominio confederazione conferenza conferire confermare confessare confessione confidare confidenza confidenziale configurazione confiscare conflitto confondere confusione congelare congelatore congettura congregazione congresso coniugale connessione cono conoscere conquista conquistare consacrare conseguenza consenso consentire conservare conservatore conservazione considerare considerazione consistere consolare console consorte consorzio constatare consultare consulto consumare consumatore consumo contabilità contagio contagioso contaminare contaminazione contare contatore contattare contatto conte contenere contento contenuto contessa contesto continente continuamente continuare continuazione continuo contorno contrabbandare contrabbando contraddire contraddizione contrario contrarre contrastante contrasto contrattaccare contrattacco contrattare contrattempo contratto contrazione contribuente contribuire contro controllare controllo controllore controspionaggio controversia contundente contusione convalescenza conveniente convenire convento convenzionale convenzione conversare conversazione conversione convertire convincente convincere convinzione convivere convocare convulsione cooperare cooperativa cooperazione coordinata copertura copia copiare copilota coppa coraggio corazza cordiale cordone coreano coreografia cornetta cornuto coro corona corporazione correggere corrente correre correttamente correzione corridore corrispondenza corrispondere corrompere corruzione corso corte corteccia corteggiare corteo cortese cortesia corto corvetta cosa cosacco cosciente coscienza cosina cosmo cospirazione costa costante costare costellazione costiero costituzionale costituzione costo costola costruire costruttivo costruttore costruzione coupon cowboy crack cranio cratere creare creatività creativo creatore creatura creazione credenziale credito crema cremare cremazione crepuscolo crescente crescere cresta cretino cricket criminale crimine cripta crisi cristallino cristallo cristianesimo cristiano cristo criterio critica criticare critico cromare cronaca cronico cronista cronologia cronometro cruciale crudele crudeltà crudo cubano cubo cucina cucinare culetto culinario culmine culo culto cultura culturale cuocere cupido cura curiosare curiosità curioso curriculum curva curvatura custodia cutaneo dado dalia dama danese danno danza dardo dare debito debole debutto decadenza decano decapitare decapitazione decente decenza decesso decidere decifrare decimo decina decisione decisivo decomposizione decorare decorazione decoro decreto dedicare dedizione deduzione deficit definire definitivo definizione defunto degustazione delegare delegazione delfino deliberatamente delicatamente delicatezza delicato delinquente delirare delirio delizia delizioso delta demenza democratico democrazia demolizione demonio densità dente dentista dentro denuncia denunciare deodorante deposito depressione deprimente deprimere deputato derby derivare descrivere descrizione deserto destinare destinazione destino detective detenere detenzione determinante determinare determinazione detestare detonatore detonazione detrito dettagliare devastare deviare devoto devozione diabete diabolico diacono diaframma diagnosticare diagramma dialetto dialisi dialogo diamante diametro diario diarrea dicembre dieci dieta difendere difensore diffamazione differente differenza difficile difficoltà diffusione digerire digestione digitale dildo dilemma diligenza diluvio dimensione diminuire diminutivo diminuzione dimostrare dimostrazione dinamica dinamico dinamite dinastia dinosauro dipendente dipendenza dipendere diploma diplomatico diplomazia direttamente direttore direzione dirigere dirigibile disapprovazione disarmare disattivare discendente discendenza discendere discepolo disciplina disciplinare disco discografico discorsetto discoteca discreto discrezione discriminazione discussione discutibile disertore disfunzione disgrazia disgraziato disinfettante disintossicazione disobbedienza disonesto disonorare disorientare dispensa disponibile dispositivo disposizione disprezzo disputa dissanguare dissezione distante distanza distare distinguere distorsione distrarre distrazione distretto distribuire distribuzione distruttivo distruttore distruzione dittatura divano divenire divergenza divertire dividere divinità divino divisione divorare divorziare divorzio dizionario documentazione documento dolce dollaro dolore doloroso domare domestico domiciliare domicilio dominante dominare dominio domino donare donazione dopamina dorare dormire dormitorio dorsale dorso dosaggio dossier dotato dote dottorato dottore dottrina dozzina drago dragone dramma drammatico drastico droga drogare drogheria ducato duchessa duello duetto duna duplicare durare duro eccellente eccellenza eccentrico eccessivo eccesso eccezionale eccezione eccitare eccitazione ecografia economia economico ecosistema edificio edile editore editoriale edizione educare educazione effetto effettuare efficace efficiente efficienza egiziano egocentrico egoismo egoista elaborare elastico elefante elegante eleganza eleggere elementare elemento elettorale elettore elettricista elettricità elettrico elettrocardiogramma elettrodo elettrone elettronica elettronico elevato elezione elicottero eliminare eliminazione elio elisir elite ella elogio eludere emanare emancipazione ematoma embolia embrione emergenza emergere eminenza emiro emisfero emissario emissione emorragia emorroidi emotivo emozionante emozione empatia enciclopedia energetico energia enigma ennesimo enorme enormemente ente entità entrare entrata entusiasmare entusiasmo entusiasta enzima epatico epicentro epico epidemia epilessia epoca equazione equilibrato equilibrio equitazione equivalente equivalere equivoco ereditario eresia erezione ernia eroe eroico eroina eroismo erotico errare errore eruzione esagerare esagerazione esaminare esattamente esclusione esclusivo escremento escursione esecutivo esecuzione esemplare esercitare esercito esercizio esibire esigente esigenza esilio esistenza esistenziale esodo esofago esorcismo esorcista esotico espansione esperienza esperimento esperto espirare esplicito esplorare esploratore esplorazione esplosione esplosivo espressione espulsione essenza essenziale essenzialmente estendere estensione estetico estinzione estirpare estorsione estradizione estrazione estremista estremità estremo esultare etereo eternamente eternità eterno etica etichetta etichettare etico eufemismo euforia euro europeo eutanasia evacuare evacuazione evento eventuale eventualità evidente evidentemente evidenza evitare evoluzione fabbrica fabbricare facciale facile falsificare falso fama famiglia famigliare familiare fanatico fantasia fantasma fantastico faraone farmaceutico farmacia farmaco faro farsa fascismo fascista fase fatale fattore fattura fatturare fauna favore fazione fedeltà federale federazione felice felicità felino femminismo femminista femorale femore fenomenale fenomeno fermezza feroce ferocia feromone fertile fertilità festa festival fetale feto fianco fibra fibrillazione figura figurare fila filetto filiale filmare filosofia filosofo filtro finale finanziare finanziario fine fingere finta finzione fiorentino firma firmare fiscale fisico fisiologia fissare flagrante flauto flessione flipper flora floreale flotta fluido flusso fobia foca fondamentale fondamento fondare fondazione fondo forense forma formaldeide formale formalità formalmente formare formazione formidabile formula formulare foro fortezza forzare fosforo fossa fossile foto fotografare fotografia fotografico fotografo fragile frammento francamente francese franchezza frattura frazione frenare freno frequentare frequenza fresco frigorifero fritto frontale fronte frontiera frustrare frustrazione frutta frutto fucilare fucile fuga fuggitivo fulcro fumare funebre funerale funzionare funzionario funzione furia furioso furtivo fusione futuro gala galante galassia galattico galleria gallese gallina gallo gallone galoppo gamma gancio gangster garage garantire garanzia gastrico gatta gattina gattino gatto gazebo gazzella gelatina gemella gemello gemere gemito gene generale generalmente generare generatore generazione genere generosamente generosità generoso geneticamente genetico geniale genio genitale genocidio genoma gente geografia geometria germe gestione gesto ghepardo ghetto ghigliottina gigante gigantesco ginecologo ginnasta girare girasole globale globo globulo gloria glorioso glutine golfo gomma gonorrea gorilla governante governare governatore grado gradualmente graffito grafico grammatica grammo granata grande grandezza grandioso grasso gratis gratitudine grato gratuitamente gratuito grave gravitare gravità grazia gridare grido grillo grotta grottesco gruppetto gruppo guanto guardia guardiano guerra guida gustare gusto iato ibrido iceberg icona idea ideale idealista ideare identico identificare identificazione identità ideologia idiota idolo idromassaggio iena igiene igienico ignorante illegale illuminare illuminazione illusione illusorio illustre imbecille imitare imitazione immaginare immaginario immaginazione immagine immediato immenso immigrare immigrazione imminente immorale immortale immortalità immunitario immunità imparziale impatto impaziente impazienza impedire imperativo imperdonabile imperiale impermeabile impero impertinente impiego implacabile implicare implorare imponente importante importanza importare importazione impossibile impostore impotente impressionante impressionare impressione imprevisto improbabile impronta improvvisare improvvisazione imprudente impulsivo impulso imputare inaccessibile inadeguato inattivo inaugurazione incapacità incendiare incendio incenso incentivo incerto inclinazione incompetente incompetenza incomprensibile incondizionato incontrollabile inconveniente incosciente incurabile incursione indelebile indeterminato indicare indicatore indicazione indice indifeso indifferente indifferenza indigestione indignazione indipendente indipendentemente indipendenza indispensabile indistinto individuo indolore indulgente indulgenza industria industriale inesistente inevitabile inevitabilmente infallibile infame infamia infantile infanzia infarto infelice inferiore infernale inferno infestare infettare infezione infiammazione infiltrare infiltrazione infinito inflazione infliggere influenza infondato informale informare informatico informatore informazione infrarosso infrastruttura infrazione ingegneria ingegnoso ingenuo ingerire ingiustamente ingiustizia inglese ingrato ingrediente iniezione inimmaginabile iniziale iniziativa iniziazione inizio innato innocente innocenza inoffensivo inopportuno inquietante inquilino inquisizione insensibile inseparabile insetto insignificante insinuare insinuazione insistente insistere insolente insolito insopportabile inspirare installare insubordinazione insufficiente insufficienza insulina insultare insulto insurrezione intatto integrale integrare integrazione integrità intelletto intellettuale intelligente intelligenza intensità intensivo intenso intenzionale intenzionalmente intenzione interazione intercettare interessante interessare interesse interfaccia interferenza interferire interiore intermediario internazionale internet interpretare interpretazione interprete interrogare interrogatorio interrompere interruttore interruzione intervallo intervenire intestinale intestino intimidazione intimidire intimità intimo intitolare intolleranza intossicazione intrigante intrigo introdurre introduzione intrusione intruso intuire intuizione inutile inutilmente invadere invasione inventare inventario inventore invernale inverno inversione invertire investigare investigativo investigazione invisibile invitare involontariamente involontario involucro ione ipertensione ipnosi ipnotizzare ipocrisia ipocrita ipoteca ipotermia ipotesi ipotetico ippodromo ippopotamo irascibile irlandese ironia ironicamente ironico irrazionale irreale irregolare irresistibile irresponsabile irreversibile irrigazione irrilevante irritante irritare irruzione iscrizione islam isola ispanico ispettore ispezionare ispezione ispirare ispirazione istantaneo istanza isteria isterico istinto istituire istituto istituzione istruire istruttore istruzione italiano itinerario jazz karaoke karate kebab kiwi labbro labirinto laboratorio laccio lacerazione lacrima ladro lago laguna lamento lampada lana lancia lanciare lanciatore lapide lardo laringe larva lasagna laser lasso latente laterale latino latitudine latta lavanda lavanderia lavare leale lealmente lealtà lebbra legale legalmente leggenda leggendario leggerezza leggermente leggero legione legittimo legna lento leone leopardo lesione letale letteralmente letterario letteratura lettore lettura leucemia lezione liberale liberare liberazione libertà libreria libretto libro licenza lieve limare limitare limitazione limite limonata limone limpido lince linea lineare linfa linfoma lingotto lingua linguaggio lino liquidazione liquido liquore lira lista litio litro lobby lobotomia locale localizzare localizzazione locomotiva logica logico logistica longitudine lotteria lozione lubrificante lucere lucido luminoso luna lunare lussuria lutto macchina macchinario macchinista madre madrina maestoso maestro mafia mafioso maga maggiordomo magia magicamente magico magistrato magnetico magnificamente magnifico mago malaria male maleducato mambo mamma mammifero mammut mandare mandarino mandibola mango mania maniaco manicomio maniera manifestazione manifesto manipolare manipolazione manna mano manoscritto manovrare mantenere mantenimento manuale mappa maratona marca marcare marchese marcia marciare marco mare marea margherita margine mariano marijuana marina marine marino marionetta marketing marmellata marmo marmotta marrone martello martire marziale marziano marzo maschera mascotte masochista massa massacrare massacro massaggio massimo masticare mastro masturbazione matematica matematico materia materiale maternità materno matrice matrimoniale matrimonio mattutino maturo mausoleo mazza meccanico meccanismo medaglia medaglione media mediare mediatore medicina medico medievale medio mediocre meditazione medusa melissa melodia melodramma melodrammatico melone membrana membro memorabile memoria meningite meno menopausa mentale mentalità mentalmente mente mentire mentore menu menzionare meraviglia meraviglioso mercatino mercato mercenario mercurio merda merenda merito merlo mero meschino messaggero messaggio messia messicano meta metabolismo metafora metaforicamente metallico metallo metamorfosi metanfetamina metano meteora meteorite metodo metro microchip microfono microscopio miele miliardo milionario milione militare milizia mille millennio millimetro mimo mimosa mina minare minerale miniatura minimo ministero ministro minore minuscolo minuto miope miserabile miseria misericordia misericordioso missile missione misterioso mistero misto mitico mito mitologia mitra mocassino moda modella modello moderare moderazione moderno modestia modesto modificare modo mojito mole molecola molecolare mollusco monarca monarchia monastero mondano mondiale mondo moneta monetario monitor monitorare monologo monossido monotono monsignore montaggio montagna montare monumento moquette mora morale moralità mordere morfina morire morra mortale mortificare mosaico mosca moschettiere moschetto mostrare mostruoso motel motivare motivazione motivo moto motocicletta motociclista motore motosega movente movimento mozione mozzarella mulino mulo multa multiplo mummia munizione muovere musa muscolare muscolo muscoloso museo musica musical musicale musulmano mutante mutazione mutuo napoletano narcisista narcotico narratore nasale nascere nativo naturale naturalmente nausea navale navigare navigatore navigazione nazionale nazionalità nazione necessario necessitare necessità negare negativo negazione negligente negligenza negoziabile negoziare negoziatore negoziazione negro nero nervo nervoso nettare netto neurale neurochirurgia neurologia neurologico neurone neutrale neutralizzare neutrone neve newton nicotina nido ninfomane ninja nitroglicerina nodo nomade norma normale normalità nostalgia nota notaio notare notizia notiziario notturno nova novanta novembre novità nube nuca nucleare nucleo nullità nullo numerico numero numeroso nuora nuovo nuziale oasi obbedienza obbedire obbiettivo obbligare obbligatorio obiettivo obiezione oboe obsoleto occasionale occasione occidentale occidente occupare occupazione oceano oculare odiare odio odioso odissea offendere offensivo offesa olandese olfatto olimpiade olimpico olocausto omega omosessuale omosessualità oncia oncologo onesto onestà onnipotente onorare onorario onore operare operatore operazione opinione oppio opportunità opportuno opposizione oppressione opprimere optare opzione oracolo orale orario orbita orca orchestra orchestrare orchidea orda ordinanza ordinare ordinario ordine oretta organico organismo organizzare organizzazione organo orgasmo orgia orgoglioso orientale oriente originale origine orizzontale orizzonte ormonale ormone oroscopo orrore ortodosso ortografia ortopedia osceno oscurità oscuro ospitalità osseo osservare osservatore osservatorio osservazione ossessionare ossessione ossido ossigeno ostacolo ostetricia ostia ostile ostilità ostinato ostruzione ottava ottavo ottica ottico ottimismo ottimista ottuso ovale ovulo ovviamente ovvio ozono pacifico pacifista padre padrino paesaggio pagano pagare pagina pakistano pala pallido palma palmo palo pancetta pancreas pane panetteria panico pannello panorama panoramica pantalone pantera papa papale papà parabola paradiso paralisi paralizzato parallelo parametro paranoia paranoico paranormale parare parassita parata parco parentesi parità parlamento parrocchia parroco parte partecipante partecipare partecipazione particella particolare parziale parzialmente pasquale passaporto passare passatempo passerella passionale passione passivo pasta pasticceria pastiglia pastore patata paternità paterno patetico patologia patologo patria patrimonio patriota patrizio patrono pattinaggio pattinare patto pausa pavone paziente pazientemente pazienza peccare pedalare pedale pediatra pediatria pediatrico pedofilo pedone pellegrino pellicola pelo peluche pena penale penetrare penetrazione penisola penitenza penitenziario pensare pensione pentagono pera percezione perdere perdita perdonare perdono perenne perfettamente perfetto perfezionare perfezione perforare pergamena perimetro periodo perito perla permanente perno perseguire perseveranza persona personaggio personale personalità personalizzare personalmente perspicace persuasione perverso pervertire però pesare pesca pescare pescatore peso pessimista pessimo peste petalo petizione petrolio pezza piaga pianeta pianificare pianificazione pianista pianta piantagione piantare piattaforma piatto piazza picca piccante picco picnic pienamente pietra pietà pila pilota pilotare pinguino pino pinza pipì piramide pirata piromane pista pistola pistolero pitone pittore pittura piuma pixel pizza pizzeria placca placebo placenta plasma plastica plastico platino plausibile plotone plurale plutone plutonio pochino poco podcast poesia poeta poetico poker polacco polare polemica poligono politica politicamente politico polizia polizza polline pollo polmonare polmone polo polpa polpo pomata popolare popolazione poppa porcellana porcheria porno pornografia portale portatile portatore portavoce porzione posare positivo posizione possibilità poster posteriore postumo potassio potenza potenziale potenzialmente potere pozione pozzo pratica praticamente praticare pratico prato preavviso precauzione precedenza precipitare precipizio precisione preciso precoce preda predica predicare predicatore preferenza preferibile preferibilmente preferire prefetto preliminare prematrimoniale prematuro premeditare premeditazione premio premonizione preoccupante preoccupare preoccupazione preparare preparazione prerogativa presagio prescindere prescrizione presentare presentatore presentazione presente presenza preservare preservativo presidente presidentessa presidenza presidenziale pressione prestare prestigio prestigioso presumere presupporre pretesto pretore prevenire prevenzione previsione previsto prezioso prezzo prigioniero primario primavera primitivo primogenito primordiale principale principalmente principe principessa principiante principio priore priorità privare privato privilegio probabilità probabilmente problema problematico problemino procedere procedimento processore procreare prodigio produttivo produttore produzione prof professionale professionalmente professione professore professoressa profeta profezia profondamente profondità profondo programma programmare programmazione progressista progresso proibire proiettare promessa promettere promuovere pronunciare propaganda propano proporzione proposito proposta proprietà propulsione proseguire prosperità prossimo prostata prostituta prostituzione protagonista proteggere proteina protesta protestare protettore protezione protocollo prototipo provare provenire proverbio provincia provinciale provocare provocazione prudente prudenza psicanalista psiche psichiatria psichiatrico psicologa psicologia psicologicamente psicologico psicologo psicosi psicoterapia psicotico pubblicare pubblicazione pubblicitario pubblicità pubblico pugnale pugno pulpito puma puntino punto puntuale pupilla purezza purgatorio purificare puro quaderno quadrante quadro qualificato qualità quando quantico quantitativo quantità quanto quarantena quarto quasi quattro questionario questione quinto quota quotidiano quoziente rabbia rabbino rabbioso radar radiatore radiazione radicale radicalmente radio radioattivo radiografia radiologia raffineria rafforzare ragionamento rampa rana rancore rango rapidamente rapido rappresentante rappresentare rappresentazione raramente raro raviolo razionale razionalmente razione razza razziale razzismo razzista reale realismo realizzare realizzazione realtà reattore reazione recente recessione reciproco recitare reclamare recluta reclutamento reclutare record recuperare redattore redazione reddito redenzione referenza regalare regalino regalo reggimento regime regina regionale regione registrare regola regolamento regolare regolatore regressione reincarnazione relativamente relativo relax relazione religione religioso reliquia remare remo remoto renale repertorio replica reporter repressione repubblica repubblicano reputazione requisire requisito residente residenza residenziale residuo resina resistente resistenza resistere respirare respiratore respiratorio respirazione responsabile responsabilità resto restrittivo restrizione resurrezione retina retorica retta rettile rettore revisione riabilitazione rianimazione ribellione ricambio ricchezza ricco ricetta ricezione riciclaggio riciclare ricompensa riconoscere riconoscimento riconquistare riconsiderare ricordare ricorrente ricostruire ricostruzione ricreare ridicolo riduzione riflessione riforma riformatorio rifugiato rifugio rigido rigorosamente rilevante rima rimborsare rimediare rimedio rimordere rimpatriare rimpiazzare rinforzare rinnovare rinoceronte rinunciare riorganizzare riparare riparazione ripassare ripercussione ripetizione riposo riproduzione riscattare risentimento riserva riservato risoluzione risolvere risonanza rispettare rispetto rispettoso rispondere risultare risultato ritmo rito ritrattare ritratto rituale riunione riunire rivale rivelare rivelazione rivista rivoluzionario rivoluzione robot robusto rodere rogna romanticismo romantico romanzo rombo rompere ronda rosa rosario rotazione rubare rugby ruggire runa rupia rurale russo sabato sabina sabotaggio sabotare sacco sacerdote sacramento sacrificare sacrificio sacrilegio sacro sadico safari saga sala salame salare salario salato saldare saldo sale salina salmone salone salsa saltare saluto samaritano samurai sangue sanguigno sanitario sanità sano santificare santità santo santuario sapere sapore sarcasmo sarcastico sardina satellitare satellite saturazione sauna secco secondario sedare segmento segnalare segnale segretaria segretario segreteria segreto seguire selezionato selezione selfie selvaggio semaforo semestre seminario senato senatore seno sensato sensazionale sensazione sensibilità sensitivo sensore sensoriale sensuale sentenza sentimentale sentimento separare separatista separazione sepoltura sequenza sequestro serbo serenità sereno serie serietà serio sermone serpente servigio servire servizio sessanta sessione sessista sessuale sessualità sessualmente sesto setta settanta sette settimanale settimo settore severo sexy sezione sicario sicuramente sidro siero sigla significare significativo signora signore signoria silenziatore silenzio silenziosamente silenzioso silicone sillaba simbolo simmetria simpatia simpatico simulatore simulazione sinapsi sincerità sincero sincronizzare sindacato sindrome sinfonia singolare sinonimo sintesi sintetico sintomo sintonia sintonizzare sirena sistema sistematicamente sito situazione snowboard soave sobrio soccorrere socia sociale socialismo socialista socializzare società socio sociologia soddisfazione sodio soffocante soffrire sofisticato sognare sognatore solare soldato sole solidarietà solido solista solitario solo solstizio soluzione sommare sonda sonnifero sonoro sopportare soprannaturale sordo sorprendente sorprendere sorpresa sorridente sorso sosia sospendere sospensione sospettare sospirare sostanza sostenere sostituire sostituto sostituzione sotterraneo sottomettere sovietico spot sublime successione successore sudare suddito sudore sufficiente sufficientemente sufficienza suggerire suicidio suite sultano sumo suolo superare supereroe superficiale superficie superiore superiorità supermercato supernova superpotere superstizione supervisione supervisore supplicare supposizione supremazia supremo sushi sussidio sussurrare sussurro sutura tabacco tabella tabellone tablet tacco tachicardia taglia tale talento talismano tangente tango tappezzeria tara tardi tardo tariffa tassista tattica tattico tatto tatuaggio tatuare taxi tazza teatrale teatro tecnica tecnico tecnologia tecnologico teiera tela telecomando telefonico telefono telegrafo telegramma telepatia telescopio televisione televisivo televisore tema temere temperamento temperatura tempesta tempio tempo tenace tenacia tendenza tendere tendine tenente tenere tennis tensione tentacolo tentare tentazione teologia teoria teorico tequila terapeuta terapeutico terapia terapista terminale terminare termine termometro terra terrazza terrazzo terreno terrestre territorio terrore terrorismo terrorista tesoro tessere testamento testicolo testo testosterone tetta texano tifone tigre timido timone timore timpano tipicamente tipico tipo tipografia tirannia tiranno tiratore tiro titanio titolare titolo toccare tollerante tolleranza tollerare tomba tombola tonalità tonnellata tono tonto toracico tormento tornado torneo toro torrente torretta torta tortura torturare toscano tossico tossicologico tossina tossire tostare totale tracciare trachea tradizionale tradizione traduttore traduzione trafficante traffico tragedia tragico traiettoria trama trampolino tranquillante tranquillità tranquillo transazione transessuale transizione trarre trascrizione trasferire trasformare trasformazione trasfusione trasmissione trasparente trasparenza trasportare trasporto trattamento trattare tratto trattore trattoria trauma traumatico trazione tregua tremendo treno trenta triade triangolare triangolo tribale tribunale tributo tribù trimestre trincea trio trionfo triplo triste tristezza trofeo troll tronco trono tropicale trucco truppa tuba tubercolosi tubo tulipano tumore tumulto tunica tunnel turba turbante turbato turbolenza turco turismo turista turistico turno tutela tutore ucraino ulcera ulteriore ultimatum ultimo umanità umano umido umiliante umiliare umiliazione umiltà umore unanime ungere unico unicorno uniforme unione unire unità universale universitario università universo uranio urbano urgente urgenza urna usare utero utile utilizzare utopia vacca vagabondo vagamente vagare vagina vaginale vago vagone valere valido valore valvola vampiro vandalismo vanitoso vanità vano vapore variazione varicella varietà vascolare vasto vaticano vegano vegetale vegetariano vegetazione veicolo vela veleno velenoso velivolo velo velocità vena vendere venire venticinque ventilatore ventilazione ventiquattro ventisei ventisette vento ventricolare ventricolo ventuno verbale verbena verbo verde verdura verginità vergognoso verità versione vertebra verticale vestire veterano veterinario vettore viaggio vibrare vibrazione vicepresidente vichingo video vietnamita vigilante vigilanza vigilato vigilia vigore vincere vincolante vincolo vinile vino violare violazione violento violenza violinista violino violoncello virale virile virtuale virtuoso virtù virus visibilità visione visita visitare visone vista visuale vitale vitamina vittima vittoria vittorioso vivace vivere vivo viziare vizio vocabolario vocale vocazione vodka volante volare volatile volgare volontariamente volontariato volontario volume vomitare vomito votare votazione voto vulnerabile whisky yoga yogurt zaffiro zebra zecca zelo zero zombi zombie zona zoom
+= abbandonare abbazia abbondante abbondanza abbracciare abbraccio abete abile abilitare abilità abisso abitante abituale abortire aborto abrasione abusare abuso accademia accademico accedere accelerare acceleratore accelerazione accento accesso accessorio accettare accettazione accidentale accidentalmente accidente accompagnare accumulare accusare acido acquisizione acronimo acustico adattare addio addominale adesivo adolescente adolescenza adorare adorazione adottare adottivo adozione adrenalina adulterio adulto aerobico aeronautica aeroporto affermare affermativo affermazione affetto affettuoso affilato affliggere affogare affrontare africano agenda agente agenzia aggredire aggressione aggressività aggressivo aggressore agitare agitazione agonia agopuntura agosto agricolo agricoltore agricoltura albanese albino album alce alchimia alcol alcolico alcolismo alcolizzare alcool alcuno alfabetico alfabeto alga algebra algoritmo alimentare alimentazione allarme alleanza allegra allegria allegro alleluia allergia allergico allerta alleviare allucinazione alluminio allusione altamente altare alterare alterazione alternativa alternativo altezza altitudine alto altruismo altruista alunno alzare amaca amante amare amaro amazzone ambientale ambiente ambiguo ambito ambizione ambizioso ambrosia ambulante ambulanza ameno americano ametista amica amico amministratore amministrazione ammirare ammiratore ammirazione ammissione ammoniaca amnesia amnistia amore amoroso ampiamente ampio amputare amputazione amuleto anale analisi analista analizzare analogia anamnesi anarchia anarchico anatomia anello anemia anestesia anestetico aneurisma angelico angelo angolare anguilla animale animare animazione animo anniversario annuale annuario annullare annunciare annuncio anomalo anonimato anonimo anormale ansioso antenna anteriore antibiotico anticorpo anticristo antidepressivo antidoto antimateria antipatico antiquato antropologia anziano aorta aperitivo apertura apice apostolo apparato apparente apparenza apparizione appassionare appendice appendicite appetito applaudire applauso applicare applicazione appostare apprendere apprezzare appropriato approvare approvazione aprile aprire aquila arabo arare arbitrio arbitro arca arcangelo archeologia architetto architettura arco ardente arduo arena argentare argentino argilla argomentazione argomento ariano arma armadio armamento armare armatura armeno armeria armonia arpa arpia arpione arresto arrogante arroganza arsenale arsenico arte artefatto arteria artico articolazione articolo artificiale artificiere artiglieria artista artistico ascendente ascendere ascensione ascensore ascesso asfalto asfissia asiatico asilo asma aspirante aspirare aspirazione aspirina assalto assassinare assassino assedio assemblea assente assistente assistenza associare associazione assolutamente assoluto assoluzione assolvere assurdo asteroide astinenza astro astronauta astronomia astronomo astuto astuzia atlantico atleta atletico atmosfera atomico atomo atrio atroce atrocità attaccare attentamente attentare attenzione atterraggio attico attivamente attivare attivazione attivista attività attivo attore attrarre attraversare attrazione attuale audace audizione aula aumentare aura auricolare aurora australiano autentico autismo autobiografia autocontrollo autodistruzione autografo autolavaggio automaticamente automatico automobile autonomia autopsia autore autorità autorizzare autorizzazione avanzare avaria avaro avatar avena aviazione avido avventura avversario avversione avversità avvisare avviso avvistamento avvistare azione azionista bacchetta bagnare bagno baia baionetta balcone balena balistico ballare ballerina balletto bambù banale banca bancario bancarotta banchetto banco banda bandiera bandito barba barbarie barbaro barca barile barone baronessa barra barretta barricata barriera basare base bastare bastone batista battaglia battaglione batteria batterista battista baule bebè beige belga bellezza benedizione beneficenza beneficio bermuda bestia bianco bibbia biberon biblico biblioteca bibliotecario bicarbonato bicicletta bidone bikini bilanciare binario biochimica biografia biologia biologico biopsia bipolare bisonte bisturi bizzarro blasfemo blindato blog blues bobina bocca bollettino bollire bolscevico bomba bombardare bombardiere bombola bontà boom bordo borghesia bosco botanica botanico bottino bottone braccialetto braccio brandy bravata breccia breve brevemente bridge brillante brillare brindare brindisi britannico bronzo brusco brutale brutalità brutalmente bruto bufalo buffet bulbo bulldog bunker buono burocrate burocrazia busto cacao cacare cacca caccia cacciare cadavere cadere cadetto caffeina caffetteria caffè caffé cagare calamaro calcolare calendario calibro calligrafia callo calma calmare calore caloria caloroso calunnia calvario calvo camaleonte cambiare cameriera camerino camion cammello camminare campana campanella campione campo campus canadese canaglia canale canarino cancelliere candidato candidatura canguro cannella cannone canoa cantante cantare canzone caos caotico capace capacitare capacità capitale capitalismo capitano capitolo cappella cappellano cappuccino capra capriccio carabiniere caramella carattere caratteristica carboidrato carbone carbonio carburante cardiaco cardinale cardiologia carenza carisma carità carne carnevale carogna carotide carovana carpa carretto carriera carro carrozzeria cartello cartilagine cartone cartuccia casa cascata casco casella casetta caso casta castagna castano castello castigo castità castoro castrare casuale catacomba catalano catalizzatore catalogo catastrofe catechismo categoria catena catering catetere cattedrale cattolico catturare causa causare cautela cauto cauzione cavalleria cavallo caviale cavità ceco cedere celebrare celebrazione celebre celebrità celeste celibato cella cellula cemento cena cenare cenetta censura centesimo centimetro centrale centralino centrato centro centurione cera ceramica cereale cerebrale cerimonia cerimoniale certamente certezza certificare cervicale cervo cesareo cessare cesto chemioterapia chilo chilometro chimera chimico chiosco chirurgicamente chirurgico cianuro ciarlatano cicatrice ciccia ciclista ciclo ciclone ciclope cieco cielo cifra cilindro cima cinematografico cinico cinismo cinquanta cinque circo circolare circolazione circolo circoncidere circuito citare citazione citofono città civico civile clan clandestino clarinetto classe classico classificare classificazione clausola claustrofobia clavicola clemente clemenza clero cliché cliente clientela clima climatico clinica clinicamente clinico clitoride clonare clone cloro cloroformio cloruro club coagulazione coalizione cobra cocaina coccodrillo coercizione coerente cognac coincidenza coincidere colare colesterolo colla collaborare collaboratore collaborazione collage collasso collaterale collega collegio colletta collettivo collezione collezionista collisione colmo colon colonia coloniale colono colorare colore colossale colosso colpa colposo coltivare coma comandante comando combattente combinazione combustibile combustione cometa commedia commemorazione commendatore commentare commerciale commerciante commercio commestibile commettere commissariato commissario commissione commodoro commozione compagna compagnia compagno compassione compatibile compensare competente competenza competere competitivo competizione compiacere compilare complessità complesso completamente completare completo complicare complicazione complicità complotto componente comportamento comportare compositore composizione comprare compratore comprendere comprensibile comprensione comprensivo compressione comprimere compromettere comune comunicare comunicazione comunione comunismo comunista comunità concedere concentrare concentrazione concepire concerto concessione concetto concludere conclusione concordare concreto condanna condannare condizionale condizionare condizione condominio confederazione conferenza conferire confermare confessare confessione confidare confidenza confidenziale configurazione confiscare conflitto confondere confusione congelare congelatore congettura congregazione congresso coniugale connessione cono conoscere conquista conquistare consacrare conseguenza consenso consentire conservare conservatore conservazione considerare considerazione consistere consolare console consorte consorzio constatare consultare consulto consumare consumatore consumo contabilità contagio contagioso contaminare contaminazione contare contatore contattare contatto conte contenere contento contenuto contessa contesto continente continuamente continuare continuazione continuo contorno contrabbandare contrabbando contraddire contraddizione contrario contrarre contrastante contrasto contrattaccare contrattacco contrattare contrattempo contratto contrazione contribuente contribuire contro controllare controllo controllore controspionaggio controversia contundente contusione convalescenza conveniente convenire convento convenzionale convenzione conversare conversazione conversione convertire convincente convincere convinzione convivere convocare convulsione cooperare cooperativa cooperazione coordinata copertura copia copiare copilota coppa coraggio corazza cordiale cordone coreano coreografia cornetta cornuto coro corona corporazione correggere corrente correre correttamente correzione corridore corrispondenza corrispondere corrompere corruzione corso corte corteccia corteggiare corteo cortese cortesia corto corvetta cosa cosacco cosciente coscienza cosina cosmo cospirazione costa costante costare costellazione costiero costituzionale costituzione costo costola costruire costruttivo costruttore costruzione coupon cowboy crack cranio cratere creare creatività creativo creatore creatura creazione credenziale credito crema cremare cremazione crepuscolo crescente crescere cresta cretino cricket criminale crimine cripta crisi cristallino cristallo cristianesimo cristiano cristo criterio critica criticare critico cromare cronaca cronico cronista cronologia cronometro cruciale crudele crudeltà crudo cubano cubo cucina cucinare culetto culinario culmine culo culto cultura culturale cuocere cupido cura curiosare curiosità curioso curriculum curva curvatura custodia cutaneo dado dalia dama danese danno danza dardo dare debito debole debutto decadenza decano decapitare decapitazione decente decenza decesso decidere decifrare decimo decina decisione decisivo decomposizione decorare decorazione decoro decreto dedicare dedizione deduzione deficit definire definitivo definizione defunto degustazione delegare delegazione delfino deliberatamente delicatamente delicatezza delicato delinquente delirare delirio delizia delizioso delta demenza democratico democrazia demolizione demonio densità dente dentista dentro denuncia denunciare deodorante deposito depressione deprimente deprimere deputato derby derivare descrivere descrizione deserto destinare destinazione destino detective detenere detenzione determinante determinare determinazione detestare detonatore detonazione detrito dettagliare devastare deviare devoto devozione diabete diabolico diacono diaframma diagnosticare diagramma dialetto dialisi dialogo diamante diametro diario diarrea dicembre dieci dieta difendere difensore diffamazione differente differenza difficile difficoltà diffusione digerire digestione digitale dildo dilemma diligenza diluvio dimensione diminuire diminutivo diminuzione dimostrare dimostrazione dinamica dinamico dinamite dinastia dinosauro dipendente dipendenza dipendere diploma diplomatico diplomazia direttamente direttore direzione dirigere dirigibile disapprovazione disarmare disattivare discendente discendenza discendere discepolo disciplina disciplinare disco discografico discorsetto discorso discoteca discreto discrezione discriminazione discussione discutibile disertore disfunzione disgrazia disgraziato disinfettante disintossicazione disobbedienza disonesto disonorare disorientare dispensa disponibile dispositivo disposizione disprezzo disputa dissanguare dissezione distante distanza distare distinguere distorsione distrarre distrazione distretto distribuire distribuzione distruttivo distruttore distruzione dittatura divano divenire divergenza divertire dividere divinità divino divisione divorare divorziare divorzio dizionario documentazione documento dolce dollaro dolore doloroso domare domestico domiciliare domicilio dominante dominare dominio domino donare donazione dopamina dorare dormire dormitorio dorsale dorso dosaggio dossier dotato dote dottorato dottore dottrina dozzina drago dragone dramma drammatico drastico droga drogare drogheria ducato duchessa duello duetto duna duplicare durare duro eccellente eccellenza eccentrico eccessivo eccesso eccezionale eccezione eccitare eccitazione ecografia economia economico ecosistema edificio edile editore editoriale edizione educare educazione effetto effettuare efficace efficiente efficienza egiziano egocentrico egoismo egoista elaborare elastico elefante elegante eleganza eleggere elementare elemento elettorale elettore elettricista elettricità elettrico elettrocardiogramma elettrodo elettrone elettronica elettronico elevato elezione elicottero eliminare eliminazione elio elisir elite ella elogio eludere emanare emancipazione ematoma embolia embrione emergenza emergere eminenza emiro emisfero emissario emissione emorragia emorroidi emotivo emozionante emozione empatia enciclopedia energetico energia enigma ennesimo enorme enormemente ente entità entrare entrata entusiasmare entusiasmo entusiasta enzima epatico epicentro epico epidemia epilessia epoca equazione equilibrato equilibrio equitazione equivalente equivalere equivoco ereditario eresia erezione ernia eroe eroico eroina eroismo erotico errare errore eruzione esagerare esagerazione esaminare esattamente esclusione esclusivo escremento escursione esecutivo esecuzione esemplare esercitare esercito esercizio esibire esigente esigenza esilio esistenza esistenziale esodo esofago esorcismo esorcista esotico espansione esperienza esperimento esperto espirare esplicito esplorare esploratore esplorazione esplosione esplosivo espressione espulsione essenza essenziale essenzialmente estendere estensione estetico estinzione estirpare estorsione estradizione estrazione estremista estremità estremo esultare etereo eternamente eternità eterno etica etichetta etichettare etico eufemismo euforia euro europeo eutanasia evacuare evacuazione evento eventuale eventualità evidente evidentemente evidenza evitare evoluzione fabbrica fabbricare facciale facile falsificare falso fama famiglia famigliare familiare fanatico fantasia fantasma fantastico faraone farmaceutico farmacia farmaco faro farsa fascismo fascista fase fatale fattore fattura fatturare fauna favore fazione fedeltà federale federazione felice felicità felino femminismo femminista femorale femore fenomenale fenomeno fermezza feroce ferocia feromone fertile fertilità festa festival fetale feto fianco fibra fibrillazione figura figurare fila filetto filiale filmare filosofia filosofo filtro finale finanziare finanziario fine fingere finta finzione fiorentino firma firmare fiscale fisico fisiologia fissare flagrante flauto flessione flipper flora floreale flotta fluido flusso fobia foca fondamentale fondamento fondare fondazione fondo forense forma formaldeide formale formalità formalmente formare formazione formidabile formula formulare foro fortezza forzare fosforo fossa fossile foto fotografare fotografia fotografico fotografo fragile frammento francamente francese franchezza frattura frazione frenare freno frequentare frequenza fresco frigorifero fritto frontale fronte frontiera frustrare frustrazione frutta frutto fucilare fucile fuga fuggitivo fulcro fumare funebre funerale funzionare funzionario funzione furia furioso furtivo fusione futuro gala galante galassia galattico galleria gallese gallina gallo gallone galoppo gamma gancio gangster garage garantire garanzia gastrico gatta gattina gattino gatto gazebo gazzella gelatina gemella gemello gemere gemito gene generale generalmente generare generatore generazione genere generosamente generosità generoso geneticamente genetico geniale genio genitale genocidio genoma gente geografia geometria germe gestione gesto ghepardo ghetto ghigliottina gigante gigantesco ginecologo ginnasta girare girasole globale globo globulo gloria glorioso glutine golfo gomma gonorrea gorilla governante governare governatore grado gradualmente graffito grafico grammatica grammo granata grande grandezza grandioso grasso gratis gratitudine grato gratuitamente gratuito grave gravitare gravità grazia gridare grido grillo grotta grottesco gruppetto gruppo guanto guardia guardiano guerra guida gustare gusto iato ibrido iceberg icona idea ideale idealista ideare identico identificare identificazione identità ideologia idiota idolo idromassaggio iena igiene igienico ignorante illegale illuminare illuminazione illusione illusorio illustre imbecille imitare imitazione immaginare immaginario immaginazione immagine immediato immenso immigrare immigrazione imminente immorale immortale immortalità immunitario immunità imparziale impatto impaziente impazienza impedire imperativo imperdonabile imperiale impermeabile impero impertinente impiego implacabile implicare implorare imponente importante importanza importare importazione impossibile impostore impotente impressionante impressionare impressione imprevisto improbabile impronta improvvisare improvvisazione imprudente impulsivo impulso imputare inaccessibile inadeguato inattivo inaugurazione incapacità incendiare incendio incenso incentivo incerto inclinazione incompetente incompetenza incomprensibile incondizionato incontrollabile inconveniente incosciente incurabile incursione indelebile indeterminato indicare indicatore indicazione indice indifeso indifferente indifferenza indigestione indignazione indipendente indipendentemente indipendenza indispensabile indistinto individuo indolore indulgente indulgenza industria industriale inesistente inevitabile inevitabilmente infallibile infame infamia infantile infanzia infarto infelice inferiore infernale inferno infestare infettare infezione infiammazione infiltrare infiltrato infiltrazione infinito inflazione infliggere influenza infondato informale informare informatico informatore informazione infrarosso infrastruttura infrazione ingegneria ingegnoso ingenuo ingerire ingiustamente ingiustizia inglese ingrato ingrediente iniezione inimmaginabile iniziale iniziativa iniziazione inizio innato innocente innocenza inoffensivo inopportuno inquietante inquilino inquisizione insensibile inseparabile insetto insignificante insinuare insinuazione insistente insistere insolente insolito insopportabile inspirare installare insubordinazione insufficiente insufficienza insulina insultare insulto insurrezione intatto integrale integrare integrazione integrità intelletto intellettuale intelligente intelligenza intensità intensivo intenso intenzionale intenzionalmente intenzione interazione intercettare interessante interessare interesse interfaccia interferenza interferire interiore intermediario internazionale internet interpretare interpretazione interprete interrogare interrogatorio interrompere interruttore interruzione intervallo intervenire intestinale intestino intimidazione intimidire intimità intimo intitolare intolleranza intossicazione intrigante intrigo introdurre introduzione intrusione intruso intuire intuizione inutile inutilmente invadere invasione inventare inventario inventore invernale inverno inversione invertire investigare investigativo investigazione invisibile invitare involontariamente involontario involucro ione ipertensione ipnosi ipnotizzare ipocrisia ipocrita ipoteca ipotermia ipotesi ipotetico ippodromo ippopotamo irascibile irlandese ironia ironicamente ironico irrazionale irreale irregolare irresistibile irresponsabile irreversibile irrigazione irrilevante irritante irritare irruzione iscrizione islam isola ispanico ispettore ispezionare ispezione ispirare ispirazione istantaneo istanza isteria isterico istinto istituire istituto istituzione istruire istruttore istruzione italiano itinerario jazz karaoke karate kebab kiwi labbro labirinto laboratorio laccio lacerazione lacrima ladro lago laguna lamento lampada lana lancia lanciare lanciatore lapide lardo laringe larva lasagna laser lasso latente laterale latino latitudine latta lava lavanda lavanderia lavare leale lealmente lealtà lebbra legale legalmente leggenda leggendario leggerezza leggermente leggero legione legittimo legna lento leone leopardo lesione letale letteralmente letterario letteratura lettore lettura leucemia lezione liberale liberare liberazione libertà libreria libretto libro licenza lieve limare limitare limitazione limite limonata limone limpido lince linea lineare linfa linfoma lingotto lingua linguaggio lino liquidazione liquido liquore lira lista litio litro lobby lobotomia locale localizzare localizzazione locomotiva logica logico logistica longitudine lotteria lozione lubrificante lucere lucido luminoso luna lunare lussuria lutto macchina macchinario macchinista madre madrina maestoso maestro mafia mafioso maga maggiordomo magia magicamente magico magistrato magnetico magnificamente magnifico mago malaria male maleducato mambo mamma mammifero mammut mandare mandarino mandibola mango mania maniaco manicomio maniera manifestazione manifesto manipolare manipolazione manna mano manoscritto manovrare mantenere mantenimento manuale mappa maratona marca marcare marchese marcia marciare marco mare marea margherita margine mariano marijuana marina marine marino marionetta marketing marmellata marmo marmotta marrone martello martire marziale marziano marzo maschera mascotte masochista massa massacrare massacro massaggio massimo masticare mastro masturbazione matematica matematico materia materiale maternità materno matrice matrimoniale matrimonio mattutino maturo mausoleo mazza meccanico meccanismo medaglia medaglione media mediare mediatore medicina medico medievale medio mediocre meditazione medusa melissa melodia melodramma melodrammatico melone membrana membro memorabile memoria meningite meno menopausa mentale mentalità mentalmente mente mentire mentore menu menzionare meraviglia meraviglioso mercatino mercato mercenario mercurio merda merenda merito merlo mero meschino messaggero messaggio messia messicano meta metabolismo metafora metaforicamente metallico metallo metamorfosi metanfetamina metano meteora meteorite metodo metro microchip microfono microscopio miele miliardo milionario milione militare milizia mille millennio millimetro mimo mimosa mina minare minerale miniatura minimo ministero ministro minore minuscolo minuto miope miserabile miseria misericordia misericordioso missile missione misterioso mistero misto mitico mito mitologia mitra mocassino moda modella modello moderare moderazione moderno modestia modesto modificare modo mojito mole molecola molecolare mollusco monarca monarchia monastero mondano mondiale mondo moneta monetario monitor monitorare monologo monossido monotono monsignore montaggio montagna montare monumento moquette mora morale moralità mordere morfina morire morra mortale mortificare mosaico mosca moschettiere moschetto mostrare mostruoso motel motivare motivazione motivo moto motocicletta motociclista motore motosega movente movimento mozione mozzarella mulino mulo multa multiplo mummia munizione muovere musa muscolare muscolo muscoloso museo musica musical musicale musulmano mutante mutazione mutuo napoletano narcisista narcotico narratore nasale nascere nativo naturale naturalmente nausea navale navigare navigatore navigazione nazionale nazionalità nazione necessario necessitare necessità negare negativo negazione negligente negligenza negoziabile negoziare negoziatore negoziazione negro nero nervo nervoso nettare netto neurale neurochirurgia neurologia neurologico neurone neutrale neutralizzare neutrone neve newton nicotina nido ninfomane ninja nitroglicerina nodo nomade norma normale normalità nostalgia nota notaio notare notizia notiziario notturno nova novanta novembre novità nube nuca nucleare nucleo nullità nullo numerico numero numeroso nuora nuovo nuziale oasi obbedienza obbedire obbiettivo obbligare obbligatorio obiettivo obiezione oboe obsoleto occasionale occasione occidentale occidente occupare occupazione oceano oculare odiare odio odioso odissea offendere offensivo offesa olandese olfatto olimpiade olimpico olocausto omega omosessuale omosessualità oncia oncologo onesto onestà onnipotente onorare onorario onore operare operatore operazione opinione oppio opportunità opportuno opposizione oppressione opprimere optare opzione oracolo orale orario orbita orca orchestra orchestrare orchidea orda ordinanza ordinare ordinario ordine oretta organico organismo organizzare organizzazione organo orgasmo orgia orgoglioso orientale oriente originale origine orizzontale orizzonte ormonale ormone oroscopo orrore ortodosso ortografia ortopedia osceno oscurità oscuro ospitalità osseo osservare osservatore osservatorio osservazione ossessionare ossessione ossido ossigeno ostacolo ostetricia ostia ostile ostilità ostinato ostruzione ottava ottavo ottica ottico ottimismo ottimista ottuso ovale ovulo ovviamente ovvio ozono pacifico pacifista padre padrino paesaggio pagano pagare pagina pakistano pala pallido palma palmo palo pancetta pancreas pane panetteria panico pannello panorama panoramica pantalone pantera papa papale papà parabola paradiso paralisi paralizzato parallelo parametro paranoia paranoico paranormale parare parassita parata parco parentesi parità parlamento parrocchia parroco parte partecipante partecipare partecipazione particella particolare parziale parzialmente pasquale passaporto passare passatempo passerella passionale passione passivo pasta pasticceria pastiglia pastore patata paternità paterno patetico patologia patologo patria patrimonio patriota patrizio patrono pattinaggio pattinare patto pausa pavone paziente pazientemente pazienza peccare pedalare pedale pediatra pediatria pediatrico pedofilo pedone pellegrino pellicola pelo peluche pena penale penetrare penetrazione penisola penitenza penitenziario pensare pensione pentagono pera percezione perdere perdita perdonare perdono perenne perfettamente perfetto perfezionare perfezione perforare pergamena perimetro periodo perito perla permanente perno perseguire perseveranza persona personaggio personale personalità personalizzare personalmente perspicace persuasione perverso pervertire però pesare pesca pescare pescatore peso pessimista pessimo peste petalo petizione petrolio pezza piaga pianeta pianificare pianificazione pianista pianta piantagione piantare piattaforma piatto piazza picca piccante picco picnic pienamente pietra pietà pila pilota pilotare pinguino pino pinza pipì piramide pirata piromane pista pistola pistolero pitone pittore pittura piuma pixel pizza pizzeria placca placebo placenta plasma plastica plastico platino plausibile plotone plurale plutone plutonio pochino poco podcast poesia poeta poetico poker polacco polare polemica poligono politica politicamente politico polizia polizza polline pollo polmonare polmone polo polpa polpo pomata popolare popolazione poppa porcellana porcheria porno pornografia portale portatile portatore portavoce porzione posare positivo posizione possibilità poster posteriore postumo potassio potenza potenziale potenzialmente potere pozione pozzo pratica praticamente praticare pratico prato preavviso precauzione precedenza precipitare precipizio precisione preciso precoce preda predica predicare predicatore preferenza preferibile preferibilmente preferire prefetto preliminare prematrimoniale prematuro premeditare premeditazione premio premonizione preoccupante preoccupare preoccupazione preparare preparazione prerogativa presagio prescindere prescrizione presentare presentatore presentazione presente presenza preservare preservativo presidente presidentessa presidenza presidenziale pressione prestare prestigio prestigioso presumere presupporre pretesto pretore prevenire prevenzione previsione previsto prezioso prezzo prigioniero primario primavera primitivo primogenito primordiale principale principalmente principe principessa principiante principio priore priorità privare privato privilegio probabilità probabilmente problema problematico problemino procedere procedimento processore procreare prodigio produttivo produttore produzione prof professionale professionalmente professione professore professoressa profeta profezia profondamente profondità profondo programma programmare programmazione progressista progresso proibire proiettare promessa promettere promuovere pronunciare propaganda propano proporzione proposito proposta proprietà propulsione proseguire prosperità prossimo prostata prostituta prostituzione protagonista proteggere proteina protesta protestare protettore protezione protocollo prototipo provare provenire proverbio provincia provinciale provocare provocazione prudente prudenza psicanalista psiche psichiatria psichiatrico psicologa psicologia psicologicamente psicologico psicologo psicosi psicoterapia psicotico pubblicare pubblicazione pubblicitario pubblicità pubblico pugnale pugno pulpito puma puntino punto puntuale pupilla purezza purgatorio purificare puro quaderno quadrante quadro qualificato qualità quando quantico quantitativo quantità quanto quarantena quarto quasi quattro questionario questione quinto quota quotidiano quoziente rabbia rabbino rabbioso radar radiatore radiazione radicale radicalmente radio radioattivo radiografia radiologia raffineria rafforzare ragionamento rampa rana rancore rango rapidamente rapido rappresentante rappresentare rappresentazione raramente raro raviolo razionale razionalmente razione razza razziale razzismo razzista reale realismo realizzare realizzazione realtà reattore reazione recente recessione reciproco recitare reclamare recluta reclutamento reclutare record recuperare redattore redazione reddito redenzione referenza regalare regalino regalo reggimento regime regina regionale regione registrare regola regolamento regolare regolatore regressione reincarnazione relativamente relativo relax relazione religione religioso reliquia remare remo remoto renale repertorio replica reporter repressione repubblica repubblicano reputazione requisito residente residenza residenziale residuo resina resistente resistenza resistere respirare respiratore respiratorio respirazione responsabile responsabilità resto restrittivo restrizione resurrezione retina retorica retta rettile rettore revisione riabilitazione rianimazione ribellione ricambio ricchezza ricco ricetta ricezione riciclaggio riciclare ricompensa riconoscere riconoscimento riconquistare riconsiderare ricordare ricorrente ricostruire ricostruzione ricreare ridicolo riduzione riflessione riforma riformatorio rifugiato rifugio rigido rigorosamente rilevante rima rimborsare rimediare rimedio rimpatriare rimpiazzare rinforzare rinnovare rinoceronte rinunciare riorganizzare riparare riparazione ripassare ripercussione ripetizione riposo riproduzione riscattare risentimento riserva riservato risoluzione risolvere risonanza rispettare rispetto rispettoso rispondere risultare risultato ritmo rito ritrattare ritratto rituale riunione riunire rivale rivelare rivelazione rivista rivoluzionario rivoluzione robot robusto rodere rogna romanticismo romantico romanzo rombo rompere ronda rosa rosario rotazione rubare rugby ruggire runa rupia rurale russo sabato sabina sabotaggio sabotare sacco sacerdote sacramento sacrificare sacrificio sacrilegio sacro sadico safari saga sala salame salare salario salato saldare saldo sale salina salmone salone salsa saltare saluto samaritano samurai sangue sanguigno sanitario sanità sano santificare santità santo santuario sapere sapore sarcasmo sarcastico sardina satellitare satellite saturazione sauna secco secondario sedare segmento segnalare segnale segretaria segretario segreteria segreto seguire selezionato selezione selfie selvaggio semaforo semestre seminario senato senatore seno sensato sensazionale sensazione sensibilità sensitivo sensore sensoriale sensuale sentenza sentimentale sentimento separare separatista separazione sepoltura sequenza sequestro serbo serenità sereno serie serietà serio sermone serpente servigio servire servizio sessanta sessione sessista sessuale sessualità sessualmente sesto setta settanta sette settimanale settimo settore severo sexy sezione sicario sicuramente sidro siero sigla significare significativo signora signore signoria silenziatore silenzio silenziosamente silenzioso silicone sillaba simbolo simmetria simpatia simpatico simulatore simulazione sinapsi sincerità sincero sincronizzare sindacato sindrome sinfonia singolare sinonimo sintesi sintetico sintomo sintonia sintonizzare sirena sistema sistematicamente sito situazione snowboard soave sobrio soccorrere socia sociale socialismo socialista socializzare società socio sociologia soddisfazione sodio soffocante soffrire sofisticato sognare sognatore solare soldato sole solidarietà solido solista solitario solo solstizio soluzione sommare sonda sonnifero sonoro sopportare soprannaturale sordo sorprendente sorprendere sorpresa sorridente sorso sosia sospendere sospensione sospettare sospirare sostanza sostenere sostituire sostituto sostituzione sotterraneo sottomettere sovietico spot sublime successione successore sudare suddito sudore sufficiente sufficientemente sufficienza suggerire suicidio suite sultano sumo suolo superare supereroe superficiale superficie superiore superiorità supermercato supernova superpotere superstizione supervisione supervisore supplicare supposizione supremazia supremo sushi sussidio sussurrare sussurro sutura tabacco tabella tabellone tablet tacco tachicardia taglia tale talento talismano tangente tango tappezzeria tara tardi tardo tariffa tassista tattica tattico tatto tatuaggio tatuare taxi tazza teatrale teatro tecnica tecnico tecnologia tecnologico teiera tela telecomando telefonico telefono telegrafo telegramma telepatia telescopio televisione televisivo televisore tema temere temperamento temperatura tempesta tempio tempo tenace tenacia tendenza tendere tendine tenente tenere tennis tensione tentacolo tentare tentazione teologia teoria teorico tequila terapeuta terapeutico terapia terapista terminale terminare termine termometro terra terrazza terrazzo terreno terrestre territorio terrore terrorismo terrorista tesoro tessere testamento testicolo testo testosterone tetta texano tifone tigre timido timone timore timpano tipicamente tipico tipo tipografia tirannia tiranno tiratore tiro titanio titolare titolo toccare tollerante tolleranza tollerare tomba tombola tonalità tonnellata tono tonto toracico tormento tornado torneo toro torrente torretta torta tortura torturare toscano tossico tossicologico tossina tossire tostare totale tracciare trachea tradizionale tradizione traduttore traduzione trafficante traffico tragedia tragico traiettoria trama trampolino tranquillante tranquillità tranquillo transazione transessuale transizione trarre trascrizione trasferire trasformare trasformazione trasfusione trasmissione trasparente trasparenza trasportare trasporto trattamento trattare tratto trattore trattoria trauma traumatico trazione tregua tremendo treno trenta triade triangolare triangolo tribale tribunale tributo tribù trimestre trincea trio trionfo triplo triste tristezza trofeo troll tronco trono tropicale trucco truppa tuba tubercolosi tubo tulipano tumore tumulto tunica tunnel turba turbante turbato turbolenza turco turismo turista turistico turno tutela tutore ucraino ulcera ulteriore ultimatum ultimo umanità umano umido umiliante umiliare umiliazione umiltà umore unanime ungere unico unicorno uniforme unione unire unità universale universitario università universo uranio urbano urgente urgenza urna usare utero utile utilizzare utopia vacca vagabondo vagamente vagare vagina vaginale vago vagone valere valido valore valvola vampiro vandalismo vanitoso vanità vano vapore variazione varicella varietà vascolare vasto vaticano vegano vegetale vegetariano vegetazione veicolo vela veleno velenoso velivolo velo velocità vena vendere venire venticinque ventilatore ventilazione ventiquattro ventisei ventisette vento ventricolare ventricolo ventuno verbale verbena verbo verde verdura verginità vergognoso verità versione vertebra verticale vestire veterano veterinario vettore viaggio vibrare vibrazione vicepresidente vichingo video vietnamita vigilante vigilanza vigilato vigilia vigore vincere vincolante vincolo vinile vino violare violazione violento violenza violinista violino violoncello virale virile virtuale virtuoso virtù virus visibilità visione visita visitare visone vista visuale vitale vitamina vittima vittoria vittorioso vivace vivere vivo viziare vizio vocabolario vocale vocazione vodka volante volare volatile volgare volontariamente volontariato volontario volume vomitare vomito votare votazione voto vulnerabile whisky yoga yogurt zaffiro zebra zecca zelo zero zombi zombie zona zoom
 * A1 structure|c'è|per favore|per piacere|va bene|va tutto bene|d'accordo|un po' di|a destra|a sinistra|vicino a|lontano da|avere fame|avere sete|avere sonno|avere caldo|avere freddo|avere paura|avere bisogno di|avere voglia di|avere ragione|avere torto|avere fretta|fare colazione|fare la spesa|fare la doccia|fare una foto|fare una domanda|chiamarsi|alzarsi|svegliarsi|lavarsi|vestirsi|sedersi|buon appetito|buona fortuna|a dopo|a domani|a presto|ci vediamo|mi dispiace|come va|tutti i giorni|ogni giorno|di niente|non fa niente|andare a letto|andare a casa|andare bene|ci sono|ci sei
 * A2 structure|volerci|metterci|andarsene|stare per ~|stare zitto|stare attento|stare bene|stare male|stare fermo|stare tranquillo|stare insieme|stare a casa|avere … anni|avere mal di testa|avere mal di|avere intenzione di|avere il coraggio di|avere tempo|avere fortuna|avere l'abitudine di|avere da fare|avere a che fare con|avere un'idea|fare presto|fare tardi|fare attenzione|fare male|farsi male|fare paura|fare schifo|fare finta di|fare finta|fare una passeggiata|fare un giro|fare la fila|fare due passi|fare festa|fare amicizia|fare la pace|fare la guerra|fare un regalo|fare un favore|fare sport|fare benzina|fare il bagno|fare una telefonata|fare i compiti|fare le pulizie|fare la valigia|fare rumore|fare silenzio|fare in fretta|fare caldo|fare freddo|fare bene|prendere una decisione|prendere un caffè|prendere il sole|prendere l'aereo|prendere la macchina|dare una mano|dare fastidio|dare da mangiare|dare un'occhiata|dire la verità|dire una bugia|dire bugie|volere dire|volere bene|andare d'accordo|andare a trovare|andare a prendere|venire a prendere|andare in giro|andare male|andare a piedi|essere in ritardo|essere d'accordo|essere stanco morto|essere in grado di|perdere tempo|perdere il treno|passare il tempo|ricordarsi|dimenticarsi|arrabbiarsi|preoccuparsi|fidarsi|sposarsi|innamorarsi|addormentarsi|annoiarsi|divertirsi|sbrigarsi|fermarsi|sentirsi|calmarsi|spostarsi|scusarsi|riposarsi|trovarsi|muoversi|perdersi|nascondersi|sbagliarsi|ammalarsi|accomodarsi|abituarsi|avvicinarsi|incontrarsi|laurearsi|trasferirsi|di solito|di nuovo|di sicuro|di più|di meno|di fronte a|di fretta|in ritardo|in anticipo|in orario|in tempo|in fretta|in giro|in mezzo a|in fondo|in realtà|in effetti|in generale|in cima a|in pace|da solo|da sola|da parte|da qualche parte|da nessuna parte|da queste parti|da morire|per caso|per esempio|ad esempio|per terra|per sempre|per fortuna|per ora|per adesso|per forza|per niente|per questo|per colpa di|per cosa|a casa|a causa di|a parte|a posto|a proposito|a volte|a letto|a mezzanotte|a piedi|ogni tanto|ogni volta che|una volta|qualche volta|tante volte|ancora una volta|un'altra volta|poco fa|tempo fa|un sacco di|un paio di|un mucchio di|la maggior parte di|invece di|prima di|dopo di che|insieme a|grazie a|fino a|oltre a|accanto a|attorno a|intorno a|nemmeno io|neanche io|neanch'io|anch'io|anche se|come mai|come al solito|come se|come no|certo che sì|più o meno|più tardi|più che altro|non … più|non … mai|non vedere l'ora|non importa|che ne dici|che ne pensi|che succede|che c'è|che cosa|che peccato|che schifo|che ore sono|che noia|che ridere|quanto tempo|tutto bene|tutto a posto|va' via|va via|buon viaggio|buon compleanno|tanti auguri|buon natale|sogni d'oro|in gamba|un attimo|un momento|stare seduto|mal di testa|carta di credito|carta d'identità|camera da letto|sala da pranzo|vigili del fuoco|numero di telefono|fine settimana|occhiali da sole|spazzolino da denti|dio mio|mamma mia|piano piano|tra un po'|fra un po'|fra poco|tra poco|da parte di|non ci vedo|non ci sento
 * A2 phrasal-verb|andare via|venire via|andare avanti|andare fuori|andare giù|andare su|venire su|venire giù|venire fuori|venire dentro|andare dentro|tornare indietro|andare indietro|portare via|buttare via|mandare via|mettere via|correre via|scappare via|volare via|lavare via|dare via|mettere giù|tirare su|tirare fuori|tirare giù|mettere su|mettere dentro|saltare fuori|saltare giù|uscire fuori|cadere giù|essere via

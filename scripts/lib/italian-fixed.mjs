@@ -97,7 +97,8 @@ export const NOT_ITALIAN = new Set(
 
 /** Nouns that look like a participle and are heard more than it. */
 export const NOUNS_FIRST = new Set(
-  `attesa bandito battuta cascata chiacchierata circuito commesso compito compromesso concorso
+  `attesa appetito permesso sorriso paga lava scopa tagliando imbarazzato caduta ricaduta uso scorta
+   sopravvissuto pentito infiltrato bandito battuta cascata chiacchierata circuito commesso compito compromesso concorso
    conflitto contenuto contratto coperta corsa corso cotta deputato detenuto difesa discorso divisa
    esercito ferita filmato finta fritto gelato impiegato impresa letto morso morte offerta offesa
    parata partita peccato percorso perito peso pianta posata posta posto privato prodotto proposta promessa puntata

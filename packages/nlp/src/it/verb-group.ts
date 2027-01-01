@@ -31,6 +31,7 @@ const HELPERS = words(
 const LINKS = words("a ad di per");
 const TONIC = words("me te se ce ve");
 const MAX_STEPS = 6;
+const MAX_CLITICS = 4;
 
 const normalAt = (line: LineIt, i: number) => line.tokens[i]?.normal ?? "";
 /** The verb at `i`, in any of its usual readings. */
@@ -66,7 +67,7 @@ function clusterAt(line: LineIt, last: number): CliticAt[] {
   // "parla di me", "dimmi se viene": alone, these are no pronouns of the verb.
   if (TONIC.has(normalAt(line, last))) return [];
   const out: CliticAt[] = [];
-  for (let i = last; i >= 0 && isProclitic(normalAt(line, i)); i--) {
+  for (let i = last; i >= 0 && last - i < MAX_CLITICS && isProclitic(normalAt(line, i)); i--) {
     out.unshift(...splitProclitic(normalAt(line, i)).map((clitic) => ({ clitic, token: i })));
     if (startsClause(line, i)) break;
   }

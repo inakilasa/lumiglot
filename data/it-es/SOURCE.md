@@ -1,7 +1,7 @@
 # data/it-es — Italian → Spanish dictionary
 
 - `dictionary.json`: meanings for the lemmas of `data/it` and for those of `expressions.txt` (same format as `data/en-es`).
-- `expressions.txt` (2,660 expressions), `words.txt` (3,700 meanings): written by hand for Lumiglot and merged into it. `words.txt` adds common words the source lacks and corrects first meanings that mislead ("miglio" → milla, not «mijo»).
+- `expressions.txt` (2,664 expressions), `words.txt` (3,700 meanings): written by hand for Lumiglot and merged into it. `words.txt` adds common words the source lacks and corrects first meanings that mislead ("miglio" → milla, not «mijo»).
 
 ## Source and licence
 

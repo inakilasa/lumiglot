@@ -36,16 +36,16 @@ export const WITH_ESSERE = words(`
 export const SLANG_IT = words(`
   cazzo cazzi cazzata cazzate cazzone incazzare incazzato incazzata stronzo stronza stronzi stronze
   stronzata stronzate coglione coglioni minchia minchiata minchiate figo figa fico fighissimo figata
-  ficata sfiga sfigato sfigata casino casini palle balle balla bordello puttana puttane puttanata
+  ficata sfiga sfigato sfigata casino casini palle bordello puttana puttane puttanata
   puttanate troia zoccola mignotta bastardo bastarda bastardi vaffanculo fanculo affanculo culo merda
-  merdoso cesso sbirro sbirri sbirra pula madama tizio tizia tipo tipa tipi ragazzaccio marmocchio
-  moccioso mocciosi sballo sballato canna canne spinello spacciare spaccio sbronza sbronzo ciucco
-  rimorchiare scopare trombare pomiciare limonare fregare fregato fregatura fottere fottuto fottuti
-  fottiti beccare beccato sgamare pischello pischella bamboccio raga bella boh mah beh uffa daje
-  aò 'mbè mortacci ammazza cacchio cavolo accidenti tosto tosta forte figurati sclerare sclero
-  strafatto fatto paranoia menata menare rompipalle rompiscatole leccaculo paraculo cornuto cornuta
-  scemo scema cretino cretina deficiente pirla fesso fessa babbeo ciccione ciccio bambolina pupa
-  grana quattrini testone piotta sgancia sganciare ganzo mitico 'sto 'sta 'sti 'ste mo' guaglione
+  merdoso cesso sbirro sbirri sbirra pula madama tizio tizia tipa ragazzaccio marmocchio
+  moccioso mocciosi sballo sballato spinello spacciare spaccio sbronza sbronzo ciucco
+  rimorchiare scopare trombare pomiciare fregare fregato fregatura fottere fottuto fottuti
+  fottiti beccare beccato sgamare pischello pischella bamboccio raga boh mah beh uffa daje
+  aò 'mbè mortacci cacchio accidenti tosto figurati sclerare sclero
+  strafatto paranoia menata rompipalle rompiscatole leccaculo paraculo cornuto cornuta
+  scemo scema cretino cretina deficiente pirla fesso fessa babbeo ciccione bambolina 
+  quattrini sgancia sganciare ganzo 'sto 'sta 'sti 'ste mo' guaglione
   guagliò picciotto picciotti bischero belin schiattare crepare tirchio
 `);
 

@@ -156,7 +156,7 @@ function unsized(word, ranked, explained) {
 }
 
 /** First and second lemma of every form worth listing. */
-export function chooseLemmas({ ranked, listed, explained, readJoined, participles }) {
+export function chooseLemmas({ ranked, listed, explained, isNoun, readJoined, participles }) {
   const first = new Map();
   const second = new Map();
   for (const [form, options] of ranked) {
@@ -193,6 +193,7 @@ export function chooseLemmas({ ranked, listed, explained, readJoined, participle
     const base = singular(word, explained);
     if (base !== undefined) first.set(word, base);
   }
+  keepNouns({ first, second, listed, isNoun });
   for (const [lemma, ...forms] of FIXED) {
     for (const form of [lemma, ...forms]) {
       first.delete(form);
@@ -211,6 +212,18 @@ const groupLines = (table, mark) => {
     .sort(([a], [b]) => (a < b ? -1 : 1))
     .map(([lemma, forms]) => [...mark, lemma, ...forms.sort()].join(" "));
 };
+
+/** "il peccato": a form of a verb that is also a noun keeps both readings. */
+function keepNouns({ first, second, listed, isNoun }) {
+  for (const word of listed) {
+    const verb = first.get(word);
+    if (!verb || !/(?:are|ere|ire|rre)$/.test(verb) || !isNoun(word)) continue;
+    if (NOUNS_FIRST.has(word)) {
+      first.delete(word);
+      second.set(word, verb);
+    } else if (!second.has(word)) second.set(word, word);
+  }
+}
 
 /** "pagine" → "pagina", "turisti" → "turista", when the source does not say so. */
 function singular(word, explained) {

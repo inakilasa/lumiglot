@@ -13,6 +13,7 @@ import {
   SENTENCES,
 } from "./it.fixture";
 import { parseLemmaTableIt } from "./lemma";
+import { FALSE_FRIENDS_IT_ES } from "./priority-list";
 
 const pack = loadItalian();
 const dictionary = loadItalianDictionary();
@@ -80,6 +81,12 @@ describe("Italian words", () => {
     };
     expect(look("Apri la porta.", "porta")[0]).toBe("porta");
     expect(look("Mi porta a casa.", "porta")[0]).toBe("portare");
+    expect(look("Il suo peccato.", "peccato")[0]).toBe("peccato");
+    expect(look("Un successo.", "successo")[0]).toBe("successo");
+    expect(look("È successo.", "successo")[0]).toBe("succedere");
+    expect(look("Il permesso.", "permesso")[0]).toBe("permesso");
+    for (const word of ["constructormmi", "__proto__mmi", "constructorttelo"])
+      expect(look(word, word)).toEqual([]);
     expect(look("Vivo con Porta.", "Porta")).toEqual(["porta"]);
   });
 });
@@ -91,6 +98,19 @@ describe("Italian expressions", () => {
       .findMwes(tokens)
       .map((mwe) => `${mwe.canonical}: ${mwe.parts.map((i) => tokens[i]?.text).join(" ")}`);
     expect(found).toEqual(expected);
+  });
+
+  it.each([
+    ["Ci vuole bene.", ["volere bene"]],
+    ["Ci vuole coraggio.", ["ci vuole coraggio"]],
+    ["Ci tiene per mano.", []],
+    ["Ce la mettiamo nella borsa.", []],
+    ["Ci mettiamo a tavola.", []],
+    ["Vai sul sito.", []],
+    ["L'ho messo sulla sedia.", []],
+    ["Vado su.", ["andare su"]],
+  ])("does not see an expression in its loose words: %s", (line, expected) => {
+    expect(expressionsOf(line)).toEqual(expected);
   });
 
   it.each([
@@ -154,6 +174,18 @@ describe("Italian priorities", () => {
     ["Che figata!", "slang: "],
   ])("%s", (line, expected) => {
     expect(spans(line)).toContain(expected);
+  });
+
+  it("says what every false friend means, also when it is first a verb", () => {
+    const silent = [...FALSE_FRIENDS_IT_ES.keys()].filter(
+      (word) => !spans(`un ${word}`).some((s) => s.startsWith("false-friend")),
+    );
+    expect(silent).toEqual([]);
+  });
+
+  it("does not call everyday words slang", () => {
+    const line = "Che tipo di cosa bella hai fatto più forte?";
+    expect(spans(line).filter((s) => s.startsWith("slang"))).toEqual([]);
   });
 
   it.each(["La porta è chiusa.", "Andrò a casa.", "Sì, è qui."])(

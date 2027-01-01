@@ -91,7 +91,7 @@ function tenseAt(line: LineIt, i: number): { end: number; note: string } | undef
   return end === undefined ? compoundAt(line, i) : { end, note: "stare + gerundio" };
 }
 
-function wordSpans({ tokens, lemmas }: LineIt, nativeLang: string): PrioritySpan[] {
+function wordSpans({ tokens, lemmas, table }: LineIt, nativeLang: string): PrioritySpan[] {
   return tokens.flatMap((token, i) => {
     const lemma = lemmas[i] ?? token.normal;
     const span = { start: i, end: i + 1 };
@@ -99,7 +99,11 @@ function wordSpans({ tokens, lemmas }: LineIt, nativeLang: string): PrioritySpan
     if (lemma !== token.normal && IRREGULAR_VERBS_IT.has(lemma))
       spans.push({ ...span, category: "irregular-verb", note: lemma });
     if (SLANG_IT.has(token.normal)) spans.push({ ...span, category: "slang" });
-    const meaning = nativeLang === "es" ? FALSE_FRIENDS_IT_ES.get(lemma) : undefined;
+    // "un successo", though "successo" is first a form of "succedere".
+    const isOther = table.second.get(token.normal) === token.normal;
+    const deceives =
+      FALSE_FRIENDS_IT_ES.get(lemma) ?? FALSE_FRIENDS_IT_ES.get(isOther ? token.normal : "");
+    const meaning = nativeLang === "es" ? deceives : undefined;
     if (meaning !== undefined) spans.push({ ...span, category: "false-friend", note: meaning });
     return spans;
   });

@@ -82,7 +82,7 @@ function isWordAt(
   if (POSSESSIVES.has(el.lemma) && el.normal !== "loro")
     return POSSESSIVES.has(lemma) && normal.at(-1) === el.normal.at(-1);
   if (el.normal === "sé") return ONESELF.has(normal);
-  return isLast && PREPOSITIONS[el.normal]?.test(normal) === true;
+  return isLast && !el.isParticle && PREPOSITIONS[el.normal]?.test(normal) === true;
 }
 
 const isVerbAhead = (line: LineIt, i: number) => {
@@ -153,6 +153,18 @@ function findClitics(pattern: Pattern, group: VerbGroup): CliticAt[] | undefined
 /** "va bene" as written says more than "andare bene". */
 type Candidate = Mwe & { weight: number; isFixed: boolean };
 
+/** "CI vuole bene", "CI tiene per mano", "CE LA mettiamo in borsa": here "ci" is "us" or "there". */
+const OTHER_CI: Readonly<Partial<Record<string, RegExp>>> = {
+  volere: /^(?:bene|male)$/,
+  tenere: /^(?:per|in|sotto|lontan[oie]|fuori|svegli|insieme)$/,
+  mettere: /^(?:a|al|alla|in|nel|nella|sul|sulla|d')$/,
+};
+function isPlainCi({ verb, rest }: Pattern, group: VerbGroup, next: string): boolean {
+  if (verb === undefined || rest.length > 0 || verb.clitics.join() !== "ci") return false;
+  if (group.clitics.some((c) => /^(?:l[oaie]|l')$/.test(c.clitic))) return true;
+  return Object.hasOwn(OTHER_CI, verb.lemma) && OTHER_CI[verb.lemma]?.test(next) === true;
+}
+
 function verbCandidate(pattern: Pattern, line: LineIt, head: number, group: VerbGroup) {
   const { verb, rest } = pattern;
   if (verb === undefined || (verb.isNegative && !group.isNegative)) return undefined;
@@ -164,7 +176,7 @@ function verbCandidate(pattern: Pattern, line: LineIt, head: number, group: Verb
     HELPING.has(verb.lemma) &&
     next?.afterPunctuation !== true &&
     (isVerbAhead(line, head + 1) || /[ae]ndo$/.test(next?.normal ?? ""));
-  if (isHelper) return undefined;
+  if (isHelper || isPlainCi(pattern, group, next?.normal ?? "")) return undefined;
   const tail = matchFrom(rest, line, head + 1, true);
   return (
     tail && [...new Set([...clitics.map((c) => c.token), head, ...tail])].sort((a, b) => a - b)
