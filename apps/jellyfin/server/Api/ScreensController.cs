@@ -3,6 +3,7 @@ using Lumiglot.Jellyfin.Playback;
 using MediaBrowser.Controller.Session;
 using MediaBrowser.Model.Dto;
 using MediaBrowser.Model.Entities;
+using MediaBrowser.Model.Session;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
@@ -100,6 +101,7 @@ public sealed class ScreensController(ISessionManager sessions, PlaybackClock cl
             choice.Written == choice.State(),
             choice.Edition(),
             choice.OffsetMs,
-            AudioPlace(item, session.PlayState?.AudioStreamIndex));
+            AudioPlace(item, session.PlayState?.AudioStreamIndex),
+            session.TranscodingInfo is { IsVideoDirect: false } work && work.TranscodeReasons.HasFlag(TranscodeReason.SubtitleCodecNotSupported));
     }
 }

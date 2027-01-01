@@ -28,7 +28,8 @@ public sealed record ScreenDto(
     bool TracksReady,
     string Edition,
     int OffsetMs,
-    int? AudioPlace);
+    int? AudioPlace,
+    bool Painting);
 
 public sealed record TracksDto(int? Original, int? Dual, int? Words, IReadOnlyList<int> Audio);
 

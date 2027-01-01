@@ -1,6 +1,6 @@
 // Orders for the screen. They go through Jellyfin's own remote control, so any of its apps that
 // can be controlled works, and Jellyfin decides who may control what.
-import { MODES, type Mode, type Screen, tracksSchema } from "../shared/schemas";
+import { MODES, type Mode, type Screen, screensSchema, tracksSchema } from "../shared/schemas";
 import type { Server } from "../shared/server";
 
 const TICKS_PER_MS = 10_000;
@@ -32,6 +32,20 @@ export const setView = (
   view: { mode: Mode; word?: string; meaning?: string },
 ) => server.send(`Lumiglot/Screens/${screen.id}/View`, view);
 
+const LOOK_MS = 2_000;
+const LOOKS = 5;
+
+/** Some apps open the film but not the subtitles asked for: then they are asked again. */
+async function makeSure(server: Server, screen: Screen, mode: Mode, index: number): Promise<void> {
+  for (let look = 0; look < LOOKS; look++) {
+    await new Promise((resolve) => setTimeout(resolve, LOOK_MS));
+    const screens = await server.get("Lumiglot/Screens", screensSchema).catch(() => []);
+    const now = screens.find(({ id }) => id === screen.id);
+    if (now && trackOf(now, mode) === index && now.subtitle === index) return;
+  }
+  await setSubtitle(server, screen, index);
+}
+
 /** Opens the film again where it was: a player only learns of new tracks when it starts. */
 async function restartWithTrack(server: Server, screen: Screen, mode: Mode, ms: () => number) {
   const path = `Lumiglot/Films/${screen.itemId}/Tracks`;
@@ -42,11 +56,14 @@ async function restartWithTrack(server: Server, screen: Screen, mode: Mode, ms: 
   const query = new URLSearchParams({
     playCommand: "PlayNow",
     itemIds: screen.itemId,
+    // Without it the server picks the subtitles by itself and forgets the ones asked for.
+    mediaSourceId: screen.itemId.replaceAll("-", ""),
     startPositionTicks: String(ticks(ms())),
     subtitleStreamIndex: String(index),
     ...(audio === undefined ? {} : { audioStreamIndex: String(audio) }),
   });
   await server.send(`Sessions/${screen.id}/Playing?${query}`);
+  await makeSure(server, screen, mode, index);
   return "done";
 }
 

@@ -37,6 +37,8 @@ const es = {
   quieter: "Bajar volumen",
   louder: "Subir volumen",
   addTracks: "La tele volverá a abrir la película por donde vas, con los subtítulos nuevos.",
+  painting:
+    "El servidor está pintando los subtítulos sobre la imagen. Si la película va a tirones, elige «Original» o desmarca el color en los ajustes de Lumiglot, dentro de Jellyfin.",
   addingTracks: "Poniendo los subtítulos en la tele…",
   tracksFailed:
     "La tele no ha podido cambiar los subtítulos. Elígelos en su menú: empiezan por «Lumiglot».",
@@ -173,6 +175,8 @@ const en: Texts = {
   quieter: "Volume down",
   louder: "Volume up",
   addTracks: "The TV will open the film again where you are, with the new subtitles.",
+  painting:
+    "The server is painting the subtitles on the picture. If the film stutters, choose “Original” or turn colour off in Lumiglot’s settings, in Jellyfin.",
   addingTracks: "Putting the subtitles on the TV…",
   tracksFailed:
     "The TV could not change the subtitles. Pick them in its menu: they start with “Lumiglot”.",

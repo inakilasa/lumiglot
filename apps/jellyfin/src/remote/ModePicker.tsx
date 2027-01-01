@@ -84,6 +84,7 @@ export function ModePicker({ server, playing, film }: Props) {
           </button>
         </p>
       )}
+      {screen.painting && !busy && <p role="status">{t.painting}</p>}
       {note && <p role="status">{note}</p>}
     </fieldset>
   );

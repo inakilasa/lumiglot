@@ -83,8 +83,9 @@ public sealed class TrackWriter(FilmPreparer preparer, FilmChoices choices, IFil
     private static async Task<bool> PutAllAsync(Video video, TvTracks tracks)
     {
         var changed = await PutAsync(video, OriginalKind, tracks.OriginalSrt).ConfigureAwait(false);
-        changed |= await PutAsync(video, DualKind, tracks.DualSrt).ConfigureAwait(false);
-        return await PutAsync(video, WordsKind, tracks.WordsSrt).ConfigureAwait(false) || changed;
+        var styled = Plugin.Settings.StyledTracks;
+        changed |= await PutAsync(video, DualKind, styled ? tracks.DualAss : tracks.DualSrt, styled).ConfigureAwait(false);
+        return await PutAsync(video, WordsKind, styled ? tracks.WordsAss : tracks.WordsSrt, styled).ConfigureAwait(false) || changed;
     }
 
     private static bool IsKnown(Video video, TvTracks tracks)
@@ -95,16 +96,16 @@ public sealed class TrackWriter(FilmPreparer preparer, FilmChoices choices, IFil
             && (tracks.WordsSrt is null || IndexOf(streams, WordsKind) is not null);
     }
 
-    private static string FileFor(Video video, string kind) => Path.Combine(
+    private static string FileFor(Video video, string kind, bool styled) => Path.Combine(
         video.GetInternalMetadataPath(),
-        $"{video.FileNameWithoutExtension}.{Title(kind)}.{Plugin.Settings.SafeStudyLanguage()}.srt");
+        $"{video.FileNameWithoutExtension}.{Title(kind)}.{Plugin.Settings.SafeStudyLanguage()}.{(styled ? "ass" : "srt")}");
 
-    private static async Task<bool> PutAsync(Video video, string kind, string? text)
+    private static async Task<bool> PutAsync(Video video, string kind, string? text, bool styled = false)
     {
-        var file = FileFor(video, kind);
+        var file = FileFor(video, kind, styled);
         var folder = video.GetInternalMetadataPath();
         var stale = Directory.Exists(folder)
-            ? Directory.EnumerateFiles(folder, "*.srt").Where(f => f.Contains($".{Title(kind)}.", StringComparison.Ordinal) && (text is null || f != file)).ToList()
+            ? Directory.EnumerateFiles(folder).Where(f => f.Contains($".{Title(kind)}.", StringComparison.Ordinal) && (text is null || f != file)).ToList()
             : [];
         stale.ForEach(File.Delete);
         if (text is null || (File.Exists(file) && await File.ReadAllTextAsync(file).ConfigureAwait(false) == text))

@@ -8,10 +8,11 @@ export const LAYER_CSS = `
 .lumiglot-original{font-size:4.6vh;font-weight:600}
 .lumiglot-original mark{background:none;color:#ffd35c}
 .lumiglot-native{font-size:3.9vh;margin-top:.8vh!important;opacity:.92}
-.lumiglot-words{font-size:3.5vh;margin-top:1vh!important}
-.lumiglot-words span{display:inline-block;margin:0 1.2em 0 0}
-.lumiglot-words span:last-child{margin-right:0}
-.lumiglot-words strong{color:#ffd35c}
+.lumiglot-side{position:fixed;z-index:1000;left:6vw;bottom:32vh;pointer-events:none;color:#fff;
+  font-family:inherit;font-size:4.2vh;line-height:1.25;text-shadow:0 0 .12em #000,0 .04em .16em #000,0 0 .5em rgba(0,0,0,.7)}
+.lumiglot-side.lumiglot-raised{bottom:45vh}
+.lumiglot-side p{position:absolute;left:0;margin:0;max-width:60vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lumiglot-side strong{color:#ffd35c;margin-right:.4em}
 .lumiglot-card{display:inline-block;margin:0 0 3vh!important;padding:2vh 3vw;border-radius:3vh;
   background:#0f1012;text-shadow:none;font-size:4vh}
 .lumiglot-card strong{display:block;font-size:7vh;line-height:1.1;color:#ffd35c}
