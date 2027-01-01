@@ -27,7 +27,7 @@ public sealed class AccountController(OpenSubtitles site) : LumiglotControllerBa
             }
 
             var session = string.IsNullOrEmpty(request.Name) || string.IsNullOrEmpty(request.Password)
-                ? null
+                ? (key == old?.ApiKey ? old.Token : null)
                 : await site.SignInAsync(key, request.Name, request.Password, token).ConfigureAwait(false);
             await Accounts.SetAsync(UserId, new Account(key, session)).ConfigureAwait(false);
             return NoContent();

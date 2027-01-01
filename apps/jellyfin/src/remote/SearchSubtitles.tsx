@@ -25,12 +25,10 @@ const detail = ({ source, downloads, hearingImpaired }: Found) =>
     .filter(Boolean)
     .join(" · ");
 
-/** Subtitles from the internet, for the film itself or for a title the person writes. */
-export function SearchSubtitles({ server, itemId, role, data, actions, onUse }: Props) {
+function useSearch(server: Server, itemId: string, role: Role) {
   const [title, setTitle] = useState("");
   const [results, setResults] = useState<Found[] | null>(null);
   const [note, setNote] = useState<string | null>(null);
-  const canSearch = data.hasKey || data.serverSearch;
   const search = async (event: FormEvent) => {
     event.preventDefault();
     setResults(null);
@@ -45,6 +43,13 @@ export function SearchSubtitles({ server, itemId, role, data, actions, onUse }: 
       setNote(reason(error));
     }
   };
+  return { title, setTitle, results, note, search };
+}
+
+/** Subtitles from the internet, for the film itself or for a title the person writes. */
+export function SearchSubtitles({ server, itemId, role, data, actions, onUse }: Props) {
+  const { title, setTitle, results, note, search } = useSearch(server, itemId, role);
+  const canSearch = data.hasKey || data.serverSearch;
   return (
     <>
       <h3>{t.fromNet}</h3>

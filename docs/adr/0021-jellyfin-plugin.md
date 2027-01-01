@@ -44,7 +44,7 @@ servers with two browsers: what follows. **Not tried: a real TV, an iPhone, a re
    and lives in the plugin's data folder; the film and its folder are not touched.
 10. **Search**: OpenSubtitles, called by the server with the key *each user* types in, and whatever
    subtitle plugins the server already has. No shared key. The title and the film's IMDb/TMDB number
-   go out only when someone taps Search.
+   go out only when someone taps Search; the other plugins send what each of them needs.
 11. **Timing**: a file from outside is compared with the film's own track and moved when at least half
    of its lines then start together; otherwise it stays as it came. Half-second steps and "tap the
    line you hear" do the rest. Every change gives the film a new edition number, which the phone and
@@ -63,9 +63,10 @@ still unread; ADR-0016 stays as it is for the app.
 - Adding tracks to a film changes it for the whole house: it needs Jellyfin's "manage subtitles" permission.
 - Choosing, downloading, uploading and moving subtitles need that permission too. Uploads are limited
   in size and must contain subtitle lines; names shown to people are never used as file names.
-- An OpenSubtitles key is stored per user in a folder only the server's account can read, as plain
+- An OpenSubtitles key is stored per user in the plugin's data folder (on Linux and macOS only
+  the server's account can open it; on Windows it has the permissions of Jellyfin's own data), as plain
   text (the server must be able to use it), is never sent back to any browser and can be deleted from
-  the phone. A password is used once to log in and not stored.
+  the phone. Deleting a Jellyfin user does not delete their key. A password is used once to log in and not stored.
 - The QR code holds the address and nothing secret.
 
 ## Consequences

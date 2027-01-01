@@ -3,6 +3,7 @@ import { t } from "../shared/i18n";
 import { type Film, ROLES, type Role } from "../shared/schemas";
 import { ChooseSubtitles } from "./ChooseSubtitles";
 import type { FilmProps } from "./film-props";
+import { KeyForm } from "./KeyForm";
 import { ModePicker } from "./ModePicker";
 import { Timing } from "./Timing";
 import { languageName, sourceName } from "./track-names";
@@ -56,7 +57,10 @@ export function Subtitles({ server, playing, film }: FilmProps & { film: Film | 
         ))}
       </ul>
       {data.study && <ModePicker server={server} playing={playing} film={film} />}
-      {film && data.canManage && <Timing playing={playing} film={film} actions={actions} />}
+      {film && data.canManage && (
+        <Timing playing={playing} film={film} savedMs={data.offsetMs} actions={actions} />
+      )}
+      {!data.canManage && data.hasKey && <KeyForm data={data} actions={actions} isOpen={false} />}
       {problem && <p role="alert">{problem}</p>}
     </section>
   );

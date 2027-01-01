@@ -76,6 +76,12 @@ public sealed class SubtitlesController(
             return NotFound();
         }
 
+        // It spends the quota of the subtitle plugins the administrator set up.
+        if (!access.MayManage(UserId))
+        {
+            return StatusCode(StatusCodes.Status403Forbidden);
+        }
+
         if (!Roles.IsValid(role) || title?.Length > 200)
         {
             return BadRequest();

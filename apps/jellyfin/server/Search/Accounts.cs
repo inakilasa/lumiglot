@@ -47,6 +47,7 @@ public static class Accounts
         {
             // Nobody but the server's own user reads the keys.
             Directory.CreateDirectory(Folder, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+            File.SetUnixFileMode(Folder, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         }
 
         await AtomicFile.WriteAsync(file, JsonSerializer.Serialize(account, JsonSerializerOptions.Web)).ConfigureAwait(false);

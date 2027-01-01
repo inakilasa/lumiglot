@@ -3,11 +3,12 @@ using System.Text;
 using System.Text.Json;
 using Lumiglot.Jellyfin.Search;
 using MediaBrowser.Controller.Entities;
+using Microsoft.Extensions.Logging;
 
 namespace Lumiglot.Jellyfin.Film;
 
 /// <summary>Assigns subtitles to a film: one of its own tracks, or a file kept next to this plugin's data.</summary>
-public sealed class SubtitleKeeper(FilmSources sources, FilmChoices choices, WordEngine engine)
+public sealed class SubtitleKeeper(FilmSources sources, FilmChoices choices, WordEngine engine, ILogger<SubtitleKeeper> log)
 {
     /// <summary>Uses a track of the film, none, or (null) the best by language.</summary>
     /// <returns>A task.</returns>
@@ -20,8 +21,7 @@ public sealed class SubtitleKeeper(FilmSources sources, FilmChoices choices, Wor
     /// <returns>A task.</returns>
     public async Task KeepAsync(BaseItem item, string role, string name, string text, CancellationToken token)
     {
-        var reference = role == Roles.Study ? sources.Reference(item) : null;
-        var compared = reference is null ? null : await reference.ReadAsync(token).ConfigureAwait(false);
+        var compared = role == Roles.Study ? await ReferenceAsync(item, token).ConfigureAwait(false) : null;
         var found = JsonSerializer.Deserialize<Inspection>(
             await engine.InspectAsync(text, compared, token).ConfigureAwait(false), JsonSerializerOptions.Web);
         if (found is not { Lines: > 0 })
@@ -36,6 +36,20 @@ public sealed class SubtitleKeeper(FilmSources sources, FilmChoices choices, Wor
         await choices.ChangeAsync(
             item.Id,
             choice => choice.With(role, source) with { OffsetMs = role == Roles.Study ? found.OffsetMs : choice.OffsetMs }).ConfigureAwait(false);
+    }
+
+    /// <summary>The film's own track, only to tell the times: a broken one must not stop the new file.</summary>
+    private async Task<string?> ReferenceAsync(BaseItem item, CancellationToken token)
+    {
+        try
+        {
+            return sources.Reference(item) is { } track ? await track.ReadAsync(token).ConfigureAwait(false) : null;
+        }
+        catch (Exception error) when (error is not OperationCanceledException)
+        {
+            log.LogWarning(error, "Lumiglot could not read the film's own subtitles to compare times");
+            return null;
+        }
     }
 
     private sealed record Inspection(int Lines, int OffsetMs);

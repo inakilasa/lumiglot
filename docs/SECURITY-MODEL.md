@@ -81,7 +81,7 @@ Code: `apps/relay/src/rooms` (Worker route + `LinkRoom` Durable Object), `packag
 
 ## Jellyfin plugin (M12-T1, ADR-0021)
 Runs inside the user's own server. Everything except the phone page's files needs a signed-in user; a user only reaches their own screens and words, and films Jellyfin lets them see (`apps/jellyfin/smoke.ts` checks it with a second user). Subtitles are untrusted: parsed with the app's limits inside an interpreter without files, network or .NET, and only ever shown as text. The media folder is never written.
-Changing a film's subtitles (choice, upload, download, timing) needs Jellyfin's subtitle-management permission. Searching sends title and film number to OpenSubtitles over https with the user's own key; the key is stored per user in a folder only the server's account can read, never returned or logged, and the password is not stored. Downloaded files count as untrusted like any other.
+Changing a film's subtitles (choice, upload, download, timing) needs Jellyfin's subtitle-management permission. Searching sends title and film number to OpenSubtitles over https with the user's own key, and hands the film to the subtitle plugins the administrator installed; the key is stored per user in the plugin's data folder (private to the server's account on Linux and macOS; on Windows, as Jellyfin's own data), never returned or logged, and the password is not stored. Downloaded files count as untrusted like any other.
 
 ## Jellyfin as source (M8b-T2, ADR-0017)
 Assets: the Jellyfin access token, the server address, what the user watches. Code: `apps/pwa/src/jellyfin`, `apps/pwa/bridge-build.ts`.

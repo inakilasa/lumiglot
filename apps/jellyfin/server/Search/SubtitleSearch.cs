@@ -37,7 +37,7 @@ public sealed class SubtitleSearch(OpenSubtitles site, ISubtitleManager server, 
         {
             try
             {
-                fromSite = await site.SearchAsync(FilmQuery.For(film, language, title), account, token).ConfigureAwait(false);
+                fromSite = await AskSiteAsync(user, account, a => site.SearchAsync(FilmQuery.For(film, language, title), a, token)).ConfigureAwait(false);
             }
             catch (SearchProblem) when (fromServer.Count > 0)
             {
@@ -71,16 +71,21 @@ public sealed class SubtitleSearch(OpenSubtitles site, ISubtitleManager server, 
         }
 
         var account = await Accounts.GetAsync(user).ConfigureAwait(false) ?? throw new SearchProblem(SearchProblem.MissingKey);
+        return SubtitleText.Decode(await AskSiteAsync(user, account, a => site.DownloadAsync(file, a, token)).ConfigureAwait(false));
+    }
+
+    private static async Task<T> AskSiteAsync<T>(Guid user, Account account, Func<Account, Task<T>> ask)
+    {
         try
         {
-            return SubtitleText.Decode(await site.DownloadAsync(file, account, token).ConfigureAwait(false));
+            return await ask(account).ConfigureAwait(false);
         }
         catch (SearchProblem problem) when (problem.Code == SearchProblem.BadKey && account.Token is not null)
         {
-            // Sessions last a day. Without one the key still gives a few downloads.
+            // Sessions last a day. Without one the key still searches and gives a few downloads.
             var keyOnly = account with { Token = null };
             await Accounts.SetAsync(user, keyOnly).ConfigureAwait(false);
-            return SubtitleText.Decode(await site.DownloadAsync(file, keyOnly, token).ConfigureAwait(false));
+            return await ask(keyOnly).ConfigureAwait(false);
         }
     }
 

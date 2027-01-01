@@ -51,7 +51,7 @@ export function FilmScreen({
       )}
       {tab === "before" && <KeyWords {...props} film={state.film} />}
       {tab === "saved" && <SavedList {...props} />}
-      {tab === "subtitles" && <Subtitles {...props} film={state.film} />}
+      {tab === "subtitles" && <Subtitles key={screen.itemId} {...props} film={state.film} />}
       <nav>
         {TABS.map((name) => (
           <button

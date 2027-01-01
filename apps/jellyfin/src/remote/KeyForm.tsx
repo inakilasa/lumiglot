@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from "react";
+import { type ComponentProps, type FormEvent, useState } from "react";
 import { t } from "../shared/i18n";
 import type { Subtitles } from "../shared/schemas";
 import type { SubtitleActions } from "./useSubtitles";
@@ -8,6 +8,15 @@ interface Props {
   actions: SubtitleActions;
   isOpen: boolean;
 }
+
+type FieldProps = ComponentProps<"input"> & { label: string; onText: (text: string) => void };
+
+const Field = ({ label, onText, ...input }: FieldProps) => (
+  <label>
+    {label}
+    <input autoComplete="off" {...input} onChange={(event) => onText(event.target.value)} />
+  </label>
+);
 
 /** The person's own OpenSubtitles key and, for more downloads a day, their account. */
 export function KeyForm({ data, actions, isOpen }: Props) {
@@ -26,37 +35,28 @@ export function KeyForm({ data, actions, isOpen }: Props) {
       <p>{t.keyText}</p>
       {data.hasKey && <p>{data.signedIn ? t.accountOn : t.accountOff}</p>}
       <form onSubmit={(event) => void save(event)}>
-        <label>
-          {data.hasKey ? t.keyNew : t.key}
-          <input
-            type="password"
-            autoComplete="off"
-            required={!data.hasKey}
-            pattern="\s*[A-Za-z0-9_\-]{8,128}\s*"
-            value={key}
-            onChange={(event) => setKey(event.target.value)}
-          />
-        </label>
-        <label>
-          {t.accountName}
-          <input
-            autoComplete="off"
-            autoCapitalize="none"
-            maxLength={200}
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-          />
-        </label>
-        <label>
-          {t.accountPassword}
-          <input
-            type="password"
-            autoComplete="off"
-            maxLength={200}
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
-        </label>
+        <Field
+          label={data.hasKey ? t.keyNew : t.key}
+          type="password"
+          required={!data.hasKey}
+          pattern="\s*[A-Za-z0-9_\-]{8,128}\s*"
+          value={key}
+          onText={setKey}
+        />
+        <Field
+          label={t.accountName}
+          autoCapitalize="none"
+          maxLength={200}
+          value={name}
+          onText={setName}
+        />
+        <Field
+          label={t.accountPassword}
+          type="password"
+          maxLength={200}
+          value={password}
+          onText={setPassword}
+        />
         <button type="submit" className="main-action">
           {t.save}
         </button>

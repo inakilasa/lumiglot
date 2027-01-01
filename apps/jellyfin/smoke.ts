@@ -144,6 +144,7 @@ async function checkSubtitles({ admin, film, guest, viewer }: Lab): Promise<void
   assert.equal((await guest.call("GET", base)).status, 404);
   assert.equal((await guest.call("POST", `${base}/Choice`, choice)).status, 404);
   assert.equal((await viewer.call("POST", `${base}/Choice`, choice)).status, 403);
+  assert.equal((await viewer.call("GET", `${base}/Search?role=study`)).status, 403);
   assert.equal((await viewer.ok("GET", base)).canManage, false);
   assert.equal((await admin.call("POST", `${base}/Choice`, { ...choice, key: "x" })).status, 400);
   await admin.ok("POST", `${base}/Choice`, choice);
