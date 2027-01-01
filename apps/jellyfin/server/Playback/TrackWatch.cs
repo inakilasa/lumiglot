@@ -58,7 +58,7 @@ public sealed class TrackWatch(Guid film, ScreenMode? wanted, bool chosen)
     /// <summary>The player is there.</summary>
     public void Heard() => Volatile.Write(ref _heard, Environment.TickCount64);
 
-    /// <summary>Whether a start of this film is the player changing a track. What it shows then is its own affair.</summary>
+    /// <summary>Whether a start of this film is the player changing a track, as the TV's remote asked.</summary>
     /// <returns>True to keep this watch.</returns>
     public bool GoesOn(Guid started)
     {
@@ -69,7 +69,7 @@ public sealed class TrackWatch(Guid film, ScreenMode? wanted, bool chosen)
                 && !(chosen && now - _since < ReopenMs);
             if (goesOn)
             {
-                _state = State.LeftAlone;
+                _offSince = null;
             }
 
             return goesOn;
