@@ -9,7 +9,7 @@
   <body>
     <main>
       <header id="hero" class="block hero">
-        <h1 id="title">Lumiglot</h1>
+        <h1>Lumiglot <span class="beta-tag">Beta</span></h1>
         <p id="film" hidden></p>
         <p id="site" class="muted"></p>
         <p id="no-site" hidden></p>
@@ -36,18 +36,19 @@
           <p id="own-name" class="muted"></p>
           <p id="own-offset" role="status"></p>
           <div class="buttons"><button id="own-earlier" type="button"></button><button id="own-later" type="button"></button></div>
+          <p id="own-beta"></p>
+          <div class="by-hand">
+            <p id="own-line-label" class="muted"></p>
+            <div class="line-pick"><button id="own-prev" type="button" class="round"></button><p id="own-line"></p><button id="own-next" type="button" class="round"></button></div>
+            <button id="own-line-now" type="button" class="primary"></button>
+          </div>
           <div id="own-audio">
-            <button id="own-listen" type="button" class="primary"></button>
+            <button id="own-listen" type="button"></button>
             <button id="own-stop" type="button" class="primary" hidden></button>
             <p id="own-listen-state" role="status"></p>
             <p id="own-listen-note" class="muted"></p>
           </div>
           <p id="own-audio-absent" class="muted" hidden></p>
-          <div class="by-hand">
-            <p id="own-line-label" class="muted"></p>
-            <div class="line-pick"><button id="own-prev" type="button" class="round"></button><p id="own-line"></p><button id="own-next" type="button" class="round"></button></div>
-            <button id="own-line-now" type="button"></button>
-          </div>
           <button id="own-remove" type="button" class="quiet"></button>
         </div>
       </section>

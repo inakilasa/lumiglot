@@ -16,7 +16,7 @@ import { savePlacementEvidence } from "./store";
 
 interface Props {
   profile: Profile;
-  /** The language tested: one with its own words (`hasLevelTest`). */
+  /** The language tested: one with its own words (`STUDY_LANGS`). */
   lang: string;
   locale: string;
   onProfile: (patch: ProfilePatch) => void;

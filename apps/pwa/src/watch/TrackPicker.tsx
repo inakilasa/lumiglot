@@ -4,7 +4,7 @@ import type { MessageKey, Translate } from "../i18n/i18n";
 import { Icon } from "../ui/Icon";
 import type { Selection } from "./flow";
 import { languageLabel, languageName } from "./language-name";
-import { SUBTITLE_LANGS } from "./study-lang";
+import { filmLangs } from "./study-lang";
 import { TaskStatus } from "./TaskStatus";
 import type { useSubtitleSearch } from "./useSubtitleSearch";
 
@@ -64,7 +64,7 @@ export function TrackPicker({ selection, locale, t, search, onBack, keySetup }: 
         disabled={busy}
         onChange={(e) => search.changeLang(selection, e.target.value)}
       >
-        {SUBTITLE_LANGS.map((code) => (
+        {filmLangs(lang).map((code) => (
           <option key={code} value={code}>
             {languageLabel(locale, code)}
           </option>

@@ -1,19 +1,15 @@
 import { describe, expect, it } from "vitest";
-import {
-  hasLevelTest,
-  NATIVE_OFFERS,
-  nativeAfterTarget,
-  nativeOffersFor,
-  TARGET_OFFERS,
-} from "./languages";
+import { NATIVE_OFFERS, nativeAfterTarget, nativeOffersFor, TARGET_OFFERS } from "./languages";
 
 describe("languages offered in the first use", () => {
-  it("offers English, French and Italian to learn without limits and says the others are limited", () => {
-    const full = ["en", "fr", "it"];
-    for (const offer of TARGET_OFFERS.filter((o) => full.includes(o.code)))
-      expect(offer.limit).toBeNull();
-    for (const offer of TARGET_OFFERS.filter((o) => !full.includes(o.code)))
-      expect(offer.limit).toBe("firstUse.target.limited");
+  it("offers to learn only the languages with words of their own", () => {
+    expect(TARGET_OFFERS.map((o) => o.code)).toEqual(["en", "fr", "it"]);
+    expect(TARGET_OFFERS.every((o) => o.limit === null)).toBe(true);
+  });
+
+  it("keeps the languages that cannot be learnt as my language", () => {
+    const codes = NATIVE_OFFERS.map((o) => o.code);
+    expect(codes).toEqual(expect.arrayContaining(["es", "de", "pt"]));
   });
 
   it("gives the dictionary only to Spanish speakers", () => {
@@ -29,12 +25,5 @@ describe("languages offered in the first use", () => {
     expect(nativeAfterTarget("es", "es", "en")).toBe("en");
     expect(nativeAfterTarget("es", "fr", "en")).toBe("es");
     expect(nativeAfterTarget("en", "en", "xx")).not.toBe("en");
-  });
-
-  it("offers the level test only for languages with words", () => {
-    expect(hasLevelTest("en")).toBe(true);
-    expect(hasLevelTest("fr")).toBe(true);
-    expect(hasLevelTest("it")).toBe(true);
-    expect(hasLevelTest("de")).toBe(false);
   });
 });

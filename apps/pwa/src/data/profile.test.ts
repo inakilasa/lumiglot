@@ -21,6 +21,12 @@ describe("learner profile", () => {
     expect(await loadProfile(db, "en")).toEqual(defaultProfile("en"));
   });
 
+  it("opens a stored profile of a language that can no longer be learnt", async () => {
+    const db = freshDb();
+    await db.profiles.put({ ...defaultProfile("es"), targetLang: "pt", cefr: "A2" });
+    expect(await loadProfile(db, "es")).toMatchObject({ targetLang: "en", cefr: "A2" });
+  });
+
   it("refuses to save an invalid patch", async () => {
     const db = freshDb();
     await expect(saveProfile(db, defaultProfile("es"), { cefr: "Z9" } as never)).rejects.toThrow();

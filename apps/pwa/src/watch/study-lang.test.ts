@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultStudyLang, readLastLang, rememberLang } from "./study-lang";
+import { defaultStudyLang, filmLangs, readLastLang, rememberLang } from "./study-lang";
 
 function fakeStorage(initial: Record<string, string> = {}) {
   const data = new Map(Object.entries(initial));
@@ -19,6 +19,9 @@ describe("study language", () => {
     expect(readLastLang(storage)).toBe("fr");
     expect(readLastLang(fakeStorage({ "lumiglot.watch.lastLang": "xx" }))).toBeUndefined();
     expect(readLastLang(undefined)).toBeUndefined();
+    rememberLang("de", storage); // can no longer be studied
+    expect(readLastLang(storage)).toBe("fr");
+    expect(readLastLang(fakeStorage({ "lumiglot.watch.lastLang": "de" }))).toBeUndefined();
   });
 
   it("survives storage that throws", () => {
@@ -35,11 +38,17 @@ describe("study language", () => {
   });
 
   it("starts with the profile's language, else the last one, else English", () => {
-    expect(defaultStudyLang("fr", "de")).toBe("fr");
-    expect(defaultStudyLang("pt-BR", undefined)).toBe("pt");
-    expect(defaultStudyLang("en", "de")).toBe("de");
-    expect(defaultStudyLang("ja", "de")).toBe("de");
+    expect(defaultStudyLang("fr", "it")).toBe("fr");
+    expect(defaultStudyLang("fr-CA", undefined)).toBe("fr");
+    expect(defaultStudyLang("en", "it")).toBe("it");
+    expect(defaultStudyLang("ja", "it")).toBe("it");
+    expect(defaultStudyLang("de", "pt")).toBe("en");
     expect(defaultStudyLang(undefined, undefined)).toBe("en");
     expect(defaultStudyLang("en", "bogus")).toBe("en");
+  });
+
+  it("offers the languages to study, and the film's own when it is another one", () => {
+    expect(filmLangs("fr")).toEqual(["en", "fr", "it"]);
+    expect(filmLangs("de")).toEqual(["en", "fr", "it", "de"]);
   });
 });

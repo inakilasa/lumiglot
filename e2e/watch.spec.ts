@@ -64,8 +64,13 @@ test("a missing OpenSubtitles key is explained where it is needed, with its deta
 test("settings: learning my own language swaps the two", async ({ page }) => {
   await page.goto("/");
   await go(page, "Settings");
-  await page.getByLabel("My language", { exact: true }).selectOption("es");
-  await page.getByLabel("Language I am learning").selectOption("es");
+  await page.getByLabel("My language", { exact: true }).selectOption("fr");
+  await expect(page.getByLabel("Language I am learning").locator("option")).toHaveText([
+    "English",
+    "French",
+    "Italian",
+  ]);
+  await page.getByLabel("Language I am learning").selectOption("fr");
   await expect(page.getByLabel("My language", { exact: true })).toHaveValue("en");
 });
 

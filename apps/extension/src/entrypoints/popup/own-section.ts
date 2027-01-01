@@ -48,6 +48,7 @@ function label() {
     ["own-prev", "own.prevLine"],
     ["own-next", "own.nextLine"],
     ["own-line-now", "own.lineNow"],
+    ["own-beta", "own.beta"],
     ["own-listen", "own.listen"],
     ["own-stop", "own.stop"],
     ["own-listen-note", "own.listenNote"],

@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import { useAsrModel } from "../asr/useAsrModel";
 import { fill } from "../history/fill";
 import type { Translate } from "../i18n/i18n";
+import { BetaTag } from "../ui/BetaTag";
 import { ModelVoice, ShadowModelNote } from "./ShadowExtras";
 import { ShadowLine } from "./ShadowLine";
 import { useModelVoice } from "./useModelVoice";
@@ -41,7 +42,7 @@ export function ShadowPractice({ items, index, onIndex, onClose, t }: Props) {
   return (
     <section className="shadow" aria-labelledby="shadow-title">
       <h2 id="shadow-title" ref={titleRef} tabIndex={-1}>
-        {t("shadow.title")}
+        {t("shadow.title")} <BetaTag t={t} />
       </h2>
       <p className="hint">
         {fill(t("shadow.count"), { n: String(index + 1), total: String(items.length) })}
